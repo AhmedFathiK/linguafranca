@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Group extends Model
+{
+    use HasFactory;
+
+    public function creator(){
+        return $this->belongsTo(User::class, 'creator_id');
+    }
+    public function instructor(){
+        return $this->belongsTo(User::class);
+    }
+    public function users(){
+        return $this->hasMany(GroupUsers::class);
+    }
+    public function days(){
+        return $this->hasMany(GroupsDay::class);
+    }
+    public function timeline(){
+        return $this->hasMany(GroupsTimelines::class);
+    }
+    public function course(){
+        return $this->belongsTo(Course::class, 'course_id');
+    } 
+    public function level(){
+        return $this->belongsTo(Level::class, 'current_level_id');
+    }
+
+    public function getDay1Attribute($value){
+        return ucfirst($value);
+    }
+    public function getDay2Attribute($value){
+        return ucfirst($value);
+    }
+    public function getCreatedAtAttribute($value){
+        return date("d-M-Y", strtotime($value));
+    }
+    public function getRemainingAttribute($value){
+        $total_users    =   GroupUsers::where('group_id','=',$this->id)
+                                        ->count();
+        $remaining      =   $this->capacity - $total_users;
+        return $remaining;
+    }
+    public function getExpelledUsersAttribute($value){
+        $expelled_users   =   GroupUsers::where('group_id','=',$this->id)
+                                        ->where('expelled', '=', '1')
+                                        ->count();
+        return $expelled_users;
+    }
+    
+}

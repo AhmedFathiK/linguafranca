@@ -1,0 +1,163 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\CoursesController;
+use App\Http\Controllers\Admin\LevelsController;
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\LessonsController;
+use App\Http\Controllers\Admin\UsersController;
+use App\Http\Controllers\Admin\DictionariesController;
+use App\Http\Controllers\Admin\GroupsController;
+use App\Http\Controllers\Admin\QuestionsController;
+use App\Http\Controllers\Admin\QuizzesController;
+use App\Http\Controllers\Admin\VocabController;
+use GuzzleHttp\Middleware;
+use Illuminate\Auth\Access\Gate;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Artisan;
+
+/*
+|--------------------------------------------------------------------------
+| Admin Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register web routes for your application. These
+| routes are loaded by the RouteServiceProvider within a group which
+| contains the "web" middleware group. Now create something great!
+|
+*/
+//AdminCP Routes
+Route::group(['middleware' => ['controlPanel']], function () {
+
+    //dashboard
+    Route::get('/admincp', [DashboardController::class, 'getStatistics'])->name('dashboard');
+
+    ###################################### Quizzes #######################################
+    Route::group(['prefix' => 'admincp/quizzes'], function () {
+        Route::get('/', [QuizzesController::class, 'index'])->name('view.quizzes');
+        Route::get('/create', [QuizzesController::class, 'create'])->name('create.quiz');
+        Route::post('/', [QuizzesController::class, 'store'])->name('store.quiz');
+        Route::get('/{quiz}', [QuizzesController::class, 'show'])->name('show.quiz');
+        Route::get('/{quiz}/edit', [QuizzesController::class, 'edit'])->name('edit.quiz');
+        Route::patch('/{quiz}', [QuizzesController::class, 'update'])->name('update.quiz');
+        Route::delete('/{quiz}', [QuizzesController::class, 'destroy'])->name('delete.quiz');
+        Route::post('/{quiz}/question/{question}', [QuizzesController::class, 'questions'])->name('add.quiz.question');
+    });
+    ###################################### End Quizzes #######################################
+
+    ###################################### Questions #######################################
+    Route::group(['prefix' => 'admincp/questions'], function () {
+        Route::get('/', [QuestionsController::class, 'index'])->name('view.questions');
+        Route::get('/create', [QuestionsController::class, 'create'])->name('create.question');
+        Route::post('/', [QuestionsController::class, 'store'])->name('store.question');
+        Route::get('/{question}', [QuestionsController::class, 'show'])->name('show.question');
+        Route::get('/{question}/edit', [QuestionsController::class, 'edit'])->name('edit.question');
+        Route::patch('/{question}', [QuestionsController::class, 'update'])->name('update.question');
+        Route::delete('/{question}', [QuestionsController::class, 'destroy'])->name('delete.question');
+    });
+    ###################################### End Questions #######################################
+
+    ###################################### Dictionaries #######################################
+    Route::group(['prefix' => 'admincp/dictionaries'], function () {
+        Route::get('/', [DictionariesController::class, 'index'])->name('view.dictionaries');
+        Route::get('/create', [DictionariesController::class, 'create'])->name('create.dictionary');
+        Route::post('/', [DictionariesController::class, 'store'])->name('store.dictionary');
+        Route::get('/{dictionary}', [DictionariesController::class, 'show'])->name('show.dictionary');
+        Route::get('/{dictionary}/edit', [DictionariesController::class, 'edit'])->name('edit.dictionary');
+        Route::patch('/{dictionary}', [DictionariesController::class, 'update'])->name('update.dictionary');
+        Route::delete('/{dictionary}', [DictionariesController::class, 'destroy'])->name('delete.dictionary');
+    });
+    ###################################### End Dictionaries #######################################
+
+    ###################################### Vocab #######################################
+    Route::post('admincp/universal-dictionary/{searchString?}', [VocabController::class, 'getVocabForSelect'])->name('get.vocab');
+    Route::group(['prefix' => 'admincp/dictionaries/{dictionary}/vocab'], function () {
+        Route::get('/create', [VocabController::class, 'create'])->name('create.vocab');
+        Route::post('/', [VocabController::class, 'store'])->name('store.vocab');
+        Route::get('/{vocab}/edit', [VocabController::class, 'edit'])->name('edit.vocab');
+        Route::patch('/{vocab}', [VocabController::class, 'update'])->name('update.vocab');
+        Route::delete('/{vocab}', [VocabController::class, 'destroy'])->name('delete.vocab');
+    });
+    ###################################### End Vocab #######################################
+
+
+    ###################################### Courses #######################################
+    Route::group(['prefix' => 'admincp/courses'], function () {
+        Route::post('/levels', [CoursesController::class, 'getLevels'])->name('get.levels');
+        Route::get('/', [CoursesController::class, 'index'])->name('view.courses');
+        Route::get('/create', [CoursesController::class, 'create'])->name('create.course');
+        Route::post('/', [CoursesController::class, 'store'])->name('store.course');
+        Route::get('/{course}', [CoursesController::class, 'show'])->name('show.course');
+        Route::get('/{course}/edit', [CoursesController::class, 'edit'])->name('edit.course');
+        Route::patch('/{course}', [CoursesController::class, 'update'])->name('update.course');
+        Route::delete('/{course}', [CoursesController::class, 'destroy'])->name('delete.course');
+    });
+    ###################################### End Courses #######################################
+
+    ###################################### Levels ###########################################
+    Route::group(['prefix' => 'admincp/courses/{course}/levels'], function () {
+        Route::post('/', [LevelsController::class, 'store'])->name('store.level');
+        Route::patch('/{level}', [LevelsController::class, 'update'])->name('update.level');
+        Route::delete('/{level}', [LevelsController::class, 'destroy'])->name('delete.level');
+    });
+    ###################################### End Levels ####################################### 
+
+    ###################################### Lessons ###########################################
+    Route::group(['prefix' => 'admincp/courses/{course}/levels/{level}/lessons'], function () {
+        Route::get('/create', [LessonsController::class, 'create'])->name('create.lesson');
+        Route::post('/', [LessonsController::class, 'store'])->name('store.lesson');
+        Route::get('/{lesson}', [LessonsController::class, 'show'])->name('show.lesson');
+        Route::get('/{lesson}/edit', [LessonsController::class, 'edit'])->name('edit.lesson');
+        Route::patch('/{lesson}', [LessonsController::class, 'update'])->name('update.lesson');
+        Route::delete('/{lesson}', [LessonsController::class, 'destroy'])->name('delete.lesson');
+    });
+    ###################################### End Lessons #######################################     
+    
+    ###################################### Groups ###########################################
+    Route::group(['prefix' => 'admincp/groups'], function () {
+        Route::get('/', [GroupsController::class, 'index'])->name('view.groups');
+        Route::get('/course/{course}', [GroupsController::class, 'index'])->name('view.course.groups');
+        Route::get('/create', [GroupsController::class, 'create'])->name('create.group');
+        Route::post('/', [GroupsController::class, 'store'])->name('store.group');
+        Route::post('{group}/days', [GroupsController::class, 'addGroupDay'])->name('store.group.day');
+        Route::delete('/days/{day}', [GroupsController::class, 'removeGroupDay'])->name('delete.group.day');
+        Route::get('/{group}/students', [GroupsController::class, 'showStudents'])->name('show.group.students');
+        Route::get('/{group}/timeline', [GroupsController::class, 'showTimeline'])->name('show.group.timeline');
+        Route::get('/{group}/edit', [GroupsController::class, 'edit'])->name('edit.group');
+        Route::patch('/{group}', [GroupsController::class, 'update'])->name('update.group');
+        Route::delete('/{group}', [GroupsController::class, 'destroy'])->name('delete.group');
+    });
+    ###################################### End Groups ####################################### 
+
+    ###################################### Roles #############################################
+    Route::prefix('admincp/roles')->group(function () {
+        Route::get('/', [RoleController::class, 'index'])->name('view.roles');
+        Route::get('/create', [RoleController::class, 'create'])->name('create.role');
+        Route::post('/', [RoleController::class, 'store'])->name('store.role');
+        Route::get('/authority', [RoleController::class, 'editRolesAuthority'])->name('edit.roles.authority');
+        Route::post('/authority', [RoleController::class, 'updateRolesAuthority'])->name('update.roles.authority');
+        Route::get('/{role}', [RoleController::class, 'show'])->name('show.role');
+        Route::get('/{role}/edit', [RoleController::class, 'edit'])->name('edit.role');
+        Route::patch('/{role}', [RoleController::class, 'update'])->name('update.role');
+        Route::delete('/{role}', [RoleController::class, 'destroy'])->name('delete.role');
+        Route::post('/get-role-users', [RoleController::class, 'getRoleUsers'])->name('get.role.users');
+    });
+
+    ###################################### End Roles #############################################
+
+    ################################### Users ###############################################
+    Route::prefix('admincp/users')->group(function () {
+        Route::get('/', [UsersController::class, 'index'])->name('view.users');
+        Route::get('/create', [UsersController::class, 'create'])->name('create.user');
+        Route::get('/suspended', [UsersController::class, 'viewSuspended'])->name('suspended.users');
+        Route::post('/suspended/{user}', [UsersController::class, 'unsuspend'])->name('unsuspend.user');
+        Route::post('/', [UsersController::class, 'store'])->name('store.user');
+        Route::get('/{user}', [UsersController::class, 'show'])->name('show.user');
+        Route::post('/{user}', [UsersController::class, 'getUserName'])->name('get.username');
+        Route::get('/{user}/edit', [UsersController::class, 'edit'])->name('edit.user');
+        Route::patch('/{user}', [UsersController::class, 'update'])->name('update.user');
+        Route::delete('/{user}', [UsersController::class, 'destroy'])->name('suspend.user');
+    });
+    ################################# End Users #############################################
+});

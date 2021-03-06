@@ -1,0 +1,416 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\File;
+use App\Models\Question;
+use App\Models\Quiz;
+use App\Models\QuizzesQuestions;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+
+class QuizzesController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        //check permissions
+        if(!hasAbility(['view_quizzes'])){
+            abort(403);
+        }
+        //put the abilities in an array in order not to use the function "hasAbility" a lot 
+        //and reduce queries especially in loops
+        $hasAbility['edit_quizzes']     = hasAbility('edit_quizzes');
+        $hasAbility['add_quizzes']      = hasAbility('add_quizzes');
+        $hasAbility['delete_quizzes']   = hasAbility('delete_quizzes');
+        $index=1;
+        //View all the quizzes if the user has the ability to view them
+        if($hasAbility['edit_quizzes']){
+            $quizzes =  Quiz::with('creator')->orderBy('id','ASC')->get();
+        }else{
+            $quizzes = Quiz::where('native', '=', '1')->orWhere(function ($query){
+                $query->where('native', '=', '0')->where('creator_id', '=', session()->get('user'));
+            })->get();
+        }
+        return view('cp.quizzes.viewQuizzes', compact('quizzes','index', 'hasAbility'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        //check permissions
+        if(!hasAbility(['add_quizzes'])){
+            abort(403);
+        }
+        //get the quizzes ordered so that the quizzes of the current user come first then the quizzes of the others
+        $currentUserID= session()->get('user');
+        $quizzes =  Quiz::select('quizzes.id', 'quizzes.name', 'quizzes.creator_id', 'users.first_name', 'users.surname')
+        ->where('native', '=', '1')
+        ->orWhere('creator_id', '=', $currentUserID)
+        ->leftJoin('users', function($join){
+            $join->on('quizzes.creator_id', '=', 'users.id');
+        })
+        ->orderByRaw(
+            "CASE WHEN creator_id = '$currentUserID' THEN 1 ELSE 2 END ASC"
+        )->get();
+        // preceed the quiz name by the quiz creator name
+        foreach($quizzes as $quiz){
+        $quiz['name'] = $quiz['first_name'] ." " . $quiz['surname'] . ": " . $quiz['name'];
+        }
+        return view('cp.quizzes.createQuiz', compact('quizzes'));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        //check permissions
+        if(!hasAbility(['add_quizzes'])){
+            abort(403);
+        }
+        
+        ############################### <validation of the form fields> ############################
+        $rules = $this->getRules('storeAndUpdate');
+        $messages = $this->getMessages('storeAndUpdate');
+        $validator = Validator::make($request->all(), $rules,$messages);
+        if($validator->fails()){
+            return $validator->errors();
+        }
+        ##############################</validation of the form fields>############################
+        try{
+            ######################### <uploading&inserting_the_quiz_data> #####################
+            //Get the model classes
+            $quiz = new Quiz;
+            if($request->file()) {
+                $file = new File;
+                $fileName = time() . "_" . $request->file('image')->getClientOriginalName();
+                $filePath = $request->file('image')->storeAs('quizzes/'.date("Y-M-d"),$fileName,'public_uploads');
+                $file->name             = $fileName;
+                $file->file_path        = '/public/uploads/quizzes/'.date("Y-M-d")."/$fileName";
+                $file->type             = 'image';
+                $file->user_id          = $request->session()->get('user');
+                $file->save(); 
+                $quiz->image          = '/public/uploads/quizzes/'.date("Y-M-d")."/$fileName";
+            } 
+            ######################### </uploading&inserting_the_quiz_data> #####################
+
+            ############################## <inserting_the_quiz_data> ################################
+            if($request->unlocked_by){
+                //check each chosen quiz and return error message if 
+                //the user changed the id of a quiz to another one 
+                //that belongs to neither the site nor him
+                if(!chosenQuizzesValidity($request->unlocked_by)){
+                    return ['error' => "You can't unlock a lesson by a quiz that belongs to neither the site nor to you"];
+                }
+                $quiz->unlocked_by  = json_encode($request->unlocked_by);
+            }
+            $quiz->name = $request->name;
+            $quiz->description = $request->description;
+            $quiz->show_comments = $request->show_comments;
+            $quiz->paginate_questions = $request->paginate_questions;
+            $quiz->show_statistics = $request->show_statistics;
+            $quiz->show_answers = $request->show_answers;
+            $quiz->should_answer_all_right = $request->should_answer_all_right;
+            $quiz->allow_retake = $request->allow_retake;
+            $quiz->shuffle_questions = $request->shuffle_questions;
+            $quiz->shuffle_answers = $request->shuffle_answers;
+            if (hasAbility('edit_quizzes')){
+                $quiz->native = $request->native_site_quiz;
+            }
+            $quiz->limited_time = round($request->limited_time,0 , PHP_ROUND_HALF_DOWN);
+            $quiz->creator_id = session()->get('user');
+            $quiz->save();
+            ############################## </inserting_the_quiz_data> ################################
+        }catch(\Exception $ex){
+            //return $ex->getMessage();
+            return ['error'=> 'Something went wrong on creating the quiz.'];
+        }
+        return ['success'=> 'The quiz was created successfully.'];
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  \App\Models\Quiz  $quiz
+     * @return \Illuminate\Http\Response
+     */
+    public function show(Quiz $quiz)
+    {
+        //check permissions
+        if(!hasAbility(['edit_quizzes']) and !hasAbility(['extend_quizzes'])){
+            abort(403);
+        }
+        $questions= Question::select('questions.*', 'quizzes_questions.question_id')
+        ->where('creator_id', '=', session()->get('user'))
+        ->orWhere('native', '=', '1')
+        ->leftJoin('quizzes_questions' ,function($join) use ($quiz){
+            $join->on('questions.id', '=', 'quizzes_questions.question_id')
+            ->where('quizzes_questions.quiz_id', '=', $quiz->id);
+        })
+        ->orderBy('quizzes_questions.id', 'DESC')
+        ->get();
+        $hasAbility['edit_quizzes'] = hasAbility('edit_quizzes');
+        $index = 1;
+        foreach($questions as $question){
+            $question->tags = explode(',', $question->tags);
+        }
+        return view('cp.quizzes.showQuiz', compact('questions', 'hasAbility', 'index', 'quiz'));
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  \App\Models\Quiz  $quiz
+     * @return \Illuminate\Http\Response
+     */
+    public function edit(Quiz $quiz)
+    {
+        //check permissions
+        if(!hasAbility(['edit_quizzes']) ){
+            if(!hasAbility(['extend_quizzes'])){
+                abort(403);
+            }else{
+                if($quiz->creator_id != session()->get('user')){
+                    abort(403);
+                }
+            }
+        }
+        
+        //get the quizzes ordered so that the quizzes of the current user come first then the quizzes of the others
+        $currentUserID= session()->get('user');
+        $quizzes =  Quiz::select('quizzes.id', 'quizzes.name', 'quizzes.creator_id', 'users.first_name', 'users.surname')
+        ->where('native', '=', '1')
+        ->orWhere('creator_id', '=', $currentUserID)
+        ->leftJoin('users', function($join){
+            $join->on('quizzes.creator_id', '=', 'users.id');
+        })
+        ->orderByRaw(
+            "CASE WHEN creator_id = '$currentUserID' THEN 1 ELSE 2 END ASC"
+        )->get();
+        // preceed the quiz name by the quiz creator name
+        foreach($quizzes as $unlocker_quiz){
+        $unlocker_quiz['name'] = $unlocker_quiz['first_name'] ." " . $unlocker_quiz['surname'] . ": " . $unlocker_quiz['name'];
+        }
+        return view('cp.quizzes.editQuiz', compact('quiz', 'quizzes'));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Quiz  $quiz
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, Quiz $quiz)
+    {
+        //check permissions
+        if(!hasAbility(['edit_quizzes']) ){
+            if(!hasAbility(['extend_quizzes'])){
+                abort(403);
+            }else{
+                if($quiz->creator_id != session()->get('user')){
+                    abort(403);
+                }
+            }
+        }
+        ############################### <validation of the form fields> ############################
+        $rules = $this->getRules('storeAndUpdate');
+        $messages = $this->getMessages('storeAndUpdate');
+        $validator = Validator::make($request->all(), $rules,$messages);
+        if($validator->fails()){
+            return $validator->errors();
+        }
+        ##############################</validation of the form fields>############################
+        try{
+            ######################### <uploading&inserting_the_quiz_data> #####################
+            //Get the model classes
+            if($request->file()) {
+                $file = new File;
+                $fileName = time() . "_" . $request->file('image')->getClientOriginalName();
+                $filePath = $request->file('image')->storeAs('quizzes/'.date("Y-M-d"),$fileName,'public_uploads');
+                $file->name             = $fileName;
+                $file->file_path        = '/public/uploads/quizzes/'.date("Y-M-d")."/$fileName";
+                $file->type             = 'image';
+                $file->user_id          = $request->session()->get('user');
+                $file->save(); 
+                $quiz->image          = '/public/uploads/quizzes/'.date("Y-M-d")."/$fileName";
+            } 
+            ######################### </uploading&inserting_the_quiz_data> #####################
+
+            ############################## <inserting_the_quiz_data> ################################
+            if($request->unlocked_by){
+                //check each chosen quiz and return error message if 
+                //the user changed the id of a quiz to another one 
+                //that belongs to neither the site nor him
+                if(!chosenQuizzesValidity($request->unlocked_by)){
+                    return ['error' => "You can't unlock a lesson by a quiz that belongs to neither the site nor to you"];
+                }
+                $quiz->unlocked_by  = json_encode($request->unlocked_by);
+            }
+            $quiz->name = $request->name;
+            $quiz->description = $request->description;
+            $quiz->show_comments = $request->show_comments;
+            $quiz->paginate_questions = $request->paginate_questions;
+            $quiz->show_statistics = $request->show_statistics;
+            $quiz->show_answers = $request->show_answers;
+            $quiz->should_answer_all_right = $request->should_answer_all_right;
+            $quiz->allow_retake = $request->allow_retake;
+            $quiz->shuffle_questions = $request->shuffle_questions;
+            $quiz->shuffle_answers = $request->shuffle_answers;
+            if (hasAbility('edit_quizzes')){
+                $quiz->native = $request->native_site_quiz;
+            }
+            $quiz->limited_time = round($request->limited_time,0 , PHP_ROUND_HALF_DOWN);
+            $quiz->save();
+            ############################## </inserting_the_quiz_data> ################################
+        }catch(\Exception $ex){
+            //return $ex->getMessage();
+            return ['error'=> 'Something went wrong on updating the quiz.'];
+        }
+        return ['success'=> 'The quiz was updated successfully.'];
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  \App\Models\Quiz  $quiz
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy(Quiz $quiz)
+    {
+        //check permissions
+        if(!hasAbility(['delete_quizzes']) ){
+            if(!hasAbility(['extend_quizzes'])){
+                abort(403);
+            }else{
+                if($quiz->creator_id != session()->get('user')){
+                    abort(403);
+                }
+            }
+        }
+    }
+
+        /**
+     * Add a question to a quiz.
+     *
+     * @param  \App\Models\Quiz  $quiz
+     * @return \Illuminate\Http\Response
+     */
+    public function questions(Quiz $quiz, Question $question)
+    {
+        //check if the user isn't allowed to edit quizzes
+        if(!hasAbility(['edit_quizzes']) ){
+            //then check if the user at least is allowed to extend quizzes so that he can edit his own quizzes
+            if(!hasAbility(['extend_quizzes'])){
+                abort(403);
+            }else{
+                //if the user is allowed to edit his quizzes, check if the quiz is his
+                if($quiz->creator_id != session()->get('user')){
+                    abort(403);
+                }else{
+                    //if the quiz is the user's, check if the question is his or a native site question
+                    if($question->creator_id != session()->get('user') and $question->native != "1"){
+                        abort(403);
+                    }
+                }
+            }
+        }
+        ######################## <insert_question_into_quiz> ########################
+        try {
+            $sameQuestionCount  =   QuizzesQuestions::where('question_id', '=', $question->id)
+                                                    ->where('quiz_id','=',$quiz->id)
+                                                    ->count();
+            if($sameQuestionCount > 0){
+                QuizzesQuestions::where('question_id', '=', $question->id)
+                                ->where('quiz_id','=',$quiz->id)
+                                ->delete();
+                return ['removed'=>'Removed successfully'];
+            }else{
+                $quiz_question = new QuizzesQuestions;
+                $quiz_question->quiz_id = $quiz->id;
+                $quiz_question->question_id = $question->id;
+                $quiz_question->save();
+                return ['added'=> 'Added successfully'];
+            }
+            
+        } catch (\Exception $ex) {
+            //return $ex->getMessage;
+            return ['error'=> 'Something went wrong'];
+        }
+        ####################### </insert_question_into_quiz> #######################
+    }
+
+    /**
+     * Get the forms validation rules by method name.
+     *
+     * @param    $methodName
+     * @return \Illuminate\Http\Response
+     */
+    protected function getRules($methodName){
+        switch($methodName){
+            case "storeAndUpdate":
+                $yesOrNo = array('0', '1');
+                $rules = [
+                    'name'                      =>  'required|min:5|max:255',
+                    'description'               =>  'required|min:10|max:255',
+                    'image'                     =>  'mimes:jpg,bmp,png|max:200',
+                    'unlocked_by'               =>  'array',
+                    'limited_time'              =>  'numeric|between:0,240',
+                    'show_comments'             => 'required|in:' . implode(',', $yesOrNo),
+                    'paginate_questions'        => 'required|in:' . implode(',', $yesOrNo),
+                    'allow_retake'              => 'required|in:' . implode(',', $yesOrNo),
+                    'shuffle_questions'         => 'required|in:' . implode(',', $yesOrNo),
+                    'shuffle_answers'           => 'required|in:' . implode(',', $yesOrNo),
+                    'show_statistics'           => 'required|in:' . implode(',', $yesOrNo),
+                    'show_answers'              => 'required|in:' . implode(',', $yesOrNo),
+                    'should_answer_all_right'   => 'required|in:' . implode(',', $yesOrNo),
+                    'native_site_quiz'          => 'required|in:' . implode(',', $yesOrNo),
+                ];
+                return $rules;
+            break;
+        }
+        
+    }
+
+    /**
+     * Get the forms validation messages by method name.
+     *
+     * @param    $methodName
+     * @return \Illuminate\Http\Response
+     */
+    protected function getMessages($methodName){
+        switch($methodName){
+            case "storeAndUpdate":
+                
+                return $messages = [
+                    'name.required'             => 'Please enter the name of the quiz.',
+                    'name.min'                  => 'The name should be at least 5 characters long.',
+                    'name.max'                  => 'The name should be maximum 255 characters long.',
+                    'description.required'      => 'Please enter the description of the quiz.',
+                    'description.min'           => 'The description should be at least 10 characters.',
+                    'description.max'           => 'The description should be maximum 255 characters.',
+                    'image.mimes'               => 'The image format is not supported.',
+                    'image.max'                 => "Only one image allowed and of maximum 200KB size.",
+                    'unlocked_by.array'         => "Please define the state of the lesson.",
+                    'limited_time.numeric'      => "Limited time should be numeric.",
+                    'limited_time.between'      => "Limited time should be between 0 and 240 minutes.",
+                ];
+            break;
+        }
+        
+        
+    }
+}

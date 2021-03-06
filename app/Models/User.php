@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Models;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+class User extends Model
+{
+    use HasFactory;
+    protected $fillable = [
+        'first_name',
+        'surname',
+        'password',
+        'email',
+        'role',
+        'timezone',
+        'avatar',
+        'language',
+        'learning_time',
+        'suspended',
+        'availability'
+    ];
+    public function role(){
+        return $this->belongsTo(Role::class);
+    }
+    public function courses(){
+        return $this->hasMany(Course::class,'creator_id','id');
+    }
+    public function quizzes(){
+        return $this->hasMany(Quiz::class,'creator_id','id');
+    }
+    public function questions(){
+        return $this->hasMany(Question::class,'creator_id','id');
+    }    
+    public function lessons(){
+        return $this->hasMany(Lesson::class,'creator_id','id');
+    }
+    public function vocab(){
+        return $this->hasMany(Vocab::class,'creator_id','id');
+    }
+    public function tags(){
+        return $this->hasMany(Tag::class,'creator_id','id');
+    }
+
+    /**
+     * Get the user's full name.
+     *
+     * @return string
+     */
+    public function getFullNameAttribute()
+    {
+        return "{$this->first_name} {$this->surname}";
+    }
+
+
+}
