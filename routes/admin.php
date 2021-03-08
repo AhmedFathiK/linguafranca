@@ -121,9 +121,11 @@ Route::group(['middleware' => ['controlPanel']], function () {
         Route::get('/create', [GroupsController::class, 'create'])->name('create.group');
         Route::post('/', [GroupsController::class, 'store'])->name('store.group');
         Route::post('{group}/days', [GroupsController::class, 'addGroupDay'])->name('store.group.day');
-        Route::delete('/days/{day}', [GroupsController::class, 'removeGroupDay'])->name('delete.group.day');
+        Route::delete('{group}/days/{day}', [GroupsController::class, 'removeGroupDay'])->name('delete.group.day');
         Route::get('/{group}/students', [GroupsController::class, 'showStudents'])->name('show.group.students');
         Route::get('/{group}/timeline', [GroupsController::class, 'showTimeline'])->name('show.group.timeline');
+        Route::post('/{group}/timeline/{type?}', [GroupsController::class, 'generateGroupTimeline'])->name('generate.group.timeline');
+        Route::delete('/{group}/timeline/{day}', [GroupsController::class, 'deleteGroupTimelineDay'])->name('delete.group.timeline');
         Route::get('/{group}/edit', [GroupsController::class, 'edit'])->name('edit.group');
         Route::patch('/{group}', [GroupsController::class, 'update'])->name('update.group');
         Route::delete('/{group}', [GroupsController::class, 'destroy'])->name('delete.group');

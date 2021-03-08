@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Group;
 use App\Models\GroupsDay;
+use App\Models\GroupsTimeline;
 use App\Models\SiteSetting;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -72,8 +73,11 @@ class GroupsController extends Controller
      */
     public function store(Request $request)
     {
+        //check if the user has the ability to add groups
+        if(!hasAbility(['add_groups'])){
+            abort(403);
+        }
         try{
-
             ############################### <validation of the form fields> ############################
             $rules = $this->getRules('storeAndUpdate', ['course'=>$request->group_course]);
             $messages = $this->getMessages('storeAndUpdate');
@@ -141,8 +145,7 @@ class GroupsController extends Controller
      */
     public function showTimeline($group)
     {
-        
-        //check if the user has the ability to view the groups
+        //check if the user has the ability to edit the groups timeline
         if(!hasAbility(['edit_group_timeline'])){
             abort(403);
         }
@@ -182,6 +185,10 @@ class GroupsController extends Controller
      */
     public function update(Request $request, Group $group)
     {
+        //check if the user has the ability to edit the groups timeline
+        if(!hasAbility(['edit_group_timeline'])){
+            abort(403);
+        }
         try{
             ############################### <validation of the form fields> ############################
             $rules = $this->getRules('storeAndUpdate', ['course'=>$request->group_course]);
@@ -221,7 +228,7 @@ class GroupsController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Suspend a  the specified resource from storage.
      *
      * @param  \App\Models\Group  $group
      * @return \Illuminate\Http\Response
@@ -240,9 +247,9 @@ class GroupsController extends Controller
      */
     public function addGroupDay(Group $group, Request $request)
     {
-        //check if the user has the ability to view the groups
+        //check if the user has the ability to edit the groups timeline
         if(!hasAbility(['edit_group_timeline'])){
-            abort(404);
+            abort(403);
         }
         try{
             ############################### <validation of the form fields> ############################
@@ -262,12 +269,13 @@ class GroupsController extends Controller
                 return ['error' => 'The starting time is ahead of or equal to the ending time.'];
             }
             ##############################</validation of the form fields>############################
-        
             $group_day = new GroupsDay;
             $group_day->group_id    = $group->id;
             $group_day->group_day   = $request->groupdayspicker;
             $group_day->time_from   = $request->time_from;
             $group_day->time_to     = $request->time_to;
+            $hours = (strtotime($group_day->time_to) - strtotime($group_day->time_from)) / 3600;
+            $group_day->hours       = $hours;
             $group_day->created_by  = session()->get('user');
             $group_day->save();
             $group_day              = GroupsDay::with('creator')->find($group_day->id);
@@ -289,10 +297,13 @@ class GroupsController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function removeGroupDay(GroupsDay $day, Request $request)
+    public function removeGroupDay(Group $group, GroupsDay $day, Request $request)
     {
         //check if the user has the ability to edit the groups timeline
         if(!hasAbility(['edit_group_timeline'])){
+            abort(403);
+        }
+        if ($day->group->id != $group->id){
             abort(404);
         }
         try{
@@ -305,8 +316,156 @@ class GroupsController extends Controller
             //return $ex->getMessage();
             return ['error' => 'Something went wrong.'];
         }
-        
-        
+    }
+
+    /**
+     * remove a group day.
+     *
+     * @param  \App\Models\Group  $group
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function deleteGroupTimelineDay(Group $group, GroupsTimeline $day, Request $request)
+    {
+        //check if the user has the ability to edit the groups timeline
+        if(!hasAbility(['edit_group_timeline'])){
+            abort(403);
+        }
+        if ($day->group->id != $group->id){
+            abort(404);
+        }
+        try{
+            $day->delete();
+
+            return [
+            'success' => 'The day was removed successfully.',
+            ];
+        }catch(\Exception $ex){
+            //return $ex->getMessage();
+            return ['error' => 'Something went wrong.'];
+        }
+    }
+
+    /**
+     * Generate group time line by the current level.
+     *
+     * @param  \App\Models\Group  $group
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function generateGroupTimeline(Request $request, Group $group, $type = "Auto")
+    {
+        //check if the user has the ability to edit the groups timeline
+        if(!hasAbility(['edit_group_timeline'])){
+            abort(403);
+        }
+        try{
+            //auto generate the group's level timeline
+            if($type == "Auto"){
+                //check if there's any timeline days to the same level
+                $level_timeline = GroupsTimeline::where('level_id', '=', $group->current_level_id)->count();
+                if($level_timeline > 0){
+                    return ["error"=> "There is already a timeline day or more of the current level."];
+                }
+                //get group's level time
+                $level_time = $group->course->level_time;
+                //get the days of the group to loop through
+                $days = $group->days;
+                //a variale that will be used to chack compatibility between group days hours and level time 
+                $Total_needed_days_hours = 0;
+                //set a starting point to the repetition of each day
+                for($x= 0; $x< count($days); $x++){
+                    $days[$x]->repetition =0 ; 
+                }
+                //loop the array of group days to infinite until checking 
+                //if the hours of the days are suitable for level time
+                for ($i = 1;  $Total_needed_days_hours > -1; $i++){
+                    //loop through thegroup days
+                    for($x= 0; $x< count($days); $x++){
+                        //sum the hours of all group days and put them in $Total_needed_days_hours
+                        $Total_needed_days_hours += $days[$x]->hours;
+                        //count how many of this day we need
+                        $days[$x]->repetition +=1;
+                        //if the sum of the group days until now reached the limit of
+                        //level time so, I will break the loop because now it's all ok and we can add the timeline
+                        if($Total_needed_days_hours == $level_time){
+                            break;
+                        //elseif the sum of the group days until now exceeded the limit of
+                        //level time so, I will return and error that the times of grouup days and level time are not compatible
+                        }elseif($Total_needed_days_hours > $level_time){
+                            return ["error"=> "The hours of the days are not suitable for the course's level time."];
+                        }
+                    }
+                    //break from the infinte loop if the group days reached the limit of level time
+                    if($Total_needed_days_hours == $level_time){
+                        break;
+                    }
+                }
+                //generate the timeline
+                $timeline_days = array();
+                //loop through group days
+                //array to store each timeline day's hours and group day id 
+                $days_data = array();
+                for($i= 0; $i< count($days); $i++){
+                    //first get the next day date of the current day in the array 
+                    $timeline_days[] = strtotime("next ". $days[$i]->group_day);
+                    //get the day hours
+                    if(!in_array($days[$i]->group_day, $days_data) ){
+                        $days_data[$days[$i]->group_day]['hours'] = $days[$i]->hours;
+                        $days_data[$days[$i]->group_day]['dayid'] = $days[$i]->id;
+                    }
+                    //then loop by the times of day repetition(that I got from the above loop)
+                    //Note: I will decrease one time from the repetition by starting from x=1 because
+                    //the first element was already added by the line above 
+                    for($x = 1; $x < $days[$i]->repetition;$x++){
+                        //add a week to the last add day... starting from the next day that we got above
+                        //and so I can get the dates of the day in the next weeks according the the number of repetition 
+                        $timeline_days[] = end($timeline_days) + (3600*24*7);
+                    }
+                }
+                //sort the array of days because now the days are accumulated 
+                sort($timeline_days);
+                //change the days time stamps into readable dates to the MYSQL datetime field 
+                //then add add the timeline days (instructors sessions)
+                //$data variable is to store all inserted dayes and be returned to 
+                //the view to be added to the table
+                $data = array();
+                for($i=0; $i <count($timeline_days);$i++){
+                    $timeline_days[$i] = date("Y-m-d H:i:s", $timeline_days[$i]);
+                    $timeline= new GroupsTimeline;
+                    $timeline->group_id         = $group->id;
+                    $timeline->day              = $timeline_days[$i];
+                    $timeline->group_day_id     = $days_data[date("l", strtotime($timeline_days[$i]))]['dayid'];
+                    $timeline->level_id         = $group->current_level_id;
+                    $timeline->session          = $i+1;
+                    $timeline->hours            = $days_data[date("l", strtotime($timeline_days[$i]))]['hours'];
+                    $timeline->deducted_minutes = 0;
+                    $timeline->net_hours        = $days_data[date("l", strtotime($timeline_days[$i]))]['hours'];
+                    $timeline->notes            = "";
+                    $timeline->updated_by       = session()->get('user');
+                    $timeline->created_by       = session()->get('user');
+                    $timeline->save();
+                    $data[$i] = GroupsTimeline::with('groupday')->with('level')->findOrFail($timeline->id);
+                    $data[$i]['creator'] = $data[$i]->creator; 
+                    $data[$i]['creator']['fullname'] = $data[$i]->creator->fullName; 
+                    $data[$i]['updated_user'] = $data[$i]->updated_user; 
+                    $data[$i]['updated_user']['fullname'] = $data[$i]->updated_user->fullName;
+                }
+
+
+                return [
+                'success' => 'The level timeline was generated successfully.',
+                'data' => $data
+                ];
+            //Manual addition to timeline sessions
+            }else if($type == "Manual"){
+                return ["success" => "yesssssssssssssss"];
+            }
+            
+        }catch(\Exception $ex){
+            return $ex->getMessage();
+            return ['error' => 'Something went wrong.'];
+        }
     }
 
     /**

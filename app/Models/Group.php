@@ -19,10 +19,13 @@ class Group extends Model
         return $this->hasMany(GroupUsers::class);
     }
     public function days(){
-        return $this->hasMany(GroupsDay::class);
+        return $this->hasMany(GroupsDay::class)->with('creator');
     }
     public function timeline(){
-        return $this->hasMany(GroupsTimelines::class);
+        return $this->hasMany(GroupsTimeline::class)->with('groupday')->with('level');
+    }
+    public function getAllDaysTimeAttribute(){
+        return $days = $this->days()->sum('hours');
     }
     public function course(){
         return $this->belongsTo(Course::class, 'course_id');
