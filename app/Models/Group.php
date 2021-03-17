@@ -28,7 +28,7 @@ class Group extends Model
         return $days = $this->days()->sum('hours');
     }
     public function course(){
-        return $this->belongsTo(Course::class, 'course_id');
+        return $this->belongsTo(Course::class, 'course_id')->with('levels');
     } 
     public function level(){
         return $this->belongsTo(Level::class, 'current_level_id');

@@ -31,7 +31,23 @@ class GroupsTimeline extends Model
     }
     public function getDayAttribute($value)
     {
-        return date("d-M-Y", strtotime($value));
+        return date("d-m-Y", strtotime($value));
+    }
+    public function getTimeFromAttribute($value)
+    {
+        return date("H:i", strtotime($value));
+    }
+    public function getTimeToAttribute($value)
+    {
+        return date("H:i", strtotime($value));
+    }
+    public function setTimeFromAttribute($value)
+    {
+        $this->attributes['time_from'] = date("Y-m-d H:i:s", strtotime($value));
+    }
+    public function setTimeToAttribute($value)
+    {
+        $this->attributes['time_to'] = date("Y-m-d H:i:s", strtotime($value));
     }
     
 }

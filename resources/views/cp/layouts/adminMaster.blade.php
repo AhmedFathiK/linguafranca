@@ -27,8 +27,6 @@
     <link rel="stylesheet" href="{{url('/')}}/public/plugins/bootstrap-tokenfield/bootstrap-tokenfield.min.css">
     <!-- overlayScrollbars -->
     <link rel="stylesheet" href="{{url('/')}}/public/plugins/overlayScrollbars/css/OverlayScrollbars.min.css">
-    <!-- Daterange picker -->
-    <link rel="stylesheet" href="{{url('/')}}/public/plugins/daterangepicker/daterangepicker.css">
     <!-- summernote -->
     <link rel="stylesheet" href="{{url('/')}}/public/plugins/summernote/summernote-bs4.min.css">
     <!-- DataTables -->
@@ -54,7 +52,6 @@
     <!-- tinymce -->
     <script src="{{url('/')}}/public/dist/js/tinymce/tinymce.min.js"></script>
     <script src="{{url('/')}}/public/dist/js/tinymce/jquery.tinymce.min.js"></script>
-
     @yield('head')
 </head>
     
@@ -444,10 +441,8 @@
     <script src="{{url('/')}}/public/plugins/jqvmap/maps/jquery.vmap.usa.js"></script>
     <!-- jQuery Knob Chart -->
     <script src="{{url('/')}}/public/plugins/jquery-knob/jquery.knob.min.js"></script>
-    <!-- daterangepicker -->
-    <script src="{{url('/')}}/public/plugins/moment/moment.min.js"></script>
-    <script src="{{url('/')}}/public/plugins/daterangepicker/daterangepicker.js"></script>
     <!-- Tempusdominus Bootstrap 4 -->
+    <script src="{{url('/')}}/public/plugins/moment/moment.min.js"></script>
     <script src="{{url('/')}}/public/plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js"></script>
     <!-- Summernote -->
     <script src="{{url('/')}}/public/plugins/summernote/summernote-bs4.min.js"></script>
@@ -472,8 +467,6 @@
 <script src="{{url('/')}}/public/plugins/jsgrid/jsgrid.min.js"></script>
 <!-- Toastr -->
 <script src="{{url('/')}}/public/plugins/toastr/toastr.min.js"></script>
-
-
 <script>
     /*{{-- <All-messages-options> --}}*/
     toastr.options = {

@@ -194,7 +194,7 @@
                                 </div>
                                 <div class="col-lg-12 col-xl-6">
                                     <h3>Group TimeLine</h3>
-                                    <button class="btn btn-success rounded-button margin-bottom-10">Add TimeLine Session Manually</button>
+                                    <button data-target="#TimelineDayModal" data-toggle="modal" data-process="new" class="btn btn-success rounded-button margin-bottom-10">Add TimeLine Session Manually</button>
                                     <button id="autoGenerateTimeline" class="btn btn-warning rounded-button margin-bottom-10">Auto-Generate the current level's timeline</button>
                                     <span class="text-danger d-block">Note: Auto-Generation of the timeline days does not work if there's one or more days of the same level </span>
                                     <div class="table-responsive">
@@ -222,15 +222,16 @@
                                             <tbody>
                                                 @if ($group->timeline)
                                                     @foreach ($group->timeline as $timeline)
+                                                        
                                                         <tr id="timeline_{{ $timeline->id }}">
                                                             <td class="actionsIcons">
-                                                                <a href="javascript:void(0)" data-toggle="modal" data-target="#deleteTimelineDayModal" data-dayid="{{$timeline->id}}" title="Delete The day">
+                                                                <a href="javascript:void(0)" data-toggle="modal" data-target="#deleteTimelineDayModal" data-dayid="{{$timeline->id}}" title="Delete The session">
                                                                     <span class="fa-stack" style="vertical-align: top;">
                                                                         <i class="fas fa-circle fa-stack-2x"></i>
                                                                         <i class="fas fa-trash-alt fa-stack-1x"></i>
                                                                     </span>
                                                                 </a>
-                                                                <a data-dayid="{{$timeline->id}}" data-process="edit" data-toggle="modal" data-target="#editTimelineDayModal" href="javascript:void(0)" title="Edit The Group">
+                                                                <a href="javascript:void(0)" data-dayid="{{$timeline->id}}" data-process="edit" data-toggle="modal" data-target="#TimelineDayModal" title="Edit The session">
                                                                     <span class="fa-stack" style="vertical-align: top;">
                                                                         <i class="fas fa-circle fa-stack-2x"></i>
                                                                         <i  class="fas fa-edit fa-stack-1x"></i>
@@ -238,8 +239,8 @@
                                                                 </a>
                                                             </td>
                                                             <td data-sort="{{strtotime($timeline->day)}}">{{ $timeline->day }}</td>
-                                                            <td>{{ $timeline->groupday[0]->time_from }}</td>
-                                                            <td>{{ $timeline->groupday[0]->time_to }}</td>
+                                                            <td>{{ $timeline->time_from }}</td>
+                                                            <td>{{ $timeline->time_to }}</td>
                                                             <td>{{ $timeline->level->name }}</td>
                                                             <td>{{ $timeline->creator->fullname }}</td>
                                                             <td>{{ $timeline->updated_user->fullname }}</td>
@@ -323,51 +324,85 @@
                     </div>
                 </div>
             </div>
+            <div class="modal fade" id="TimelineDayModal" tabindex="-1" role="dialog" aria-hidden="true">
+                <form  id="TimelineDays" action="{{route('generate.group.timeline', ['group'=> $group->id, 'type'=>'Manual'])}}" method="post">
+                    @method('POST')
+                    @csrf
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="TimelineDayModalLabel">Create a session</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="container-fluid">
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <Label for="timelinedaypicker">Day date</Label>
+                                            <div class="input-group date" id="timelinedaypicker" data-target-input="nearest">
+                                                <input name="timelineday" type="text" class="form-control datetimepicker-input" data-target="#timelinedaypicker"/>
+                                                <div class="input-group-append" data-target="#timelinedaypicker" data-toggle="datetimepicker">
+                                                    <div class="input-group-text"><i class="fa fa-calendar"></i></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <Label for="timelinedayfrom">From</Label>
+                                            <div class="input-group date" id="timelinedayfrom" data-target-input="nearest">
+                                                <input name="timelinedayfrom" type="text" class="form-control datetimepicker-input" data-target="#timelinedayfrom"/>
+                                                <div class="input-group-append" data-target="#timelinedayfrom" data-toggle="datetimepicker">
+                                                    <div class="input-group-text"><i class="fa fa-clock"></i></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <Label for="timelinedayto">To</Label>
+                                            <div class="input-group date" id="timelinedayto" data-target-input="nearest">
+                                                <input name="timelinedayto" type="text" class="form-control datetimepicker-input" data-target="#timelinedayto"/>
+                                                <div class="input-group-append" data-target="#timelinedayto" data-toggle="datetimepicker">
+                                                    <div class="input-group-text"><i class="fa fa-clock"></i></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-8 form-group">
+                                            <Label for="group_level">Level</Label>
+                                            <select name="group_level" id="group_level" required="required" class="form-control">
+                                                <option label="Select a level"></option>
+                                                @if ($group->course->levels)
+                                                    @foreach ($group->course->levels as $level)
+                                                        <option value="{{$level->id}}">{{$level->name}}</option>
+                                                    @endforeach
+                                                @endif
+                                            </select>
+                                        </div>
+                                        <div class="col-4 form-group" id="groupSessionField">
+                                            <Label for="group_session">Session</Label>
+                                            <input type="number" name="group_session" id="group_session" min="1" required="required" class="form-control">
+                                        </div> 
+                                        <div class="col-12 form-group" id="groupSessionField">
+                                            <Label for="session_notes">Notes:</Label>
+                                            <textarea name="session_notes" id="session_notes" maxlength="200" class="form-control"></textarea>
+                                        </div>
+                                        
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="closeCreateModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button id="createSessionSubmitBtn" type="submit" class="btn btn-success" onclick="">Create</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
         </div><!-- /.container-fluid -->
     </section>
     <!-- /.content -->
 @endsection
+
 @section('js-codes')
-        {{-- <script>
-            
-
-            function delete_user() {
-                $('button[type=submit], input[type=submit]').prop('disabled', true);
-                $('button[type=submit], input[type=submit]').html(
-                    '<span class="spinner-border spinner-border-sm" user="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>'
-                    );
-
-                $.ajax({
-                    url: "/admincp/users/" + $("#user_id").val(),
-                    type: 'post',
-                    data: {
-                        '_token': '{{ csrf_token() }}',
-                        '_method': 'DELETE'
-                    },
-                    success: function(response) {
-                        var rowID = $("#user_id").val()
-
-                        for (var key in response) {
-                            if (key == "success") {
-                                $("#close_deletegroupdaymodal").click();
-                                $('#user_' + rowID).fadeOut('slow', function() {
-                                    var table = $('#users').DataTable();
-                                    table.row('#user_' + rowID).remove().draw();
-                                });
-                                toastr.success(response[key]);
-                            } else {
-                                toastr.error(response[key]);
-                            }
-                        }
-                    },
-                    error: function() {
-                        toastr.error(response[key]);
-                    }
-                });
-            }
-
-        </script> --}}
-
         <script>
             $('#deleteGroupDayModal').on('show.bs.modal', function(event) {
                 var button = $(event.relatedTarget); // Button that triggered the modal
@@ -383,28 +418,156 @@
                 modal.find('#confirm_session_deletion').attr('data-day',dayId);
                 modal.find('form').attr('action', '{{url("/")}}/admincp/groups/56/timeline/' + dayId);
             })
+            // modal of adding and editing a timeline
+            $(document).on('show.bs.modal','#TimelineDayModal', function (event) {
+                var button = $(event.relatedTarget); // Button that triggered the modal
+                var group_id = button.data('dayid'); // Extract info from data-* attributes
+                var modal = $(this);
+                modal.find('.modal-footer #group_id').val(group_id);
+                modal.find('form').attr('action', "{{route('generate.group.timeline', ['group'=> $group->id, 'type'=>'Manual'])}}");
+                if(button.data('process') == "new"){
+                    DatetimePicker_disableDays();
+                    $("#group_submit").html("Create");
+                    $("#groupModalLabel").html("Create a new group");
+                    $("#group").attr("action", "{{route('generate.group.timeline', ['group'=> $group->id, 'type'=>'Manual'])}}");
+                    $("#group").find('input[name="_method"]').val("post");
+                    $("#group_name").val("");
+                    $("#group_description").val("");
+                    $("#group_capacity").val("");
+                    $("#session_instructor").val("");
+                    $("#group_course").val("");
+                    $("#group_level").val("");
+                    $("#group_session").val("");
+                    $("#group_hours").val("");
+                    $("#group_state").val("");
+                    $("#group_days").val("");
+                    $("#group_time").val("");
+                    $("#group_shift").val("");
+                }else if (button.data('process') == "edit"){
+                    DatetimePicker_disableDays();
+                    /* $("#group_submit").html("Update");
+                    $("#groupModalLabel").html("Edit a group");
+                    $("#group").attr("action", "/admincp/groups/"+group_id);
+                    $("#group").find('input[name="_method"]').val("patch");
+                    $("#group").find('input[name="_method"]').val("patch");
+                    $("#group_name").val($("#group_"+ group_id + " td:eq(2)").html());
+                    $("#group_description").val($("#group_"+ group_id + " td:eq(3)").html());
+                    $("#group_capacity").val($("#group_"+ group_id + " td:eq(5)").html());
+                    $("#session_instructor").val($("#group_"+ group_id + " td:eq(4)").data('id'));
+                    $("#group_course").val($("#group_"+ group_id + " td:eq(7)").data('id'));
+                    fillInCourseLevels();
+                    $("#group_level").val($("#group_"+ group_id + " td:eq(8)").data('id'));
+                    $("#group_session").val($("#group_"+ group_id + " td:eq(9)").html());
+                    $("#group_hours").val($("#group_"+ group_id).data('hours'));
+                    $("#group_state").val($("#group_"+ group_id + " td:eq(10)").html());
+                    $("#group_days").val($("#group_"+ group_id).data('days'));
+                    $("#group_time").val($("#group_"+ group_id).data('time'));
+                    $("#group_shift").val($("#group_"+ group_id).data('shift')); */
+                }
+            });
+
+            function DatetimePicker_disableDays() {
+                    //week days to be disabled
+                    var WeekDays = {
+                        'Sunday': 0,
+                        'Monday': 1,
+                        'Tuesday': 2,
+                        'Wednesday': 3,
+                        'Thursday': 4,
+                        'Friday': 5,
+                        'Saturday': 6,
+                    };
+                    //get the group days
+                    var group_days = [];
+                    //loop throgh group days rows
+                    $("#group_days tr").each(function(i, row){
+                        //skip the undefined of the first row
+                        if($(this).find("td")[1]){
+                            //loop through the cells of the row
+                            $(this).find("td").each(function(x){
+                                // get only the text of the second cell in the row which is the weekday
+                                if(x == 1){
+                                    group_days.push($(this).html());
+                                }
+                            });
+                        }
+                    });
+                    
+                    //put the week days that don't exist in the group days into an array so that they get diabled
+                    var disabledDays=[];
+                    for(var key in WeekDays){
+                        if (!group_days.includes(key)){
+                            disabledDays.push(WeekDays[key]);
+                        }
+                    }
+                    // change the disabled days in the datepicker
+                    $('#timelinedaypicker').datetimepicker('daysOfWeekDisabled', disabledDays);
+            }
+            
             $(document).ready(function(){
                 //{{--############################# <initialize_the_select2> #############################--}}
                 $("#dayspicker").select2({
                     theme: 'bootstrap4',
-                    placeholder: "Select a day",
+                    placeholder: "Select A Day",
+                    allowClear: true
+                });
+                $("#session_instructor").select2({
+                    theme: 'bootstrap4',
+                    placeholder: "Select An Instructor",
+                    allowClear: true
+                });
+                $("#group_level").select2({
+                    theme: 'bootstrap4',
+                    placeholder: "Select A Level",
                     allowClear: true
                 });
                 //{{--############################# </initialize_the_select2> #############################--}}
 
-                //{{--############################# <tables_options> #############################--}}
-                var table = $('#group_days, #group_timeline').DataTable({
-                    orderCellsTop: true,
-                    fixedHeader: true,
-                    "searching": false,
+                //{{--############################# <initialize_tempusdominus-datetime-picker> #############################--}}
+                    $('#timelinedaypicker').datetimepicker({
+                        format: 'DD-MMM-YYYY'
+                    });
+                    DatetimePicker_disableDays();
+                    $('#timelinedayfrom').datetimepicker({
+                        defaultDate: moment({
+                            hour: 12
+                        }),
+                        format: 'h A'
+                    });
+                    $('#timelinedayto').datetimepicker({
+                        defaultDate: moment({
+                            hour: 12
+                        }),
+                        format: 'h A'
+                    });
+                //{{--############################# </initialize_tempusdominus-datetime-picker> #############################--}}
 
-                    "order": [[ 1, "asc" ]],
-                    autoWidth: false,
-                    "columnDefs": [{
-                    "targets": [0],
-                    "searchable": false,
-                    "sortable":false,
-                    }]
+                //{{--############################# <tables_options> #############################--}}
+                    var group_days = $('#group_days').DataTable({
+                        orderCellsTop: true,
+                        fixedHeader: true,
+                        "searching": false,
+                        "order": [[ 1, "asc" ]],
+                        autoWidth: false,
+                        "columnDefs": [{
+                        "targets": [0],
+                        "searchable": false,
+                        "sortable":false,
+                        }]
+                    });
+                    var table = $('#group_timeline').DataTable({
+                        orderCellsTop: true,
+                        fixedHeader: true,
+                        "searching": false,
+                        "order": [[ 1, "asc" ]],
+                        autoWidth: false,
+                        "columnDefs": [
+                            {
+                                "targets": [0],
+                                "searchable": false,
+                                "sortable":false,
+                            }
+                        ]
                 });
                 $('#group_timeline thead tr:eq(1) th').each(function(i) {
                     $(this).css({"text-align":"center", "padding":"12px"});
@@ -445,9 +608,17 @@
                 $('#autoGenerateTimeline').click(function (event) {
                     autoGenerateTimeline($(this));
                 })
+                //Add timeline manually
+                $('#TimelineDays').submit(function (event) {
+                    event.preventDefault();
+                    var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                    var formData = new FormData(this);
+                    var formAction = $(this).attr('action');
+                    TimelineDay(submitButton, formData, formAction);
+
+                })
             });
 
-            
             function addGroupDay(submitButton, formData) {
                 /* {{--change the text of the submit button--}} */
                 submitButton.prop( 'disabled', true );
@@ -494,7 +665,6 @@
                         }
                     },
                     error:function (Messages) {
-                        console.log(Messages);
                         submitButton.prop( 'disabled', false );
                         submitButton.html(buttonText);
                     }
@@ -537,7 +707,6 @@
                         }
                     },
                     error:function (Messages) {
-                        console.log(Messages);
                         submitButton.prop( 'disabled', false );
                         submitButton.html(buttonText);
                     }
@@ -580,7 +749,6 @@
                         }
                     },
                     error:function (Messages) {
-                        console.log(Messages);
                         submitButton.prop( 'disabled', false );
                         submitButton.html(buttonText);
                     }
@@ -604,22 +772,24 @@
                                 toastr.success(Messages[key]);
                                 submitButton.prop( 'disabled', false );
                                 submitButton.html(buttonText);
-                                
                                 //add the rows of the timeline days
                                 for(var day in Messages['data']){
-                                    var dayId = Messages['data'][day]['id'];
-                                    var table = $("#group_timeline").DataTable(); 
-                                    table.row.add( [
-                                        '<a href="javascript:void(0)" data-toggle="modal" data-target="#deleteTimelineDayModal" data-dayid="'+dayId+'" title="Delete The day"><span class="fa-stack" style="vertical-align: top;"><i class="fas fa-circle fa-stack-2x"></i><i class="fas fa-trash-alt fa-stack-1x"></i></span></a>',
-                                        Messages['data'][day]['day'],
-                                        Messages['data'][day]['groupday'][0]['time_from'],
-                                        Messages['data'][day]['groupday'][0]['time_to'],
+                                    var dayId   = Messages['data'][day]['id'];
+                                    var table   = $("#group_timeline").DataTable(); 
+                                    var row     = table.row.add( [
+                                        '<a href="javascript:void(0)" data-toggle="modal" data-target="#deleteTimelineDayModal" data-dayid="'+dayId+'" title="Delete The session"><span class="fa-stack" style="vertical-align: top;"><i class="fas fa-circle fa-stack-2x"></i><i class="fas fa-trash-alt fa-stack-1x"></i></span></a> <a data-dayid="'+dayId+'" data-process="edit" data-toggle="modal" data-target="#TimelineDayModal" href="javascript:void(0)" title="Edit The session"><span class="fa-stack" style="vertical-align: top;"><i class="fas fa-circle fa-stack-2x"></i><i  class="fas fa-edit fa-stack-1x"></i></span></a>',
+                                        Messages['data'][day]['day'],/* {display: Messages['data'][day]['day'], '@data-sort': Messages['data'][day]['day_timestamp']}, */
+                                        Messages['data'][day]['time_from'],
+                                        Messages['data'][day]['time_to'],
                                         Messages['data'][day]['level']['name'],
                                         Messages['data'][day]['creator']['fullname'],
-                                        Messages['data'][day]['updated_user']['fullname'],
-                                        
+                                        Messages['data'][day]['updated_user']['fullname']
                                     ] ).node().id = 'timeline_' + dayId;
                                     table.draw( false );
+                                    
+                                    //add the class "actionsIcons" to the buttons td for the css styling
+                                    $( "#timeline_" + dayId ).find('td').eq(0).addClass('actionsIcons');
+                                    $( "#timeline_" + dayId ).find('td').eq(1).attr('data-sort', Messages['data'][day]['day_timestamp']);
                                 }
                             }else if (key == "error") {//{{--if there is a handeled error--}}
                                 toastr.error(Messages[key]);
@@ -631,17 +801,73 @@
                                 submitButton.html(buttonText);
                             }
                         }
-                        console.log(Messages);
 
                     },
                     error:function (Messages) {
-                        console.log(Messages);
                         submitButton.prop( 'disabled', false );
                         submitButton.html(buttonText);
                     }
 
                 });
             }
+            
+            function TimelineDay(submitButton, formData, formAction) {
+                /* {{--change the text of the submit button--}} */
+                submitButton.prop( 'disabled', true );
+                var buttonText = submitButton.text();
+                submitButton.html(buttonText + ' <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                //{{--submit day data--}}
+                $.ajax({
+                    url: formAction,
+                    type: "post",
+                    data: formData,
+                    contentType:false,
+                    processData:false,
+                    success: function (Messages) {
+                        for (var key in Messages) {
+                            if (key == "success"){//{{--if there is no error--}}
+                                toastr.success(Messages[key]);
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html(buttonText);
+                                var table   = $("#group_timeline").DataTable();
+                                var dayId   = Messages['data']['id'];
+                                var row     = table.row.add( [
+                                    '<a href="javascript:void(0)" data-toggle="modal" data-target="#deleteTimelineDayModal" data-dayid="'+dayId+'" title="Delete The session"><span class="fa-stack" style="vertical-align: top;"><i class="fas fa-circle fa-stack-2x"></i><i class="fas fa-trash-alt fa-stack-1x"></i></span></a> <a data-dayid="'+dayId+'" data-process="edit" data-toggle="modal" data-target="#TimelineDayModal" href="javascript:void(0)" title="Edit The session"><span class="fa-stack" style="vertical-align: top;"><i class="fas fa-circle fa-stack-2x"></i><i  class="fas fa-edit fa-stack-1x"></i></span></a>',
+                                    Messages['data']['day'],/* {display: Messages['data']['day'], '@data-sort': Messages['data']['day_timestamp']}, */
+                                    Messages['data']['time_from'],
+                                    Messages['data']['time_to'],
+                                    Messages['data']['level']['name'],
+                                    Messages['data']['creator']['fullname'],
+                                    Messages['data']['updated_user']['fullname'],
+                                ] ).node().id = 'timeline_' + dayId;
+                                table.draw( false );
+                                //add the data-sort attribute 
+                                $( "#timeline_" + dayId ).find('td').eq(1).attr('data-sort', Messages['data']['day_timestamp']);
+                                $( "#timeline_" + dayId ).find('td').eq(1).attr('data-sort', Messages['data']['day_timestamp']);
+
+                                //add the class "actionsIcons" to the buttons td for the css styling
+                                $( "#timeline_" + dayId ).find('td').eq(0).addClass('actionsIcons');
+                                
+                            }else if (key == "error") {//{{--if there is a handeled error--}}
+                                toastr.error(Messages[key]);
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html(buttonText);
+                            }else if(key != "success" && key != "error" && key != "data"){//{{--if there is another validation error or an unhandeled one--}}
+                                toastr.error(Messages[key]);
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html(buttonText);
+                            }
+                        }
+
+                    },
+                    error:function (Messages) {
+                        submitButton.prop( 'disabled', false );
+                        submitButton.html(buttonText);
+                    }
+
+                });
+            }
+
         </script>
 @endsection
 {{-- @section('body-classes',
