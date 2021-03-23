@@ -17,9 +17,13 @@ class GroupsTimeline extends Model
     {
         return $this->belongsTo(User::class, 'created_by');
     }
-    public function updated_user()
+    public function updated_user($data = null)
     {
-        return $this->belongsTo(User::class, 'updated_by');
+        return $this->belongsTo(User::class, 'updated_by'); 
+    }
+    public function instructor()
+    {
+        return $this->belongsTo(User::class, 'instructor_id');
     }
     public function level()
     {

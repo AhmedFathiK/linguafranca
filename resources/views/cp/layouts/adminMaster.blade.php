@@ -259,7 +259,7 @@
                             </a>
                             
                         </li>
-                        @if (hasAbility('view_users') or hasAbility('suspend_users') or hasAbility('view_roles'))
+                        @if (hasAbility('view_users') or hasAbility('suspend_users'))
                         <li class="nav-item">
                             <a href="javascript:void(0)" class="nav-link">
                                 <i class="nav-icon fas fa-users"></i>
@@ -285,18 +285,48 @@
                                     </a>
                                 </li>
                                 @endif
-                                @if (hasAbility('view_roles'))
+                            </ul>
+                        </li>
+                        
+                        <li class="nav-item">
+                            <a href="javascript:void(0)" class="nav-link">
+                                <i class="nav-icon fas fa-users"></i>
+                                <p>
+                                    Instructors
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview">
                                 <li class="nav-item">
-                                    <a href="{{route('view.roles')}}" class="nav-link">
-                                        <i class="fas fa-user-tag nav-icon"></i>
-                                        <p>Roles Listing</p>
+                                    <a href="{{route('view.users',['type'=>'instructors'])}}" class="nav-link">
+                                        <i class="far fa-list-alt nav-icon"></i>
+                                        <p>Instructors Listing</p>
                                     </a>
                                 </li>
-                                @endif
                             </ul>
                         </li>
                         @endif
                         
+                        @if (hasAbility('view_roles'))
+                        <li class="nav-item">
+                            <a href="javascript:void(0)" class="nav-link">
+                                <i class="fas fa-user-tag nav-icon"></i>
+                                <p>
+                                    Roles
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a href="{{route('view.roles')}}" class="nav-link">
+                                        <i class="far fa-list-alt nav-icon"></i>
+                                        <p>Roles Listing</p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        @endif
+
                         <li class="nav-header">Education</li>
                         @if (hasAbility('view_courses') or hasAbility('add_courses'))
                             <li class="nav-item">
@@ -463,6 +493,7 @@
 <script src="{{url('/')}}/public/plugins/datatables-buttons/js/buttons.html5.min.js"></script>
 <script src="{{url('/')}}/public/plugins/datatables-buttons/js/buttons.print.min.js"></script>
 <script src="{{url('/')}}/public/plugins/datatables-buttons/js/buttons.colVis.min.js"></script>
+<script src="{{url('/')}}/public/plugins/datatables-sum/js/sum().js"></script>
 <!-- jsGrid -->
 <script src="{{url('/')}}/public/plugins/jsgrid/jsgrid.min.js"></script>
 <!-- Toastr -->

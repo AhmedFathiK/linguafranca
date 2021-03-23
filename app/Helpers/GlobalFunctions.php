@@ -8,7 +8,9 @@ use App\Models\Quiz;
 use Ramsey\Uuid\Type\Integer;
     $user ="";
     
-/**
+
+
+    /**
      * Check the current user's ability to access specific things.
      *
      * @param    $askedPermissions
@@ -153,6 +155,17 @@ use Ramsey\Uuid\Type\Integer;
         } 
         return "";
     }
+
+    /**
+     * Get the name of the Role by ID.
+     *
+     * @param    $ID
+     * @return array with two elements (name and id)
+     */ 
+    function makeFullName($user){
+        return $user->first_name . " " . $user->surname;
+    }
+
     /**
      * check if quizzes a user chose to lock something by are really his or the site's.
      *
@@ -173,7 +186,7 @@ use Ramsey\Uuid\Type\Integer;
         //that belongs to neither the site nor him
         foreach($chosen_quizzes as $chosen_quiz){
             if(in_array($chosen_quiz, $userAndSite_quizzes_ids)){ 
-               
+                
             }else{
                 return false;
             }

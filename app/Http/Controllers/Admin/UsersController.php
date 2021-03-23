@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
+use App\Models\Group;
+use App\Models\GroupsTimeline;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Role;
+use App\Models\SiteSetting;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -19,15 +22,38 @@ class UsersController extends Controller
      * @return \Illuminate\Http\Response
      */
     
-    public function index()
+    public function index($type=null)
     {
             //check permissions
             if(!hasAbility(['view_users'])){
                 abort(403);
             }
-            //get all users except the user himself and the suspended users
-            $users   =  User::where('id' , '!=' , session()->get('user'))->where('suspended', '!=', 1)->with('role')->get();
-
+            $site_settings = SiteSetting::first();
+            switch($type){
+                case "instructors":
+                    //get all the instructors except the user himself and the suspended users
+                    $users   =  User::where('id' , '!=' , session()->get('user'))
+                                    ->where('role_id', '=', $site_settings->instructors_role_id)
+                                    ->where('suspended', '!=', 1)
+                                    ->with('role')
+                                    ->get();
+                break;
+                case "students":
+                    //get all the students except the user himself and the suspended users
+                    $users   =  User::where('id' , '!=' , session()->get('user'))
+                                    ->where('role_id', '=', $site_settings->students_role_id)
+                                    ->where('suspended', '!=', 1)
+                                    ->with('role')
+                                    ->get();
+                break;
+                default:
+                    //get all users except the user himself and the suspended users
+                    $users   =  User::where('id' , '!=' , session()->get('user'))
+                                    ->where('suspended', '!=', 1)
+                                    ->with('role')
+                                    ->get();
+                break;
+            }
             $index   =  1; //for the ordering of table
             //filter: remove the superior users from the query
             $inferiorUsers=[];
@@ -51,6 +77,34 @@ class UsersController extends Controller
                 ]);
     }
     
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    
+    public function sessions()
+    {
+            //check permissions
+            if(!hasAbility(['view_instructors_sessions'])){
+                abort(403);
+            }
+            $site_settings  =   SiteSetting::first();
+            //get all the instructors depending on the role selected in the site settings
+            $instructors    =   User::where('role_id', '=', $site_settings->instructors_role_id)
+                                    ->get();
+            //get all the groups that have at least one session
+            $groups = Group::has('timeline')->get();
+            $sessions   =   GroupsTimeline::with('group')
+                                            ->with('instructor')
+                                            ->with('updated_user')
+                                            ->get();
+            //put the abilities in an array in order not to use the function "hasAbility" a lot 
+            //and reduce queries especially in loops
+            $hasAbility['edit_instructors_sessions']       = hasAbility('edit_instructors_sessions');
+            return view("cp.users.viewInstructorsSessions", compact('instructors','groups','sessions', 'hasAbility'));
+    }
+
     /**
      * Display a listing of the resource.
      *

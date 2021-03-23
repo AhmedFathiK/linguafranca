@@ -167,6 +167,38 @@ class GroupsController extends Controller
     }
 
     /**
+     * Display group's timeline.
+     *
+     * @param  \App\Models\Group  $group
+     * @return \Illuminate\Http\Response
+     */
+    public function showTimelineAjax($group)
+    {
+        //check if the user has the ability to edit the groups timeline
+        if(!hasAbility(['edit_group_timeline'])){
+            abort(403);
+        }
+        try{
+            $group_timeline  =    GroupsTimeline::select("id", "created_by", "updated_by", "time_from", "time_to", "level_id", "group_day_id","day","notes")
+                                            ->where('group_id', '=', $group)
+                                            ->with('updated_user:id,first_name,surname')
+                                            ->with('creator:id,first_name,surname')
+                                            ->with('groupday')
+                                            ->with('level')
+                                            ->get();
+            for($i = 0; $i < count($group_timeline); $i++) {
+                $group_timeline[$i]->date = strtotime($group_timeline[$i]->day);
+                $group_timeline[$i]->updated_user->fullname = makeFullName($group_timeline[$i]->updated_user);
+                $group_timeline[$i]->creator->fullname = makeFullName($group_timeline[$i]->creator);
+            }
+            return $group_timeline;
+        }catch(\Exception $ex){
+            return $ex->getMessage();
+            return ['error' => 'Something went wrong.'];
+        }
+    }
+
+    /**
      * Show the form for editing the specified resource.
      *
      * @param  \App\Models\Group  $group
@@ -187,7 +219,7 @@ class GroupsController extends Controller
     public function update(Request $request, Group $group)
     {
         //check if the user has the ability to edit the groups timeline
-        if(!hasAbility(['edit_group_timeline'])){
+        if(!hasAbility(['edit_groups'])){
             abort(403);
         }
         try{
@@ -437,6 +469,7 @@ class GroupsController extends Controller
                     $timeline_days[$i] = date("Y-m-d H:i:s", $timeline_days[$i]);
                     $timeline= new GroupsTimeline;
                     $timeline->group_id         = $group->id;
+                    $timeline->instructor_id    = $group->instructor_id;
                     $timeline->day              = $timeline_days[$i];
                     $timeline->group_day_id     = $days_data[date("l", strtotime($timeline_days[$i]))]['dayid'];
                     $timeline->level_id         = $group->current_level_id;
@@ -502,6 +535,7 @@ class GroupsController extends Controller
                     }
                     $timeline= new GroupsTimeline;
                     $timeline->group_id         = $group->id;
+                    $timeline->instructor_id    = $group->instructor_id;
                     $timeline->day              = date("Y-m-d H:i:s",strtotime($request->timelineday));
                     $timeline->group_day_id     = $day_data[$selectedWeekDay]['dayid'];
                     $timeline->level_id         = $group->current_level_id;
@@ -527,6 +561,87 @@ class GroupsController extends Controller
             ];
         }catch(\Exception $ex){
             return $ex->getMessage();
+            return ['error' => 'Something went wrong.'];
+        }
+    }
+
+        /**
+     * Generate group time line by the current level.
+     *
+     * @param  \App\Models\Group  $group
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function updateGroupTimeline(Request $request, Group $group, GroupsTimeline $session)
+    {
+        //check if the user has the ability to edit the groups timeline
+        if(!hasAbility(['edit_group_timeline'])){
+            abort(403);
+        }
+        //check the link if the group is that of the timeline session
+        if($session->group_id != $group->id){
+            abort(404);
+        }
+        try{
+                ############################### <validation of the form fields> ############################
+                $rules = $this->getRules('AddTimelineDays', ['group_id'=>$group->id]);
+                $messages = $this->getMessages('AddTimelineDays');
+                $validator = Validator::make($request->all(), $rules,$messages);
+                if($validator->fails()){
+                    return $validator->errors();
+                }
+                //get any session on the same day (exclude this session == get only any other sessions)
+                $level_timeline_day = GroupsTimeline::where('group_id','=', $group->id)
+                                                    ->where('id', '!=', $session->id)
+                                                    ->whereDate('day', '=', date("Y-m-d",strtotime($request->timelineday)))
+                                                    ->count();
+                //check if any other session exists on the same date, will throw an error
+                if($level_timeline_day>0){
+                    return ["error" => "There's a session on the same day for this group."];
+                }
+                //check if the from_time is ahead or equal to To_time, will throw an error
+                if(strtotime($request->timelinedayfrom) >= strtotime($request->timelinedayto)){
+                    return ['error' => 'The starting time is ahead of or equal to the ending time.'];
+                }
+                ##############################</validation of the form fields>############################
+                
+                    //get the days of the group to loop through
+                    $days = $group->days;
+                    $selectedWeekDay = date("l",strtotime($request->timelineday));
+                    //loop through group days
+                    //array to store each the (hours and group_day_id) of the new day
+                    $day_data = array();
+                    for($i= 0; $i< count($days); $i++){
+                        //get the day hours
+                        if($days[$i]->group_day == $selectedWeekDay){
+                            $day_data[$days[$i]->group_day]['time_to'] = $days[$i]->time_to;
+                            $day_data[$days[$i]->group_day]['time_from'] = $days[$i]->time_from;
+                            $day_data[$days[$i]->group_day]['hours'] = $days[$i]->time_to;
+                            $day_data[$days[$i]->group_day]['dayid'] = $days[$i]->id;
+                        }
+                    }
+                    $net_hours = (strtotime($request->timelinedayto) - strtotime($request->timelinedayfrom)) / 3600;
+                    $group_day_hours = (strtotime($day_data[$selectedWeekDay]['time_to']) - strtotime($day_data[$selectedWeekDay]['time_from'])) / 3600;
+                    //prevent setting a session with time that exceeds the main session time on the group day 
+                    if($net_hours > $group_day_hours){
+                        return ["error" => "This session's time exceeds the main time on the group day."];
+                    }
+                    $session->day              = date("Y-m-d H:i:s",strtotime($request->timelineday));
+                    $session->group_day_id     = $day_data[$selectedWeekDay]['dayid'];
+                    $session->level_id         = $group->current_level_id;
+                    $session->hours            = $group_day_hours;
+                    $session->net_hours        = $net_hours;
+                    $session->time_from        = $request->timelinedayfrom;
+                    $session->time_to          = $request->timelinedayto;
+                    $session->notes            = $request->session_notes;
+                    $session->updated_by       = session()->get('user');
+                    $session->created_by       = session()->get('user');
+                    $session->save();
+            return [
+                'success' => 'The session was updated successfully.'
+            ];
+        }catch(\Exception $ex){
+            //return $ex->getMessage();
             return ['error' => 'Something went wrong.'];
         }
     }
@@ -559,10 +674,9 @@ class GroupsController extends Controller
             case "AddTimelineDays":
                 $rules = [
                     "timelineday"       =>  ['required', 'date_format:d-M-Y'],
-                    "timelinedayfrom"   =>  "required|date_format:g A",
-                    "timelinedayto"     =>  "required|date_format:g A",
+                    "timelinedayfrom"   =>  "required|date_format:h A",
+                    "timelinedayto"     =>  "required|date_format:h A",
                     "group_level"       =>  'required|numeric|exists:levels,id',
-                    "group_session"     =>  'required|numeric|min:1',
                     "session_notes"     =>  'max:200',
                 ];
                 return $rules;

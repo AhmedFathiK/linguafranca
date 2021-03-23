@@ -16,6 +16,7 @@ class RemoveSessionAndAddTimeFromAndTimeToToGroupsTimelinesTable extends Migrati
         Schema::table('groups_timelines', function (Blueprint $table) {
             $table->dateTime('time_from')->after('net_hours');
             $table->dateTime('time_to')->after('time_from');
+            $table->integer('instructor_id')->after('group_id');
             $table->dropColumn('session');
             $table->string('notes')->nullable()->change();
         });
@@ -31,7 +32,8 @@ class RemoveSessionAndAddTimeFromAndTimeToToGroupsTimelinesTable extends Migrati
         Schema::table('groups_timelines', function (Blueprint $table) {
             $table->dropColumn('time_from');
             $table->dropColumn('time_to');
-            $table->integer('session');
+            $table->dropColumn('instructor_id');
+            $table->integer('session')->after('level_id');
             $table->string('notes')->change();
         });
     }

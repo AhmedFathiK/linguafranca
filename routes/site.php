@@ -63,7 +63,7 @@ Route::get('/test', function () {
     //$users = userDetails('logged', "role")['authority'];
     //return $users;//view('noAccess', compact('users'));
     $chosen_quizzes=['1','2','3'];
-
+    echo date("H");
     //return $vocab = Question::get();
     //return view('noAccess', compact('vocab'));
 });
