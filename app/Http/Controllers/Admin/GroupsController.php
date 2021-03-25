@@ -193,7 +193,7 @@ class GroupsController extends Controller
             }
             return $group_timeline;
         }catch(\Exception $ex){
-            return $ex->getMessage();
+            //return $ex->getMessage();
             return ['error' => 'Something went wrong.'];
         }
     }

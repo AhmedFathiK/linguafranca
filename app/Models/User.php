@@ -40,6 +40,9 @@ class User extends Model
     public function tags(){
         return $this->hasMany(Tag::class,'creator_id','id');
     }
+    public function sessions(){
+        return $this->hasMany(GroupsTimeline::class,'instructor_id');
+    }
 
     /**
      * Get the user's full name.

@@ -530,6 +530,7 @@
                         orderCellsTop: true,
                         fixedHeader: true,
                         "searching": false,
+                        "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],
                         "order": [[ 1, "asc" ]],
                         autoWidth: false,
                         "columnDefs": [{

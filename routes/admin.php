@@ -152,10 +152,10 @@ Route::group(['middleware' => ['controlPanel']], function () {
 
     ################################### Users ###############################################
     Route::prefix('admincp/users')->group(function () {
-        Route::get('/{type?}', [UsersController::class, 'index'])->name('view.users');
-        Route::get('/instructors/sessions', [UsersController::class, 'sessions'])->name('view.instructors.sessions');
-        Route::get('/create', [UsersController::class, 'create'])->name('create.user');
         Route::get('/suspended', [UsersController::class, 'viewSuspended'])->name('suspended.users');
+        Route::get('/{type?}', [UsersController::class, 'index'])->name('view.users');
+        Route::get('/instructors/sessions/{ajax?}/{from?}/{to?}', [UsersController::class, 'sessions'])->name('view.instructors.sessions');
+        Route::get('/create', [UsersController::class, 'create'])->name('create.user');
         Route::post('/suspended/{user}', [UsersController::class, 'unsuspend'])->name('unsuspend.user');
         Route::post('/', [UsersController::class, 'store'])->name('store.user');
         Route::get('/{user}', [UsersController::class, 'show'])->name('show.user');

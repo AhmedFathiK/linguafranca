@@ -59,6 +59,33 @@
                         </div>
                         <!-- /.card-header -->
                         <div class="card-body table-responsive">
+                            <div class="row">
+                                <div class="col-5">
+                                    <div class="form-group">
+                                        <div class="input-group date" id="filter_from" data-target-input="nearest">
+                                            <label class="margin-top-5"> from: &nbsp;</label>
+                                            <input id="input_filter_from" name="from" type="text" class="form-control datetimepicker-input" data-target="#filter_from"/>
+                                            <div class="input-group-append" data-target="#filter_from" data-toggle="datetimepicker">
+                                                <div class="input-group-text"><i class="fa fa-clock"></i></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-5">
+                                    <div class="form-group">
+                                        <div class="input-group date" id="filter_to" data-target-input="nearest">
+                                            <label class="margin-top-5"> To: &nbsp;</label>
+                                            <input id="input_filter_to" name="to" type="text" class="form-control datetimepicker-input" data-target="#filter_to"/>
+                                            <div class="input-group-append" data-target="#filter_to" data-toggle="datetimepicker">
+                                                <div class="input-group-text"><i class="fa fa-clock"></i></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-2">
+                                    <button id="filterbtn" class="btn btn-primary">Filter</button>
+                                </div>
+                            </div>
                             <table id="sessions" class="table table-bordered table-striped">
                                 <thead>
                                     <tr>
@@ -96,15 +123,15 @@
                                                 </select>
                                             </th>
                                             <th class="searchable"><input class="form-control" placeholder="Search Day" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search No of Hours" type="number"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Deducted Minutes" type="number"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Net Hours" type="number"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search No of Hours" type="number" min="1"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Deducted Minutes" type="number" min="1"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Net Hours" type="number" min="1"></th>
                                             <th class="searchable"><input class="form-control" placeholder="Search Notes" type="text"></th>
                                             <th class="searchable">
                                                 <select id="search_updated_user" class="selectpicker">
                                                     <option></option>
-                                                    @foreach ($sessions as $session)
-                                                        <option value="{{$session->updated_user->id}}">{{$session->updated_user->fullName}}</option>
+                                                    @foreach ($instructors as $instructor)
+                                                        <option value="{{$instructor->id}}">{{$instructor->fullName}}</option>
                                                     @endforeach
                                                 </select>
                                             </th>
@@ -112,7 +139,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach ($sessions as $session)
+                                    {{-- @foreach ($sessions as $session)
                                         <tr id="session_{{$session->id}}">
                                             @if ($hasAbility['edit_instructors_sessions'])
                                                 <td class="actionsIcons">
@@ -142,7 +169,7 @@
                                             </td>
                                         </tr>
 
-                                    @endforeach
+                                    @endforeach --}}
 
                                 </tbody>
                                 <tfoot>
@@ -282,13 +309,26 @@
                 $("#session_time").val($("#session_"+ session_id).data('time'));
                 $("#session_shift").val($("#session_"+ session_id).data('shift'));
                 
-            })
+            });
             @endif
+            //{{--############################# <table_filter> #############################--}}
+                $(document).on('click','#filterbtn', function (event) {
+                    $('#sessions').DataTable().ajax.url("http://linguafranca.local:443/admincp/users/instructors/sessions/ajax/" + $("#input_filter_from").val() + "/" + $("#input_filter_to").val()).load();
+                });
+            //{{--############################# </table_filter> #############################--}}
 
-            $(document).on('change keyup click','#session_course',function(){
-                fillInCourseLevels();
-            })
-            
+
+            //{{--############################# <initialize_tempusdominus-datetime-picker> #############################--}}
+                $('#filter_from').datetimepicker({
+                    format: 'YYYY-MM-DD',
+                    date: moment()
+                });
+                $('#filter_to').datetimepicker({
+                    format: 'YYYY-MM-DD',
+                    date: moment()
+                });
+            //{{--############################# </initialize_tempusdominus-datetime-picker> #############################--}}
+
             $("#session").submit(function(event){
                 event.preventDefault();
                 var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
@@ -352,14 +392,90 @@
 
             var table = $('#sessions').DataTable({
                 orderCellsTop: true,
+                "processing": true,
+                pageLength: 20,
+                "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],
                 fixedHeader: true,
-                "order": [[ 1, "asc" ]],
+                "searching": true,
+                "order": [[ 2, "asc" ]],
                 autoWidth: false,
-                "columnDefs": [{
-                "targets": [0],
-                "searchable": false,
-                "sortable":false
-                }],
+                ajax:{
+                    url:"{{route('view.instructors.sessions', ['ajax'=> 'ajax'])}}",
+                    dataSrc: "",
+                    type:"GET"
+                },
+                "createdRow": function( row, data, dataIndex ) {
+                    $(row).attr( 'id', "session_" + data['id'] );
+                },
+                "columns":[
+                    @if ($hasAbility['edit_instructors_sessions'])
+                    {
+                        data: 'id',
+                        render: function ( data, type, row ) {
+                            var buttons = '<a data-sessionid="' + data + '" data-process="edit" data-toggle="modal" data-target="#sessionModal" href="javascript:void(0)" title="Edit The Session">'+
+                                                        '<span class="fa-stack" style="vertical-align: top;">'+
+                                                            '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                            '<i  class="fas fa-edit fa-stack-1x"></i>'+
+                                                        '</span>'+
+                                                    '</a>';
+                            return buttons;
+                        },
+                        className: "actionsIcons",
+                        title: 'Actions',
+                    },
+                    @endif
+                    {
+                        data: 'instructor',
+                        render: function (data, type, row){
+                            var link = '<a class="' + data['suspended_class'] + '" href="/admincp/users/' + data['id'] + '">'+
+                                                    data['fullname']+
+                                                '</a>';
+                            return link;
+                        },
+                        title: 'Instructor\'s Name'
+                    },
+                    {
+                        data: 'group.name',
+                        title: 'Course Group'
+                    },
+                    {
+                        data: {_: 'day', sort: "date"},
+                        title: 'Day'
+                    },
+                    {
+                        data: 'hours',
+                        title: 'No. of Hours'
+                    },
+                    {
+                        data: 'deducted_minutes',
+                        title: 'Deducted Minutes'
+                    },
+                    {
+                        data: 'net_hours',
+                        title: 'Net Hours'
+                    },
+                    {
+                        data: 'notes',
+                        title: 'Notes'
+                    },
+                    {
+                        data: 'updated_user',
+                        render: function (data, type, row){
+                            var link = '<a class="' + data['suspended_class'] + '" href="/admincp/users/' + data['id'] + '">'+
+                                                    data['fullname']+
+                                                '</a>';
+                            return link;
+                        },
+                        title: 'Updated by'
+                    },
+                ],
+                "columnDefs": [
+                    {
+                        "targets": [0],
+                        "searchable": false,
+                        "sortable":false,
+                    }
+                ],
                 buttons: ["pdf", "print", "colvis"],
                 drawCallback: function () {
                     var api = this.api();

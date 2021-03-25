@@ -83,26 +83,65 @@ class UsersController extends Controller
      * @return \Illuminate\Http\Response
      */
     
-    public function sessions()
+    public function sessions($ajax = null, $from = null, $to = null)
     {
             //check permissions
             if(!hasAbility(['view_instructors_sessions'])){
                 abort(403);
             }
-            $site_settings  =   SiteSetting::first();
-            //get all the instructors depending on the role selected in the site settings
-            $instructors    =   User::where('role_id', '=', $site_settings->instructors_role_id)
-                                    ->get();
-            //get all the groups that have at least one session
-            $groups = Group::has('timeline')->get();
-            $sessions   =   GroupsTimeline::with('group')
-                                            ->with('instructor')
-                                            ->with('updated_user')
+            try{
+                //check if the link is for ajax or the view
+                if($ajax != "ajax"){
+                    
+                    $site_settings  =   SiteSetting::first();
+                    //get all the instructors depending on the role selected in the site settings
+                    $instructors    =   User::select("id", "role_id", "first_name", "surname")
+                                            ->where('role_id', '=', $site_settings->instructors_role_id)
+                                            ->has("sessions")
                                             ->get();
-            //put the abilities in an array in order not to use the function "hasAbility" a lot 
-            //and reduce queries especially in loops
-            $hasAbility['edit_instructors_sessions']       = hasAbility('edit_instructors_sessions');
-            return view("cp.users.viewInstructorsSessions", compact('instructors','groups','sessions', 'hasAbility'));
+                    //get all the groups that have at least one session
+                    $groups = Group::has('timeline')->get();
+                    //put the abilities in an array in order not to use the function "hasAbility" a lot 
+                    //and reduce queries especially in loops
+                    $hasAbility['edit_instructors_sessions']       = hasAbility('edit_instructors_sessions');
+                    return view("cp.users.viewInstructorsSessions", compact('instructors','groups', 'hasAbility'));
+                }else{
+                    if ($from and $to){
+
+                        $sessions  =    GroupsTimeline::select("id", "updated_by", "instructor_id", "hours", "deducted_minutes", "net_hours", "group_id", "group_day_id","day","notes")
+                        ->whereDate('day', '>=', $from)
+                        ->whereDate('day', '<=', $to)
+                        ->with('updated_user:id,first_name,surname')
+                        ->with('instructor:id,first_name,surname')
+                        ->with('groupday')
+                        ->with('level')
+                        ->with('group:id,name')
+                        ->get();
+                    }else{
+                        $sessions  =    GroupsTimeline::select("id", "updated_by", "instructor_id", "hours", "deducted_minutes", "net_hours", "group_id", "group_day_id","day","notes")
+                        ->with('updated_user:id,first_name,surname,suspended')
+                        ->with('instructor:id,first_name,surname,suspended')
+                        ->with('groupday')
+                        ->with('level')
+                        ->with('group:id,name')
+                        ->get();
+                    }
+                    if(count($sessions)>0){
+                        for($i = 0; $i < count($sessions); $i++) {
+                            $sessions[$i]->date = strtotime($sessions[$i]->day);
+                            $sessions[$i]->updated_user->fullname = makeFullName($sessions[$i]->updated_user);
+                            $sessions[$i]->instructor->fullname = makeFullName($sessions[$i]->instructor);
+                            $sessions[$i]->updated_user->suspended_class =  suspendedClass($sessions[$i]->updated_user);
+                            $sessions[$i]->instructor->suspended_class =  suspendedClass($sessions[$i]->instructor);
+
+                        }
+                    }
+                    return $sessions;
+                }
+            }catch(\Exception $ex){
+                return $ex->getMessage();
+                return ['error' => 'Something went wrong.'];
+            }
     }
 
     /**
@@ -376,6 +415,12 @@ class UsersController extends Controller
     protected function getRules($methodName, $noPassword="")
     {
         switch($methodName){
+            case "from&to":
+                $rules = [
+                    'from'  => 'date_format:Y-m-d',
+                    'to'     => 'date_format:Y-m-d',
+                ];
+            break;
             case "storeAndUpdate":
                 $rules = [
                         'first_name'  => 'required|min:3|max:15',
