@@ -10,8 +10,14 @@ use App\Models\SiteSetting;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
+
 class UsersController extends Controller
 {
+    protected $site_settings;
+    public function __construct(){
+        $this->site_settings = SiteSetting::limit(1)->get();
+    }
     public function getUserName(User $user)
     {
         return $user->FullName;
@@ -85,63 +91,110 @@ class UsersController extends Controller
     
     public function sessions($ajax = null, $from = null, $to = null)
     {
-            //check permissions
-            if(!hasAbility(['view_instructors_sessions'])){
-                abort(403);
-            }
-            try{
-                //check if the link is for ajax or the view
-                if($ajax != "ajax"){
-                    
-                    $site_settings  =   SiteSetting::first();
-                    //get all the instructors depending on the role selected in the site settings
-                    $instructors    =   User::select("id", "role_id", "first_name", "surname")
-                                            ->where('role_id', '=', $site_settings->instructors_role_id)
-                                            ->has("sessions")
-                                            ->get();
-                    //get all the groups that have at least one session
-                    $groups = Group::has('timeline')->get();
-                    //put the abilities in an array in order not to use the function "hasAbility" a lot 
-                    //and reduce queries especially in loops
-                    $hasAbility['edit_instructors_sessions']       = hasAbility('edit_instructors_sessions');
-                    return view("cp.users.viewInstructorsSessions", compact('instructors','groups', 'hasAbility'));
-                }else{
-                    if ($from and $to){
-
-                        $sessions  =    GroupsTimeline::select("id", "updated_by", "instructor_id", "hours", "deducted_minutes", "net_hours", "group_id", "group_day_id","day","notes")
-                        ->whereDate('day', '>=', $from)
-                        ->whereDate('day', '<=', $to)
-                        ->with('updated_user:id,first_name,surname')
-                        ->with('instructor:id,first_name,surname')
-                        ->with('groupday')
-                        ->with('level')
-                        ->with('group:id,name')
-                        ->get();
-                    }else{
-                        $sessions  =    GroupsTimeline::select("id", "updated_by", "instructor_id", "hours", "deducted_minutes", "net_hours", "group_id", "group_day_id","day","notes")
-                        ->with('updated_user:id,first_name,surname,suspended')
-                        ->with('instructor:id,first_name,surname,suspended')
-                        ->with('groupday')
-                        ->with('level')
-                        ->with('group:id,name')
-                        ->get();
-                    }
-                    if(count($sessions)>0){
-                        for($i = 0; $i < count($sessions); $i++) {
-                            $sessions[$i]->date = strtotime($sessions[$i]->day);
-                            $sessions[$i]->updated_user->fullname = makeFullName($sessions[$i]->updated_user);
-                            $sessions[$i]->instructor->fullname = makeFullName($sessions[$i]->instructor);
-                            $sessions[$i]->updated_user->suspended_class =  suspendedClass($sessions[$i]->updated_user);
-                            $sessions[$i]->instructor->suspended_class =  suspendedClass($sessions[$i]->instructor);
-
-                        }
-                    }
-                    return $sessions;
+        //check permissions
+        if(!hasAbility(['view_instructors_sessions'])){
+            abort(403);
+        }
+        try{
+            //check if the link is for ajax or the view
+            if($ajax != "ajax"){ //show the view
+                $site_settings  =   SiteSetting::first();
+                //get all the instructors (depending on the role selected in the site settings)
+                $instructors    =   User::select("id", "role_id", "first_name", "surname")
+                                        ->where('role_id', '=', $site_settings->instructors_role_id)
+                                        ->get();
+                //get only the instructors who have sessions (depending on the role selected in the site settings)
+                $instructors_with_sessions    =   User::select("id", "role_id", "first_name", "surname")
+                                                        ->where('role_id', '=', $site_settings->instructors_role_id)
+                                                        ->has("sessions")
+                                                        ->get();
+                //get all the groups that have at least one session
+                $groups = Group::has('timeline')->get();
+                //put the abilities in an array in order not to use the function "hasAbility" a lot 
+                //and reduce queries especially in loops
+                $hasAbility['edit_instructors_sessions']       = hasAbility('edit_instructors_sessions');
+                return view("cp.users.viewInstructorsSessions", compact('instructors','instructors_with_sessions','groups', 'hasAbility'));
+            }else{//get sessions info for ajax
+                if ($from and $to){//if the link has a time filter
+                    $sessions  =    GroupsTimeline::select("id", "updated_by", "instructor_id", "hours", "deducted_minutes", "net_hours", "group_id", "group_day_id","day","notes")
+                    ->whereDate('day', '>=', $from)
+                    ->whereDate('day', '<=', $to)
+                    ->with('updated_user:id,first_name,surname')
+                    ->with('instructor:id,first_name,surname')
+                    ->with('groupday')
+                    ->with('level')
+                    ->with('group:id,name')
+                    ->get();
+                }else{//if the link doesn't have a time filter
+                    $sessions  =    GroupsTimeline::select("id", "updated_by", "instructor_id", "hours", "deducted_minutes", "net_hours", "group_id", "group_day_id","day","notes")
+                    ->with('updated_user:id,first_name,surname,suspended')
+                    ->with('instructor:id,first_name,surname,suspended')
+                    ->with('groupday')
+                    ->with('level')
+                    ->with('group:id,name')
+                    ->get();
                 }
-            }catch(\Exception $ex){
-                return $ex->getMessage();
-                return ['error' => 'Something went wrong.'];
+                if(count($sessions)>0){
+                    for($i = 0; $i < count($sessions); $i++) {
+                        $sessions[$i]->date = strtotime($sessions[$i]->day);
+                        $sessions[$i]->updated_user->fullname = makeFullName($sessions[$i]->updated_user);
+                        $sessions[$i]->instructor->fullname = makeFullName($sessions[$i]->instructor);
+                        $sessions[$i]->updated_user->suspended_class =  suspendedClass($sessions[$i]->updated_user);
+                        $sessions[$i]->instructor->suspended_class =  suspendedClass($sessions[$i]->instructor);
+                    }
+                }
+                return $sessions;
             }
+        }catch(\Exception $ex){
+            //return $ex->getMessage();
+            return ['error' => 'Something went wrong.'];
+        }
+    }
+
+    /**
+     * Generate group time line by the current level.
+     *
+     * @param  \App\Models\Group  $group
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function updateSession(Request $request, Group $group, GroupsTimeline $session)
+    {
+        
+        //check if the user has the ability to edit the groups timeline
+        if(!hasAbility(['edit_instructors_sessions'])){
+            abort(403);
+        }
+        //check the link if the group is that of the timeline session
+        if($session->group_id != $group->id){
+            abort(404);
+        }
+        try{
+                ############################### <validation of the form fields> ############################
+                $rules = $this->getRules('updateSession');
+                $messages = $this->getMessages('updateSession');
+                $validator = Validator::make($request->all(), $rules,$messages);
+                if($validator->fails()){
+                    return $validator->errors();
+                }
+                ##############################</validation of the form fields>############################
+                //prevent setting a session with time that exceeds the main session time on the group day 
+                if($request->hours > $session->groupday[0]->hours){
+                    return ["error" => "This session's time exceeds the main time on the group day."];
+                }
+                $session->net_hours         = $request->hours;
+                $session->instructor_id     = $request->session_instructor;
+                $session->deducted_minutes  = $request->deducted_minutes;
+                $session->notes             = $request->session_notes;
+                $session->updated_by        = session()->get('user');
+                $session->save();
+                return [
+                    'success' => 'The session was updated successfully.'
+                ];
+        }catch(\Exception $ex){
+            return $ex->getMessage();
+            return ['error' => 'Something went wrong.'];
+        }
     }
 
     /**
@@ -415,6 +468,16 @@ class UsersController extends Controller
     protected function getRules($methodName, $noPassword="")
     {
         switch($methodName){
+            case "updateSession":
+                return $rules = [
+                    'session_instructor'    => ['required', Rule::exists('users','id')->where(function ($query) {
+                        $query->where('role_id', '=', $this->site_settings[0]->instructors_role_id);
+                    })],
+                    'hours'                 => 'required|numeric|min:0',
+                    'deducted_minutes'      => 'required|numeric|min:0',
+                    'session_notes'         => 'max:200',
+                ];
+            break;
             case "from&to":
                 $rules = [
                     'from'  => 'date_format:Y-m-d',
@@ -450,6 +513,13 @@ class UsersController extends Controller
     protected function getMessages($methodName)
     {
         switch($methodName){
+            
+            case "updateSession":
+                return $messages = [
+                    'session_instructor.exists'   => 'The selected user is not an instructor.',
+                    'session_instructor.required'     => 'Please select an instructor.',
+                ];
+            break;
             case "storeAndUpdate":
                 return $messages = [
                     'first_name.required'   => 'Please enter the first name.',

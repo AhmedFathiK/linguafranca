@@ -565,7 +565,7 @@ class GroupsController extends Controller
         }
     }
 
-        /**
+    /**
      * Generate group time line by the current level.
      *
      * @param  \App\Models\Group  $group
@@ -573,6 +573,87 @@ class GroupsController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function updateGroupTimeline(Request $request, Group $group, GroupsTimeline $session)
+    {
+        //check if the user has the ability to edit the groups timeline
+        if(!hasAbility(['edit_group_timeline'])){
+            abort(403);
+        }
+        //check the link if the group is that of the timeline session
+        if($session->group_id != $group->id){
+            abort(404);
+        }
+        try{
+                ############################### <validation of the form fields> ############################
+                $rules = $this->getRules('AddTimelineDays', ['group_id'=>$group->id]);
+                $messages = $this->getMessages('AddTimelineDays');
+                $validator = Validator::make($request->all(), $rules,$messages);
+                if($validator->fails()){
+                    return $validator->errors();
+                }
+                //get any session on the same day (exclude this session == get only any other sessions)
+                $level_timeline_day = GroupsTimeline::where('group_id','=', $group->id)
+                                                    ->where('id', '!=', $session->id)
+                                                    ->whereDate('day', '=', date("Y-m-d",strtotime($request->timelineday)))
+                                                    ->count();
+                //check if any other session exists on the same date, will throw an error
+                if($level_timeline_day>0){
+                    return ["error" => "There's a session on the same day for this group."];
+                }
+                //check if the from_time is ahead or equal to To_time, will throw an error
+                if(strtotime($request->timelinedayfrom) >= strtotime($request->timelinedayto)){
+                    return ['error' => 'The starting time is ahead of or equal to the ending time.'];
+                }
+                ##############################</validation of the form fields>############################
+                
+                    //get the days of the group to loop through
+                    $days = $group->days;
+                    $selectedWeekDay = date("l",strtotime($request->timelineday));
+                    //loop through group days
+                    //array to store each the (hours and group_day_id) of the new day
+                    $day_data = array();
+                    for($i= 0; $i< count($days); $i++){
+                        //get the day hours
+                        if($days[$i]->group_day == $selectedWeekDay){
+                            $day_data[$days[$i]->group_day]['time_to'] = $days[$i]->time_to;
+                            $day_data[$days[$i]->group_day]['time_from'] = $days[$i]->time_from;
+                            $day_data[$days[$i]->group_day]['hours'] = $days[$i]->time_to;
+                            $day_data[$days[$i]->group_day]['dayid'] = $days[$i]->id;
+                        }
+                    }
+                    $net_hours = (strtotime($request->timelinedayto) - strtotime($request->timelinedayfrom)) / 3600;
+                    $group_day_hours = (strtotime($day_data[$selectedWeekDay]['time_to']) - strtotime($day_data[$selectedWeekDay]['time_from'])) / 3600;
+                    //prevent setting a session with time that exceeds the main session time on the group day 
+                    if($net_hours > $group_day_hours){
+                        return ["error" => "This session's time exceeds the main time on the group day."];
+                    }
+                    $session->day              = date("Y-m-d H:i:s",strtotime($request->timelineday));
+                    $session->group_day_id     = $day_data[$selectedWeekDay]['dayid'];
+                    $session->level_id         = $group->current_level_id;
+                    $session->hours            = $group_day_hours;
+                    $session->net_hours        = $net_hours;
+                    $session->time_from        = $request->timelinedayfrom;
+                    $session->time_to          = $request->timelinedayto;
+                    $session->notes            = $request->session_notes;
+                    $session->updated_by       = session()->get('user');
+                    $session->created_by       = session()->get('user');
+                    $session->save();
+            return [
+                'success' => 'The session was updated successfully.'
+            ];
+        }catch(\Exception $ex){
+            //return $ex->getMessage();
+            return ['error' => 'Something went wrong.'];
+        }
+    }
+
+        /**
+     * Generate group time line by the current level.
+     *
+     * @param  \App\Models\Group  $group
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function updateInstructorsession(Request $request, Group $group, GroupsTimeline $session)
     {
         //check if the user has the ability to edit the groups timeline
         if(!hasAbility(['edit_group_timeline'])){
@@ -695,8 +776,8 @@ class GroupsController extends Controller
                     'group_instructor'      => [
                         'required', 
                         Rule::exists('users','id')->where(function ($query) {
-                            $query->where('role_id', '=', $this->site_settings[0]->instructors_role_id);
-                        })
+                           $query->where('role_id', '=', $this->site_settings[0]->instructors_role_id);
+                        }) 
                     ],
                     'group_course'          => 'required|exists:courses,id',
                     'group_level'           => [
@@ -751,7 +832,7 @@ class GroupsController extends Controller
                     'group_name.min'                => 'The name should be at least 10 characters long.',
                     'group_name.max'                => 'The name should be maximum 60 characters long.',
                     'group_description.max'         => 'The description should be maximum 1000 characters long.',
-                    'group_instructor.required'     => 'Please select the difficulty of the course.',
+                    'group_instructor.required'     => 'Please select an instructor.',
                     'group_instructor.exists'       => 'The selected user is not an instructor.',
                 ];
             break;

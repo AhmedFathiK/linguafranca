@@ -84,6 +84,7 @@
                                 </div>
                                 <div class="col-2">
                                     <button id="filterbtn" class="btn btn-primary">Filter</button>
+                                    <button id="unfilterbtn" class="btn btn-primary">Reset</button>
                                 </div>
                             </div>
                             <table id="sessions" class="table table-bordered table-striped">
@@ -109,7 +110,7 @@
                                             <th class="searchable">
                                                 <select id="search_instructor" class="selectpicker">
                                                     <option></option>
-                                                    @foreach ($instructors as $instructor)
+                                                    @foreach ($instructors_with_sessions as $instructor)
                                                         <option value="{{$instructor->fullName}}">{{$instructor->fullName}}</option>
                                                     @endforeach
                                                 </select>
@@ -130,7 +131,7 @@
                                             <th class="searchable">
                                                 <select id="search_updated_user" class="selectpicker">
                                                     <option></option>
-                                                    @foreach ($instructors as $instructor)
+                                                    @foreach ($instructors_with_sessions as $instructor)
                                                         <option value="{{$instructor->id}}">{{$instructor->fullName}}</option>
                                                     @endforeach
                                                 </select>
@@ -139,38 +140,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {{-- @foreach ($sessions as $session)
-                                        <tr id="session_{{$session->id}}">
-                                            @if ($hasAbility['edit_instructors_sessions'])
-                                                <td class="actionsIcons">
-                                                    <a data-sessionid="{{$session->id}}" data-process="edit" data-toggle="modal" data-target="#sessionModal" href="javascript:void(0)" title="Edit The Session">
-                                                        <span class="fa-stack" style="vertical-align: top;">
-                                                            <i class="fas fa-circle fa-stack-2x"></i>
-                                                            <i  class="fas fa-edit fa-stack-1x"></i>
-                                                        </span>
-                                                    </a>
-                                                </td>
-                                            @endif
-                                            <td data-id={{$session->instructor->id}}>
-                                                <a class="{{suspendedClass($session->instructor)}}" href="{{route('show.user', ['user'=> $session->instructor->id])}}">
-                                                    {{$session->instructor->fullName}}
-                                                </a>
-                                            </td>
-                                            <td>{{ $session->group->name }}</td>
-                                            <td>{{ $session->day }}</td>
-                                            <td>{{ $session->hours }}</td>
-                                            <td>{{ $session->deducted_minutes }}</td>
-                                            <td>{{ $session->net_hours }}</td>
-                                            <td>{{ $session->notes }}</td>
-                                            <td data-id={{$session->updated_user->id}}>
-                                                <a class="{{suspendedClass($session->updated_user)}}" href="{{route('show.user', ['user'=> $session->updated_user->id])}}">
-                                                    {{$session->updated_user->fullName}}
-                                                </a>
-                                            </td>
-                                        </tr>
-
-                                    @endforeach --}}
-
+                                    
                                 </tbody>
                                 <tfoot>
                                     <tr>
@@ -195,15 +165,15 @@
                 </div>
             </div>
 
-            {{-- @if ($hasAbility['edit_instructors_sessions'])
+            @if ($hasAbility['edit_instructors_sessions'])
                 <div class="modal fade" id="sessionModal" tabindex="-1" role="dialog" aria-hidden="true">
-                    <form  id="group" action="{{route('store.group')}}" method="post">
-                        @method('POST')
+                    <form  id="session" action="" method="post">
+                        @method('PATCH')
                         @csrf
                         <div class="modal-dialog">
                             <div class="modal-content">
                                 <div class="modal-header">
-                                    <h5 class="modal-title" id="sessionModalLabel">Create a new group</h5>
+                                    <h5 class="modal-title" id="sessionModalLabel">Edit a session</h5>
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
                                     </button>
@@ -211,68 +181,47 @@
                                 <div class="modal-body">
                                     <div class="container-fluid">
                                         <div class="row">
-                                            <div class="col-6 form-group">
-                                                <Label for="group_name">Name</Label>
-                                                <input type="text" name="group_name" id="group_name" required="required" class="form-control">
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <Label for="group_description">Description</Label>
-                                                <input type="text" name="group_description" id="group_description" class="form-control">
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <Label for="group_capacity">Capacity</Label>
-                                                <input type="number" name="group_capacity" id="group_capacity" min="1" required="required" class="form-control">
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <Label for="group_instructor">Instructor</Label>
-                                                <select name="group_instructor" id="group_instructor" required="required" class="form-control">
+                                            <div class="col-12 form-group">
+                                                <Label for="session_instructor">Instructor</Label>
+                                                <select name="session_instructor" id="session_instructor" required="required" class="form-control">
                                                     <option label="Select An Instructor"></option>
                                                     @foreach ($instructors as $instructor)
                                                         <option value="{{$instructor->id}}">{{$instructor->FullName}}</option>
                                                     @endforeach
                                                 </select>
                                             </div>
-                                            <div class="col-6 form-group">
-                                                <Label for="group_course">Course</Label>
-                                                <select name="group_course" id="group_course" required="required" class="form-control">
-                                                    <option label="Select A Course"></option>
-                                                    @foreach ($courses as $course)
-                                                        <option value="{{$course->id}}" data-index>{{$course->name}}</option>
-                                                    @endforeach
-                                                </select>
-                                            </div>
-                                            <div class="col-3 form-group">
-                                                <Label for="group_level">Level</Label>
-                                                <select name="group_level" id="group_level" required="required" class="form-control">
-                                                    <option label="Select A Level"></option>
-                                                </select>
-                                            </div>
-                                            <div class="col-3 form-group" id="groupSessionField">
-                                                <Label for="group_session">Session</Label>
-                                                <input type="number" name="group_session" id="group_session" min="1" max="7" required="required" class="form-control">
+                                            <div class="col-12 form-group">
+                                                <Label>Day</Label>
+                                                <span id="session_day_modal_label" class="form-control"></span>
                                             </div>
                                             <div class="col-12 form-group">
-                                                <Label for="group_state">State</Label>
-                                                <select name="group_state" id="group_state" required="required" class="form-control">
-                                                    <option label="Select A State"></option>
-                                                    <option value="Waiting">Waiting</option>
-                                                    <option value="Active">Active</option>
-                                                    <option value="Suspended">Suspended</option>
-                                                    <option value="On Hold">On Hold</option>
-                                                </select>
+                                                <Label>Group</Label>
+                                                <span id="group_name_modal_label" class="form-control"></span>
+                                            </div>
+                                            <div class="col-12 form-group">
+                                                <Label for="hours">Net Hours</Label>
+                                                <input type="number" name="hours" id="hours" value="0" min="0" required="required" class="form-control">
+                                            </div>
+                                            <div class="col-12 form-group" id="groupSessionField">
+                                                <Label for="deducted_minutes">Deducted Minutes</Label>
+                                                <input type="number" name="deducted_minutes" id="deducted_minutes" value="0" min="0" required="required" class="form-control">
+                                            </div>
+                                            <div class="col-12 form-group" id="groupSessionField">
+                                                <Label for="session_notes">Notes:</Label>
+                                                <textarea name="session_notes" id="session_notes" maxlength="200" class="form-control"></textarea>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="modal-footer">
-                                    <button id="closeCreateModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                    <button id="group_submit" type="submit" class="btn btn-success" onclick="">Create</button>
+                                    <button id="closeModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                    <button id="submit" type="submit" class="btn btn-success" onclick="">Update</button>
                                 </div>
                             </div>
                         </div>
                     </form>
                 </div>
-            @endif --}}
+            @endif
         </div><!-- /.container-fluid -->
     </section>
     <!-- /.content -->
@@ -287,33 +236,30 @@
             $(document).on('show.bs.modal','#sessionModal', function (event) {
                 var button = $(event.relatedTarget); // Button that triggered the modal
                 var session_id = button.data('sessionid'); // Extract info from data-* attributes
+                var group_id = $("#session_" + session_id).data('group');
+                var group_name = $("#session_" + session_id).data('group_name');
+                var instructor_id = $("#session_" + session_id).data('instructor');
+                var hours = $("#session_" + session_id).data('hours');
+                var notes = $("#session_" + session_id).data('notes');
+                var deducted_minutes = $("#session_" + session_id).data('deductedminutes');
+                var day = $("#session_" + session_id).data('day');
                 var modal = $(this);
-                modal.find('.modal-footer #session_id').val(session_id);
-                modal.find('form').attr('action', '/admincp/groups/' + session_id);
-                $("#session_submit").html("Update");
-                $("#sessionModalLabel").html("Edit the Session");
-                $("#session").attr("action", "/admincp/groups/"+ session_id);
-                $("#session").find('input[name="_method"]').val("patch");
-                $("#session").find('input[name="_method"]').val("patch");
-                $("#session_name").val($("#session_"+ session_id + " td:eq(2)").html());
-                $("#session_description").val($("#session_"+ session_id + " td:eq(3)").html());
-                $("#session_capacity").val($("#session_"+ session_id + " td:eq(5)").html());
-                $("#session_instructor").val($("#session_"+ session_id + " td:eq(4)").data('id'));
-                $("#session_course").val($("#session_"+ session_id + " td:eq(7)").data('id'));
-                fillInCourseLevels();
-                $("#session_level").val($("#session_"+ session_id + " td:eq(8)").data('id'));
-                $("#session_session").val($("#session_"+ session_id + " td:eq(9)").html());
-                $("#session_hours").val($("#session_"+ session_id).data('hours'));
-                $("#session_state").val($("#session_"+ session_id + " td:eq(10)").html());
-                $("#session_days").val($("#session_"+ session_id).data('days'));
-                $("#session_time").val($("#session_"+ session_id).data('time'));
-                $("#session_shift").val($("#session_"+ session_id).data('shift'));
+                modal.find('form').attr('action', '/admincp/users/instructors/sessions/group/' + group_id + '/session/' + session_id);
+                $("#session_instructor").val(instructor_id);
+                $("#hours").val(hours);
+                $("#session_notes").val(notes);
+                $("#deducted_minutes").val(deducted_minutes);
+                $("#session_day_modal_label").html(day);
+                $("#group_name_modal_label").html(group_name);
                 
             });
             @endif
             //{{--############################# <table_filter> #############################--}}
                 $(document).on('click','#filterbtn', function (event) {
                     $('#sessions').DataTable().ajax.url("http://linguafranca.local:443/admincp/users/instructors/sessions/ajax/" + $("#input_filter_from").val() + "/" + $("#input_filter_to").val()).load();
+                });
+                $(document).on('click','#unfilterbtn', function (event) {
+                    $('#sessions').DataTable().ajax.url("http://linguafranca.local:443/admincp/users/instructors/sessions/ajax/").load();
                 });
             //{{--############################# </table_filter> #############################--}}
 
@@ -347,38 +293,17 @@
                                 toastr.success(Messages[key]);
                                 submitButton.prop( 'disabled', false );
                                 submitButton.html(buttonText);
-                                var instructor_fullName = Messages['data']['instructor']['first_name'] + " " + Messages['data']['instructor']['surname'];
-                                var creator_fullName = Messages['data']['creator']['first_name'] + " " + Messages['data']['creator']['surname'];
-                                var sessionID = Messages['data']['id'];
-                                //edit the session row when updating a group
-                                $("#session_"+ sessionID + " td:eq(2)").html(Messages['data']['name']);
-                                $("#session_"+ sessionID).attr("data-search",Messages['data']['name']);
-                                $("#session_"+ sessionID + " td:eq(3)").html(Messages['data']['description']);
-                                $("#session_"+ sessionID + " td:eq(4)").attr('data-id',Messages['data']['instructor']['id']);
-                                $("#session_"+ sessionID + " td:eq(4)").data('id',Messages['data']['instructor']['id']);
-                                $("#session_"+ sessionID + " td:eq(4)").html('<a href="/admincp/users/' + Messages['data']['instructor']['id'] +'">' + instructor_fullName + '</a>');
-                                $("#session_"+ sessionID + " td:eq(5)").html(Messages['data']['capacity']);
-                                $("#session_"+ sessionID + " td:eq(6)").html(Messages['data']['remaining']);
-                                $("#session_"+ sessionID + " td:eq(7)").attr('data-id',Messages['data']['course']['id']);
-                                $("#session_"+ sessionID + " td:eq(7)").data('id',Messages['data']['course']['id']);
-                                $("#session_"+ sessionID + " td:eq(7)").html(Messages['data']['course']['name']);
-                                $("#session_"+ sessionID + " td:eq(8)").attr('data-id',Messages['data']['level']['id']);
-                                $("#session_"+ sessionID + " td:eq(8)").data('id',Messages['data']['level']['id']);
-                                $("#session_"+ sessionID + " td:eq(8)").html(Messages['data']['level']['name']);
-                                $("#session_"+ sessionID + " td:eq(9)").html(Messages['data']['session']);
-                                $("#session_"+ sessionID + " td:eq(10)").html(Messages['data']['state']);
-                                $("#sessions").row( $("#session_"+ sessionID) ).invalidate().draw();
-                                
+                                $("#sessions").DataTable().ajax.reload(null, false);
+                                $("#closeModal").click();
                             }else if (key == "error") {
                                 toastr.error(Messages[key]);
                                 submitButton.prop( 'disabled', false );
                                 submitButton.html(buttonText);
-                            }else if(key != "success" && key != "error" && key != "data"){
+                            }else if(key != "success" && key != "error"){
                                 toastr.error(Messages[key]);
                                 submitButton.prop( 'disabled', false );
                                 submitButton.html(buttonText);
                             }
-                            console.log(Messages);
                         }
                     },
                     error: function () {
@@ -406,6 +331,13 @@
                 },
                 "createdRow": function( row, data, dataIndex ) {
                     $(row).attr( 'id', "session_" + data['id'] );
+                    $(row).attr( 'data-group', data['group_id'] );
+                    $(row).attr( 'data-group_name', data['group']['name'] );
+                    $(row).attr( 'data-instructor', data['instructor_id'] );
+                    $(row).attr( 'data-hours', data['net_hours'] );
+                    $(row).attr( 'data-deductedminutes', data['deducted_minutes'] );
+                    $(row).attr( 'data-day', data['day'] );
+                    $(row).attr( 'data-notes', data['notes'] );
                 },
                 "columns":[
                     @if ($hasAbility['edit_instructors_sessions'])

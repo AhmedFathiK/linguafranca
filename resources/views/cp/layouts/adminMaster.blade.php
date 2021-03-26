@@ -303,6 +303,12 @@
                                         <p>Instructors Listing</p>
                                     </a>
                                 </li>
+                                <li class="nav-item">
+                                    <a href="{{route('view.instructors.sessions')}}" class="nav-link">
+                                        <i class="fas fa-chalkboard nav-icon"></i>
+                                        <p>Instructors Sessions</p>
+                                    </a>
+                                </li>
                             </ul>
                         </li>
                         @endif

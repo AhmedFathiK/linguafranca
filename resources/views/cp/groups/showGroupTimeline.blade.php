@@ -422,6 +422,7 @@
                 var modal = $(this);
                 if(button.data('process') == "new"){
                     DatetimePicker_disableDays();
+                    $("#TimelineDays").find('input[name="_method"]').val("post");
                     $("#TimelineDays").attr('action', "{{route('generate.group.timeline', ['group'=> $group->id, 'type'=>'Manual'])}}")
                     $("#SessionSubmitBtn").html("Create");
                     $("#TimelineDayModalLabel").html("Create a new session");
@@ -438,6 +439,7 @@
                     var day_time_to= $("#timeline_"+ timeline_day_id + " td:eq(3)").html();
                     var level_id = $("#timeline_" + timeline_day_id).data('level');
                     var sesstion_notes = $("#timeline_" + timeline_day_id).attr('title');
+                    $("#TimelineDays").find('input[name="_method"]').val("patch");
                     $("#TimelineDays").attr('action', "{{route('update.group.timeline', ['group'=>$group->id])}}/" + timeline_day_id)
                     $("#SessionSubmitBtn").html("Update");
                     $("#TimelineDayModalLabel").html("Update a session");

@@ -126,7 +126,7 @@ Route::group(['middleware' => ['controlPanel']], function () {
         Route::get('/{group}/timeline', [GroupsController::class, 'showTimeline'])->name('show.group.timeline');
         Route::get('/{group}/timeline/ajax/', [GroupsController::class, 'showTimelineAjax'])->name('show.group.timeline.ajax');
         Route::post('/{group}/timeline/{type?}', [GroupsController::class, 'generateGroupTimeline'])->name('generate.group.timeline');
-        Route::post('/{group}/timeline/sessions/{session?}', [GroupsController::class, 'updateGroupTimeline'])->name('update.group.timeline');
+        Route::patch('/{group}/timeline/sessions/{session?}', [GroupsController::class, 'updateGroupTimeline'])->name('update.group.timeline');
         Route::delete('/{group}/timeline/{session}', [GroupsController::class, 'deleteGroupTimelineSession'])->name('delete.group.timeline');
         Route::get('/{group}/edit', [GroupsController::class, 'edit'])->name('edit.group');
         Route::patch('/{group}', [GroupsController::class, 'update'])->name('update.group');
@@ -155,6 +155,7 @@ Route::group(['middleware' => ['controlPanel']], function () {
         Route::get('/suspended', [UsersController::class, 'viewSuspended'])->name('suspended.users');
         Route::get('/{type?}', [UsersController::class, 'index'])->name('view.users');
         Route::get('/instructors/sessions/{ajax?}/{from?}/{to?}', [UsersController::class, 'sessions'])->name('view.instructors.sessions');
+        Route::patch('/instructors/sessions/group/{group}/session/{session}', [UsersController::class, 'updateSession'])->name('update.instructor.session');
         Route::get('/create', [UsersController::class, 'create'])->name('create.user');
         Route::post('/suspended/{user}', [UsersController::class, 'unsuspend'])->name('unsuspend.user');
         Route::post('/', [UsersController::class, 'store'])->name('store.user');
