@@ -108,7 +108,7 @@
                                                 <th><input id="reset_table_search" type="button" class="form-control" value="Reset"></th>
                                             @endif
                                             <th class="searchable">
-                                                <select id="search_instructor" class="selectpicker">
+                                                <select id="search_instructor" class="form-control selectpicker">
                                                     <option></option>
                                                     @foreach ($instructors_with_sessions as $instructor)
                                                         <option value="{{$instructor->fullName}}">{{$instructor->fullName}}</option>
@@ -129,10 +129,10 @@
                                             <th class="searchable"><input class="form-control" placeholder="Search Net Hours" type="number" min="1"></th>
                                             <th class="searchable"><input class="form-control" placeholder="Search Notes" type="text"></th>
                                             <th class="searchable">
-                                                <select id="search_updated_user" class="selectpicker">
+                                                <select id="search_updated_user" class="form-control selectpicker">
                                                     <option></option>
-                                                    @foreach ($instructors_with_sessions as $instructor)
-                                                        <option value="{{$instructor->id}}">{{$instructor->fullName}}</option>
+                                                    @foreach ($updated_by_users as $employee)
+                                                        <option value="{{makeFullName($employee->updated_user)}}">{{makeFullName($employee->updated_user)}}</option>
                                                     @endforeach
                                                 </select>
                                             </th>

@@ -34,13 +34,14 @@
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0">Group: {{ $group->day1 . " - " . $group->day2 . " at " . $group->time . " (" .$group->instructor->FullName . ")" }}</h1>
+                    <h1 class="m-0">Groups Students</h1>
                 </div><!-- /.col -->
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
                         <li class="breadcrumb-item"><a href="{{ url('/') }}/admincp">Home</a></li>
+                        <li class="breadcrumb-item"><a href="{{route('view.users')}}">Users</a></li>
+                        <li class="breadcrumb-item"><a href="{{route('view.users', ['type'=>'students'])}}">Students</a></li>
                         <li class="breadcrumb-item"><a href="{{route('view.groups')}}">Groups</a></li>
-                        <li class="breadcrumb-item">{{ $group->day1 . " - " . $group->day2 . " at " . $group->time . " (" .$group->instructor->FullName . ")" }}</li>
                     </ol>
                 </div><!-- /.col -->
 
@@ -57,49 +58,100 @@
                 <div class="col-12">
                     <div class="card">
                         <div class="card-header">
-                            <h3 class="card-title">users table</h3>
-                            @if (hasAbility('append_group_users'))
-                                <a class="btn btn-primary float-right" href="javascript:void(0);">
-                                    Add group users
-                                </a>
-                            @endif
+                            <h3 class="card-title">Group Users</h3>
                         </div>
                         <!-- /.card-header -->
                         <div class="card-body table-responsive">
-                            <table id="users" class="table table-bordered table-striped dataTable">
+                            <h3>Group Information</h3>
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label>Pick a course group</label>
+                                        <select class="form-control" id="course_group">
+                                            <option label="Select A Group"></option>
+                                            @foreach ($groups as $todays_group)
+                                                <option value="{{$todays_group->id}}" value="{{$todays_group->name}}"></option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <button class="btn btn-primary margin-top-30">Generate Attendance</button>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label>Instructor</label>
+                                        <input class="form-control" value="{{makeFullName($group->instructor)}}" readonly disabled>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label>Days</label>
+                                        <input class="form-control" value="{{$group->days_names}}" readonly disabled>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="form-group">
+                                        <label>State</label>
+                                        <input class="form-control" value="{{$group->state}}" readonly disabled>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="form-group">
+                                        <label>Level</label>
+                                        <input class="form-control" value="{{$group->level->name}}" readonly disabled>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="form-group">
+                                        <label>Weekly Hours</label>
+                                        <input class="form-control" value="{{$group->all_days_time}}" readonly disabled>
+                                    </div>
+                                </div>
+                            </div>
+                            <table id="group_users" class="table table-bordered table-striped">
                                 <thead>
                                     <tr>
-                                        <th>#</th>
-                                        <th class="searchable">Name</th>
-                                        <th>Actions</th>
+                                        <th>Student Name</th>
+                                        <th>Attendance</th>
+                                        <th>Absent</th>
+                                        <th>Apologized</th>
+                                        <th>Books</th>
+                                        <th>Exams</th>
+                                        <th>Note</th>
+                                        <th>Alerts</th>
+                                        <th class="actionsIcons">Actions</th>
+                                    </tr>
+                                    <tr>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Day" type="text"></th>
+                                        <th class="searchable">
+                                            <select class="selectpicker">
+                                                <option label="Select"></option>
+                                            </select>
+                                        </th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Absent" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Apologized" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Books" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Exams" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Note" type="text"></th>
+                                        <th class="searchable"></th>
+                                        <th><button id="reset_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @if ($users)
-                                        @foreach ($users as $user)
-                                            <tr id="user_{{ $user->id }}">
-                                                <td>{{ $index++ }}</td>
-                                                <td>{{ $user->info->FullName }}</td>
-                                                <td class="actionsIcons">
-                                                    <a title="Attended" href="javascript:void(0)">
-                                                        <span class="btn btn-success">Attended</span>
-                                                    </a>
-                                                    <a title="Apologized" href="javascript:void(0)">
-                                                        <span class="btn btn-warning">Attended</span>
-                                                    </a>
-                                                    <a title="Absent" href="javascript:void(0)">
-                                                        <span class="btn btn-danger">Absent</span>
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    @endif
+                                    
                                 </tbody>
                                 <tfoot>
                                     <tr>
-                                        <th>#</th>
-                                        <th class="searchable">Name</th>
-                                        <th>Actions</th>
+                                        <th>Student Name</th>
+                                        <th>Attendance</th>
+                                        <th>Absent</th>
+                                        <th>Apologized</th>
+                                        <th>Books</th>
+                                        <th>Exams</th>
+                                        <th>Note</th>
+                                        <th>Alerts</th>
+                                        <th class="actionsIcons">Actions</th>
                                     </tr>
                                 </tfoot>
                             </table>
@@ -109,42 +161,11 @@
                     <!-- /.card -->
                 </div>
             </div>
-            @if ($users)
-                <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog"
-                    aria-labelledby="deleteModalLabel" aria-hidden="true">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title" id="deleteModalLabel">Delete</h5>
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                    <span aria-hidden="true">&times;</span>
-                                </button>
-                            </div>
-                            <div class="modal-body">
-                                Are you sure you want to suspend the user?
-                            </div>
-                            <div class="modal-footer">
-                                <button id="close_modal" type="button" class="btn btn-secondary"
-                                    data-dismiss="modal">Cancel</button>
-
-                                <form method="POST">
-                                    @method('DELETE')
-                                    @csrf
-                                    <input type="hidden" id="user_id" name="user_id">
-                                    <button id="confirm_deletion" type="button" class="btn btn-danger"
-                                        onclick="delete_user()">Suspend</button>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @endif
         </div><!-- /.container-fluid -->
     </section>
     <!-- /.content -->
 @endsection
 @section('js-codes')
-    @if ($users)
         <script>
             $('#deleteModal').on('show.bs.modal', function(event) {
                 var button = $(event.relatedTarget) // Button that triggered the modal
@@ -154,45 +175,42 @@
                 var modal = $(this)
                 modal.find('.modal-footer #user_id').val(user_id)
                 modal.find('form').attr('action', '/admincp/users/' + user_id)
-            })
+            });
 
-            function delete_user() {
-                $('button[type=submit], input[type=submit]').prop('disabled', true);
-                $('button[type=submit], input[type=submit]').html(
-                    '<span class="spinner-border spinner-border-sm" user="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>'
-                    );
-
-                $.ajax({
-                    url: "/admincp/users/" + $("#user_id").val(),
-                    type: 'post',
-                    data: {
-                        '_token': '{{ csrf_token() }}',
-                        '_method': 'DELETE'
-                    },
-                    success: function(response) {
-                        var rowID = $("#user_id").val()
-
-                        for (var key in response) {
-                            if (key == "success") {
-                                $("#close_modal").click();
-                                $('#user_' + rowID).fadeOut('slow', function() {
-                                    var table = $('#users').DataTable();
-                                    table.row('#user_' + rowID).remove().draw();
-                                });
-                                toastr.success(response[key]);
-                            } else {
-                                toastr.error(response[key]);
-                            }
-                        }
-                    },
-                    error: function() {
-                        toastr.error(response[key]);
-                    }
+            $(document).ready(function(){
+                //{{--############################# <initialize_the_select2> #############################--}}
+                $("#course_group").select2({
+                    theme: 'bootstrap4',
+                    placeholder: "Select A Group",
+                    allowClear: true
                 });
-            }
+                //{{--############################# </initialize_the_select2> #############################--}}
 
+                //{{--############################# <tables_options> #############################--}}
+                    var table = $('#group_users').DataTable({
+                        orderCellsTop: true,
+                        "processing": true,
+                        "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],
+                        fixedHeader: true,
+                        "searching": true,
+                        "order": [[ 1, "asc" ]],
+                        autoWidth: false
+                });
+                $('#group_students thead tr:eq(1) th').each(function(i) {
+                    $(this).css({"text-align":"center", "padding":"12px"});
+
+                    $('input, select', this).on('keyup change', function() {
+                        if (table.column(i).search() !== this.value) {
+                            table
+                                .column(i)
+                                .search(this.value)
+                                .draw();
+                        }
+                    });
+                });
+                //{{--############################# </tables_options> #############################--}}
+            });
         </script>
-    @endif
 @endsection
 {{-- @section('body-classes',
 'dark-mode => this is to activate dark mode

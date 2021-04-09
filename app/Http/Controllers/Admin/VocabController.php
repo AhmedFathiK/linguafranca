@@ -17,6 +17,7 @@ class VocabController extends Controller
      */
     public function getVocabForSelect($search="")
     {
+        
         $vocab=Vocab::select('id','word')->where('word', 'LIKE',"%$search%")
                     ->where('native', '=', '1')
                     ->orWhere(function ($query){

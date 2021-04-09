@@ -3,9 +3,13 @@
 namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
+use App\Models\CoursesUser;
 use App\Models\File;
+use App\Models\FinancialTransaction;
 use App\Models\User;
 use App\Models\Quiz;
+use App\Models\Receipt;
+use App\Models\Voucher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
@@ -225,6 +229,126 @@ class CoursesController extends Controller
         return ["success"=> "The course was deleted successfully."];
     }
     
+    /**
+     * enroll a new student into a course.
+     *
+     * @param  \App\Models\course  $course
+     * @return \Illuminate\Http\Response
+     */
+    public function enrolment(Request $request, course $course, User $user)
+    {
+        //check if the user has the ability to delete any course
+        if(!hasAbility(['enroll_courses_students'])){
+            abort(403);
+        }
+        //prevent enrolling suspended users
+        if($user->suspended == "1"){
+            return ["error" => "The selected user is suspended."];
+        }
+        try{
+            ############################ <validation of the form fields> #########################
+            $rules = $this->getRules('enrolment');
+            $messages = $this->getMessages('enrolment');
+            $validator = Validator::make($request->all(), $rules,$messages);
+            if($validator->fails()){
+                return $validator->errors();
+            }
+            //prevent minus remaining
+            if($request->paid > $course->price){
+                return ["error" => "Remaining money can't be below 0."];
+            }else{
+                $remaining = $course->price - $request->paid_money;
+            }
+            
+            //check if the user has a voucher
+            if($request->voucher){
+                //check if the employee has changed the voucher after applying it
+                if(!array_key_exists("discount",getVoucher($request->voucher, "course", $course->id))){
+                    return getVoucher($request->voucher, "course", $course->id);
+                }else{//get data of the voucher
+                    $voucher = Voucher::where("code", '=', $request->voucher)->first();
+                    //prevent minus remaining
+                    if($request->paid_money + $voucher->discount > $course->price){
+                        return ["error" => "Remaining money can't be below 0."];
+                    }else{
+                        $remaining = $course->price - ($request->paid_money + $voucher->discount);
+                    }
+                }
+            }
+            //check if the user exists on the same course
+            $user_course = CoursesUser::where("course_id", "=", $course->id)
+                                        ->where("user_id", "=", $user->id)
+                                        ->count();
+            if($user_course>0){
+                return ["error" => "The user already enrolled on this course."];
+            }
+            ######################## </validation of the form fields> ##############################
+            $course_user = new CoursesUser;
+            $receipt = new Receipt;
+            $transaction = new FinancialTransaction;
+
+            //enroll the user
+            $course_user->course_id = $course->id;
+            $course_user->user_id = $user->id;
+            if($request->voucher){
+                $course_user->voucher_id = $voucher->id;
+            }
+            $course_user->original_price = $course->price;
+            if($request->voucher){
+                $course_user->price_after_voucher = $course->price - $voucher->discount;
+            }
+
+            $course_user->paid = $request->paid_money;
+            $course_user->remaining = $remaining;
+            $course_user->absent_times = 0;
+            $course_user->state = "Waiting Group";
+            $course_user->creator_id = session()->get("user");
+            $course_user->updated_by = session()->get("user");
+            $course_user->save();
+
+            //add the receipt
+            $receipt->student_id = $user->id;
+            $receipt->title = 'Enrolment to "' . $course->name . '" course.';
+            $receipt->course_id = $course->id;
+            $receipt->cost = $course->price;
+            $receipt->paid = $request->paid_money;
+            if($request->voucher){
+                $receipt->voucher = $voucher->discount;
+            }else{
+                $receipt->voucher = 0;
+            }
+            $receipt->remaining = $remaining;
+            $receipt->creator_id = session()->get("user");
+            $receipt->updated_by = session()->get("user");
+            $receipt->save();
+            
+            //add the transaction
+            if($request->voucher){
+                $transaction->amount        = $course_user->price_after_voucher;
+            }else{
+                $transaction->amount        = $course_user->original_price;
+            }
+            $transaction->description   = "Course enrolment";
+            $transaction->in_out   = "Opt-in";
+            $transaction->receipt_id   = $receipt->id;
+            $transaction->creator_id = session()->get("user");
+            $transaction->save();
+            //add +1 to the voucher usage times
+            $voucher->times_used = $voucher->times_used + 1;
+            $voucher->save();
+            return [
+                "success"=> "The user was enrolled successfully.",
+                "receipt_link" => route("print.receipt", ["receipt"=> $receipt->id])
+            ];
+        }catch (\Exception $ex){
+            //roll back any changes in case of an error
+            $course_user->delete();
+            $receipt->delete();
+            $transaction->delete();
+            //return ['error' => $ex->getMessage()];
+            return ['error' => 'Something went wrong.'];
+        }
+    }
     
     /**
      * Get the forms validation rules by method name.
@@ -240,6 +364,13 @@ class CoursesController extends Controller
                     'description'   => 'required|min:150|max:330',
                     'difficulty'    => 'required',
                     'image'       => 'mimes:jpg,bmp,png|max:200',
+                ];
+                return $rules;
+            break;
+            case "enrolment":
+                $rules = [
+                    'course'   => 'required|exists:courses,id',
+                    'paid_money'    => 'required|numeric|min:1',
                 ];
                 return $rules;
             break;
@@ -268,8 +399,16 @@ class CoursesController extends Controller
                     'image.max' => "Only one image allowed and of maximum 200KB size.",
                 ];
             break;
+            case "enrolment":
+                return $messages = [
+                    'course.required'  => 'Please select a course.',
+                    'course.exsists'   => "The course doesn't exist",
+                    'paid_money.required'   => 'Add value to the paid field.',
+                    'paid_money.numeric'    => 'Paid money value is invalid.',
+                    'paid_money.min'        => 'Add value to the paid field.',
+                    'voucher.exists'        => 'This voucher doesn\'t exist.',
+                ];
+            break;
         }
-        
-
     }
 }

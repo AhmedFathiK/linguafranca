@@ -1,0 +1,746 @@
+@extends('cp.layouts.adminMaster')
+@section('head')
+    <style>
+        .row.options-row {
+            box-shadow: -4px 4px 10px 6px #ccc;
+            height: 49px;
+            margin-left: 1px;
+            margin-bottom: 15px;
+            font-weight:bold ;
+            color: rgb(40, 38, 153);
+        }
+        button.btn.option-button {
+            background-color: white;
+            border: 1px solid rgb(40, 38, 153);
+            margin-top: 12px;
+            color: rgb(40, 38, 153);
+            font-weight: bold;
+            height: 25px;
+            padding: 3px;
+            font-size: 12px;
+            margin-right: 3px;
+            float: right;
+        }
+        button.btn.option-button:hover {
+            background-color: rgb(40, 38, 153);
+            border: 1px solid white;
+            color: white;
+        }
+        .options-row-title{
+            margin-top: 12px;
+            padding-left: 20px;
+        }
+    </style>
+@endsection
+@section('content')
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1 class="m-0">Students</h1>
+                </div><!-- /.col -->
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a href="{{ url('/') }}/admincp">Home</a></li>
+                        <li class="breadcrumb-item"><a href="{{route('view.users')}}">Users</a></li>
+                        <li class="breadcrumb-item"><a href="{{route('view.users', ['type'=>'students'])}}">Students</a></li>
+                    </ol>
+                </div><!-- /.col -->
+
+            </div><!-- /.row -->
+        </div><!-- /.container-fluid -->
+
+    </section>
+    <!-- /.content-header -->
+
+    <!-- Main content -->
+    <section class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Students Options</h3>
+                            <div style="float:right;">
+                                @if($hasAbility["add_users"] and $hasAbility["assign_roles"])
+                                    <button data-toggle="modal" data-target="#add_student_modal" class="btn rounded-button btn-info"><i class="fas fa-plus"></i> Add a Student</button>
+                                @endif
+                                <button class="btn rounded-button btn-warning"><i class="fas fa-print"></i> Print the last Receipt</button>
+                            </div>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body table-responsive">
+                            <h3>Students</h3>
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label>Search by student's phone number</label>
+                                        <select id="students_search" class="form-control">
+                                            @if ($user and !isLead($user))
+                                                <option value="{{$user->id}}">{{$user->fullName}}</option>
+                                            @endif
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-6"></div>
+                                <div class="col-4">
+                                    <div class="form-group">
+                                        <label>Student Name</label>
+                                        @if ($user)
+                                            <input id="student_name" class="form-control" value="{{$user->fullName}}" readonly>
+                                        @else
+                                            <input id="student_name" class="form-control" value="" readonly>
+                                        @endif
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="form-group">
+                                        <label>Application ID</label>
+                                        {{--Not to Print user _id if he is a lead, just to make him noticable to the employees--}}
+                                        @if ($user  and !isLead($user))
+                                            <input id="student_id" class="form-control" value="{{$user->id}}" readonly>
+                                        @else
+                                            <input id="student_id" class="form-control" value="" readonly>
+                                        @endif
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="form-group">
+                                        <label>Student Phone Number</label>
+                                        @if ($user)
+                                            <input id="student_phone" class="form-control" value="{{$user->phone1}}" readonly>
+                                        @else
+                                            <input id="student_phone" class="form-control" value="" readonly> 
+                                        @endif
+                                    </div>
+                                </div>
+                                <div class="col-12 col-lg-6">
+                                    <div class="row options-row"> 
+                                        <div class="col-3 text-left options-row-title">
+                                            Courses
+                                        </div>
+                                        <div class="col-9" dir="rtl">
+                                            <button class="btn option-button">Change Level <i class="fas fa-exchange-alt"></i></button>
+                                            @if($hasAbility["edit_reciepts"])
+                                                <button class="btn option-button" data-toggle="modal" data-target="#installment_modal">Installment <i class="fas fa-money-check"></i></button>
+                                            @endif
+                                            @if($hasAbility["enroll_courses_students"])
+                                                <button class="btn option-button" data-toggle="modal" data-target="#new_course_modal">New Course <i class="fas fa-plus"></i></button>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-lg-6">
+                                    <div class="row options-row "> 
+                                        <div class="col-3 col-sm-4 text-left options-row-title">
+                                            Items
+                                        </div>
+                                        <div class="col-9 col-sm-8" dir="rtl">
+                                            <button class="btn option-button">Exams <i class="fas fa-file-alt"></i></button>
+                                            <button class="btn option-button">Certificates <i class="fas fa-graduation-cap"></i></button>
+                                            <button class="btn option-button">Books <i class="fas fa-book"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-lg-6">
+                                    <div class="row options-row "> 
+                                        <div class="col-3 col-sm-4 text-left options-row-title">
+                                            Changes
+                                        </div>
+                                        <div class="col-9 col-sm-8" dir="rtl">
+                                            <button class="btn option-button">Re-Join <i class="fas fa-reply"></i></button>
+                                            <button class="btn option-button">Postpone <i class="fas fa-user-clock"></i></button>
+                                            <button class="btn option-button">Change Group <i class="fas fa-exchange-alt"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-lg-6">
+                                    <div class="row options-row"> 
+                                        <div class="col-3 col-sm-4 text-left options-row-title">
+                                            Free Stuff
+                                        </div>
+                                        <div class="col-9 col-sm-8" dir="rtl">
+                                            <button class="btn option-button">Exchange Points <i class="fas fa-cash-register"></i></button>
+                                            <button class="btn option-button">Postpone <i class="fas fa-user-clock"></i></button>
+                                            <button class="btn option-button">Change Group <i class="fas fa-exchange-alt"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                    <!-- /.card -->
+                </div>
+            </div>
+            @if($hasAbility["add_users"] and $hasAbility["assign_roles"])
+                <div class="modal fade" id="add_student_modal" tabindex="-1" role="dialog" aria-hidden="true">
+                    <form  id="add_student" action="{{route('store.user', ['type'=> 'student'])}}" method="post">
+                        @method('POST')
+                        @csrf
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="AddStudentModalLabel">Add a new student</h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="container-fluid">
+                                        <div class="row">
+                                            <div class="col-6 form-group">
+                                                <Label for="first_name">First Name:</Label>
+                                                @if ($user and isLead($user))
+                                                    <input name="first_name" id="first_name" type="text" value="{{$user->first_name}}" class="form-control" placeholder="Enter the first name." required="required">
+                                                @else
+                                                    <input name="first_name" id="first_name" type="text" class="form-control" placeholder="Enter the first name." required="required">
+                                                @endif
+                                            </div>
+                                            <div class="col-6 form-group">
+                                                <label for="surname">Surname</label>
+                                                @if ($user and isLead($user))
+                                                    <input name="surname" id="surname" type="text" value="{{$user->surname}}" class="form-control" placeholder="Enter the surname." required="required">
+                                                @else
+                                                    <input name="surname" id="surname" type="text" class="form-control" placeholder="Enter the surname." required="required">
+                                                @endif
+                                            </div>
+                                            <div class="col-6 form-group">
+                                                <label for="address">Address:</label>
+                                                @if ($user and isLead($user))
+                                                    <input name="address" id="address" type="text" value="{{$user->address}}" class="form-control" placeholder="Enter the student's address." required="required">
+                                                @else
+                                                    <input name="address" id="address" type="text" class="form-control" placeholder="Enter the student's address." required="required">
+                                                @endif
+                                            </div>
+                                            <div class="col-6 form-group">
+                                                <label for="email">Email Address:</label>
+                                                @if ($user and isLead($user))
+                                                    <input name="email" id="email" type="email" value="{{$user->email}}" class="form-control" placeholder="Enter the email address." required="required">
+                                                @else
+                                                    <input name="email" id="email" type="email" class="form-control" placeholder="Enter the email address." required="required">
+                                                @endif
+                                            </div>
+                                            <div class="col-6 form-group">
+                                                <label for="password">Password:</label>
+                                                <input name="password" id="password" type="password" class="form-control" placeholder="Enter the password." required="required">
+                                            </div>
+                                            <div class="col-6 form-group">
+                                                <label for="password_confirmation">Confirm Password:</label>
+                                                <input name="password_confirmation" id="password_confirmation" type="password" class="form-control" placeholder="Repeat the password." required="required">
+                                            </div>
+                                            <div class="col-6 form-group">
+                                                <label for="phone1">Phone Number:</label>
+                                                @if ($user and isLead($user))
+                                                    <input name="phone1" id="phone1" type="text" value="{{$user->phone1}}" class="form-control" placeholder="Enter the main phone number." required="required">
+                                                @else
+                                                    <input name="phone1" id="phone1" type="text" class="form-control" placeholder="Enter the main phone number." required="required">
+                                                @endif
+                                            </div>
+                                            <div class="col-6 form-group">
+                                                <label for="phone2">Alternative Phone Number:</label>
+                                                @if ($user and isLead($user))
+                                                    <input name="phone2" id="phone2" type="text" value="{{$user->phone2}}" class="form-control" placeholder="Enter an alternative phone number." required="required">
+                                                @else
+                                                    <input name="phone2" id="phone2" type="text" class="form-control" placeholder="Enter an alternative phone number." required="required">
+                                                @endif
+                                            </div>
+                                            <div class="col-6 form-group">
+                                                <label for="university">University:</label>
+                                                @if ($user and isLead($user))
+                                                    <input name="university" id="university" type="text" value="{{$user->university}}" class="form-control" placeholder="Enter the student's university." required="required">
+                                                @else
+                                                    <input name="university" id="university" type="text" class="form-control" placeholder="Enter the student's university." required="required">
+                                                @endif
+                                            </div>
+                                            <div class="col-6 form-group">
+                                                <label for="faculty">Faculty:</label>
+                                                @if ($user and isLead($user))
+                                                    <input name="faculty" id="faculty" type="text" value="{{$user->faculty}}" class="form-control" placeholder="Enter the student's faculty name." required="required">
+                                                @else
+                                                    <input name="faculty" id="faculty" type="text" class="form-control" placeholder="Enter the student's faculty name." required="required">
+                                                @endif
+                                            </div>
+                                            <div class="col-6 form-group">
+                                                <label for="national_id">Student's National ID:</label>
+                                                @if ($user and isLead($user))
+                                                    <input name="national_id" id="national_id" type="text" value="{{$user->national_id}}" class="form-control" placeholder="Enter the student's national ID." required="required">
+                                                @else
+                                                    <input name="national_id" id="national_id" type="text" class="form-control" placeholder="Enter the student's national ID." required="required">
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button id="closeAddStudentModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                    <button id="AddStudentSubmitBtn" type="submit" class="btn btn-primary" onclick="">Create</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            @endif
+            @if($hasAbility["enroll_courses_students"])
+                <div class="modal fade" id="new_course_modal" tabindex="-1" role="dialog" aria-hidden="true">
+                    <form  id="new_course" action="#" method="post">
+                        @method('POST')
+                        @csrf
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="NewCourseModalLabel">New Course Enrolment</h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="container-fluid">
+                                        <div class="row">
+                                            <div class="col-6 form-group">
+                                                <Label for="student_name_course_modal">Course:</Label>
+                                                <select id="new_courses" name="course" class="form-control" required>
+                                                    <option label="Select A Course"></option>
+                                                    
+                                                </select>
+                                            </div>
+                                            <div class="col-6 form-group">
+                                                <Label for="course_price_course_modal">Price:</Label>
+                                                <input id="course_price_course_modal" type="text" class="form-control" readonly>
+                                            </div>
+                                            <div class="col-6 form-group new-course-details">
+                                                <Label for="paid_money_course_modal">Paid:</Label>
+                                                <input name="paid_money" id="paid_money_course_modal" value="0" min="0" type="number" class="form-control">
+                                            </div>
+                                            <div class="col-6 form-group new-course-details">
+                                                <Label for="discount_course_modal">Discount:</Label>
+                                                <input id="discount_money_course_modal" value="0" type="text" class="form-control" readonly>
+                                            </div>
+                                            <div class="col-12 form-group new-course-details">
+                                                <Label for="remaining_money_course_modal">Remaining:</Label>
+                                                <input name="remaining_money" id="remaining_money_course_modal" type="text" class="form-control" readonly>
+                                            </div>
+                                            <div class="col-6 form-group new-course-details">
+                                                <Label for="use_voucher_course_modal">Use A Voucher:</Label>
+                                                <input name="voucher" id="use_voucher_course_modal" type="text" class="form-control">
+                                            </div>
+                                            <div class="col-6 form-group new-course-details">
+                                                <button type="button" id="apply_voucher" class="btn btn-primary margin-top-30">Apply Voucher</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button id="closeNewCourseModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                    <button id="newCourseSubmitBtn" type="submit" class="btn btn-primary new-course-details" onclick="">Enroll</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            @endif
+            @if($hasAbility["edit_reciepts"])
+                <div class="modal fade" id="installment_modal" tabindex="-1" role="dialog" aria-hidden="true">
+                    <form  id="installment" action="#" method="post">
+                        @method('PATCH')
+                        @csrf
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="InstallmentModalLabel">Student's Installments</h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="container-fluid">
+                                        <div class="row">
+                                            <div class="col-12 form-group">
+                                                <Label for="student_name_installment_modal">Installment:</Label>
+                                                <select id="installments" name="installment" class="form-control" required>
+                                                    <option label="Select An Installment"></option>
+                                                    
+                                                </select>
+                                            </div>
+                                            <div class="col-6 form-group installment-details">
+                                                <Label for="total_installment_modal">Total:</Label>
+                                                <input id="total_installment_modal" type="text" class="form-control" readonly>
+                                            </div>
+                                            <div class="col-6 form-group installment-details">
+                                                <Label for="discount_installment_modal">Discount:</Label>
+                                                <input id="discount_installment_modal" value="0" type="text" class="form-control" readonly>
+                                            </div>
+                                            <div class="col-6 form-group installment-details">
+                                                <Label for="paid_money_installment_modal">Paid:</Label>
+                                                <input name="paid_money" id="paid_money_installment_modal" value="0" min="0" type="number" class="form-control">
+                                            </div>
+                                            <div class="col-6 form-group installment-details">
+                                                <Label for="remaining_money_installment_modal">Remaining:</Label>
+                                                <input name="remaining_money" id="remaining_money_installment_modal" type="text" class="form-control" readonly>
+                                            </div>
+                                            
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button id="closeInstallmentModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                    <button id="installmentSubmitBtn" type="submit" class="btn btn-primary installment-details" onclick="">Update</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            @endif
+        </div><!-- /.container-fluid -->
+        <iframe id="print_receipt" src="#" class="d-none"></iframe>
+    </section>
+    <!-- /.content -->
+@endsection
+@section('js-codes')
+        <script>
+            
+            $(document).ready(function(){
+                @if(!$user or isLead($user))
+                    $(".options-row").hide();
+                @endif
+                //{{--############################# <initialize_the_select2> #############################--}}
+                    $("#students_search").select2({
+                        theme: 'bootstrap4',
+                        placeholder: "Select A Student",
+                        allowClear: true,
+                        minimumInputLength: 4,
+                        ajax: {
+                                url: function (params) {
+                                    return '/admincp/users/student-phone/' + params.term;
+                                },
+                                type:"post",
+                                data:{"_token":"{{csrf_token()}}"},
+                                processResults:function(response){
+                                    return {results: JSON.parse(response)}
+                                },
+                                delay:250
+                        }
+                    });
+                    $('#students_search').on('select2:select', function (e) {
+                        var data = e.params.data;
+                        $("#student_name").val(data["text"]);
+                        $("#student_phone").val(data["phone"]);
+                        $("#student_id").val(data["id"]);
+                        window.history.replaceState('', '{{$site_settings->name}}' + ' | ' + data["text"] + "Options" , '{{route("show.student")}}/' + data['id']);
+                        $(".options-row").show();
+                    });
+                    $('#students_search').on('select2:clear', function (e) {
+                        var data = e.params.data;
+                        $("#student_name").val("");
+                        $("#student_phone").val("");
+                        $("#student_id").val("");
+                        window.history.replaceState('', '{{$site_settings->name}}' + ' | ' + data["text"] + "Options" , '{{route("show.student")}}');
+                        $(".options-row").hide();
+                    });
+                //{{--############################# </initialize_the_select2> #############################--}}
+                @if($hasAbility["add_users"] and $hasAbility["assign_roles"])
+                    //{{--############################# <add_student> ##################################--}}
+                        $('#add_student_modal').on('show.bs.modal', function(event) {
+                            var button = $(event.relatedTarget); // Button that triggered the modal
+                            var modal = $(this);
+                            modal.find('form').trigger('reset');
+                        })
+                        $("#add_student").submit(function (e) {
+                            e.preventDefault();
+                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                            var formData = new FormData(this);
+                            /* {{--change the text of the submit button--}} */
+                            submitButton.prop( 'disabled', true );
+                            var buttonText = submitButton.text();
+                            var dayId = submitButton.attr('data-day');
+                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                            @if($user and isLead($user))
+                                var url = "{{route('store.user', ['type'=> 'student', 'lead' => $user->id])}}";
+                            @else
+                                var url = "{{route('store.user', ['type'=> 'student'])}}";
+                            @endif
+                            //{{--submit day data--}}
+                            $.ajax({
+                                url: url,
+                                type: "post",
+                                data: formData,
+                                contentType:false,
+                                processData:false,
+                                success: function (Messages) {
+                                    for (var key in Messages) {
+                                        if (key == "success"){//{{--if there is no error--}}
+                                            toastr.success(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                            $("#closeAddStudentModal").click();
+                                        }else if (key == "error") {//{{--if there is a handeled error--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }else{//{{--if there is another validation error or an unhandeled one--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }
+                                    }
+                                },
+                                error:function (Messages) {
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }
+
+                            });
+
+                        });
+                    //{{--############################# </add_student> ##################################--}}
+                @endif
+                @if($hasAbility["enroll_courses_students"])
+                    //{{--############################# <new_course> ##################################--}}
+                        //{{--initialize courses select2 in the new-course modal--}}
+                        $("#new_courses").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select A Course",
+                            allowClear: true,
+                            data: {!!$courses!!}
+                        });
+                        //{{--fill out the form data on selecting--}}
+                        $('#new_courses').on('select2:select', function (e) {
+                            var data = e.params.data;
+                            $("#course_price_course_modal").val(data["price"]);
+                            $("#discount_money_course_modal").val("0");
+                            $("#paid_money_course_modal").val("0");
+                            $("#use_voucher_course_modal").val("");
+                            $(".new-course-details").show();
+                            calcRemainingCourseModal();
+                        });
+                        //{{--clear the form data on selection clear--}}
+                        $('#new_courses').on('select2:clear', function (e) {
+                            $("#course_price_course_modal").val("");
+                            $(".new-course-details").hide();
+                        });
+                        //{{--clear the form data on modal show--}}
+                        $('#new_course_modal').on('show.bs.modal', function(event) {
+                            var button = $(event.relatedTarget); // Button that triggered the modal
+                            var modal = $(this);
+                            modal.find('form').trigger('reset');
+                            $(".new-course-details").hide();
+                            $('#new_courses').val(null).trigger('change');
+                        })
+                        //{{--calc the remaining money on input in the paid field--}}
+                        $(document).on("input", "#paid_money_course_modal", function() {
+                            calcRemainingCourseModal();
+                        });
+                        //{{--apply a voucher for a course--}}
+                        $("#apply_voucher").click(function () {
+                            if($("#use_voucher_course_modal").val() == ""){
+                                toastr.error("Enter the voucher code.");
+                            }else{
+                                var submitButton = $(this);
+                                /* {{--change the text of the submit button--}} */
+                                submitButton.prop( 'disabled', true );
+                                var buttonText = submitButton.text();
+                                submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                                var code= $("#use_voucher_course_modal").val();
+                                var course= $("#new_courses").val();
+                                $.ajax({
+                                    url: "/admincp/vouchers/apply/"+ code +"/course/"+ course,
+                                    type: "post",
+                                    data: {"_token": "{{csrf_token()}}"},
+                                    success: function (Messages) {
+                                        for (var key in Messages) {
+                                            if (key == "discount"){//{{--if there is no error--}}
+                                                $("#discount_money_course_modal").val(Messages[key]);
+                                                submitButton.prop( 'disabled', false );
+                                                submitButton.html(buttonText);
+                                                calcRemainingCourseModal();
+                                            }else if (key == "error") {//{{--if there is a handeled error--}}
+                                                toastr.error(Messages[key]);
+                                                submitButton.prop( 'disabled', false );
+                                                submitButton.html(buttonText);
+                                            }
+                                        }
+                                    },
+                                    error:function (Messages) {
+                                        toastr.error("Failed to apply the voucher.");
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    } 
+                                });
+                            }
+                        })
+                        //{{--submit the course data--}}
+                        $("#new_course").submit(function (e) {
+                            e.preventDefault();
+                            
+                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                            var formData = new FormData(this);
+                            /* {{--change the text of the submit button--}} */
+                            submitButton.prop( 'disabled', true );
+                            var buttonText = submitButton.text();
+                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                            var course= $("#new_courses").val();
+                            var student= $("#students_search").val();
+                            $(this).attr("action", "/admincp/courses/"+course+"/enroll/"+student);
+                            //{{--submit day data--}}
+                            $.ajax({
+                                url: "/admincp/courses/"+course+"/enroll/"+student,
+                                type: "post",
+                                data: formData,
+                                contentType:false,
+                                processData:false,
+                                success: function (Messages) {
+                                    for (var key in Messages) {
+                                        if (key == "success"){//{{--if there is no error--}}
+                                            toastr.success(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                            $("#print_receipt").attr("src", Messages['receipt_link']);
+                                            $("#closeNewCourseModal").click();
+                                        }else if (key == "error") {//{{--if there is a handeled error--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                            
+                                        }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                            console.log(Messages[key]);
+                                        }
+                                    }
+                                },
+                                error:function (Messages) {
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }
+
+                            });
+                        });
+                        //{{--function o calculate the remaining money--}}
+                        function calcRemainingCourseModal() {
+                            var paid = $("#paid_money_course_modal").val();
+                            var price = $("#course_price_course_modal").val();
+                            var discount = $("#discount_money_course_modal").val();
+                            $("#remaining_money_course_modal").val(price - paid - discount);
+                        }
+                    //{{--############################# </new_course> ##################################--}}
+                @endif
+                @if($hasAbility['edit_reciepts'])
+                    //{{--############################# <Installments> ##################################--}}
+                        //{{--initialize installment select2 in the installments modal--}}
+                        $("#installments").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select An Installment",
+                            allowClear: true,
+                            ajax: {
+                                    url: function () {
+                                        return '/admincp/receipts/installments/ajax/' + $("#student_id").val();
+                                    },
+                                    type:"post",
+                                    data:{"_token":"{{csrf_token()}}"},
+                                    processResults:function(response){
+                                        return {results: response}
+                                    },
+                                    delay:250
+                            }
+                        });
+                        //{{--fill out the form data on selecting--}}
+                        $('#installments').on('select2:select', function (e) {
+                            var data = e.params.data;
+                            $("#total_installment_modal").val(data["cost"]);
+                            $("#discount_installment_modal").val(data["voucher"]);
+                            $("#paid_money_installment_modal").val(data["paid"]);
+                            $(".installment-details").show();
+                            calcRemainingInstallmentModal();                       
+                        });
+                        //{{--clear the form data on selection clear--}}
+                        $('#installments').on('select2:clear', function (e) {
+                            $("#course_price_course_modal").val("");
+                            $(".installment-details").hide();
+                        });
+                        //{{--clear the form data on modal show--}}
+                        $('#installment_modal').on('show.bs.modal', function(event) {
+                            var button = $(event.relatedTarget); // Button that triggered the modal
+                            var modal = $(this);
+                            modal.find('form').trigger('reset');
+                            $(".installment-details").hide();
+                            $('#installments').val(null).trigger('change');
+                        })
+                        //{{--calc the remaining money on input in the paid field--}}
+                        $(document).on("input", "#paid_money_installment_modal", function() {
+                            calcRemainingInstallmentModal();
+                        });
+                        //{{--Update the receipt data--}}
+                        $("#installment").submit(function (e) {
+                            e.preventDefault();
+                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                            var formData = new FormData(this);
+                            /* {{--change the text of the submit button--}} */
+                            submitButton.prop( 'disabled', true );
+                            var buttonText = submitButton.text();
+                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                            var installment = $("#installments").val();
+                            $(this).attr("action", "{{route("pay.installment")}}" + "/" + installment);
+                            //{{--submit day data--}}
+                            $.ajax({
+                                url: "{{route('pay.installment')}}" + "/" + installment,
+                                type: "post",
+                                data: formData,
+                                contentType:false,
+                                processData:false,
+                                success: function (Messages) {
+                                    for (var key in Messages) {
+                                        if (key == "success"){//{{--if there is no error--}}
+                                            toastr.success(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                            $("#print_receipt").attr("src", Messages['receipt_link']);
+                                            $("#closeInstallmentModal").click();
+                                        }else if (key == "error") {//{{--if there is a handeled error--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }
+                                    }
+                                },
+                                error:function (Messages) {
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }
+
+                            });
+                        });
+                        //{{--function o calculate the remaining money--}}
+                        function calcRemainingInstallmentModal() {
+                            var paid = $("#paid_money_installment_modal").val();
+                            var price = $("#total_installment_modal").val();
+                            var discount = $("#discount_installment_modal").val();
+                            $("#remaining_money_installment_modal").val(price - paid - discount);
+                        }
+                    //{{--############################# </Installments> ##################################--}}
+                @endif
+            });
+        </script>
+@endsection
+{{-- @section('body-classes',
+'dark-mode => this is to activate dark mode
+layout-navbar-fixed => this is to make the upper navbar fixed
+sidebar-mini-xs => this is to prevent the sidebar from hiding on small screens
+',) --}}
+{{--
+<!-- sidebar options -->
+@section('sidebar-classes',
+'
+nav-child-indent => this puts indentation to a child <li> in the sidebar, however,
+    if collapse is enebled so this is useless as it gets reset every collapse.
+    nav-flat => These two classes make different background-colors to the children
+<li></li>
+nav-legacy
+',)
+<!-- /.sidebar options -->
+--}}

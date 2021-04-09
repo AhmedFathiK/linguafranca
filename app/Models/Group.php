@@ -24,6 +24,9 @@ class Group extends Model
     public function timeline(){
         return $this->hasMany(GroupsTimeline::class)->with('groupday')->with('level');
     }
+    public function todays_session(){
+        return $this->hasOne(GroupsTimeline::class)->whereDate("day", '=', date("Y-m-d"))->with('groupday')->with('level');
+    }
     public function getAllDaysTimeAttribute(){
         return $days = $this->days()->sum('hours');
     }

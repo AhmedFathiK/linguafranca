@@ -5,6 +5,8 @@ use App\Models\Course;
 use App\Models\Level;
 use App\Models\Lesson;
 use App\Models\Quiz;
+use App\Models\SiteSetting;
+use App\Models\Voucher;
 use Ramsey\Uuid\Type\Integer;
     $user ="";
     
@@ -144,7 +146,7 @@ use Ramsey\Uuid\Type\Integer;
     }
 
     /**
-     * Get the name of the Role by ID.
+     * Return css class for suspended users.
      *
      * @param    $ID
      * @return array with two elements (name and id)
@@ -156,6 +158,64 @@ use Ramsey\Uuid\Type\Integer;
         return "";
     }
 
+    /**
+     * check if the user is a lead.
+     *
+     * @param    $ID
+     * @return array with two elements (name and id)
+     */ 
+    function isLead($user){
+        $SiteSetting = SiteSetting::first();
+        if($user->role_id == $SiteSetting->leads_role_id){
+            return true;
+        }else{
+            return false;
+        }
+    }    
+    /**
+     * check if the user is a lead.
+     *
+     * @param    $ID
+     * @return array with two elements (name and id)
+     */ 
+    function isStudent($user){
+        $SiteSetting = SiteSetting::first();
+        if($user->role_id == $SiteSetting->students_role_id){
+            return true;
+        }else{
+            return false;
+        }
+    }
+
+    /**
+     * get a voucher.
+     *
+     * @param  $code
+     * @param  $type
+     * @param  $course
+     * @return array
+     */
+    function getVoucher($code, $type = "general", $course = "-1")
+    {
+        $voucher = Voucher::whereIn("type", array($type, "general"))
+                        ->where("code", "=", $code)
+                        ->first();
+        ######################## <validation> ############################
+        if (!$voucher){
+            return ["error" => "This voucher doesn't exist."];
+        }
+        if (strtotime($voucher->expiry_date) < strtotime(date('Y-m-d H:i:s'))){
+            return ["error" => "This voucher is expired."];
+        }
+        if ($voucher->max_usage != 0 and $voucher->max_usage <= $voucher->times_used){
+            return ["error" => "This voucher reached maximum usage limit."];
+        }
+        if($voucher->type == "course" and $voucher->course_id != $course){
+            return ["error" => "This voucher is not for this course."];
+        }
+        ######################## </validation> ############################
+        return array("discount"=> $voucher->discount);
+    }
     /**
      * Get the name of the Role by ID.
      *

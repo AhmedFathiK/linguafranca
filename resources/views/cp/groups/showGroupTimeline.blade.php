@@ -221,33 +221,7 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                               {{--  @if ($group->timeline)
-                                                    @foreach ($group->timeline as $timeline)
-                                                        
-                                                        <tr id="timeline_{{ $timeline->id }}">
-                                                            <td class="actionsIcons">
-                                                                <a href="javascript:void(0)" data-toggle="modal" data-target="#deleteTimelineDayModal" data-dayid="{{$timeline->id}}" title="Delete The session">
-                                                                    <span class="fa-stack" style="vertical-align: top;">
-                                                                        <i class="fas fa-circle fa-stack-2x"></i>
-                                                                        <i class="fas fa-trash-alt fa-stack-1x"></i>
-                                                                    </span>
-                                                                </a>
-                                                                <a href="javascript:void(0)" data-dayid="{{$timeline->id}}" data-process="edit" data-toggle="modal" data-target="#TimelineDayModal" title="Edit The session">
-                                                                    <span class="fa-stack" style="vertical-align: top;">
-                                                                        <i class="fas fa-circle fa-stack-2x"></i>
-                                                                        <i  class="fas fa-edit fa-stack-1x"></i>
-                                                                    </span>
-                                                                </a>
-                                                            </td>
-                                                            <td data-sort="{{strtotime($timeline->day)}}">{{ $timeline->day }}</td>
-                                                            <td>{{ $timeline->time_from }}</td>
-                                                            <td>{{ $timeline->time_to }}</td>
-                                                            <td>{{ $timeline->level->name }}</td>
-                                                            <td>{{ $timeline->creator->fullname }}</td>
-                                                            <td>{{ $timeline->updated_user->fullname }}</td>
-                                                        </tr>
-                                                    @endforeach
-                                                @endif --}}
+                                                
                                             </tbody>
                                             <tfoot>
                                                 <tr>

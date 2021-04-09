@@ -311,6 +311,35 @@
                                 </li>
                             </ul>
                         </li>
+                        <li class="nav-item">
+                            <a href="javascript:void(0)" class="nav-link">
+                                <i class="nav-icon fas fa-users"></i>
+                                <p>
+                                    Students
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a href="{{route('view.users',['type'=>'students'])}}" class="nav-link">
+                                        <i class="far fa-list-alt nav-icon"></i>
+                                        <p>Students Listing</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{route('show.student')}}" class="nav-link">
+                                        <i class="fas fa-clipboard-list nav-icon"></i>
+                                        <p>Student Options</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{route('view.instructors.sessions')}}" class="nav-link">
+                                        <i class="fas fa-file-alt nav-icon"></i>
+                                        <p>Students Report</p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
                         @endif
                         
                         @if (hasAbility('view_roles'))

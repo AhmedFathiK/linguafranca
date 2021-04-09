@@ -11,7 +11,9 @@ use App\Http\Controllers\Admin\DictionariesController;
 use App\Http\Controllers\Admin\GroupsController;
 use App\Http\Controllers\Admin\QuestionsController;
 use App\Http\Controllers\Admin\QuizzesController;
+use App\Http\Controllers\Admin\ReceiptsController;
 use App\Http\Controllers\Admin\VocabController;
+use App\Http\Controllers\Admin\VouchersController;
 use GuzzleHttp\Middleware;
 use Illuminate\Auth\Access\Gate;
 use Illuminate\Support\Facades\App;
@@ -89,6 +91,7 @@ Route::group(['middleware' => ['controlPanel']], function () {
         Route::get('/create', [CoursesController::class, 'create'])->name('create.course');
         Route::post('/', [CoursesController::class, 'store'])->name('store.course');
         Route::get('/{course}', [CoursesController::class, 'show'])->name('show.course');
+        Route::post('/{course}/enroll/{user}', [CoursesController::class, 'enrolment'])->name('enroll.course.user');
         Route::get('/{course}/edit', [CoursesController::class, 'edit'])->name('edit.course');
         Route::patch('/{course}', [CoursesController::class, 'update'])->name('update.course');
         Route::delete('/{course}', [CoursesController::class, 'destroy'])->name('delete.course');
@@ -115,6 +118,7 @@ Route::group(['middleware' => ['controlPanel']], function () {
     ###################################### End Lessons #######################################     
     
     ###################################### Groups ###########################################
+    Route::get('admincp/users/students/group/{group_id?}', [GroupsController::class, 'showStudents'])->name('show.group.students');
     Route::group(['prefix' => 'admincp/groups'], function () {
         Route::get('/', [GroupsController::class, 'index'])->name('view.groups');
         Route::get('/course/{course}', [GroupsController::class, 'index'])->name('view.course.groups');
@@ -122,7 +126,6 @@ Route::group(['middleware' => ['controlPanel']], function () {
         Route::post('/', [GroupsController::class, 'store'])->name('store.group');
         Route::post('{group}/days', [GroupsController::class, 'addGroupDay'])->name('store.group.day');
         Route::delete('{group}/days/{day}', [GroupsController::class, 'removeGroupDay'])->name('delete.group.day');
-        Route::get('/{group}/students', [GroupsController::class, 'showStudents'])->name('show.group.students');
         Route::get('/{group}/timeline', [GroupsController::class, 'showTimeline'])->name('show.group.timeline');
         Route::get('/{group}/timeline/ajax/', [GroupsController::class, 'showTimelineAjax'])->name('show.group.timeline.ajax');
         Route::post('/{group}/timeline/{type?}', [GroupsController::class, 'generateGroupTimeline'])->name('generate.group.timeline');
@@ -153,12 +156,15 @@ Route::group(['middleware' => ['controlPanel']], function () {
     ################################### Users ###############################################
     Route::prefix('admincp/users')->group(function () {
         Route::get('/suspended', [UsersController::class, 'viewSuspended'])->name('suspended.users');
+        Route::post('/student-phone/{phone}', [UsersController::class, 'getStudentByPhone'])->name('get.student.by.phone');
         Route::get('/{type?}', [UsersController::class, 'index'])->name('view.users');
-        Route::get('/instructors/sessions/{ajax?}/{from?}/{to?}', [UsersController::class, 'sessions'])->name('view.instructors.sessions');
+        Route::get('options/student/{user?}', [UsersController::class, 'showStudent'])->name('show.student');
+        Route::post('options/student/{user?}/newcourse/{course}', [UsersController::class, 'newStudentCourse'])->name('new.student.course');
+        Route::get('/instructors/sessions/{ajax?}/{from?}/{to?}', [UsersController::class, 'instructorsSessions'])->name('view.instructors.sessions');
         Route::patch('/instructors/sessions/group/{group}/session/{session}', [UsersController::class, 'updateSession'])->name('update.instructor.session');
         Route::get('/create', [UsersController::class, 'create'])->name('create.user');
         Route::post('/suspended/{user}', [UsersController::class, 'unsuspend'])->name('unsuspend.user');
-        Route::post('/', [UsersController::class, 'store'])->name('store.user');
+        Route::post('/{type?}/{lead?}', [UsersController::class, 'store'])->name('store.user');
         Route::get('/{user}', [UsersController::class, 'show'])->name('show.user');
         Route::post('/{user}', [UsersController::class, 'getUserName'])->name('get.username');
         Route::get('/{user}/edit', [UsersController::class, 'edit'])->name('edit.user');
@@ -166,4 +172,21 @@ Route::group(['middleware' => ['controlPanel']], function () {
         Route::delete('/{user}', [UsersController::class, 'destroy'])->name('suspend.user');
     });
     ################################# End Users #############################################
+
+    ################################### Vouchers ###############################################
+    Route::prefix('admincp/vouchers')->group(function () {
+        Route::post('/apply/{code}/{type?}/{course?}', [VouchersController::class, 'getVoucher'])->name('get.voucher');
+    });
+    ################################### End Vouchers ###########################################
+
+    ################################### Receipts ###############################################
+    Route::prefix('admincp/receipts')->group(function () {
+        Route::get('/print/{receipt}', [ReceiptsController::class, 'print'])->name('print.receipt');
+        Route::post('/installments/ajax/{user}', [ReceiptsController::class, 'installmentsAjax'])->name('get.installments');
+        Route::patch('/installments/pay/{receipt?}', [ReceiptsController::class, 'payInstallments'])->name('pay.installment');
+
+    });
+    ################################### End Receipts ###########################################
+
+
 });

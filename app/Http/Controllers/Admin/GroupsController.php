@@ -111,7 +111,7 @@ class GroupsController extends Controller
                 "data" => $groupdata
             ];
         }catch(\Exception $ex){
-            return $ex->getMessage();
+            //return $ex->getMessage();
             return ['error' => 'Something went wrong.'];
         }
     }
@@ -122,16 +122,39 @@ class GroupsController extends Controller
      * @param  \App\Models\Group  $group
      * @return \Illuminate\Http\Response
      */
-    public function showStudents(Group $group = null)
+    public function showStudents($group_id = null)
     {
         //check if the user has the ability to view the groups
-        if(!hasAbility(['view_groups'])){
+        if(!hasAbility(['view_groups_students'])){
             abort(403);
         }
         try{
-            $index = 1;
-            $users= $group->users;
-            return view('cp.groups.showGroupStudents', compact('index','group','users'));
+            if($group_id){
+                $groups =   Group::has("todays_session")
+                                ->with('users')
+                                ->with('instructor:id,first_name,surname')
+                                ->with('days')
+                                ->get();
+                $group =   Group::with('instructor:id,first_name,surname')
+                                ->with('users')
+                                ->with('days')
+                                ->with('course:id,name')
+                                ->findOrFail($group_id);
+                //get group days text to show them in the details in the view
+                for ($i=0; $i < count($group->days); $i++) {
+                    if($i > 0){
+                        $group->days_names = $group->days_names . " - " . $group->days[$i]->group_day;
+                    }else{//skip adding the "- " before the first day
+                        $group->days_names = $group->days[$i]->group_day;
+                    }
+                }
+                
+                //return $group->days_names;
+                return view('cp.groups.showGroupStudents', compact('groups','group'));
+            }else{
+                
+            }
+            
         }catch(\Exception $ex){
             return $ex->getMessage();
             return ['error' => 'Something went wrong.'];
@@ -150,6 +173,7 @@ class GroupsController extends Controller
         if(!hasAbility(['edit_group_timeline'])){
             abort(403);
         }
+        
         try{
             $group= Group::with('course')
                         ->with('users')
