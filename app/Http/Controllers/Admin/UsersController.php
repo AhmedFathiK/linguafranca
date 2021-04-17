@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
+use App\Models\CoursesUser;
 use App\Models\Group;
 use App\Models\GroupsTimeline;
 use App\Models\Receipt;
@@ -147,16 +148,20 @@ class UsersController extends Controller
                     abort(404);
                 }
             }
+            //get the completed courses to show them for enrollment
             $courses= Course::select("id", "name", "price")
                             ->where('state', '=', 'completed')
                             ->get();
+            //prepare to show them in select2
             foreach ($courses as  $course) {
                 $course->text = $course->name;
             }
-            $hasAbility['assign_roles']= hasAbility('assign_roles');
-            $hasAbility['add_users']= hasAbility('add_users');
-            $hasAbility['enroll_courses_students']= hasAbility('enroll_courses_students');
-            $hasAbility['edit_reciepts']= hasAbility('edit_reciepts');
+
+            $hasAbility['assign_roles']                 = hasAbility('assign_roles');
+            $hasAbility['add_users']                    = hasAbility('add_users');
+            $hasAbility['enroll_courses_students']      = hasAbility('enroll_courses_students');
+            $hasAbility['edit_reciepts']                = hasAbility('edit_reciepts');
+            $hasAbility['change_student_course_level']  = hasAbility('change_student_course_level');
             return view("cp.users.showStudent", compact('user', 'courses', 'hasAbility','site_settings'));
     }    
     
@@ -401,7 +406,7 @@ class UsersController extends Controller
             if (User::where('national_id', '=', $request->phone1)->count() > 0){
                 return ["error"=> "There is another user with the same main phone number."];
             }
-        }else{
+        }else{//if the process is updating so I will check if the data exists to another user
             //check the role if the lead user if it exists in the parameters
             if($lead->role_id != $site_settings->leads_role_id){
                 return ["error", "This user is not a lead."];

@@ -502,7 +502,6 @@
                                 submitButton.prop( 'disabled', false );
                                 submitButton.html(buttonText);
                             }
-                            console.log(Messages);
                         }
                     },
                     error: function () {

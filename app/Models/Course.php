@@ -12,16 +12,44 @@ class Course extends Model
     public function creator(){
         return $this->belongsTo(User::class, 'creator_id');
     }
+    public function updated_user(){
+        return $this->belongsTo(User::class, 'updated_by');
+    }
     public function levels(){
         return $this->hasMany(Level::class)->orderBy('id','ASC');
+    }
+    public function students(){
+        return $this->hasMany(CoursesUser::class)->orderBy('id','ASC');
+    }
+    public function groups(){
+        return $this->hasMany(CoursesUser::class)->orderBy('id','ASC');
+    }
+    public function receipts(){
+        return $this->hasMany(Receipt::class)->orderBy('id','ASC');
+    }
+    public function attendance(){
+        return $this->hasMany(Attendance::class)->orderBy('id','ASC');
     }
     public function lessons(){
         return $this->hasManyThrough(Lesson::class, Level::class)->orderBy('id','ASC');
     }
+    public function transactions(){
+        return $this->hasManyThrough(FinancialTransaction::class, Receipt::class)->orderBy('id','ASC');
+    }
+    public function group_timeline(){
+        return $this->hasManyThrough(GroupsTimeline::class, Group::class)->orderBy('id','ASC');
+    }
+    
     
     public function delete_all(){
         $this->lessons()->delete();
+        $this->transactions()->delete();
+        $this->students()->delete();
+        $this->group_timeline()->delete();
+        $this->attendance()->delete();
+        $this->groups()->delete();
         $this->levels()->delete();
+        $this->receipts()->delete();
         $this->delete();
     }
 }

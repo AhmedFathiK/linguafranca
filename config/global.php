@@ -5,11 +5,13 @@ return [
     'permissions' => [
         'use_cp'                     => 'Use Control Panel',
         'view_courses'               => 'View Courses',
+        'view_courses_levels'        => 'View Courses Levels',
         'add_courses'                => 'Add Courses',
         'edit_courses'               => 'Edit Courses',
         'delete_courses'             => 'Delete Courses',
         'extend_courses'             => 'Extended Courses',
         'enroll_courses_students'    => 'Enroll Courses Students',
+        'change_student_course_level'=> 'Change Student\'s course level',
         'view_groups'                => 'View Groups',
         'add_groups'                 => 'Add Groups',
         'edit_groups'                => 'Edit Groups',

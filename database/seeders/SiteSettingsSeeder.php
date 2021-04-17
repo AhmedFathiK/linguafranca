@@ -20,8 +20,7 @@ class SiteSettingsSeeder extends Seeder
         $SiteSetting->allow_register   =   "0";
         $SiteSetting->instructors_role_id   =   "2";
         $SiteSetting->students_role_id   =   "3";
-        $SiteSetting->lead_role_id   =   "4";
-        $SiteSetting->icon   =   "/public/dist/img/logo.png";
+        $SiteSetting->leads_role_id   =   "4";
         $SiteSetting->save();
 
     }

@@ -49,6 +49,7 @@ class GroupsController extends Controller
             $hasAbility['edit_group_timeline']      = hasAbility('edit_group_timeline');
             $hasAbility['view_group_users']         = hasAbility('view_group_users');
             $index=1;
+
             return view('cp.groups.viewGroups', compact('groups','index', 'hasAbility', 'courses', 'instructors'));
         }catch(\Exception $ex){
             return $ex->getMessage();
@@ -800,7 +801,7 @@ class GroupsController extends Controller
                     'group_instructor'      => [
                         'required', 
                         Rule::exists('users','id')->where(function ($query) {
-                           $query->where('role_id', '=', $this->site_settings[0]->instructors_role_id);
+                            $query->where('role_id', '=', $this->site_settings[0]->instructors_role_id);
                         }) 
                     ],
                     'group_course'          => 'required|exists:courses,id',

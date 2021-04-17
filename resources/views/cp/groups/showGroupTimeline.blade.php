@@ -585,19 +585,19 @@
                                 "sortable":false,
                             }
                         ]
-                });
-                $('#group_timeline thead tr:eq(1) th').each(function(i) {
-                    $(this).css({"text-align":"center", "padding":"12px"});
-
-                    $('input, select', this).on('keyup change', function() {
-                        if (table.column(i).search() !== this.value) {
-                            table
-                                .column(i)
-                                .search(this.value)
-                                .draw();
-                        }
                     });
-                });
+                    $('#group_timeline thead tr:eq(1) th').each(function(i) {
+                        $(this).css({"text-align":"center", "padding":"12px"});
+
+                        $('input, select', this).on('keyup change', function() {
+                            if (table.column(i).search() !== this.value) {
+                                table
+                                    .column(i)
+                                    .search(this.value)
+                                    .draw();
+                            }
+                        });
+                    });
                 //{{--############################# </tables_options> #############################--}}
 
                 //add a group day form submit

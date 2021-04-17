@@ -19,6 +19,7 @@ class CreateGroupsDaysTable extends Migration
             $table->string('group_day');
             $table->dateTime('time_from');
             $table->dateTime('time_to');
+            $table->integer('hours')->default('0');
             $table->integer('created_by');
             $table->timestamps();
         });

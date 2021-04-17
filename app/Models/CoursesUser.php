@@ -8,4 +8,26 @@ use Illuminate\Database\Eloquent\Model;
 class CoursesUser extends Model
 {
     use HasFactory;
+    public function course(){
+        return $this->belongsTo(Course::class)->with("levels");
+    }
+    public function creator(){
+        return $this->belongsTo(User::class, "creator_id");
+    }
+    public function updated_user(){
+        return $this->belongsTo(User::class, "updated_by");
+    }
+    public function level(){
+        return $this->belongsTo(Level::class);
+    }
+    public function group(){
+        return $this->belongsTo(Group::class);
+    }
+    public function student(){
+        return $this->belongsTo(User::class);
+    }
+    public function voucher(){
+        return $this->belongsTo(Voucher::class);
+    }
+    
 }

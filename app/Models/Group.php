@@ -16,7 +16,7 @@ class Group extends Model
         return $this->belongsTo(User::class);
     }
     public function users(){
-        return $this->hasMany(GroupUsers::class);
+        return $this->hasMany(CoursesUser::class);
     }
     public function days(){
         return $this->hasMany(GroupsDay::class)->with('creator');
@@ -47,14 +47,14 @@ class Group extends Model
         return date("d-M-Y", strtotime($value));
     }
     public function getRemainingAttribute($value){
-        $total_users    =   GroupUsers::where('group_id','=',$this->id)
+        $total_users    =   CoursesUser::where('group_id','=',$this->id)
                                         ->count();
         $remaining      =   $this->capacity - $total_users;
         return $remaining;
     }
     public function getExpelledUsersAttribute($value){
-        $expelled_users   =   GroupUsers::where('group_id','=',$this->id)
-                                        ->where('expelled', '=', '1')
+        $expelled_users   =   CoursesUser::where('group_id','=',$this->id)
+                                        ->where('state', '=', 'expelled')
                                         ->count();
         return $expelled_users;
     }

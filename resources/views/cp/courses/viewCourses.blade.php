@@ -1,13 +1,38 @@
 @extends('cp.layouts.adminMaster')
 @section('head')
-    <style>
+    <style>    
         .actionsIcons{
-            text-align: center;
-            min-width:140px;
+            width: 70px !important;
+            max-width: 70px !important;
+            padding: 5px !important;
+        }
+        .fa-stack{
+            margin: 2px -3px;
+            
+        }
+        .fa-stack .fas.fa-stack-1x{
+            color: #363636;
+        }
+        .fa-stack .fas.fa-circle{
+            color: rgb(148, 165, 182);
+        }
+        .fa-stack:hover .fas.fa-circle{
+            color: lightslategray;
+        }
+        .fa-stack:hover .fas.fa-stack-1x{
+            color: white;
         }
         td{
-            text-align: center;
-            
+            text-align: center; 
+        }
+        .course_image{
+            height:75px;
+            width: 75px;
+        }
+        #image-preview{
+            display: block;
+            width: 100px;
+            height: 100px;
         }
     </style>
 @endsection
@@ -39,66 +64,61 @@
                     <div class="card">
                         <div class="card-header">
                             <h3 class="card-title">Coruses table</h3>
-                            @if ($hasAbility['add_courses'])
-                            <a class="btn btn-primary float-right" href="{{route('create.course')}}">
-                                Create a new course
-                            </a>
-                            @endif
+                            <div style="float:right;">
+                                @if ($hasAbility['add_courses'])
+                                    <button data-toggle="modal" data-target="#courseModal" data-process="new" class="btn rounded-button btn-info"><i class="fas fa-plus"></i> Create a new course</button>
+                                @endif
+                            </div>
                         </div>
                         <!-- /.card-header -->
                         <div class="card-body table-responsive">
-                            <table id="courses" class="table table-bordered table-striped dataTable">
+                            <table id="courses" class="table table-bordered table-striped">
                                 <thead>
                                     <tr>
-                                        <th>#</th>
-                                        <th class="searchable">Name</th>
-                                        <th class="searchable">Created by</th>
-                                        <th class="searchable">State</th>
                                         <th>Actions</th>
+                                        <th class="searchable">Name</th>
+                                        <th class="searchable">Description</th>
+                                        <th class="searchable">State</th>
+                                        <th class="searchable">Levels</th>
+                                        <th class="searchable">Level Time</th>
+                                        <th class="searchable">Price</th>
+                                        <th class="searchable">Students</th>
+                                        <th class="searchable">Created By</th>
+                                        <th class="searchable">Updated By</th>
                                     </tr>
+                                    <tr>
+                                        <form autocomplete="off">
+                                            <th><button id="reset_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Name" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Description" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search State" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Level" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Level Time" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Price" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Students" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Created By" type="text"></th>
+                                            <th class="searchable">
+                                                <input class="form-control"  type="text" placeholder="Search Created By">
+                                            </th>
+                                        </form>
+                                    </tr>
+                                    
                                 </thead>
                                 <tbody>
-
-                                    @foreach ($courses as $course)
-                                        <tr id="course_{{$course['id']}}">
-                                            <td>{{ $index++ }}</td>
-                                            <td>{{ $course['name'] }}</td>
-                                            <td>
-                                                <a class="{{suspendedClass($course->creator)}}" href="{{route('show.user', ['user'=> $course->creator->id])}}">
-                                                    {{$course->creator->FullName}}
-                                                </a>
-                                            </td>
-                                            <td>{{ $course->state }}</td>
-                                            
-                                            <td class="actionsIcons">
-                                                <a href="{{route('show.course', ['course'=> $course->id])}}">
-                                                    <i style="color: dodgerblue;" class="fas fa-eye fa-2x"></i>
-                                                </a>
-                                                @if ($hasAbility['edit_courses'])
-                                                    <a href="{{route('edit.course', ['course'=> $course->id])}}">
-                                                        <i style="color: rgb(73, 192, 89); " class="fas fa-edit fa-2x"></i>
-                                                    </a>
-                                                @endif
-
-                                                @if ($hasAbility['delete_courses'])
-                                                <a href="javascript:void(0)" data-toggle="modal" data-target="#deleteModal" data-courseid="{{$course['id']}}">
-                                                    <i style="color: red;" class="fas fa-trash-alt fa-2x"></i>
-                                                </a>
-                                                @endif
-                                            </td>
-
-                                        </tr>
-
-                                    @endforeach
 
                                 </tbody>
                                 <tfoot>
                                     <tr>
-                                        <th>#</th>
-                                        <th>Name</th>
-                                        <th>Created by</th>
-                                        <th>State</th>
                                         <th>Actions</th>
+                                        <th class="searchable">Name</th>
+                                        <th class="searchable">Description</th>
+                                        <th class="searchable">State</th>
+                                        <th class="searchable">Levels</th>
+                                        <th class="searchable">Level Time</th>
+                                        <th class="searchable">Price</th>
+                                        <th class="searchable">Students</th>
+                                        <th class="searchable">Created By</th>
+                                        <th class="searchable">Updated By</th>
                                     </tr>
                                 </tfoot>
                             </table>
@@ -109,30 +129,94 @@
                 </div>
             </div>
             @if ($hasAbility['delete_courses'])
-            <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="exampleModalLabel">Delete</h5>
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
+                <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                    <form method="POST" action="">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="exampleModalLabel">Delete</h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <span style="font-size: 25px;">Are you sure you want to delete the course?</span><br>
+                                    <small class="text-danger">All related levels, lessons, transactions, attendance, receipts and enrollments will be permenantly deleted</small><br>
+                                    <div class="form-group">
+                                        <Label for="password">Confirm your password:</Label>
+                                        <input name="password" id="password" type="password" class="form-control"/>
+                                    </div> 
+                                </div>
+                                <div class="modal-footer">
+                                    <button id="closeDeleteModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                    @method('DELETE')
+                                    @csrf
+                                    <input type="hidden" id="course_id" name="course_id">
+                                    <button id="confirm_deletion" type="button" class="btn btn-danger" onclick="delete_course()">Delete</button>
+                                </div>
+                            </div>
                         </div>
-                        <div class="modal-body">
-                            Are you sure you want to delete the course?
-                        </div>
-                        <div class="modal-footer">
-                            <button id="close_modal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                            <form method="POST" >
-                                @method('DELETE')
-                                @csrf
-                                <input type="hidden" id="course_id" name="course_id">
-                                <button id="confirm_deletion" type="button" class="btn btn-danger" onclick="delete_course()">Delete</button>
-                            </form>
-                        </div>
-                    </div>
+                    </form>
                 </div>
-            </div>
+            @endif
+            @if($hasAbility["add_courses"])
+                <div class="modal fade" id="courseModal" tabindex="-1" role="dialog" aria-hidden="true">
+                    <form  id="course" action="{{route('store.course')}}" method="post">
+                        @method('POST')
+                        @csrf
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="CourseModalLabel">Course</h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="container-fluid">
+                                        <div class="row">
+                                            <div class="col-6 form-group">
+                                                <Label for="course_name">Name:</Label>
+                                                <input name="course_name" id="course_name" type="text" class="form-control">
+                                            </div> 
+                                            <div class="col-6 form-group">
+                                                <Label for="price">Price:</Label>
+                                                <input name="price" id="price" value="0" min="0" type="number" class="form-control">
+                                            </div>
+                                            <div class="col-6 form-group">
+                                                <label>Image:<span style="font-size: smaller">it's preferred to be round-shaped.</span></label>
+                                                <input name="image" class="form-control" type="file" onchange="readURL(this);" accept="image/png, image/jpeg">
+                                            </div>
+                                            <div class="col-6 form-group text-center">
+                                                <img id="image-preview" src="https://dummyimage.com/600x400/cccccc/000000&text=Preview" alt="Course image preview">
+                                            </div>
+                                            <div class="col-12 form-group">
+                                                <label for="">Description:</label>
+                                                <textarea name="description" id="course_description" class="form-control" rows="3" placeholder="Enter a description that helps students understand what the content of this course is about."></textarea>
+                                            </div>
+                                            <div class="col-6 form-group">
+                                                <Label for="level_time">Level Hours:</Label>
+                                                <input name="level_time" id="level_time" value="1" min="1" type="number" class="form-control">
+                                            </div>
+                                            <div class="col-6 form-group" id="state_select">
+                                                <Label for="state">State:</Label>
+                                                <select name="state" id="state" class="form-control">
+                                                    <option value="In Progress">In Progress</option>
+                                                    <option value="Completed">Completed</option>
+                                                </select>
+                                            </div>
+                                            
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button id="closeCourseModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                    <button id="courseSubmitBtn" type="submit" class="btn btn-primary" onclick="">Create</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
             @endif
         </div><!-- /.container-fluid -->
     </section>
@@ -146,31 +230,247 @@
             var course_id = button.data('courseid'); // Extract info from data-* attributes
             var modal = $(this);
             modal.find('.modal-footer #course_id').val(course_id);
-            modal.find('form').attr('action', '/admincp/courses/' + course_id);
+            modal.find('form').attr('action', '{{route("delete.course")}}/' + course_id);
         })
         function delete_course(){
-            $( 'button[type=submit], input[type=submit]' ).prop( 'disabled', true );
-			$( 'button[type=submit], input[type=submit]' ).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+            
+            var submitButton = $("#confirm_deletion");
+            submitButton.prop( 'disabled', true );
+            var buttonText = submitButton.text();
+            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
             $.ajax({
-                url:"/admincp/courses/" + $("#course_id").val(),
+                url:'{{route("delete.course")}}/' + $("#course_id").val(),
                 type: 'post',
                 data: {
                     '_token':'{{csrf_token()}}',
-                    '_method': 'DELETE'
+                    '_method': 'DELETE',
+                    'password': $("#password").val()
                     },
-                success: function(response){
-                    var rowID = $("#course_id").val()
-                    $("#close_modal").click();
-                    $('#course_'+rowID).fadeOut('slow', function(){
-                        var table = $('#courses').DataTable();
-                        table.row('#course_'+rowID).remove().draw();
-                    });
-                    
-                    
+                success: function(Messages){
+                    for (var key in Messages) {
+                        if (key == "success"){//{{--if there is no error--}}
+                            toastr.success(Messages[key]);
+                            submitButton.prop( 'disabled', false );
+                            submitButton.html(buttonText);
+                            $("#closeDeleteModal").click();
+                            $('#courses').DataTable().ajax.reload(null, false);
+                        }else if (key == "error") {//{{--if there is a handeled error--}}
+                            toastr.error(Messages[key]);
+                            submitButton.prop( 'disabled', false );
+                            submitButton.html(buttonText);
+                        }else if(key != "success" && key != "error" && key != "data"){//{{--if there is another validation error or an unhandeled one--}}
+                            toastr.error(Messages[key]);
+                            submitButton.prop( 'disabled', false );
+                            submitButton.html(buttonText);
+                        }
+                    }
                 }
             });
         }
         @endif
+        //{{--############################# <show_course_uploaded_image> #############################--}}
+            function readURL(input) {
+                if (input.files && input.files[0]) {
+                    var reader = new FileReader();
+                    reader.onload = function (e) {
+                        $('#image-preview').attr('src', e.target.result);
+                    };
+                    reader.readAsDataURL(input.files[0]);
+                }
+            }
+        //{{--############################# </show_course_uploaded_image> #############################--}}
+            
+        $(document).ready(function () {
+            //{{--############################# <tables_options> #############################--}}
+                var table = $('#courses').DataTable({
+                    orderCellsTop: true,
+                    "processing": true,
+                    "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],
+                    fixedHeader: true,
+                    "searching": true,
+                    "order": [[ 1, "asc" ]],
+                    autoWidth: false,
+                    ajax:{
+                        url:"{{route('view.courses.ajax')}}",
+                        dataSrc: "",
+                        type:"GET"
+                    },
+                    "createdRow": function( row, data, dataIndex ) {
+                        $(row).attr( 'id', "course_" + data['id'] );
+                        $(row).attr( 'data-image', data['image'] );
+                    },
+                    "columns":[{
+                            data: 'id',
+                            render: function ( data, type, row ) {
+                                var buttons = ''
+                                            @if ($hasAbility["view_courses_levels"])
+                                                +'<a href="{{route("show.course")}}/' + data + '" title="Course Levels">'+
+                                                    '<span class="fa-stack" style="vertical-align: top;">'+
+                                                        '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                        '<i  class="fas fa-list fa-stack-1x"></i>'+
+                                                    '</span>'+
+                                                '</a>'
+                                            @endif
+                                            @if ($hasAbility["edit_courses"])
+                                                +'<a data-courseid="'+data+'" data-process="edit" data-toggle="modal" data-target="#courseModal" href="javascript:void(0)" title="Edit The Course">'+
+                                                    '<span class="fa-stack" style="vertical-align: top;">'+
+                                                        '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                        '<i  class="fas fa-edit fa-stack-1x"></i>'+
+                                                    '</span>'+
+                                                '</a>'
+                                            @endif
+                                            @if ($hasAbility["delete_courses"])
+                                                +'<a href="javascript:void(0)" data-toggle="modal" data-target="#deleteModal" data-courseid="'+data+'" title="Delete The Course">'+
+                                                    '<span class="fa-stack" style="vertical-align: top;">'+
+                                                        '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                        '<i class="fas fa-trash-alt fa-stack-1x"></i>'+
+                                                    '</span>'+
+                                                '</a>'
+                                            @endif;
+                                return buttons;
+                            },
+                            className: "actionsIcons",
+                            title: 'Actions', 
+                        },
+                        {
+                            data: 'name',
+                            title: 'Name'
+                        },
+                        {
+                            data: 'description',
+                            title: 'Description'
+                        },
+                        {
+                            data: 'state',
+                            title: 'State'
+                        },
+                        {
+                            data: 'levelsCount',
+                            title: 'Levels'
+                        },
+                        {
+                            data: 'level_time',
+                            title: 'Level Hours'
+                        },
+                        {
+                            data: 'price',
+                            title: 'Price'
+                        },
+                        {
+                            data: 'studentsCount',
+                            title: 'Students'
+                        },
+                        {
+                            data: 'creator.fullname',
+                            title: 'Created By'
+                        },
+                        {
+                            data: 'updated_user.fullname',
+                            title: 'Updated By'
+                        },
+                    ],
+                    "columnDefs": [
+                        {
+                            "targets": [0],
+                            "searchable": false,
+                            "sortable":false,
+                        }
+                    ]
+                });
+                $('#courses thead tr:eq(1) th').each(function(i) {
+                    $(this).css({"text-align":"center", "padding":"12px"});
+
+                    $('input, select', this).on('keyup change', function() {
+                        if (table.column(i).search() !== this.value) {
+                            table
+                                .column(i)
+                                .search(this.value)
+                                .draw();
+                        }
+                    });
+                });
+            //{{--############################# </tables_options> #############################--}}
+
+            //{{--############################# <add_or_edit_course> #############################--}}
+                // modal of adding and editing a timeline
+                $(document).on('show.bs.modal','#courseModal', function (event) {
+                    var button = $(event.relatedTarget); // Button that triggered the modal
+                    var modal = $(this);
+                    if(button.data('process') == "new"){
+                        $("#course").find('input[name="_method"]').val("Post");
+                        $("#course").attr('action', "{{route('store.course')}}");
+                        $("#course_name").val("");
+                        $("#course_description").val("");
+                        $("#price").val("0");
+                        $("#image").val("");
+                        $("#image-preview").attr('src', "https://dummyimage.com/600x400/cccccc/000000&text=Preview");
+                        $("#level_time").val("1");
+                        $("#state_select").hide();
+                        $("#courseSubmitBtn").html("Create");
+                    }else if (button.data('process') == "edit"){
+                        var course_id           = button.data('courseid'); // Extract info from data-* attributes
+                        var course_name         = $("#course_"+ course_id + " td:eq(1)").html();
+                        var course_description  = $("#course_"+ course_id + " td:eq(2)").html();
+                        var course_state        = $("#course_"+ course_id + " td:eq(3)").html();
+                        var course_level_hours  = $("#course_"+ course_id + " td:eq(5)").html();
+                        var course_price        = $("#course_"+ course_id + " td:eq(6)").html();
+                        var course_image        = $("#course_"+ course_id).data('image');
+                        $("#course").find('input[name="_method"]').val("Patch");
+                        $("#course").attr('action', "{{route('store.course')}}/"+ course_id);
+                        $("#course_name").val(course_name);
+                        $("#course_description").val(course_description);
+                        $("#price").val(course_price);
+                        $("#image-preview").attr('src', course_image);
+                        $("#state").val(course_state);
+                        console.log(course_state)
+                        $("#state_select").show();
+                        $("#courseSubmitBtn").html("Update");
+                    }
+                });
+
+                $("#course").submit(function(event){
+                    event.preventDefault();
+                    var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                    submitButton.prop( 'disabled', true );
+                    var buttonText = submitButton.text();
+                    submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                    $.ajax({
+                        url: $(this).attr('action'),
+                        type: 'post',
+                        data: new FormData(this),
+                        contentType: false,
+                        processData: false,
+                        success:function(Messages){
+                            for (var key in Messages) {
+                                if (key == "success"){//{{--if there is no error--}}
+                                    toastr.success(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                    $('#courses').DataTable().ajax.reload(null, false);
+                                    $("#closeCourseModal").click();
+                                }else if (key == "error") {//{{--if there is a handeled error--}}
+                                    toastr.error(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }else if(key != "success" && key != "error" && key != "data"){//{{--if there is another validation error or an unhandeled one--}}
+                                    toastr.error(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }
+                            }
+                        },
+                        error: function(XMLHttpRequest, textStatus, errorThrown) {
+                            toastr.error("Failed to create the course.");
+                            $( 'button[type=submit], input[type=submit]' ).prop( 'disabled', false );
+                            $( 'button[type=submit], input[type=submit]' ).html("Submit" );
+                        } 
+                    })
+                });
+            //{{--############################# </add_or_edit_course> #############################--}}
+
+        });
+
+        
     </script>
 @endsection
 {{-- @section('body-classes',

@@ -21,7 +21,8 @@ class CreateCoursesUsersTable extends Migration
             $table->integer("original_price");
             $table->integer("price_after_voucher")->nullable();
             $table->integer("paid");
-            $table->integer("remaining")->default("0");
+            $table->integer("group_id")->nullable();
+            $table->integer("level_id")->nullable();
             $table->integer("absent_times")->default("0");
             $table->string("state");
             $table->integer("creator_id");

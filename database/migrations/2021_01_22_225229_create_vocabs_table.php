@@ -17,9 +17,11 @@ class CreateVocabsTable extends Migration
             $table->id();
             $table->string('word');
             $table->string('wordtype');
-            $table->text('definition')->default('No definition available');
+            $table->string('definition', 10000)->default('No definition available');
             $table->string('translation');
             $table->integer('dictionary_id');
+            $table->integer('native');
+            $table->integer('creator_id');
             $table->timestamps();
         });
     }

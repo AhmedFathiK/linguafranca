@@ -21,10 +21,17 @@ class SuperAdminSeeder extends Seeder
         $SuperAdmin->password       = Hash::make("12345678");
         $SuperAdmin->email          = "e.elghamed@gmail.com";
         $SuperAdmin->role_id        = "1";
+        $SuperAdmin->phone1         = "01023734461";
+        $SuperAdmin->phone2         = "01023734462";
+        $SuperAdmin->address        = "AL Mansoura";
+        $SuperAdmin->university     = "Al mansoura";
+        $SuperAdmin->faculty        = "Arts";
+        $SuperAdmin->national_id    = "01023734461";
         $SuperAdmin->avatar         = "/public/dist/img/no-image-circle.png";
         $SuperAdmin->language       = "en";
         $SuperAdmin->suspended      = "0";
         $SuperAdmin->availability   = "0";
+        $SuperAdmin->creator_id     = "1";
         $SuperAdmin->save();
     }
 }

@@ -48,8 +48,9 @@ use Ramsey\Uuid\Type\Integer;
     /**
      * Get all the details of a user.
      *
-     * @param    $userID and $askedDetails
-     *           userId = "logged" will get the logged in user
+     * @param  Integer  $userID (userId = "logged" will get the logged in user)
+     * @param  Mixed $askedDetails
+     *           
      * @return array with all the asked details
      */ 
     function userDetails($userID, $askedDetails){

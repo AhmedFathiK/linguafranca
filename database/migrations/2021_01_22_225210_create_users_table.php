@@ -20,11 +20,20 @@ class CreateUsersTable extends Migration
             $table->string('password');
             $table->string('email');
             $table->integer('role_id');
+            $table->string("phone1");
+            $table->string("phone2");
+            $table->string("address");
+            $table->string("university");
+            $table->string("faculty");
+            $table->string("national_id");
             $table->string('avatar')->default('/public/dist/img/no-image-circle.png');
             $table->string('language')->default('en');
             $table->tinyInteger('suspended')->default('0');
             $table->tinyInteger('availability')->default('0');
+            $table->string("creator_id");
             $table->timestamps();
+
+
         });
     }
 

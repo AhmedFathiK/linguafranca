@@ -19,6 +19,7 @@ class CreateLevelsTable extends Migration
             $table->integer('course_id');
             $table->integer('unlocked_by');
             $table->integer('exam');
+            $table->integer("level_order");
             $table->timestamps();
         });
     }

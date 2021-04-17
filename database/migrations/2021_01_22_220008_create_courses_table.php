@@ -16,11 +16,13 @@ class CreateCoursesTable extends Migration
         Schema::create('courses', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('description',1000);
+            $table->integer("price");
+            $table->string('description',1000)->nullable();
             $table->string('image',1000)->default('/public/dist/img/no-image-circle.png');
-            $table->string('state',255)->default('In progress');
-            $table->string('difficulty',255)->default('Easy');
+            $table->string('state',255)->default('In Progress');
+            $table->integer('level_time')->default('0');
             $table->integer('creator_id');
+            $table->integer('updated_by');
             $table->timestamps();
         });
     }

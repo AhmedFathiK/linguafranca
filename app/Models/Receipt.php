@@ -10,14 +10,23 @@ class Receipt extends Model
     use HasFactory;
     public function student()
     {
-        return $this->hasOne(User::class, 'id', 'student_id');
+        return $this->belongsTo(User::class,  'student_id');
     }
     public function course()
     {
-        return $this->hasOne(Course::class, 'id', 'course_id');
+        return $this->belongsTo(Course::class, 'course_id');
     }
     public function creator()
     {
-        return $this->hasOne(User::class, 'id', 'creator_id');
+        return $this->belongsTo(User::class, 'creator_id');
+    }
+    public function transactions()
+    {
+        return $this->belongsTo(User::class, 'creator_id');
+    }
+
+    public function delete_all()
+    {
+        $this->transactions()->delete;
     }
 }

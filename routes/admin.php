@@ -88,17 +88,18 @@ Route::group(['middleware' => ['controlPanel']], function () {
     Route::group(['prefix' => 'admincp/courses'], function () {
         Route::post('/levels', [CoursesController::class, 'getLevels'])->name('get.levels');
         Route::get('/', [CoursesController::class, 'index'])->name('view.courses');
-        Route::get('/create', [CoursesController::class, 'create'])->name('create.course');
+        Route::get('/ajax', [CoursesController::class, 'viewCoursesAjax'])->name('view.courses.ajax');
+        Route::post('/ajax/student/{user}', [CoursesController::class, 'viewStudentCoursesAjax'])->name('view.student.courses.ajax');
         Route::post('/', [CoursesController::class, 'store'])->name('store.course');
-        Route::get('/{course}', [CoursesController::class, 'show'])->name('show.course');
+        Route::get('/{course?}', [CoursesController::class, 'show'])->name('show.course');
         Route::post('/{course}/enroll/{user}', [CoursesController::class, 'enrolment'])->name('enroll.course.user');
-        Route::get('/{course}/edit', [CoursesController::class, 'edit'])->name('edit.course');
         Route::patch('/{course}', [CoursesController::class, 'update'])->name('update.course');
-        Route::delete('/{course}', [CoursesController::class, 'destroy'])->name('delete.course');
+        Route::delete('/{course?}', [CoursesController::class, 'destroy'])->name('delete.course');
     });
     ###################################### End Courses #######################################
 
     ###################################### Levels ###########################################
+    Route::patch('admincp/courses/changelevel/{user?}', [LevelsController::class, 'ChangeStudentCourseLevel'])->name('change.student.course.level');
     Route::group(['prefix' => 'admincp/courses/{course}/levels'], function () {
         Route::post('/', [LevelsController::class, 'store'])->name('store.level');
         Route::patch('/{level}', [LevelsController::class, 'update'])->name('update.level');
@@ -159,7 +160,7 @@ Route::group(['middleware' => ['controlPanel']], function () {
         Route::post('/student-phone/{phone}', [UsersController::class, 'getStudentByPhone'])->name('get.student.by.phone');
         Route::get('/{type?}', [UsersController::class, 'index'])->name('view.users');
         Route::get('options/student/{user?}', [UsersController::class, 'showStudent'])->name('show.student');
-        Route::post('options/student/{user?}/newcourse/{course}', [UsersController::class, 'newStudentCourse'])->name('new.student.course');
+        //Route::post('options/student/{user?}/newcourse/{course}', [UsersController::class, 'newStudentCourse'])->name('new.student.course');
         Route::get('/instructors/sessions/{ajax?}/{from?}/{to?}', [UsersController::class, 'instructorsSessions'])->name('view.instructors.sessions');
         Route::patch('/instructors/sessions/group/{group}/session/{session}', [UsersController::class, 'updateSession'])->name('update.instructor.session');
         Route::get('/create', [UsersController::class, 'create'])->name('create.user');

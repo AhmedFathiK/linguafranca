@@ -289,7 +289,7 @@
                                 
                             } ,
                             error: function(XMLHttpRequest, textStatus, errorThrown) {
-                                toastr.error("Failed to create the course.");
+                                toastr.error("Failed to create the level.");
                                 $( 'button[type=submit], input[type=submit]' ).prop( 'disabled', false );
                                 if($('#level').attr('data-action') == "add"){
                                     $( 'button[type=submit], input[type=submit]' ).html("Add level" );

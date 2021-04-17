@@ -18,13 +18,8 @@ class CreateGroupsTable extends Migration
             $table->string('name');
             $table->string('description')->nullable();
             $table->integer('instructor_id');
-            $table->string('day1');
-            $table->string('day2');
-            $table->integer('time');
-            $table->string('shift');
             $table->integer('course_id');
             $table->integer('capacity')->default('0');
-            $table->integer('weekly_hours');
             $table->integer('current_level_id');
             $table->integer('session');
             $table->integer('attendance')->default('0');

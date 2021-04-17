@@ -381,14 +381,6 @@
                                         </a>
                                     </li> 
                                     @endif
-                                    @if (hasAbility('add_courses'))
-                                    <li class="nav-item" >
-                                        <a href="{{route('create.course')}}" class="nav-link">
-                                            <i class="fas fa-plus nav-icon"></i>
-                                            <p>Create a New Course</p>
-                                        </a>
-                                    </li>
-                                    @endif
                                 </ul>
                             </li>
                         @endif
