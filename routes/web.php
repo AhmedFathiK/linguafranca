@@ -37,6 +37,7 @@ Route::get('/up', function () {
 }); */
 Route::get('/do-migrate', function () {
     Artisan::call('migrate',['--force' => true]);
+    Artisan::call('db:seed');
     return "All is done";
 });
 

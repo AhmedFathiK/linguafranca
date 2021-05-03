@@ -737,7 +737,7 @@
                 submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
                 //{{--submit day data--}}
                 $.ajax({
-                    url: "{{url('/')}}/admincp/groups/{{$group->id}}/timeline/" + dayId,
+                    url: "{{url('/')}}/admincp/groups/{{$group->id}}/timeline/delete/" + dayId,
                     type: "post",
                     data: formData,
                     contentType:false,

@@ -93,13 +93,21 @@ class CoursesController extends Controller
             $courses  =    CoursesUser::with('course')
                                         ->where('user_id', '=', $user->id)
                                         ->get();
+                                        
             //prepare the data for select2
             if(count($courses)>0){
                 for ($i=0; $i < count($courses); $i++) {
                     $courses[$i]->text = $courses[$i]->course->name;
+                    //prepare the levels name
                     if(count($courses[$i]->course->levels)>0){
                         for ($x=0; $x < count($courses[$i]->course->levels); $x++) {
                             $courses[$i]->course->levels[$x]->text = $courses[$i]->course->levels[$x]->name;
+                        }
+                    }
+                    //prepare the groups name
+                    if(count($courses[$i]->course->groups)>0){
+                        for ($x=0; $x < count($courses[$i]->course->groups); $x++) {
+                            $courses[$i]->course->groups[$x]->text = $courses[$i]->course->groups[$x]->name;
                         }
                     }
                 }
@@ -404,7 +412,7 @@ class CoursesController extends Controller
             }
 
             $course_user->paid = $request->paid_money;
-            $course_user->absent_times = 0;
+            $course_user->absence_times = 0;
             $course_user->state = "Waiting Group";
             $course_user->creator_id = session()->get("user");
             $course_user->updated_by = session()->get("user");

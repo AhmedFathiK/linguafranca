@@ -51,8 +51,8 @@ class LevelsController extends Controller
                 $rules = $this->getRules('ChangeStudentCourseLevel', [
                     "user_enrolment" =>  $user,//Pass the user enrolment details with the rules
                     "level_id"  =>  $request->level, //to check if the selected level belongs to the course
-                    ]);
-                //push the user id in the request so that it can be checked and validated
+                ]);
+                //push the user id in the request so that it can be checked and validatedif it is suspended
                 $request->user = $user->id;
                 $messages = $this->getMessages('ChangeStudentCourseLevel');
                 $validator = Validator::make($request->all(), $rules,$messages);
@@ -258,6 +258,12 @@ class LevelsController extends Controller
             break;
             case "ChangeStudentCourseLevel":
                 $rules = [
+                    'user'          => [
+                                            Rule::exists('user', 'id')->where(function ($query) use ($info)
+                                            {
+                                                $query->where('suspended', '=', '0');
+                                            })
+                                        ],
                     'course'        => 'required|exists:courses_users,id',
                     'level'         => [
                                             "required",
@@ -295,10 +301,10 @@ class LevelsController extends Controller
             break;
             case "ChangeStudentCourseLevel":
                 return $messages = [
+                    'user.exists'                   => 'This student is suspended.',
                     'course.required'               => 'Please select a course.',
                     'level.required'                => 'Please select a level.',
                     'level.exists'                  => 'The level you selected is invalid.',
-                    'user.exists'                   => 'This user is not enrolled in the selected course.',
                     'paid_money.required'           => 'The paid money shouldn\'t be empty.',
                     'paid_money.min'                => 'The paid money should be at least 0.',
                     'paid_money.numeric'            => 'The paid money value is invalid.',

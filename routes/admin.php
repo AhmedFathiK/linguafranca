@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AttendanceController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\CoursesController;
@@ -99,7 +100,7 @@ Route::group(['middleware' => ['controlPanel']], function () {
     ###################################### End Courses #######################################
 
     ###################################### Levels ###########################################
-    Route::patch('admincp/courses/changelevel/{user?}', [LevelsController::class, 'ChangeStudentCourseLevel'])->name('change.student.course.level');
+    Route::patch('admincp/courses/change-student-level/{user?}', [LevelsController::class, 'ChangeStudentCourseLevel'])->name('change.student.course.level');
     Route::group(['prefix' => 'admincp/courses/{course}/levels'], function () {
         Route::post('/', [LevelsController::class, 'store'])->name('store.level');
         Route::patch('/{level}', [LevelsController::class, 'update'])->name('update.level');
@@ -119,24 +120,35 @@ Route::group(['middleware' => ['controlPanel']], function () {
     ###################################### End Lessons #######################################     
     
     ###################################### Groups ###########################################
-    Route::get('admincp/users/students/group/{group_id?}', [GroupsController::class, 'showStudents'])->name('show.group.students');
     Route::group(['prefix' => 'admincp/groups'], function () {
+        //groups listing page
         Route::get('/', [GroupsController::class, 'index'])->name('view.groups');
         Route::get('/course/{course}', [GroupsController::class, 'index'])->name('view.course.groups');
         Route::get('/create', [GroupsController::class, 'create'])->name('create.group');
         Route::post('/', [GroupsController::class, 'store'])->name('store.group');
+        Route::get('/{group}/edit', [GroupsController::class, 'edit'])->name('edit.group');
+        Route::patch('/{group}', [GroupsController::class, 'update'])->name('update.group');
+        Route::delete('/{group}', [GroupsController::class, 'destroy'])->name('delete.group');
+        //Groups timeline page
+        Route::post('/todays-groups/{group?}/{extra_info?}', [GroupsController::class, 'showTodayGroupsAjax'])->name('view.todays.groups');
         Route::post('{group}/days', [GroupsController::class, 'addGroupDay'])->name('store.group.day');
         Route::delete('{group}/days/{day}', [GroupsController::class, 'removeGroupDay'])->name('delete.group.day');
         Route::get('/{group}/timeline', [GroupsController::class, 'showTimeline'])->name('show.group.timeline');
         Route::get('/{group}/timeline/ajax/', [GroupsController::class, 'showTimelineAjax'])->name('show.group.timeline.ajax');
-        Route::post('/{group}/timeline/{type?}', [GroupsController::class, 'generateGroupTimeline'])->name('generate.group.timeline');
         Route::patch('/{group}/timeline/sessions/{session?}', [GroupsController::class, 'updateGroupTimeline'])->name('update.group.timeline');
-        Route::delete('/{group}/timeline/{session}', [GroupsController::class, 'deleteGroupTimelineSession'])->name('delete.group.timeline');
-        Route::get('/{group}/edit', [GroupsController::class, 'edit'])->name('edit.group');
-        Route::patch('/{group}', [GroupsController::class, 'update'])->name('update.group');
-        Route::delete('/{group}', [GroupsController::class, 'destroy'])->name('delete.group');
+        Route::delete('/{group}/timeline/delete/{session}', [GroupsController::class, 'deleteGroupTimelineSession'])->name('delete.group.timeline');
+        Route::post('/{group}/timeline/{type?}', [GroupsController::class, 'generateGroupTimeline'])->name('generate.group.timeline');
+        //groups attendance page
+        Route::post('/{group}/attendance/generate/{day}', [AttendanceController::class, 'generateGroupAttendance'])->name('generate.group.attendance');
+        Route::get('/{group}/attendance/', [AttendanceController::class, 'showGroupAttendance'])->name('show.group.attendance');
+        Route::get('/{group}/attendance/ajax/{day?}', [AttendanceController::class, 'showGroupAttendanceAjax'])->name('show.group.attendance.ajax');
+        Route::patch('/{group}/attendance/{attendance}/{state}', [AttendanceController::class, 'takeGroupAttendance'])->name('take.group.attendance');
+        //student options page
+        Route::patch('/change-student-group/{user?}/{change_type?}', [GroupsController::class, 'ChangeStudentCourseGroup'])->name('change.student.course.group');
     });
     ###################################### End Groups ####################################### 
+
+
 
     ###################################### Roles #############################################
     Route::prefix('admincp/roles')->group(function () {
@@ -189,5 +201,6 @@ Route::group(['middleware' => ['controlPanel']], function () {
     });
     ################################### End Receipts ###########################################
 
+    
 
 });

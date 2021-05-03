@@ -162,6 +162,7 @@ class UsersController extends Controller
             $hasAbility['enroll_courses_students']      = hasAbility('enroll_courses_students');
             $hasAbility['edit_reciepts']                = hasAbility('edit_reciepts');
             $hasAbility['change_student_course_level']  = hasAbility('change_student_course_level');
+            $hasAbility['change_student_course_group']  = hasAbility('change_student_course_group');
             return view("cp.users.showStudent", compact('user', 'courses', 'hasAbility','site_settings'));
     }    
     

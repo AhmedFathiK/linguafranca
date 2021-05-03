@@ -112,20 +112,20 @@
                                             data-shift="{{$group->shift}}">
                                             <td class="actionsIcons">
                                                 @if ($hasAbility['view_group_users'])
-                                                <a href="{{route('show.group.students', ['group'=> $group->id])}}" title="Group Students">
-                                                    <span class="fa-stack" style="vertical-align: top;">
-                                                        <i class="fas fa-circle fa-stack-2x"></i>
-                                                        <i class="fas fa-users fa-stack-1x"></i>
-                                                    </span>
-                                                </a>
+                                                    <a href="{{route('show.group.attendance', ['group'=> $group->id])}}" title="Group Students">
+                                                        <span class="fa-stack" style="vertical-align: top;">
+                                                            <i class="fas fa-circle fa-stack-2x"></i>
+                                                            <i class="fas fa-users fa-stack-1x"></i>
+                                                        </span>
+                                                    </a>
                                                 @endif
                                                 @if ($hasAbility['edit_group_timeline'])
-                                                <a data-groupid="{{$group->id}}" href="{{route('show.group.timeline', ['group'=> $group->id])}}" title="Group Timeline">
-                                                    <span class="fa-stack" style="vertical-align: top;">
-                                                        <i class="fas fa-circle fa-stack-2x"></i>
-                                                        <i  class="fas fa-list fa-stack-1x"></i>
-                                                    </span>
-                                                </a>
+                                                    <a data-groupid="{{$group->id}}" href="{{route('show.group.timeline', ['group'=> $group->id])}}" title="Group Timeline">
+                                                        <span class="fa-stack" style="vertical-align: top;">
+                                                            <i class="fas fa-circle fa-stack-2x"></i>
+                                                            <i  class="fas fa-list fa-stack-1x"></i>
+                                                        </span>
+                                                    </a>
                                                 @endif
                                                 @if ($hasAbility['edit_groups'])
                                                     <a data-groupid="{{$group->id}}" data-process="edit" data-toggle="modal" data-target="#groupModal" href="javascript:void(0)" title="Edit The Group">

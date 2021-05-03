@@ -9,4 +9,28 @@ class Attendance extends Model
 {
     use HasFactory;
     protected $table = "course_groups_attendance";
+
+    public function creator(){
+        return $this->belongsTo(User::class, 'creator_id');
+    }
+    public function updated_user(){
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+    public function group(){
+        return $this->belongsTo(User::class);
+    }
+    public function course(){
+        return $this->belongsTo(User::class);
+    }
+    public function session(){
+        return $this->belongsTo(GroupsTimeline::class);
+    }
+
+    public function course_user(){
+        return $this->belongsTo(CoursesUser::class, "student_id", "user_id")->with('student:id,first_name,surname');
+    }
+    
+    public function level_related_sessions(){
+        return $this->hasMany(GroupsTimeline::class, "level_id", "level_id");
+    }
 }

@@ -256,10 +256,10 @@
             @endif
             //{{--############################# <table_filter> #############################--}}
                 $(document).on('click','#filterbtn', function (event) {
-                    $('#sessions').DataTable().ajax.url("http://linguafranca.local:443/admincp/users/instructors/sessions/ajax/" + $("#input_filter_from").val() + "/" + $("#input_filter_to").val()).load();
+                    $('#sessions').DataTable().ajax.url("/admincp/users/instructors/sessions/ajax/" + $("#input_filter_from").val() + "/" + $("#input_filter_to").val()).load();
                 });
                 $(document).on('click','#unfilterbtn', function (event) {
-                    $('#sessions').DataTable().ajax.url("http://linguafranca.local:443/admincp/users/instructors/sessions/ajax/").load();
+                    $('#sessions').DataTable().ajax.url("/admincp/users/instructors/sessions/ajax/").load();
                 });
             //{{--############################# </table_filter> #############################--}}
 

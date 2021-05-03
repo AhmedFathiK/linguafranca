@@ -17,9 +17,14 @@ class CreateCourseGroupsAttendance extends Migration
             $table->id();
             $table->integer("course_id");
             $table->integer("group_id");
+            $table->integer("level_id");
             $table->integer("student_id");
-            $table->integer("day");
-            $table->integer("state");
+            $table->integer("session_id");
+            $table->dateTime("day");
+            $table->string("state")->nullable();
+            $table->string("note")->nullable();
+            $table->integer("creator_id");
+            $table->integer("updated_by");
             $table->timestamps();
         });
     }

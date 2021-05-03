@@ -142,9 +142,9 @@
                                             Items
                                         </div>
                                         <div class="col-9 col-sm-8" dir="rtl">
-                                            <button class="btn option-button">Exams <i class="fas fa-file-alt"></i></button>
-                                            <button class="btn option-button">Certificates <i class="fas fa-graduation-cap"></i></button>
-                                            <button class="btn option-button">Books <i class="fas fa-book"></i></button>
+                                            <button class="btn option-button disabled">Exams <i class="fas fa-file-alt"></i></button>
+                                            <button class="btn option-button disabled">Certificates <i class="fas fa-graduation-cap"></i></button>
+                                            <button class="btn option-button disabled">Books <i class="fas fa-book"></i></button>
                                         </div>
                                     </div>
                                 </div>
@@ -154,9 +154,11 @@
                                             Changes
                                         </div>
                                         <div class="col-9 col-sm-8" dir="rtl">
-                                            <button class="btn option-button">Re-Join <i class="fas fa-reply"></i></button>
-                                            <button class="btn option-button">Postpone <i class="fas fa-user-clock"></i></button>
-                                            <button class="btn option-button">Change Group <i class="fas fa-exchange-alt"></i></button>
+                                            <button class="btn option-button disabled">Re-Join <i class="fas fa-reply"></i></button>
+                                            <button class="btn option-button disabled">Postpone <i class="fas fa-user-clock"></i></button>
+                                            @if($hasAbility['change_student_course_group'])
+                                                <button class="btn option-button" data-toggle="modal" data-target="#change_group">Change Group <i class="fas fa-exchange-alt"></i></button>
+                                            @endif
                                         </div>
                                     </div>
                                 </div>
@@ -166,9 +168,11 @@
                                             Free Stuff
                                         </div>
                                         <div class="col-9 col-sm-8" dir="rtl">
-                                            <button class="btn option-button">Exchange Points <i class="fas fa-cash-register"></i></button>
-                                            <button class="btn option-button">Postpone <i class="fas fa-user-clock"></i></button>
-                                            <button class="btn option-button">Change Group <i class="fas fa-exchange-alt"></i></button>
+                                            <button class="btn option-button disabled">Exchange Points <i class="fas fa-cash-register"></i></button>
+                                            <button class="btn option-button disabled">Postpone <i class="fas fa-user-clock"></i></button>
+                                            @if($hasAbility['change_student_course_group'])
+                                                <button class="btn option-button" data-toggle="modal" data-target="#free_change_group">Change Group <i class="fas fa-exchange-alt"></i></button>
+                                            @endif
                                         </div>
                                     </div>
                                 </div>
@@ -452,6 +456,103 @@
                     </form>
                 </div>
             @endif
+            @if($hasAbility['change_student_course_group'])
+                {{--change group free of charge--}}
+                <div class="modal fade" id="free_change_group" tabindex="-1" role="dialog" aria-hidden="true">
+                    <form  id="free_group_change_form" action="#" method="post">
+                        @method('PATCH')
+                        @csrf
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="FreeChangeGroupModalLabel">Change student's groups for free</h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="container-fluid">
+                                        <div class="row">
+                                            <div class="col-12 form-group">
+                                                <Label for="course_free_change_group_modal">Course:</Label>
+                                                <select id="course_free_change_group_modal" name="course" class="form-control" required>
+                                                    <option label="Select A Course"></option>
+                                                    
+                                                </select>
+                                            </div>
+                                            <div class="col-12 form-group">
+                                                <Label for="group_free_change_group_modal">group:</Label>
+                                                <select id="group_free_change_group_modal" name="group" class="form-control" required>
+                                                    <option label="Select A Group"></option>
+                                                    
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button id="closeFreeChangeGroupModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                    <button id="FreeChangeGroupSubmitBtn" type="submit" class="btn btn-primary" onclick="">Update</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                {{--change group with money--}}
+                <div class="modal fade" id="change_group" tabindex="-1" role="dialog" aria-hidden="true">
+                    <form  id="group_change_form" action="#" method="post">
+                        @method('PATCH')
+                        @csrf
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="ChangeGroupModalLabel">Change student's groups</h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="container-fluid">
+                                        <div class="row">
+                                            <div class="col-12 form-group">
+                                                <Label for="course_change_group_modal">Course:</Label>
+                                                <select id="course_change_group_modal" name="course" class="form-control" required>
+                                                    <option label="Select A Course"></option>
+                                                    
+                                                </select>
+                                            </div>
+                                            <div class="col-12 form-group">
+                                                <Label for="group_change_group_modal">group:</Label>
+                                                <select id="group_change_group_modal" name="group" class="form-control" required>
+                                                    <option label="Select A Group"></option>
+                                                    
+                                                </select>
+                                            </div>
+                                            <div class="col-6 form-group">
+                                                <Label for="cost_change_group_modal">Process Cost:</Label>
+                                                <input id="cost_change_group_modal" value="{{$site_settings->change_group_price}}" type="text" class="form-control" readonly>
+                                            </div> 
+                                            <div class="col-6 form-group">
+                                                <Label for="paid_money_change_group_modal">Paid:</Label>
+                                                <input name="paid_money" id="paid_money_change_group_modal" value="0" min="0" type="number" class="form-control">
+                                            </div>
+                                            <div class="col-12 form-group">
+                                                <Label for="remaining_money_change_group_modal">Remaining:</Label>
+                                                <input name="remaining_money" id="remaining_money_change_group_modal" value="{{$site_settings->change_group_price}}" type="text" class="form-control" readonly>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button id="closeChangeGroupModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                    <button id="ChangeGroupSubmitBtn" type="submit" class="btn btn-primary" onclick="">Update</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            @endif
+            
         </div><!-- /.container-fluid -->
         <iframe id="print_receipt" src="#" class="d-none"></iframe>
     </section>
@@ -831,7 +932,7 @@
                         //{{--calc the remaining money on input in the paid field--}}
                         $(document).on("input", "#paid_money_change_level_modal", function() {
                             calcRemainingChange_levelModal();
-                        }); 
+                        });
                         //{{--Submit new chosen level--}}
                         $("#level").submit(function (e) {
                             e.preventDefault();
@@ -856,8 +957,7 @@
                                             toastr.success(Messages[key]);
                                             submitButton.prop( 'disabled', false );
                                             submitButton.html(buttonText);
-                                            $("#print_receipt").attr("src", Messages['receipt_link']);
-                                            $("#closeChange_levelModal").click();
+                                            $("#closeChangeLevelModal").click();
                                         }else if (key == "error") {//{{--if there is a handeled error--}}
                                             toastr.error(Messages[key]);
                                             submitButton.prop( 'disabled', false );
@@ -885,13 +985,230 @@
                             var price = $("#cost_change_level_modal").val();
                             var remaining = price-paid;
                             if(remaining <= 0){
-                                $("#remaining_money_change_level_modal").val(price);
+                                $("#remaining_money_change_level_modal").val(0);
                                 $("#paid_money_change_level_modal").val(price);
                             }else{
                                 $("#remaining_money_change_level_modal").val(remaining);
                             }
                         }
                     //{{--############################# </Levels> ##################################--}}
+                @endif
+
+                @if($hasAbility['change_student_course_group'])
+                    //{{--############################# <Free_change_group> ##################################--}}
+                        //{{--initialize free_change_group select2 in the free_change_groups modal--}}
+                        $("#course_free_change_group_modal").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select A Course",
+                            allowClear: true,
+                            ajax: {
+                                    url: function () {
+                                        return '/admincp/courses/ajax/student/' + $("#student_id").val();
+                                    },
+                                    type:"post",
+                                    data:{"_token":"{{csrf_token()}}"},
+                                    processResults:function(response){
+                                        return {results: response}
+                                    },
+                                    delay:250
+                            }
+                        });
+                        //{{--fill out the form data on selecting--}}
+                        $('#course_free_change_group_modal').on('select2:select', function (e) {
+                            var data = e.params.data;
+                            console.log(data);
+                            $('#group_free_change_group_modal').val(null).empty();
+                            $("#group_free_change_group_modal").select2({
+                                theme: 'bootstrap4',
+                                placeholder: "Select A Group",
+                                allowClear: true,
+                                data: data['course']['groups']
+                            });
+                            //{{--select the currents student's course group--}}
+                            $("#group_free_change_group_modal").val(data['group_id']).trigger('change');
+                        });
+                        //{{--clear the form data on selection clear--}}
+                        $('#course_free_change_group_modal').on('select2:clear', function (e) {
+                            $('#group_free_change_group_modal').val(null).empty();
+                        });
+                        //{{--clear the form data on modal show--}}
+                        $('#free_change_group').on('show.bs.modal', function(event) {
+                            var button = $(event.relatedTarget); // Button that triggered the modal
+                            var modal = $(this);
+                            modal.find('form').trigger('reset');
+                            $('#group_free_change_group_modal').val(null).trigger('change');
+                            $('#group_free_change_group_modal').val(null).empty();
+                        })
+                        //{{--calc the remaining money on input in the paid field--}}
+                        $(document).on("input", "#paid_money_change_level_modal", function() {
+                            calcRemainingChange_levelModal();
+                        }); 
+                        //{{--Submit new chosen group--}}
+                        $("#free_group_change_form").submit(function (e) {
+                            e.preventDefault();
+                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                            var formData = new FormData(this);
+                            /* {{--change the text of the submit button--}} */
+                            submitButton.prop( 'disabled', true );
+                            var buttonText = submitButton.text();
+                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                            var course_user = $("#course_free_change_group_modal").val();
+                            $(this).attr("action", "{{route('change.student.course.group')}}/" + course_user + "/free");
+                            //{{--submit day data--}}
+                            $.ajax({
+                                url: "{{route('change.student.course.group')}}/" + course_user + "/free",
+                                type: "post",
+                                data: formData,
+                                contentType:false,
+                                processData:false,
+                                success: function (Messages) {
+                                    for (var key in Messages) {
+                                        if (key == "success"){//{{--if there is no error--}}
+                                            toastr.success(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                            $("#free_change_group").click();
+                                        }else if (key == "error") {//{{--if there is a handeled error--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }else if (key == "receipt_link") {//{{--print receipt if existed--}}
+                                            $("#print_receipt").attr("src", Messages['receipt_link']);
+                                            $("#free_change_group").click();
+                                        }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }
+                                    }
+                                },
+                                error:function (Messages) {
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }
+
+                            });
+                        });
+                        //{{--function to calculate the remaining money of level modal--}}
+                        function calcRemainingChange_levelModal() {
+                            var paid = $("#paid_money_change_level_modal").val();
+                            var price = $("#cost_change_level_modal").val();
+                            var remaining = price-paid;
+                            if(remaining <= 0){
+                                $("#remaining_money_change_level_modal").val(price);
+                                $("#paid_money_change_level_modal").val(price);
+                            }else{
+                                $("#remaining_money_change_level_modal").val(remaining);
+                            }
+                        }
+                    //{{--############################# </Free_change_group> ##################################--}}
+
+                    //{{--############################# <change_group> ##################################--}}
+                        //{{--initialize free_change_group select2 in the free_change_groups modal--}}
+                        $("#course_change_group_modal").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select A Course",
+                            allowClear: true,
+                            ajax: {
+                                    url: function () {
+                                        return '/admincp/courses/ajax/student/' + $("#student_id").val();
+                                    },
+                                    type:"post",
+                                    data:{"_token":"{{csrf_token()}}"},
+                                    processResults:function(response){
+                                        return {results: response}
+                                    },
+                                    delay:250
+                            }
+                        });
+                        //{{--fill out the form data on selecting--}}
+                        $('#course_change_group_modal').on('select2:select', function (e) {
+                            var data = e.params.data;
+                            console.log(data);
+                            $('#group_change_group_modal').val(null).empty();
+                            $("#group_change_group_modal").select2({
+                                theme: 'bootstrap4',
+                                placeholder: "Select A Group",
+                                allowClear: true,
+                                data: data['course']['groups']
+                            });
+                            //{{--select the currents student's course group--}}
+                            $("#group_change_group_modal").val(data['group_id']).trigger('change');
+                        });
+                        //{{--clear the form data on selection clear--}}
+                        $('#course_change_group_modal').on('select2:clear', function (e) {
+                            $('#group_change_group_modal').val(null).empty();
+                        });
+                        //{{--clear the form data on modal show--}}
+                        $('#change_group').on('show.bs.modal', function(event) {
+                            var button = $(event.relatedTarget); // Button that triggered the modal
+                            var modal = $(this);
+                            modal.find('form').trigger('reset');
+                            $('#group_change_group_modal').val(null).trigger('change');
+                        })
+                        //{{--calc the remaining money on input in the paid field--}}
+                        $(document).on("input", "#paid_money_change_group_modal", function() {
+                            calcRemainingChange_GroupModal();
+                        }); 
+                        //{{--Submit new chosen level--}}
+                        $("#group_change_form").submit(function (e) {
+                            e.preventDefault();
+                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                            var formData = new FormData(this);
+                            /* {{--change the text of the submit button--}} */
+                            submitButton.prop( 'disabled', true );
+                            var buttonText = submitButton.text();
+                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                            var course_user = $("#course_change_group_modal").val();
+                            $(this).attr("action", "{{route('change.student.course.group')}}/" + course_user + "/paid");
+                            //{{--submit day data--}}
+                            $.ajax({
+                                url: "{{route('change.student.course.group')}}/" + course_user + "/paid",
+                                type: "post",
+                                data: formData,
+                                contentType:false,
+                                processData:false,
+                                success: function (Messages) {
+                                    for (var key in Messages) {
+                                        if (key == "success"){//{{--if there is no error--}}
+                                            //toastr.success(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                            $("#closeChangeGroupModal").click();
+                                        }else if (key == "error") {//{{--if there is a handeled error--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }else if (key == "receipt_link") {//{{--print receipt if existed--}}
+                                            $("#print_receipt").attr("src", Messages['receipt_link']);
+                                            $("#closeChangeGroupModal").click();
+                                        }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }
+                                    }
+                                },
+                                error:function (Messages) {
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }
+
+                            });
+                        });
+                        //{{--function to calculate the remaining money of level modal--}}
+                        function calcRemainingChange_GroupModal() {
+                            var paid = $("#paid_money_change_group_modal").val();
+                            var price = $("#cost_change_group_modal").val();
+                            var remaining = price-paid;
+                            if(remaining <= 0){
+                                $("#remaining_money_change_group_modal").val(0);
+                                $("#paid_money_change_group_modal").val(price);
+                            }else{
+                                $("#remaining_money_change_group_modal").val(remaining);
+                            }
+                        }
+                    //{{--############################# </change_group> ##################################--}}
                 @endif
             });
         </script>

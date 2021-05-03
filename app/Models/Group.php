@@ -16,23 +16,52 @@ class Group extends Model
         return $this->belongsTo(User::class);
     }
     public function users(){
-        return $this->hasMany(CoursesUser::class);
+        $users =  $this->hasMany(CoursesUser::class)->with("student:id,first_name,surname");
+        foreach ($users as $user) {
+            $user->fullname = $user->student->fullName;
+        }
+        return $users;
     }
+
+    //get students that are not expelled and are at the same level of the group
+    //or lower (not students with higher level to avoid making other students who are waiting for the group absent) 
+    public function getAttendanceStudentsAttribute(){
+        $all_group_users =  CoursesUser::where("group_id", "=", $this->id)
+                                        ->with("student:id,first_name,surname")
+                                        ->with("level")
+                                        ->with("group")
+                                        ->get();
+        $users = [];
+        foreach ($all_group_users as $group_user) {
+            $group_level_order = $group_user->group->level->level_order;
+            $user_level_order = $group_user->level->level_order;
+            if ($user_level_order <= $group_level_order and $group_user->state != "expelled"){
+                $users[] = $group_user;
+            }
+        }
+        return $users;
+    }
+
     public function days(){
         return $this->hasMany(GroupsDay::class)->with('creator');
     }
+
     public function timeline(){
         return $this->hasMany(GroupsTimeline::class)->with('groupday')->with('level');
     }
+
     public function todays_session(){
         return $this->hasOne(GroupsTimeline::class)->whereDate("day", '=', date("Y-m-d"))->with('groupday')->with('level');
     }
+
     public function getAllDaysTimeAttribute(){
         return $days = $this->days()->sum('hours');
     }
+
     public function course(){
         return $this->belongsTo(Course::class, 'course_id')->with('levels');
     } 
+
     public function level(){
         return $this->belongsTo(Level::class, 'current_level_id');
     }
@@ -40,18 +69,22 @@ class Group extends Model
     public function getDay1Attribute($value){
         return ucfirst($value);
     }
+
     public function getDay2Attribute($value){
         return ucfirst($value);
     }
+
     public function getCreatedAtAttribute($value){
         return date("d-M-Y", strtotime($value));
     }
+
     public function getRemainingAttribute($value){
         $total_users    =   CoursesUser::where('group_id','=',$this->id)
                                         ->count();
         $remaining      =   $this->capacity - $total_users;
         return $remaining;
     }
+    
     public function getExpelledUsersAttribute($value){
         $expelled_users   =   CoursesUser::where('group_id','=',$this->id)
                                         ->where('state', '=', 'expelled')

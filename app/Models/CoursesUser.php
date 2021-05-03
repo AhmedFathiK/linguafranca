@@ -9,7 +9,7 @@ class CoursesUser extends Model
 {
     use HasFactory;
     public function course(){
-        return $this->belongsTo(Course::class)->with("levels");
+        return $this->belongsTo(Course::class)->with("levels")->with("groups");
     }
     public function creator(){
         return $this->belongsTo(User::class, "creator_id");
@@ -21,10 +21,10 @@ class CoursesUser extends Model
         return $this->belongsTo(Level::class);
     }
     public function group(){
-        return $this->belongsTo(Group::class);
+        return $this->belongsTo(Group::class)->with("level");
     }
     public function student(){
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, "user_id");
     }
     public function voucher(){
         return $this->belongsTo(Voucher::class);

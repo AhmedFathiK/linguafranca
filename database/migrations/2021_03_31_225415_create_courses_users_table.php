@@ -23,7 +23,8 @@ class CreateCoursesUsersTable extends Migration
             $table->integer("paid");
             $table->integer("group_id")->nullable();
             $table->integer("level_id")->nullable();
-            $table->integer("absent_times")->default("0");
+            $table->integer("absence_times")->default("0");
+            $table->integer("apology_times")->default("0");
             $table->string("state");
             $table->integer("creator_id");
             $table->integer("updated_by");
