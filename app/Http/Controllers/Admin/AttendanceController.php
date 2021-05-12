@@ -136,10 +136,10 @@ class AttendanceController extends Controller
 
             if(count($sessions) == 1){//Now everything is OK because there is only one session o the same day to the ame group
                 //check if any attendace was generated for the same group today
-                $todays_attendance = Attendance::where('session_id', '=', $sessions[0]->id)
+                $selected_day_attendance = Attendance::where('session_id', '=', $sessions[0]->id)
                                                 ->get();
-                if(count($todays_attendance)>0){
-                    return ['error' => 'The attendace has been already generated today.']; 
+                if(count($selected_day_attendance)>0){
+                    return ['error' => 'The attendace has been already generated on this day.']; 
                 }
                 //get group students for attendance
                 $group->attendanceStudents = $group->attendanceStudents;
@@ -176,7 +176,7 @@ class AttendanceController extends Controller
                     "sessions"      => count($taken_attendance_for_level[0]->level_related_sessions),
                     "attendance"    => count($taken_attendance_for_level)
                 ];
-
+                
                 if($sessions_and_attendance['sessions'] == $sessions_and_attendance['attendance']){//change group to next level if it's last session today
                     //get group's level order
                     $groups_level   = Level::select('id','level_order')->find($group->current_level_id);
@@ -187,7 +187,13 @@ class AttendanceController extends Controller
                                             ->where('level_order', '=', $level_order + 1)
                                             ->first();
                     if($next_level){
-                        //remove the index of attendance student to update the group columns (as it is a relationship not a column)
+                        //change group's students levels
+                        foreach ($group->attendanceStudents as $student) {
+                            $course_user = CoursesUser::findOrFail($student->id);
+                            $course_user->level_id =  $next_level->id;
+                            $attendance->save();
+                        }
+                        //remove the index of attendance student to update the group columns (as it is a relationship not a column which will return an error of column not found)
                         //this is just to use the variable group instead of making another query to find the group then update it 
                         unset($group['attendanceStudents']);
                         $group->current_level_id = $next_level->id;
@@ -203,9 +209,9 @@ class AttendanceController extends Controller
                 }
                 return ['success' => 'The attendance was generated successfully.'];
             }elseif (count($sessions) > 1) {//There's something wrong as the same group has more than one session on the same day
-                return ['error' => 'This group has two sessions on today.'];
+                return ['error' => 'This group has two sessions on the chosen day.'];
             }elseif (count($sessions) < 1) {//There's something wrong as the group doesn't have any session today
-                return ['error' => 'There are no sessions for this group today.'];
+                return ['error' => 'There are no sessions for this group on the chosen day.'];
             }
 
         } catch (\Exception $ex) {

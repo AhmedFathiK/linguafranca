@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\LessonsController;
 use App\Http\Controllers\Admin\UsersController;
 use App\Http\Controllers\Admin\DictionariesController;
 use App\Http\Controllers\Admin\GroupsController;
+use App\Http\Controllers\Admin\GroupsTimelineController;
 use App\Http\Controllers\Admin\QuestionsController;
 use App\Http\Controllers\Admin\QuizzesController;
 use App\Http\Controllers\Admin\ReceiptsController;
@@ -131,13 +132,13 @@ Route::group(['middleware' => ['controlPanel']], function () {
         Route::delete('/{group}', [GroupsController::class, 'destroy'])->name('delete.group');
         //Groups timeline page
         Route::post('/todays-groups/{group?}/{extra_info?}', [GroupsController::class, 'showTodayGroupsAjax'])->name('view.todays.groups');
-        Route::post('{group}/days', [GroupsController::class, 'addGroupDay'])->name('store.group.day');
-        Route::delete('{group}/days/{day}', [GroupsController::class, 'removeGroupDay'])->name('delete.group.day');
-        Route::get('/{group}/timeline', [GroupsController::class, 'showTimeline'])->name('show.group.timeline');
-        Route::get('/{group}/timeline/ajax/', [GroupsController::class, 'showTimelineAjax'])->name('show.group.timeline.ajax');
-        Route::patch('/{group}/timeline/sessions/{session?}', [GroupsController::class, 'updateGroupTimeline'])->name('update.group.timeline');
-        Route::delete('/{group}/timeline/delete/{session}', [GroupsController::class, 'deleteGroupTimelineSession'])->name('delete.group.timeline');
-        Route::post('/{group}/timeline/{type?}', [GroupsController::class, 'generateGroupTimeline'])->name('generate.group.timeline');
+        Route::post('{group}/days', [GroupsTimelineController::class, 'addGroupDay'])->name('store.group.day');
+        Route::delete('{group}/days/{day}', [GroupsTimelineController::class, 'removeGroupDay'])->name('delete.group.day');
+        Route::get('/{group}/timeline', [GroupsTimelineController::class, 'showTimeline'])->name('show.group.timeline');
+        Route::get('/{group}/timeline/ajax/', [GroupsTimelineController::class, 'showTimelineAjax'])->name('show.group.timeline.ajax');
+        Route::patch('/{group}/timeline/sessions/{session?}', [GroupsTimelineController::class, 'updateGroupTimeline'])->name('update.group.timeline');
+        Route::delete('/{group}/timeline/delete/{session}', [GroupsTimelineController::class, 'deleteGroupTimelineSession'])->name('delete.group.timeline');
+        Route::post('/{group}/timeline/{type?}', [GroupsTimelineController::class, 'generateGroupTimeline'])->name('generate.group.timeline');
         //groups attendance page
         Route::post('/{group}/attendance/generate/{day}', [AttendanceController::class, 'generateGroupAttendance'])->name('generate.group.attendance');
         Route::get('/{group}/attendance/', [AttendanceController::class, 'showGroupAttendance'])->name('show.group.attendance');
@@ -173,8 +174,8 @@ Route::group(['middleware' => ['controlPanel']], function () {
         Route::get('/{type?}', [UsersController::class, 'index'])->name('view.users');
         Route::get('options/student/{user?}', [UsersController::class, 'showStudent'])->name('show.student');
         //Route::post('options/student/{user?}/newcourse/{course}', [UsersController::class, 'newStudentCourse'])->name('new.student.course');
-        Route::get('/instructors/sessions/{ajax?}/{from?}/{to?}', [UsersController::class, 'instructorsSessions'])->name('view.instructors.sessions');
-        Route::patch('/instructors/sessions/group/{group}/session/{session}', [UsersController::class, 'updateSession'])->name('update.instructor.session');
+        Route::get('/instructors/sessions/{ajax?}/{from?}/{to?}', [GroupsTimelineController::class, 'instructorsSessions'])->name('view.instructors.sessions');
+        Route::patch('/instructors/sessions/group/{group}/session/{session}', [GroupsTimelineController::class, 'updateInstructorsession'])->name('update.instructor.session');
         Route::get('/create', [UsersController::class, 'create'])->name('create.user');
         Route::post('/suspended/{user}', [UsersController::class, 'unsuspend'])->name('unsuspend.user');
         Route::post('/{type?}/{lead?}', [UsersController::class, 'store'])->name('store.user');

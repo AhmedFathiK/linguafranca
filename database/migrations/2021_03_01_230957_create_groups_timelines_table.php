@@ -20,17 +20,15 @@ class CreateGroupsTimelinesTable extends Migration
             $table->dateTime('day');
             $table->integer('group_day_id');
             $table->integer('level_id');
-            $table->integer('session');
-            $table->integer('hours');
+            $table->double('hours',11,1);
             $table->integer('deducted_minutes');
-            $table->integer('net_hours');
+            $table->double('net_hours',11,1);
             $table->dateTime('time_from');
             $table->dateTime('time_to');
-            $table->string('notes')->nullable();
+            $table->string('notes', 1000)->nullable();
             $table->integer('updated_by');
             $table->integer('created_by');
             $table->timestamps();
-            $table->dropColumn('session');
         });
     }
 

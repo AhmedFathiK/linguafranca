@@ -115,7 +115,7 @@
                                 </div>
                             </div>
                             <h3>Add a day</h3>
-                            <form id="add_group_day" action="{{route('store.group.day', ['group'=> $group->id])}}" method="POST">
+                            <form id="add_group_day" {{-- action="{{route('store.group.day', ['group'=> $group->id])}}" --}} method="POST">
                                 @csrf
                                 <div class="row">
                                     <div class="col-3">
@@ -195,7 +195,7 @@
                                 </div>
                                 <div class="col-lg-12 col-xl-6">
                                     <h3>Group TimeLine</h3>
-                                    <button data-target="#TimelineDayModal" data-toggle="modal" data-process="new" class="btn btn-success rounded-button margin-bottom-10">Add TimeLine Session Manually</button>
+                                    <button id="add_session_manully_button" class="btn btn-success rounded-button margin-bottom-10">Add TimeLine Session Manually</button>
                                     <button id="autoGenerateTimeline" class="btn btn-warning rounded-button margin-bottom-10">Auto-Generate the current level's timeline</button>
                                     <span class="text-danger d-block">Note: Auto-Generation of the timeline days does not work if there's one or more days of the same level </span>
                                     <div class="table-responsive">
@@ -343,7 +343,7 @@
                                         </div>
                                         <div class="col-12 form-group">
                                             <Label for="session_level">Level</Label>
-                                            <select name="group_level" id="session_level" required="required" class="form-control">
+                                            <select name="session_level" id="session_level" required="required" class="form-control">
                                                 <option label="Select a level"></option>
                                                 @if ($group->course->levels)
                                                     @foreach ($group->course->levels as $level)
@@ -389,12 +389,12 @@
                 modal.find('#confirm_session_deletion').attr('data-day',dayId);
                 modal.find('form').attr('action', '{{url("/")}}/admincp/groups/56/timeline/' + dayId);
             })
-            // modal of adding and editing a timeline
-            $(document).on('show.bs.modal','#TimelineDayModal', function (event) {
-                var button = $(event.relatedTarget); // Button that triggered the modal
-                var timeline_day_id = button.data('dayid'); // Extract info from data-* attributes
-                var modal = $(this);
-                if(button.data('process') == "new"){
+            //prevent #TimelineDayModal modal from opening when there are no weekdays for the group
+            $("#add_session_manully_button").click(function (e) {
+                if(!DatetimePicker_disableDays()){
+                    e.preventDefault();
+                    $("#TimelineDayModal").modal('hide');
+                }else{
                     DatetimePicker_disableDays();
                     $("#TimelineDays").find('input[name="_method"]').val("post");
                     $("#TimelineDays").attr('action', "{{route('generate.group.timeline', ['group'=> $group->id, 'type'=>'Manual'])}}")
@@ -405,7 +405,17 @@
                     $("#timelinedayto").datetimepicker('date', moment("12", "HH"));
                     $("#session_level").val(null).trigger('change');
                     $("#session_notes").val("");
-                }else if (button.data('process') == "edit"){
+                    $("#TimelineDayModal").modal('show');
+                }
+
+            })
+            // modal of adding and editing a timeline
+            $(document).on('show.bs.modal','#TimelineDayModal', function (event) {
+                var button = $(event.relatedTarget); // Button that triggered the modal
+                var timeline_day_id = button.data('dayid'); // Extract info from data-* attributes
+                var modal = $(this);
+                console.log(button.html());
+                if(button.data('process') == "edit"){
                     //{{--enable only the days of the group--}}
                     DatetimePicker_disableDays();
                     var day_date= $("#timeline_"+ timeline_day_id + " td:eq(1)").html();
@@ -420,47 +430,58 @@
                     $("#timelinedaypicker").datetimepicker('date', moment(day_date, "DD-MM-YYYY"));
                     $("#timelinedayfrom").datetimepicker('date', moment(day_time_from, "HH:mm"));
                     $("#timelinedayto").datetimepicker('date', moment(day_time_to, "HH:mm"));
-                    $("#session_level").val(level_id);
+                    $("#session_level").val(level_id).trigger('change');
                     $("#session_notes").val(sesstion_notes);
                 }
             });
 
             function DatetimePicker_disableDays() {
-                    //week days to be disabled
-                    var WeekDays = {
-                        'Sunday': 0,
-                        'Monday': 1,
-                        'Tuesday': 2,
-                        'Wednesday': 3,
-                        'Thursday': 4,
-                        'Friday': 5,
-                        'Saturday': 6,
-                    };
-                    //get the group days
-                    var group_days = [];
-                    //loop throgh group days rows
-                    $("#group_days tr").each(function(i, row){
-                        //skip the undefined of the first row
-                        if($(this).find("td")[1]){
-                            //loop through the cells of the row
-                            $(this).find("td").each(function(x){
-                                // get only the text of the second cell in the row which is the weekday
-                                if(x == 1){
-                                    group_days.push($(this).html());
-                                }
-                            });
-                        }
-                    });
-                    
-                    //put the week days that don't exist in the group days into an array so that they get diabled
-                    var disabledDays=[];
-                    for(var key in WeekDays){
-                        if (!group_days.includes(key)){
-                            disabledDays.push(WeekDays[key]);
-                        }
+                //{{--check if --}}
+                if ($("#group_days tbody tr").length == 0){
+                    return null;
+                }else if($("#group_days tbody tr").length == 1){
+                    var first_row = $("#group_days tbody tr:eq(0) td");
+                    if (first_row.hasClass("dataTables_empty")){
+                        toastr.error("This group has no weekdays.")
+                        return null;
                     }
-                    // change the disabled days in the datepicker
-                    $('#timelinedaypicker').datetimepicker('daysOfWeekDisabled', disabledDays);
+                }
+                //week days to be disabled
+                var WeekDays = {
+                    'Sunday': 0,
+                    'Monday': 1,
+                    'Tuesday': 2,
+                    'Wednesday': 3,
+                    'Thursday': 4,
+                    'Friday': 5,
+                    'Saturday': 6,
+                };
+                //get the group days
+                var group_days = [];
+                //loop throgh group days rows
+                $("#group_days tr").each(function(i, row){
+                    //skip the undefined of the first row
+                    if($(this).find("td")[1]){
+                        //loop through the cells of the row
+                        $(this).find("td").each(function(x){
+                            // get only the text of the second cell in the row which is the weekday
+                            if(x == 1){
+                                group_days.push($(this).html());
+                            }
+                        });
+                    }
+                });
+                
+                //put the week days that don't exist in the group days into an array so that they get diabled
+                var disabledDays=[];
+                for(var key in WeekDays){
+                    if (!group_days.includes(key)){
+                        disabledDays.push(WeekDays[key]);
+                    }
+                }
+                // change the disabled days in the datepicker
+                $('#timelinedaypicker').datetimepicker('daysOfWeekDisabled', disabledDays);
+                return true;
             }
             
             $(document).ready(function(){
@@ -475,7 +496,7 @@
                     placeholder: "Select An Instructor",
                     allowClear: true
                 });
-                $("#group_level").select2({
+                $("#session_level").select2({
                     theme: 'bootstrap4',
                     placeholder: "Select A Level",
                     allowClear: true
@@ -790,15 +811,12 @@
                                 toastr.error(Messages[key]);
                                 submitButton.prop( 'disabled', false );
                                 submitButton.html(buttonText);
-                            }else if(key != "success" && key != "error" && key != "data"){//{{--if there is another validation error or an unhandeled one--}}
+                            }else{//{{--if there is another validation error or an unhandeled one--}}
                                 toastr.error(Messages[key]);
                                 submitButton.prop( 'disabled', false );
                                 submitButton.html(buttonText);
-                                console.log(Messages);
-
                             }
                         }
-
                     },
                     error:function (Messages) {
                         submitButton.prop( 'disabled', false );
@@ -827,6 +845,7 @@
                                 submitButton.prop( 'disabled', false );
                                 submitButton.html(buttonText);
                                 $("#group_timeline").DataTable().ajax.reload(null, false);
+                                $("#closeSessionModal").click();
                             }else if (key == "error") {//{{--if there is a handeled error--}}
                                 toastr.error(Messages[key]);
                                 submitButton.prop( 'disabled', false );

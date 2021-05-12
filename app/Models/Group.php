@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class Group extends Model
 {
@@ -43,7 +44,20 @@ class Group extends Model
     }
 
     public function days(){
-        return $this->hasMany(GroupsDay::class)->with('creator');
+        //get days ordered by weekday starting from Saturday to Friday 
+        return $this->hasMany(GroupsDay::class)->with('creator:id,first_name,surname')->orderBy(
+            DB::raw(
+                'CASE group_day
+                    WHEN "Saturday" THEN 1
+                    WHEN "Sunday" THEN 2
+                    WHEN "Monday" THEN 3
+                    WHEN "Tuesday" THEN 4
+                    WHEN "Wednesday" THEN 5
+                    WHEN "Thursday" THEN 6
+                    WHEN "Friday" THEN 7
+                END, group_day'
+            )
+        );
     }
 
     public function timeline(){

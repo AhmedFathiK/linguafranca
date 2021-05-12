@@ -199,7 +199,7 @@
                                                 <span id="group_name_modal_label" class="form-control"></span>
                                             </div>
                                             <div class="col-12 form-group">
-                                                <Label for="hours">Net Hours</Label>
+                                                <Label for="hours">Hours</Label>
                                                 <input type="number" name="hours" id="hours" value="0" min="0" required="required" class="form-control">
                                             </div>
                                             <div class="col-12 form-group" id="groupSessionField">
@@ -334,7 +334,7 @@
                     $(row).attr( 'data-group', data['group_id'] );
                     $(row).attr( 'data-group_name', data['group']['name'] );
                     $(row).attr( 'data-instructor', data['instructor_id'] );
-                    $(row).attr( 'data-hours', data['net_hours'] );
+                    $(row).attr( 'data-hours', data['hours'] );
                     $(row).attr( 'data-deductedminutes', data['deducted_minutes'] );
                     $(row).attr( 'data-day', data['day'] );
                     $(row).attr( 'data-notes', data['notes'] );

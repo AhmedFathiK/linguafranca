@@ -67,5 +67,7 @@ Route::get('/test', function () {
     //echo date("H");
     //return $vocab = Question::get();
     //return view('noAccess', compact('vocab'));
-    
+    $x = 10; $y = null;
+    $y = ++$x;
+    echo "Y: " . $y . " x: ". $x;
 });
