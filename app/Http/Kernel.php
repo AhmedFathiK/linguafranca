@@ -45,7 +45,8 @@ class Kernel extends HttpKernel
         ],
         'controlPanel'=>[
             \App\Http\Middleware\UseCP::class,
-        ]
+            \App\Http\Middleware\RevalidateBackHistory::class,
+        ],
     ];
 
     /**

@@ -131,7 +131,6 @@ Route::group(['middleware' => ['controlPanel']], function () {
         Route::patch('/{group}', [GroupsController::class, 'update'])->name('update.group');
         Route::delete('/{group}', [GroupsController::class, 'destroy'])->name('delete.group');
         //Groups timeline page
-        Route::post('/todays-groups/{group?}/{extra_info?}', [GroupsController::class, 'showTodayGroupsAjax'])->name('view.todays.groups');
         Route::post('{group}/days', [GroupsTimelineController::class, 'addGroupDay'])->name('store.group.day');
         Route::delete('{group}/days/{day}', [GroupsTimelineController::class, 'removeGroupDay'])->name('delete.group.day');
         Route::get('/{group}/timeline', [GroupsTimelineController::class, 'showTimeline'])->name('show.group.timeline');
@@ -140,9 +139,11 @@ Route::group(['middleware' => ['controlPanel']], function () {
         Route::delete('/{group}/timeline/delete/{session}', [GroupsTimelineController::class, 'deleteGroupTimelineSession'])->name('delete.group.timeline');
         Route::post('/{group}/timeline/{type?}', [GroupsTimelineController::class, 'generateGroupTimeline'])->name('generate.group.timeline');
         //groups attendance page
-        Route::post('/{group}/attendance/generate/{day}', [AttendanceController::class, 'generateGroupAttendance'])->name('generate.group.attendance');
+        Route::get('/attendance/{ajax?}', [AttendanceController::class, 'index'])->name('show.groups.attendance');
         Route::get('/{group}/attendance/', [AttendanceController::class, 'showGroupAttendance'])->name('show.group.attendance');
-        Route::get('/{group}/attendance/ajax/{day?}', [AttendanceController::class, 'showGroupAttendanceAjax'])->name('show.group.attendance.ajax');
+        Route::post('/attendance/{search?}', [GroupsController::class, 'showTodayGroupsOrSearchGroupsAjax'])->name('search.groups.or.get.today.groups');
+        Route::post('/{group}/attendance/generate/{day}', [AttendanceController::class, 'generateGroupAttendance'])->name('generate.group.attendance');
+        Route::get('/{group?}/attendance/ajax/{day?}', [AttendanceController::class, 'showGroupAttendanceAjax'])->name('show.group.attendance.ajax');
         Route::patch('/{group}/attendance/{attendance}/{state}', [AttendanceController::class, 'takeGroupAttendance'])->name('take.group.attendance');
         //student options page
         Route::patch('/change-student-group/{user?}/{change_type?}', [GroupsController::class, 'ChangeStudentCourseGroup'])->name('change.student.course.group');
@@ -201,6 +202,15 @@ Route::group(['middleware' => ['controlPanel']], function () {
 
     });
     ################################### End Receipts ###########################################
+
+    ################################### return empty array for ajax ###########################################
+    Route::get('admincp/empty_array', function () {
+        return array();
+    })->name('get.empty.array');
+    Route::post('admincp/empty_array', function () {
+        return array();
+    })->name('post.empty.array');
+    ################################### End return empty array for ajax ###########################################
 
     
 

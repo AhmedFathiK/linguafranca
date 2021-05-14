@@ -25,9 +25,28 @@ class AttendanceController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index($ajax = null)
     {
-        //
+        //check if the user has the ability to view the attendance
+        if (!hasAbility(['view_groups_attendance'])) {
+            abort(403);
+        }
+        try {
+            if($ajax == "ajax"){
+                return [];
+            }else{
+                $site_settings = $this->site_settings;
+                $group = null;
+                $hasAbility['take_groups_attendance'] = hasAbility('take_groups_attendance');
+                $hasAbility['edit_other_attendance'] = hasAbility('edit_other_attendance');
+                return view('cp.groups.showGroupAttendance', compact('group','site_settings','hasAbility'));
+            }
+            
+            
+        } catch (\Exception $ex) {
+            return ['error' => $ex->getMessage()];
+            return ['error' => 'Something went wrong.'];
+        }
     }
 
     /**
@@ -36,14 +55,17 @@ class AttendanceController extends Controller
      * @param  \App\Models\Group  $group
      * @return \Illuminate\Http\Response
      */
-    public function showGroupAttendance(Group $group = null)
+    public function showGroupAttendance(Group $group)
     {
         //check if the user has the ability to view the attendance
         if (!hasAbility(['view_groups_attendance'])) {
             abort(403);
         }
         try {
+            //update group's level and session
+            $group->update_level_and_session;
             if ($group) {
+                //add required attriutes using eager load (with)
                 $group =   Group::with('instructor:id,first_name,surname')
                     ->with('users')
                     ->with('days')
@@ -61,11 +83,9 @@ class AttendanceController extends Controller
                 $hasAbility['take_groups_attendance'] = hasAbility('take_groups_attendance');
                 $hasAbility['edit_other_attendance'] = hasAbility('edit_other_attendance');
                 return view('cp.groups.showGroupAttendance', compact('group','site_settings','hasAbility'));
-            } else {
-                //
             }
         } catch (\Exception $ex) {
-            return ['error' => $ex->getMessage()];
+            //return ['error' => $ex->getMessage()];
             return ['error' => 'Something went wrong.'];
         }
     }
@@ -83,6 +103,8 @@ class AttendanceController extends Controller
             abort(403);
         }
         try {
+            //update group's level and session
+            $group->update_level_and_session;
             if($day){
                 $date= date("Y-m-d", strtotime($day));
                 $attendance = Attendance::with('course_user:user_id,absence_times,apology_times')
@@ -126,6 +148,8 @@ class AttendanceController extends Controller
             return ['error' => 'This group is not active.'];
         }
         try {
+            //update group's level and session
+            $group->update_level_and_session;
             //change $day to suit mysql datetime and set it's default value
             $attendanceDate = date("Y-m-d", strtotime($day));
 
@@ -160,53 +184,6 @@ class AttendanceController extends Controller
                     $attendance->updated_by = session()->get('user');
                     $attendance->save();
                 }
-
-                ############### change group's level if this attendance was for the last session ############### 
-                //get the number of sessions with attendance
-                $taken_attendance_for_level = Attendance::select('day', 'group_id', 'session_id', 'level_id')
-                                                        ->with(['level_related_sessions' => function ($query)use ($group) {
-                                                            $query->where('group_id', $group->id);
-                                                        }])
-                                                        ->where('group_id', '=', $group->id)
-                                                        ->where('level_id', '=', $group->current_level_id)
-                                                        ->groupBy('day', 'group_id', 'session_id', 'level_id')
-                                                        ->get();
-                $taken_attendance_for_level[0]->level_related_sessions;
-                $sessions_and_attendance = [
-                    "sessions"      => count($taken_attendance_for_level[0]->level_related_sessions),
-                    "attendance"    => count($taken_attendance_for_level)
-                ];
-                
-                if($sessions_and_attendance['sessions'] == $sessions_and_attendance['attendance']){//change group to next level if it's last session today
-                    //get group's level order
-                    $groups_level   = Level::select('id','level_order')->find($group->current_level_id);
-                    $level_order    = $groups_level->level_order;
-                    //get the next level of the same course
-                    $next_level     = Level::select('id','level_order','course_id')
-                                            ->where('course_id', '=', $group->course_id)
-                                            ->where('level_order', '=', $level_order + 1)
-                                            ->first();
-                    if($next_level){
-                        //change group's students levels
-                        foreach ($group->attendanceStudents as $student) {
-                            $course_user = CoursesUser::findOrFail($student->id);
-                            $course_user->level_id =  $next_level->id;
-                            $attendance->save();
-                        }
-                        //remove the index of attendance student to update the group columns (as it is a relationship not a column which will return an error of column not found)
-                        //this is just to use the variable group instead of making another query to find the group then update it 
-                        unset($group['attendanceStudents']);
-                        $group->current_level_id = $next_level->id;
-                        $group->session = "1";
-                        $group->save();
-                    }
-                }elseif ($sessions_and_attendance['sessions'] > $sessions_and_attendance['attendance']){//add +1 to the group's session field
-                    //remove the index of attendance student to update the group columns (as it is a relationship not a column)
-                    //this is just to use the variable group instead of making another query to find the group then update it 
-                    unset($group['attendanceStudents']);
-                    $group->session = $group->session + 1;
-                    $group->save();
-                }
                 return ['success' => 'The attendance was generated successfully.'];
             }elseif (count($sessions) > 1) {//There's something wrong as the same group has more than one session on the same day
                 return ['error' => 'This group has two sessions on the chosen day.'];
@@ -235,6 +212,8 @@ class AttendanceController extends Controller
             abort(403);
         }
         try {
+            //update group's level and session
+            $group->update_level_and_session;
             ############################### <validation> ############################
                 if($group->state != "Active"){
                     return ['error' => 'This group is not active.'];
@@ -383,48 +362,4 @@ class AttendanceController extends Controller
         }
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Attendance  $attendance
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Attendance $attendance)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Attendance  $attendance
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Attendance $attendance)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Attendance  $attendance
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, Attendance $attendance)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Attendance  $attendance
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Attendance $attendance)
-    {
-        //
-    }
 }

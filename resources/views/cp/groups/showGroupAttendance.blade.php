@@ -75,8 +75,35 @@
                         </div>
                         <!-- /.card-header -->
                         <div class="card-body table-responsive">
-                            <h3>Group Information</h3>
                             <div class="row">
+                                <div class="col-4">
+                                    <div class="form-group">
+                                        <label>Pick a course group</label>
+                                        <select class="form-control" id="course_group">
+                                            <option label="Select A Group"></option>
+                                            @if($group)
+                                                <option value="{{ $group->id }}">{{ $group->name }}</option>
+                                            @endif
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="form-group">
+                                        <label>Generate Attendance On:</label>
+                                        <div class="input-group date" id="attendance_date" data-target-input="nearest">
+                                            <input id="attendance_date_input" name="date" type="text" class="form-control datetimepicker-input"  data-target="#attendance_date" data-toggle="datetimepicker" readonly="readonly"/>
+                                            <div class="input-group-append" data-target="#attendance_date" data-toggle="datetimepicker">
+                                                <div class="input-group-text"><i class="fa fa-clock"></i></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <button id="generate_attendance" onclick="generateAttendance()" class="btn btn-primary margin-top-30">Generate Attendance</button>
+                                </div>
+                            </div>
+                            <h3 class="row group-related-field">Group Information</h3>
+                            <div class="row group-related-field">
                                 <div class="col-5">
                                     <div class="form-group">
                                         <div class="input-group date" id="filter_date" data-target-input="nearest">
@@ -93,129 +120,121 @@
                                     <button id="unfilterbtn" class="btn btn-primary">Today</button>
                                 </div>
                             </div>
-                            <div class="row">
-                                <div class="col-4">
-                                    <div class="form-group">
-                                        <label>Pick a course group</label>
-                                        <select class="form-control" id="course_group">
-                                            <option label="Select A Group"></option>
-                                            <option value="{{ $group->id }}">{{ $group->name }}</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="col-4">
-                                    <div class="form-group">
-                                        <label> Attendance Date: &nbsp;</label>
-                                        <div class="input-group date" id="attendance_date" data-target-input="nearest">
-                                            <input id="attendance_date_input" name="date" type="text" class="form-control datetimepicker-input"  data-target="#attendance_date" data-toggle="datetimepicker" readonly="readonly"/>
-                                            <div class="input-group-append" data-target="#attendance_date" data-toggle="datetimepicker">
-                                                <div class="input-group-text"><i class="fa fa-clock"></i></div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-4">
-                                    <button id="generate_attendance" onclick="generateAttendance()" class="btn btn-primary margin-top-30">Generate Attendance</button>
-                                </div>
-                            </div>
-                            <div class="row">
+                            
+                            <div class="row group-related-field">
                                 <div class="col-6">
                                     <div class="form-group">
                                         <label>Instructor</label>
-                                        <input id="instructor_name" class="form-control"
-                                            value="{{ makeFullName($group->instructor) }}" readonly disabled>
+                                        @if($group)
+                                            <input id="instructor_name" class="form-control" value="{{makeFullName($group->instructor)}}" readonly disabled>
+                                        @else
+                                            <input id="instructor_name" class="form-control" value="" readonly disabled>
+                                        @endif
                                     </div>
                                 </div>
                                 <div class="col-6">
                                     <div class="form-group">
                                         <label>Days</label>
-                                        <input id="days_names" class="form-control" value="{{ $group->days_names }}"
-                                            readonly disabled>
+                                        @if($group)
+                                            <input id="days_names" class="form-control" value="{{$group->days_names}}" readonly disabled>
+                                        @else
+                                            <input id="days_names" class="form-control" value="" readonly disabled>
+                                        @endif
                                     </div>
                                 </div>
                                 <div class="col-4">
                                     <div class="form-group">
                                         <label>State</label>
-                                        <input id="state" class="form-control" value="{{ $group->state }}" readonly
-                                            disabled>
+                                        @if($group)
+                                            <input id="state" class="form-control" value="{{$group->state}}" readonly disabled>
+                                        @else
+                                            <input id="state" class="form-control" value="" readonly disabled>
+                                        @endif
                                     </div>
                                 </div>
                                 <div class="col-4">
                                     <div class="form-group">
                                         <label>Level</label>
-                                        <input id="level" class="form-control" value="{{ $group->level->name }}" readonly
-                                            disabled>
+                                        @if($group)
+                                            <input id="level" class="form-control" value="{{$group->level->name}}" readonly disabled>
+                                        @else
+                                            <input id="level" class="form-control" value="" readonly disabled>
+                                        @endif
                                     </div>
                                 </div>
                                 <div class="col-4">
                                     <div class="form-group">
-                                        <label>Session</label>
-                                        <input id="session" class="form-control" value="{{ $group->session }}" readonly
-                                            disabled>
+                                        <label>Taken Sessions : <small>Including Today's session if existed</small></label>
+                                        @if($group)
+                                            <input id="group_session" class="form-control" value="{{$group->session}}" readonly disabled>
+                                        @else
+                                            <input id="group_session" class="form-control" value="" readonly disabled>
+                                        @endif
                                     </div>
                                 </div>
                             </div>
-                            
-                            <table id="group_users" class="table table-bordered table-striped">
-                                <thead>
-                                    <tr>
-                                        <th style="width: 30%;">Student Name</th>
-                                        <th>Attendance</th>
-                                        <th>Absent</th>
-                                        <th>Apologized</th>
-                                        <th>Books</th>
-                                        <th>Exams</th>
-                                        <th>Note</th>
-                                        <th>Alerts</th>
-                                        @if ($hasAbility['take_groups_attendance'])
-                                            <th class="actionsIcons" style="width: 20%;">Actions</th>
-                                        @endif
-                                    </tr>
-                                    <tr>
-                                        <th class="searchable"><input class="form-control" placeholder="Search Day"
-                                                type="text"></th>
-                                        <th class="searchable">
-                                            <select class="selectpicker">
-                                                <option value="">Select A State</option>
-                                                <option value="Attended">Attended</option>
-                                                <option value="Absent">Absent</option>
-                                                <option value="Apologized">Apologized</option>
-                                            </select>
-                                        </th>
-                                        <th class="searchable"><input class="form-control" placeholder="Search Absent"
-                                                type="text"></th>
-                                        <th class="searchable"><input class="form-control" placeholder="Search Apologized"
-                                                type="text"></th>
-                                        <th class="searchable"><input class="form-control" placeholder="Search Books"
-                                                type="text"></th>
-                                        <th class="searchable"><input class="form-control" placeholder="Search Exams"
-                                                type="text"></th>
-                                        <th class="searchable"><input class="form-control" placeholder="Search Note"
-                                                type="text"></th>
-                                        <th class="searchable"></th>
-                                        <th><button id="reset_table_search" type="button"
-                                                class="form-control padding-5"><small> Reset</small></button></th>
-                                    </tr>
-                                </thead>
-                                <tbody>
+                            <div class="row group-related-field">
+                                <table id="group_users" class="table table-bordered table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 30%;">Student Name</th>
+                                            <th>Attendance</th>
+                                            <th>Absent</th>
+                                            <th>Apologized</th>
+                                            <th>Books</th>
+                                            <th>Exams</th>
+                                            <th>Note</th>
+                                            <th>Alerts</th>
+                                            @if ($hasAbility['take_groups_attendance'])
+                                                <th class="actionsIcons" style="width: 20%;">Actions</th>
+                                            @endif
+                                        </tr>
+                                        <tr>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Day"
+                                                    type="text"></th>
+                                            <th class="searchable">
+                                                <select class="selectpicker">
+                                                    <option value="">Select A State</option>
+                                                    <option value="Attended">Attended</option>
+                                                    <option value="Absent">Absent</option>
+                                                    <option value="Apologized">Apologized</option>
+                                                </select>
+                                            </th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Absent"
+                                                    type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Apologized"
+                                                    type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Books"
+                                                    type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Exams"
+                                                    type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Note"
+                                                    type="text"></th>
+                                            <th class="searchable"></th>
+                                            <th><button id="reset_table_search" type="button"
+                                                    class="form-control padding-5"><small> Reset</small></button></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
 
-                                </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <th>Student Name</th>
-                                        <th>Attendance</th>
-                                        <th>Absent</th>
-                                        <th>Apologized</th>
-                                        <th>Books</th>
-                                        <th>Exams</th>
-                                        <th>Note</th>
-                                        <th>Alerts</th>
-                                        @if ($hasAbility['take_groups_attendance'])
-                                            <th class="actionsIcons">Actions</th>
-                                        @endif
-                                    </tr>
-                                </tfoot>
-                            </table>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th>Student Name</th>
+                                            <th>Attendance</th>
+                                            <th>Absent</th>
+                                            <th>Apologized</th>
+                                            <th>Books</th>
+                                            <th>Exams</th>
+                                            <th>Note</th>
+                                            <th>Alerts</th>
+                                            @if ($hasAbility['take_groups_attendance'])
+                                                <th class="actionsIcons">Actions</th>
+                                            @endif
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
                         </div>
                         <!-- /.card-body -->
                     </div>
@@ -239,40 +258,53 @@
         });
 
         $(document).ready(function() {
+            @if(!$group)
+                $(".group-related-field").hide();
+            @endif
             //{{-- ############################# <initialize_the_select2> ############################# --}}
                 $("#course_group").select2({
                     theme: 'bootstrap4',
                     placeholder: "Select A Group",
+                    allowClear: true,
                     ajax: {
-                        url: function(params) {
-                            return '{{ route('view.todays.groups') }}';
+                        url: function (params) {
+                            return '{{ route('search.groups.or.get.today.groups') }}/' + params.term;
                         },
-                        type: "POST",
-                        data: {
-                            "_token": "{{ csrf_token() }}"
-                        },
-                        processResults: function(response) {
-                            return {
-                                results: response
-                            }
-                        },
-                        delay: 250
+                        type:"post",
+                        data:{"_token":"{{csrf_token()}}"},
+                        processResults:function(response){
+                            console.log(response);
+                            return {results: response}
+                        }
                     }
                 });
-                $('#course_group').on('select2:select', function(e) {
+                $('#course_group').on('select2:select', function (e) {
                     var data = e.params.data;
-                    console.log(data);
-                    $("#instructor_name").val(data["instructor"]["fullName"]);
-                    $("#days_names").val(data["days_names"]);
+                    $("#instructor_name").val(data["instructor"]);
+                    $("#days_names").val(data["days"]);
                     $("#state").val(data["state"]);
-                    $("#level").val(data["level"]["name"]);
-                    $("#session").val(data["session"]);
-                    window.history.replaceState('', '{{ $site_settings->name }}' + ' | ' + data["text"] +
-                        "Options", '/admincp/groups/' + data['id'] + '/attendance/');
-                    $('#group_users').DataTable().ajax.url("/admincp/groups/" + $('#course_group').val() +
-                        "/attendance/ajax/").load();
+                    $("#level").val(data["level"]);
+                    $("#group_session").val(data["session"]);
+                    //{{--change url--}}
+                    window.history.replaceState('', '{{$site_settings->name}}' + ' | ' + data["text"] + "Options" , '/admincp/groups/'+ data['id'] +'/attendance');
+                    //{{--load today's attensance of selected group--}}
+                    $('#group_users').DataTable().ajax.url("/admincp/groups/" + $('#course_group').val() + "/attendance/ajax/").load();
+                    $(".group-related-field").show();
                 });
-                $('#course_group').val("{{ $group->id }}").trigger("change");
+                $('#course_group').on('select2:clear', function (e) {
+                    var data = e.params.data;
+                    $("#instructor_name").val("");
+                    $("#days_names").val("");
+                    $("#state").val("");
+                    $("#level").val("");
+                    $("#group_session").val("");
+                    window.history.replaceState('', '{{$site_settings->name}}' + ' | ' + "Groups Attendance" , '{{route("show.groups.attendance", ["ajax"=> null])}}');
+                    $('#group_users').DataTable().ajax.url("{{route('post.empty.array')}}").load();
+                    $(".group-related-field").hide();
+                });
+                @if($group)
+                    $('#course_group').val("{{$group->id}}").trigger("change");
+                @endif
             //{{-- ############################# </initialize_the_select2> ############################# --}}
             
             //{{--############################# <initialize_tempusdominus-datetime-picker> #############################--}}
@@ -302,12 +334,9 @@
                     ],
                     autoWidth: false,
                     ajax: {
-                        url: "/admincp/groups/" + $('#course_group').val() + "/attendance/ajax/",
+                        url: "{{route('show.groups.attendance', ['ajax'=> 'ajax'])}}",
                         dataSrc: "",
-                        type: "get",
-                        data: {
-                            "_token": "{{ csrf_token() }}"
-                        },
+                        type: "get"
                     },
                     "createdRow": function(row, data, dataIndex) {
                             
@@ -442,6 +471,9 @@
         }
 
         function generateAttendance() {
+            if($('#course_group').val() == ""){
+                return toastr.error("Please pick up a group.")
+            }
             //to avoid empty date input
             $("#attendance_date_input").click();
             $("#attendance_date_input").click();
@@ -469,7 +501,8 @@
                             var attendance_date = $("#attendance_date").datetimepicker('date').format('YYYY-MM-DD');
                             $('#group_users').DataTable().ajax.url("/admincp/groups/" + group_id + "/attendance/ajax/"  + attendance_date).load();
                             $('#filter_date').datetimepicker('date', moment(attendance_date, 'YYYY-MM-DD') );
-
+                            //$('#session').html( + 1);
+                            alert($('#group_session').html());
                         } else if (key == "error") { //{{-- if there is a handeled error --}}
                             toastr.error(Messages[key]);
                             submitButton.prop('disabled', false);

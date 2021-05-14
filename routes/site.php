@@ -67,7 +67,14 @@ Route::get('/test', function () {
     //echo date("H");
     //return $vocab = Question::get();
     //return view('noAccess', compact('vocab'));
-    $x = 10; $y = null;
-    $y = ++$x;
-    echo "Y: " . $y . " x: ". $x;
+    $users = [
+        ["age"=> 19, "name"=> "mohamed", "edu"=> "هندسة"],
+        ["age"=> 25, "name"=> "Ahmed", "edu"=> "دكتور بشمهندس"],
+        ["age"=> 23, "name"=> "omar", "edu"=> "تربية نوعية"],
+    ];
+    
+    for($i = 0; $i < count($users); $i++){
+            print "Name: ". $users[$i]['name']. " | Age: ". $users[$i]['age']. " | Education: " . $users[$i]['edu'] . "<br>";
+    }
+    
 });

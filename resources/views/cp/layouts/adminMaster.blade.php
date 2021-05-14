@@ -384,7 +384,7 @@
                                 </ul>
                             </li>
                         @endif
-                        @if (hasAbility('view_groups') or hasAbility('add_groups'))
+                        @if (hasAbility('view_groups') or hasAbility('view_groups_attendance'))
                             <li class="nav-item">
                                 <a href="javascript:void(0)" class="nav-link">
                                     <i class="fas fa-users nav-icon"></i>
@@ -399,6 +399,14 @@
                                         <a href="{{route('view.groups')}}" class="nav-link">
                                             <i class="far fa-list-alt nav-icon"></i>
                                             <p>Groups Listing</p>
+                                        </a>
+                                    </li> 
+                                    @endif 
+                                    @if (hasAbility('view_groups_attendance'))
+                                    <li class="nav-item" >
+                                        <a href="{{route('show.groups.attendance')}}" class="nav-link">
+                                            <i class="fas fa-tasks nav-icon"></i>
+                                            <p>Groups Attendance</p>
                                         </a>
                                     </li> 
                                     @endif

@@ -71,6 +71,44 @@ class Group extends Model
     public function getAllDaysTimeAttribute(){
         return $days = $this->days()->sum('hours');
     }
+    public function getNextLevelAttribute(){
+        $current_level = $this->level;
+        $next_level = Level::where('course_id', '=', $this->course_id)
+                        ->where('level_order', '=', $current_level->level_order +1)
+                        ->first();
+        if ($next_level){
+            return $next_level;
+        }else{
+            return false;
+        }
+    }
+    /*
+    * set group's current level and level taken sessions 
+    * depending on the last timeline session of the group
+    */
+    public function getUpdateLevelAndSessionAttribute(){
+        //get the group's level session of the most recent date
+        $last_session = GroupsTimeline::whereDate('day', '<=', date("Y-m-d"))
+        ->where('group_id', '=', $this->id)
+        ->orderBy('day', 'desc')
+        ->with('level')
+        ->first();
+        if($last_session){ //if a generated session exists with a date of maximum today, not after today
+            $taken_sessions_of_current_level =  GroupsTimeline::whereDate('day', '<=', date("Y-m-d"))
+            ->where('level_id', '=', $last_session->level->id)
+            ->where('group_id', '=', $last_session->group_id)
+            ->orderBy('day', 'desc')
+            ->with('level')
+            ->count();
+            $this->current_level_id = $last_session->level->id;
+            $this->session = $taken_sessions_of_current_level;
+            $this->save();
+        }else{// this means there are no generated sessions for this group or there's no session date has come yet
+            //I'll change only the taken sessions to 0, however, I'll leave the level as it is because may be the group started on this level and no sessions has ben generated yet for it
+            $this->session =0;
+            $this->save();
+        }
+    }
 
     public function course(){
         return $this->belongsTo(Course::class, 'course_id')->with('levels');

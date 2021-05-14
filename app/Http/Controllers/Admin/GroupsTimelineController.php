@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Group;
 use App\Models\GroupsDay;
 use App\Models\GroupsTimeline;
+use App\Models\Level;
 use App\Models\SiteSetting;
 use App\Models\User;
 use DateTime;
@@ -115,6 +116,8 @@ class GroupsTimelineController extends Controller
         }
 
         try {
+            //update group's level and session
+            $group->update_level_and_session;
             $group = Group::with('course')
                 ->with('users')
                 ->with('level')
@@ -136,15 +139,17 @@ class GroupsTimelineController extends Controller
      * @param  $group (id)
      * @return \Illuminate\Http\Response
      */
-    public function showTimelineAjax($group)
+    public function showTimelineAjax(Group $group)
     {
         //check if the user has the ability to edit the groups timeline
         if (!hasAbility(['edit_group_timeline'])) {
             abort(403);
         }
         try {
+            //update group's level and session
+            $group->update_level_and_session;
             $group_timeline  =    GroupsTimeline::select("id", "created_by", "updated_by", "time_from", "time_to", "level_id", "group_day_id", "day", "notes")
-                ->where('group_id', '=', $group)
+                ->where('group_id', '=', $group->id)
                 ->with('updated_user:id,first_name,surname')
                 ->with('creator:id,first_name,surname')
                 ->with('groupday')
@@ -157,7 +162,7 @@ class GroupsTimelineController extends Controller
             }
             return $group_timeline;
         } catch (\Exception $ex) {
-            //return $ex->getMessage();
+            //return['error' => $ex->getMessage()];
             return ['error' => 'Something went wrong.'];
         }
     }
@@ -175,15 +180,32 @@ class GroupsTimelineController extends Controller
         if (!hasAbility(['edit_group_timeline'])) {
             abort(403);
         }
+        if($group->state != "Active"){
+            return ["error"=> "This group is not active."];
+        }
         try {
+            //update group's level and session
+            $group->update_level_and_session;
             //auto generate the group's level timeline
             if ($type == "Auto") {
-                #1 check if there's any timeline days to the same level
-                $level_timeline = GroupsTimeline::where('level_id', '=', $group->current_level_id)
-                    ->where('group_id', '=', $group->id)
-                    ->count();
-                if ($level_timeline > 0) {
-                    return ["error" => "There is already a generated session or more of the current level."];
+                #1 check if the current session is the last one in the level to determine which level to generate timeline for (the current or the next)
+                $level_timeline_session_num = GroupsTimeline::where('level_id', '=', $group->current_level_id)
+                                                ->where('group_id', '=', $group->id)
+                                                ->count();
+                $targeted_level = null; // the id of the level that's going to be generated
+                if ($level_timeline_session_num > 0 and $group->session < $level_timeline_session_num) { 
+                    return ["error" => "There is already a generated session or more of '" . $group->level->name .  "'."];
+                }elseif ($level_timeline_session_num == 0) {//if current level has no sessions generated before, it will be the targeted level
+                    $targeted_level = $group->current_level_id;
+
+                }elseif ($level_timeline_session_num == $group->session) {//if current level sessions were all taken or todays is the last session of the level, next level will be the targeted one
+                    if($group->next_level){//if there is a next level, it will be the targeted level
+                        $targeted_level = $group->next_level->id;
+                    }else{ //if there's no next level, this means that the course has come to an end
+                        return ["error" => "There are no more levels in this course."];
+                    }
+                }else{
+                    return ["error"=> $group->session];
                 }
                 #2 get group's level time
                 $level_time = $group->course->level_time;
@@ -337,7 +359,7 @@ class GroupsTimelineController extends Controller
                     $timeline->instructor_id    = $group->instructor_id;
                     $timeline->day              = $session['timestamp'];
                     $timeline->group_day_id     = $session['day_info']->id;
-                    $timeline->level_id         = $group->current_level_id;
+                    $timeline->level_id         = $targeted_level;
                     $timeline->hours            = $session['day_info']->hours;
                     $timeline->deducted_minutes = 0;
                     $timeline->net_hours        = $session['day_info']->hours;
@@ -434,6 +456,8 @@ class GroupsTimelineController extends Controller
             abort(404);
         }
         try {
+            //update group's level and session
+            $group->update_level_and_session;
             ############################### <validation of the form fields> ############################
             $rules = $this->getRules('AddAndUpdateTimelineDays', ['course_id' => $group->course->id]);
             $messages = $this->getMessages('AddAndUpdateTimelineDays');
@@ -515,6 +539,8 @@ class GroupsTimelineController extends Controller
             abort(404);
         }
         try {
+            //update group's level and session
+            $group->update_level_and_session;
             ############################### <validation of the form fields> ############################
             $rules      = $this->getRules('updateInstructorsession', ['group_id' => $group->id]);
             $messages   = $this->getMessages('updateInstructorsession');
@@ -558,7 +584,8 @@ class GroupsTimelineController extends Controller
         }
         try {
             $session->delete();
-
+            //update group's level and session
+            $group->update_level_and_session;
             return [
                 'success' => 'The session was removed successfully.',
             ];

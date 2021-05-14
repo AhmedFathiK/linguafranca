@@ -219,70 +219,76 @@ class GroupsController extends Controller
      * @param  \App\Models\Group  $group
      * @return \Illuminate\Http\Response
      */
-    public function showTodayGroupsAjax(Group $group = null, $extra_info = null)
+    public function showTodayGroupsOrSearchGroupsAjax($search = null)
     {
         //check if the user has the ability to view the groups
         if (!hasAbility(['view_groups'])) {
             abort(403);
         }
         try {
-            //check if we need data for only one of today's groups
-            if($group){
-                //check the needed info
-                $selected_group    =   Group::has("todays_session")
-                                            ->with('instructor:id,first_name,surname')
-                                            ->with('days')
-                                            ->with('level')
-                                            ->with('course:id,name')
-                                            ->find($group->id);
-                //add the full name of the instructor to the group details
-                $selected_group->instructor->fullName = $selected_group->instructor->fullName;
-
-                //get group days text to show them in the details in the view
-                for ($i = 0; $i < count($selected_group->days); $i++) {
-                    if ($i > 0) {
-                        $selected_group->days_names = $selected_group->days_names . " - " . $selected_group->days[$i]->group_day;
-                    } else { //skip adding the "- " before the first day
-                        $selected_group->days_names = $selected_group->days[$i]->group_day;
+            $ajax_data = array();
+            //if search value is not "undefined", this means the user typed text in the select2 to search
+            if(!in_array($search, ["undefined",""])){
+                //get the needed info
+                $groups    =   Group::with('instructor:id,first_name,surname')
+                                    ->with('days')
+                                    ->with('level')
+                                    ->with('course:id,name')
+                                    ->where('name', 'like', "%$search%")
+                                    ->limit(4)
+                                    ->get();
+                foreach ($groups as $selected_group) {
+                    //get group days text to show them in the details in the view
+                    for ($i = 0; $i < count($selected_group->days); $i++) {
+                        if ($i > 0) {
+                            $selected_group->days_names = $selected_group->days_names . " - " . $selected_group->days[$i]->group_day;
+                        } else { //skip adding the "- " before the first day
+                            $selected_group->days_names = $selected_group->days[$i]->group_day;
+                        }
                     }
+                    //prepare the date that will be sent to select2
+                    $ajax_data[] = array(
+                        "id"=>$selected_group->id, 
+                        "text"=> $selected_group->name,
+                        "instructor"=> $selected_group->instructor->fullName,
+                        "days" => $selected_group->days_names,
+                        "state" => $selected_group->state,
+                        "level" => $selected_group->level->name,
+                        "session" => $selected_group->session
+                    );
                 }
-                                            
-                switch ($extra_info) {
-                    case 'with-students':
-                        $selected_group->AttendanceStudents = $selected_group->AttendanceStudents;
-                        return $selected_group;  
-                        break;
-                    
-                    default:
-                        return $selected_group;  
-                        break;
+                return $ajax_data;
+            }else{
+                //get all groups that have a session today
+                $todays_groups =   Group::has("todays_session")
+                ->with('instructor:id,first_name,surname')
+                ->with('days')
+                ->with('level')
+                ->with('course:id,name')
+                ->get();
+                foreach($todays_groups as $todays_group){
+                    //get group days text to show them in the details in the view
+                    for ($i = 0; $i < count($todays_group->days); $i++) {
+                        if ($i > 0) {
+                            $todays_group->days_names = $todays_group->days_names . " - " . $todays_group->days[$i]->group_day;
+                        } else { //skip adding the "- " before the first day
+                            $todays_group->days_names = $todays_group->days[$i]->group_day;
+                        }
+                    }
+                    //prepare the date that will be sent to select2
+                    $ajax_data[] = array(
+                        "id"=>$todays_group->id, 
+                        "text"=> "Today: " . $todays_group->name,
+                        "instructor"=> $todays_group->instructor->fullName,
+                        "days" => $todays_group->days_names,
+                        "state" => $todays_group->state,
+                        "level" => $todays_group->level->name,
+                        "session" => $todays_group->session
+                    );
                 }
+                return $ajax_data;
             }
             
-            //get all groups that have a session today
-            $todays_groups =   Group::has("todays_session")
-                            ->with('instructor:id,first_name,surname')
-                            ->with('days')
-                            ->with('level')
-                            ->with('course:id,name')
-                            ->get();
-            foreach($todays_groups as $todays_group){
-                //get group days text to show them in the details in the view
-                for ($i = 0; $i < count($todays_group->days); $i++) {
-                    if ($i > 0) {
-                        $todays_group->days_names = $todays_group->days_names . " - " . $todays_group->days[$i]->group_day;
-                    } else { //skip adding the "- " before the first day
-                        $todays_group->days_names = $todays_group->days[$i]->group_day;
-                    }
-                }
-                //prepare group name for select2
-                $todays_group->text = $todays_group->name;
-
-                //add the full name of the instructor to the group details
-                $todays_group->instructor->fullName = $todays_group->instructor->fullName;
-            }
-            
-            return $todays_groups;
             
         } catch (\Exception $ex) {
             return ['error' => $ex->getMessage()];

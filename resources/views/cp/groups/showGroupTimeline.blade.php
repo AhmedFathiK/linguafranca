@@ -33,13 +33,13 @@
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0">Group: {{ $group->day1 . " - " . $group->day2 . " at " . $group->time . " (" .$group->instructor->FullName . ")" }}</h1>
+                    <h1 class="m-0">Timeline</h1>
                 </div><!-- /.col -->
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
                         <li class="breadcrumb-item"><a href="{{ url('/') }}/admincp">Home</a></li>
                         <li class="breadcrumb-item"><a href="{{route('view.groups')}}">Groups</a></li>
-                        <li class="breadcrumb-item">{{ $group->day1 . " - " . $group->day2 . " at " . $group->time . " (" .$group->instructor->FullName . ")" }}</li>
+                        <li class="breadcrumb-item">{{ $group->name }}</li>
                     </ol>
                 </div><!-- /.col -->
 
@@ -65,49 +65,49 @@
                         <div class="card-body table-responsive">
                             <h3>Group Information</h3>
                             <div class="row">
-                                <div class="col-6">
+                                <div class="col-12 col-sm-4">
                                     <div class="form-group">
                                         <label>Group Name</label>
                                         <input class="form-control" value="{{$group->name}}" readonly disabled>
                                     </div>
                                 </div>
-                                <div class="col-6">
+                                <div class="col-12 col-sm-4">
                                     <div class="form-group">
                                         <label>Description</label>
                                         <input class="form-control" value="{{$group->description}}" readonly disabled>
                                     </div>
                                 </div>
-                                <div class="col-6">
-                                    <div class="form-group">
-                                        <label>Capacity</label>
-                                        <input class="form-control" value="{{$group->capacity}}" readonly disabled>
-                                    </div>
-                                </div>
-                                <div class="col-6">
+                                <div class="col-12 col-sm-4">
                                     <div class="form-group">
                                         <label>Course Name</label>
                                         <input class="form-control" value="{{$group->course->name}}" readonly disabled>
                                     </div>
                                 </div>
-                                <div class="col-4">
+                                <div class="col-12 col-sm-3">
+                                    <div class="form-group">
+                                        <label>Capacity</label>
+                                        <input class="form-control" value="{{$group->capacity}}" readonly disabled>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-3">
                                     <div class="form-group">
                                         <label>Weekly Hours</label>
-                                        <input class="form-control" value="{{$group->weekly_hours}}" readonly disabled>
+                                        <input class="form-control" value="{{$group->all_days_time}}" readonly disabled>
                                     </div>
                                 </div>
-                                <div class="col-4">
+                                <div class="col-12 col-sm-3">
                                     <div class="form-group">
-                                        <label>Level</label>
-                                        <input class="form-control" value="{{$group->level->name}}" readonly disabled>
+                                        <label>Level (<abbr title="Taken Sessions">TS</abbr>)</label>
+                                        <input class="form-control" value="{{$group->level->name . "( " . $group->session . " )"}}" readonly disabled>
                                     </div>
                                 </div>
-                                <div class="col-4">
+                                <div class="col-12 col-sm-3">
                                     <div class="form-group">
-                                        <label>Shift</label>
-                                        <input class="form-control" value="{{$group->shift}}" readonly disabled>
+                                        <label>State</label>
+                                        <input class="form-control" value="{{$group->state}}" readonly disabled>
                                     </div>
                                 </div>
-                                <div class="col-4">
+                                <div class="col-12 col-sm-4">
                                     <div class="form-group">
                                         <label>Instructor</label>
                                         <input class="form-control" value="{{$group->instructor->fullName}}" readonly disabled>
