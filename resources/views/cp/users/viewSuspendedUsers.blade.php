@@ -1,31 +1,31 @@
 @extends('cp.layouts.adminMaster')
 @section('head')
     <style>
-        .actionsIcons {
-            text-align: center;
-            min-width: 140px;
+        .actionsIcons{
+            width: 70px !important;
+            max-width: 70px !important;
+            padding: 5px !important;
         }
-
-        td {
-            text-align: center;
-
+        .fa-stack{
+            margin: 2px -3px;
+            
         }
-
-        ul {
-            padding: 0;
-            margin: 0;
+        .fa-stack .fas.fa-stack-1x{
+            color: #363636;
         }
-
-        li.permisions {
-            background-color: #2f2f2f;
+        .fa-stack .fas.fa-circle{
+            color: rgb(148, 165, 182);
+        }
+        .fa-stack:hover .fas.fa-circle{
+            color: lightslategray;
+        }
+        .fa-stack:hover .fas.fa-stack-1x{
             color: white;
-            border-radius: 10px;
-            padding: 0px 3px;
-            box-sizing: border-box;
-            display: inline-block;
-            margin: 1px;
         }
-
+        td{
+            text-align: center; 
+        }
+        
     </style>
 @endsection
 @section('content')
@@ -34,13 +34,12 @@
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0">Suspended users</h1>
+                    <h1 class="m-0">users</h1>
                 </div><!-- /.col -->
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
                         <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-                        <li class="breadcrumb-item"><a href="{{ route('view.users') }}">Users</a></li>
-                        <li class="breadcrumb-item active">Suspended</li>
+                        <li class="breadcrumb-item active">users</li>
                     </ol>
                 </div><!-- /.col -->
 
@@ -61,51 +60,51 @@
                         </div>
                         <!-- /.card-header -->
                         <div class="card-body table-responsive">
-                            <table id="users" class="table table-bordered table-striped dataTable">
+                            <table id="users" class="table table-bordered table-striped">
                                 <thead>
                                     <tr>
-                                        <th>#</th>
-                                        <th class="searchable">Name</th>
-                                        <th class="searchable">Role</th>
-                                        <th>Actions</th>
+                                        <th style="min-width: 70px;">Actions</th>
+                                        <th class="searchable" style="width: 20%">Name</th>
+                                        <th class="searchable" style="width: 15%">Role</th>
+                                        <th class="searchable">Phone number</th>
+                                        <th class="searchable">Email</th>
+                                        <th class="searchable">National ID</th>
+                                        <th class="searchable">University</th>
+                                        <th class="searchable">Faculty</th>
+                                        <th class="searchable">Address</th>
+                                    </tr>
+                                    <tr>
+                                        <form autocomplete="off">
+                                            <th><button id="reset_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Name" type="text"></th>
+                                            <th class="searchable">
+                                                <select id="filter_by_role" class="form-control">
+                                                    <option label="Select A Role"></option>
+                                                </select>
+                                            </th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Phone Number" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Email" type="text" ></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search National ID" type="text" ></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search University" type="text" ></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Faculty" type="text" ></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Address" type="text" ></th>
+                                        </form>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @if ($users)
-                                        @foreach ($users as $user)
-                                            <tr id="user_{{ $user['id'] }}">
-                                                <td>{{ $index++ }}</td>
-                                                <td>{{ $user->FullName }}</td>
-                                                <td>{{ $user->role->name }}</td>
-                                                <td class="actionsIcons">
-                                                    <a title="View profile" target="_blank"
-                                                        href="/user/{{ $user['id'] }}">
-                                                        <i style="color: dodgerblue;" class="fas fa-eye fa-2x"></i>
-                                                    </a>
-                                                    @if ($hasAbility['edit_users'] and $user->role->authority > $loggedUserAuthority)
-                                                        <a title="Edit" href="/admincp/users/{{ $user->id }}/edit">
-                                                            <i style="color: rgb(73, 192, 89); "
-                                                                class="fas fa-edit fa-2x"></i>
-                                                        </a>
-                                                    @endif
-                                                    @if ($hasAbility['suspend_users'] and $user->role->authority > $loggedUserAuthority)
-                                                        <a title="Unsuspend" href="javascript:void(0)"
-                                                            data-toggle="modal" data-target="#deleteModal"
-                                                            data-userid="{{ $user->id }}">
-                                                            <i style="color: red;" class="fas fa-unlock fa-2x"></i>
-                                                        </a>
-                                                    @endif
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    @endif
+                                    
                                 </tbody>
                                 <tfoot>
                                     <tr>
-                                        <th>#</th>
+                                        <th>Actions</th>
                                         <th class="searchable">Name</th>
                                         <th class="searchable">Role</th>
-                                        <th>Actions</th>
+                                        <th class="searchable">Phone number</th>
+                                        <th class="searchable">Email</th>
+                                        <th class="searchable">National ID</th>
+                                        <th class="searchable">University</th>
+                                        <th class="searchable">Faculty</th>
+                                        <th class="searchable">Address</th>
                                     </tr>
                                 </tfoot>
                             </table>
@@ -115,48 +114,196 @@
                     <!-- /.card -->
                 </div>
             </div>
-            @if ($users)
-                @if ($hasAbility['suspend_users'])
-                    <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog"
-                        aria-labelledby="exampleModalLabel" aria-hidden="true">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="exampleModalLabel">Delete</h5>
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div>
-                                <div class="modal-body">
-                                    Are you sure you want to unsuspend the user?
-                                </div>
-                                <div class="modal-footer">
-                                    <button id="close_modal" type="button" class="btn btn-secondary"
-                                        data-dismiss="modal">Cancel</button>
 
-                                    <form method="POST">
-                                        @method('DELETE')
-                                        @csrf
-                                        <input type="hidden" id="user_id" name="user_id">
-                                        <button id="confirm_deletion" type="button" class="btn btn-danger"
-                                            onclick="delete_user()">Unsuspend</button>
-                                    </form>
-                                </div>
+            @if ($hasAbility['suspend_users'])
+                <div class="modal fade" id="unsuspendUserModal" tabindex="-1" role="dialog"
+                    aria-labelledby="unsuspendUserModalLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="unsuspendUserModalLabel">Delete</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                Are you sure you want to unsuspend the user?
+                            </div>
+                            <div class="modal-footer">
+                                <button id="close_modal" type="button" class="btn btn-secondary"
+                                    data-dismiss="modal">Cancel</button>
+
+                                <form method="POST">
+                                    @method('DELETE')
+                                    @csrf
+                                    <input type="hidden" id="user_id" name="user_id">
+                                    <button id="confirm_deletion" type="button" class="btn btn-danger" onclick="unsuspend_user()">Suspend</button>
+                                </form>
                             </div>
                         </div>
                     </div>
-                @endif
+                </div>
             @endif
         </div><!-- /.container-fluid -->
     </section>
     <!-- /.content -->
 @endsection
 @section('js-codes')
-    @if ($users)
-        @if ($hasAbility['suspend_users'])
-            <script>
-                $('#deleteModal').on('show.bs.modal', function(event) {
-                    var button = $(event.relatedTarget) // Button that triggered the modal
+    @if ($hasAbility['suspend_users'])
+        <script>
+            $(document).ready(function () {
+                //{{--############################# <initialize_the_select2> #############################--}}
+                    $("#filter_by_role").select2({
+                        theme: 'bootstrap4',
+                        placeholder: "Select A Role",
+                        allowClear: true,
+                        ajax: {
+                                url: function (params) {
+                                    if(params.term == null){
+                                        return "{{route('view.roles.ajax')}}" + "/undefined";
+                                    }else{
+                                        var term = params.term.trim();
+                                        if(term == ""){
+                                            return "{{route('view.roles.ajax')}}" + "/undefined";
+                                        }else{
+                                            return "{{route('view.roles.ajax')}}" + "/" + term;
+                                        }
+                                    }
+                                    
+                                },
+                                type:"post",
+                                data:{"_token":"{{csrf_token()}}"},
+                                processResults:function(response){
+                                    return {
+                                        results :
+                                        response.map(function(item) {
+                                                return {
+                                                    id : item.name,
+                                                    text : item.name
+                                                };
+                                            }
+                                    )};
+                                    //return {results: response}
+                                },
+                                delay:250
+                        }
+                    });
+                //{{--############################# </initialize_the_select2> #############################--}}
+
+                //{{--############################# <tables_options> #############################--}}
+                    var table = $('#users').DataTable({
+                        orderCellsTop: true,
+                        "processing": true,
+                        "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],
+                        fixedHeader: true,
+                        "searching": true,
+                        "order": [[ 1, "asc" ]],
+                        autoWidth: false,
+                        ajax:{
+                            url:"{{route('view.users.ajax', ['type'=>$type])}}",
+                            dataSrc: "",
+                            data:{
+                                "_token": "{{csrf_token()}}"
+                            },
+                            type:"post"
+                        },
+                        "createdRow": function( row, data, dataIndex ) {
+                            $(row).attr( 'id', "user_" + data['id'] );
+                            $(row).attr( 'data-first_name', data['first_name'] );
+                            $(row).attr( 'data-surname', data['surname'] );
+                            $(row).attr( 'data-role', data['role_id'] );
+                            $(row).attr( 'data-alt_phone', data['phone2'] );
+                        },
+                        "columns":[{
+                                data: 'id',
+                                render: function ( data, type, row ) {
+                                    var buttons = ''
+                                                @if ($hasAbility["suspend_users"])
+                                                    +'<a href="javascript:void(0)" data-toggle="modal" data-target="#unsuspendUserModal" data-userid="'+data+'" title="Unsuspend the user">'+
+                                                        '<span class="fa-stack" style="vertical-align: top;">'+
+                                                            '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                            '<i class="fas fa-user-check fa-stack-1x"></i>'+
+                                                        '</span>'+
+                                                    '</a>'
+                                                @endif;
+                                    return buttons;
+                                },
+                                
+                                title: 'Actions', 
+                            },
+                            {
+                                data: 'link',
+                                render:function (data,type,row) {
+                                    return data.text;
+                                },
+                                title: 'Name',
+                                className: "text-nowrap suspended-user",
+                            },
+                            {
+                                data: 'role',
+                                title: 'Role',
+                                render: function ( data, type, row ) {
+                                    var text = data.name;
+                                    return text;
+                                },
+                            },
+                            {
+                                data: 'phone1',
+                                title: 'Phone number'
+                            },
+                            {
+                                data: 'email',
+                                title: 'Email'
+                            },
+                            {
+                                data: 'national_id',
+                                title: 'National ID'
+                            },
+                            {
+                                data: 'university',
+                                title: 'University'
+                            },
+                            {
+                                data: 'faculty',
+                                title: 'Faculty'
+                            },
+                            {
+                                data: 'address',
+                                title: 'Address'
+                            }
+                        ],
+                        "columnDefs": [
+                            {
+                                "targets": [0],
+                                "searchable": false,
+                                "sortable":false,
+                            },
+                            {
+                                "targets": [6,7,8],
+                                "visible": false,
+                            }
+                        ],
+                        "buttons": ['excel', 'pdf', 'colvis' ],
+                        "initComplete": function() {
+                            table.buttons().container().appendTo('.dataTables_wrapper .col-md-6:eq(0)');
+                        },
+                    });          
+                    $('#users thead tr:eq(1) th').each(function(i) {
+                        $(this).css({"text-align":"center", "padding":"12px"});
+                        $('input, select', this).on('keyup change clear', function() {
+                            if (table.column(i).search() !== this.value) {
+                                table
+                                    .column(i)
+                                    .search(this.value)
+                                    .draw();
+                            }
+                        });
+                    });
+                //{{--############################# </tables_options> #############################--}}
+            });
+            //{{--############################# <suspend_user> #############################--}}
+                $('#unsuspendUserModal').on('show.bs.modal', function(event) {
+                                var button = $(event.relatedTarget) // Button that triggered the modal
                     var user_id = button.data('userid') // Extract info from data-* attributes
                     // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
                     // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
@@ -165,22 +312,25 @@
                     modal.find('form').attr('action', '/admincp/users/' + user_id)
                 })
 
-                function delete_user() {
+                function unsuspend_user() {
+                    $('button[type=submit], input[type=submit]').prop('disabled', true);
+                    $('button[type=submit], input[type=submit]').html(
+                        '<span class="spinner-border spinner-border-sm" user="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>'
+                        );
+
                     $.ajax({
                         url: "/admincp/users/suspended/" + $("#user_id").val(),
                         type: 'post',
                         data: {
                             '_token': '{{ csrf_token() }}',
+                            '_method': 'POST'
                         },
                         success: function(response) {
                             var rowID = $("#user_id").val()
                             for (var key in response) {
                                 if (key == "success") {
                                     $("#close_modal").click();
-                                    $('#user_' + rowID).fadeOut('slow', function() {
-                                        var table = $('#users').DataTable();
-                                        table.row('#user_' + rowID).remove().draw();
-                                    });
+                                    $('#users').DataTable().ajax.reload(null, false);
                                     toastr.success(response[key]);
                                 } else {
                                     toastr.error(response[key]);
@@ -192,9 +342,8 @@
                         }
                     });
                 }
-
-            </script>
-        @endif
+            //{{--############################# </suspend_user> #############################--}}
+        </script>
     @endif
 @endsection
 {{-- @section('body-classes',

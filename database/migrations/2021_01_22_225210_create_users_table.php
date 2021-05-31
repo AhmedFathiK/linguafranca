@@ -21,11 +21,11 @@ class CreateUsersTable extends Migration
             $table->string('email');
             $table->integer('role_id');
             $table->string("phone1");
-            $table->string("phone2");
-            $table->string("address");
-            $table->string("university");
-            $table->string("faculty");
-            $table->string("national_id");
+            $table->string("phone2")->nullable();
+            $table->string("address")->nullable();
+            $table->string("university")->nullable();
+            $table->string("faculty")->nullable();
+            $table->string("national_id")->nullable();
             $table->string('avatar')->default('/public/dist/img/no-image-circle.png');
             $table->string('language')->default('en');
             $table->tinyInteger('suspended')->default('0');

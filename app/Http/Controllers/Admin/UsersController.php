@@ -13,6 +13,7 @@ use App\Models\SiteSetting;
 use App\Models\StudentReport;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
@@ -20,7 +21,7 @@ class UsersController extends Controller
 {
     protected $site_settings;
     public function __construct(){
-        $this->site_settings = SiteSetting::limit(1)->get();
+        $this->site_settings = SiteSetting::first();
     }
 
     /**
@@ -34,53 +35,100 @@ class UsersController extends Controller
             if(!hasAbility(['view_users'])){
                 abort(403);
             }
+            $site_settings = $this->site_settings;
+
+            //put the abilities in an array in order not to use the function "hasAbility" a lot 
+            //and reduce queries especially in loops
+            $hasAbility['assign_roles']     = hasAbility('assign_roles');
+            $hasAbility['edit_users']       = hasAbility('edit_users');
+            $hasAbility['add_users']        = hasAbility('add_users');
+            $hasAbility['suspend_users']    = hasAbility('suspend_users');
+            if($type !="suspended"){
+                return view("cp.users.viewUsers",compact('hasAbility', 'site_settings', 'type'));
+            }else{
+                return view("cp.users.viewSuspendedUsers",compact('hasAbility', 'site_settings', 'type'));
+            }
+            
+    }    
+    
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function showUsersAjax($type=null)
+    {
+            //check permissions
+            if(!hasAbility(['view_users'])){
+                abort(403);
+            }
             $site_settings = SiteSetting::first();
+            #1 define the role id depending on the type
+            $role_id = null;
             switch($type){
                 case "instructors":
-                    //get all the instructors except the user himself and the suspended users
-                    $users   =  User::where('id' , '!=' , session()->get('user'))
-                                    ->where('role_id', '=', $site_settings->instructors_role_id)
-                                    ->where('suspended', '!=', 1)
-                                    ->with('role')
-                                    ->get();
+                    $role_id =  $site_settings->instructors_role_id;
                 break;
                 case "students":
-                    //get all the students except the user himself and the suspended users
-                    $users   =  User::where('id' , '!=' , session()->get('user'))
-                                    ->where('role_id', '=', $site_settings->students_role_id)
-                                    ->where('suspended', '!=', 1)
-                                    ->with('role')
-                                    ->get();
+                    $role_id =  $site_settings->students_role_id;
+                break;
+                case "suspended":
+                    $role_id =  -1;
                 break;
                 default:
-                    //get all users except the user himself and the suspended users
-                    $users   =  User::where('id' , '!=' , session()->get('user'))
-                                    ->where('suspended', '!=', 1)
-                                    ->with('role')
-                                    ->get();
+                    $role_id =  0;
                 break;
             }
-            $index   =  1; //for the ordering of table
-            //filter: remove the superior users from the query
+            #2 get all the users except the user himself and the suspended users
+            if (!in_array($role_id, [-1, 0])){
+                $users   =  User::select('id', 'first_name', 'surname','email','role_id', 'phone1','address', 'university', 'faculty','national_id')
+                                ->where('id' , '!=' , session()->get('user'))
+                                ->where('role_id', '=', $role_id)
+                                ->where('suspended', '!=', 1)
+                                ->with('role')
+                                ->get();
+            }elseif ($role_id == -1){//show suspended users
+                $users   =  User::select('id', 'first_name', 'surname','email','role_id', 'phone1','phone2','address', 'university', 'faculty','national_id')
+                                ->where('id' , '!=' , session()->get('user'))
+                                ->where('suspended', '=', 1)
+                                ->with('role:id,name,authority')
+                                ->get();
+            }else{
+                $users   =  User::select('id', 'first_name', 'surname','email','role_id', 'phone1','phone2','address', 'university', 'faculty','national_id')
+                                ->where('id' , '!=' , session()->get('user'))
+                                ->where('suspended', '!=', 1)
+                                ->with('role:id,name,authority')
+                                ->get();
+            }
+            
+            #3 filter: remove the superior users from the query
             $inferiorUsers=[];
             $loggedUserAuthority=userDetails('logged', "role")['authority'];
             foreach($users as $user){
                 if($user->role->authority >= $loggedUserAuthority){
-                    //put the filtered users into a new array
+                    #3.1 get user full name to show it in the table
+                    $user->name = makeFullName($user);
+                    switch ($user->role_id) {
+                        case $site_settings->leads_role_id:
+                        case $site_settings->students_role_id:
+                            $user->link = [
+                                "text"  =>  $user->name,
+                                "link"  =>  route('show.student', ['user'=> $user->id])
+                            ];
+                        break;
+                        
+                        default:
+                            $user->link = [
+                                "text"  =>  $user->name,
+                                "link"  =>  "javascript:void(0);"
+                            ];
+                        break;
+                    }
+                    #3.2put the filtered users into a new array
                     $inferiorUsers[]=$user;
                 }
             }
-            //put the abilities in an array in order not to use the function "hasAbility" a lot 
-            //and reduce queries especially in loops
-            $hasAbility['edit_users']       = hasAbility('edit_users');
-            $hasAbility['add_users']        = hasAbility('add_users');
-            $hasAbility['suspend_users']    = hasAbility('suspend_users');
-            return view("cp.users.viewUsers",)->with([
-                "users"                 => $inferiorUsers,
-                "loggedUserAuthority"   => $loggedUserAuthority,
-                "index"                 => $index,
-                "hasAbility"            => $hasAbility
-                ]);
+            return $inferiorUsers;
     }
 
     /**
@@ -88,13 +136,14 @@ class UsersController extends Controller
      *
      * @return an array of user's data
      */
-    public function getStudentByPhone($phone)
+    public function getStudentByPhoneOrName($search)
     {
-        $term = trim($phone);
+        $term = trim($search);
         if($term){
             $site_settings = SiteSetting::first();
             $students = User::where('role_id', '=', $site_settings->students_role_id)
-                            ->where('phone1', 'like', '%' . $term . '%')
+                            ->where('phone1', 'like', "%$term%")
+                            ->orWhere(DB::raw('concat(first_name, " ", surname)'), 'like', "%$term%")
                             ->paginate(4);
             $ajax_data=array();
             if(count($students) > 0){
@@ -108,22 +157,6 @@ class UsersController extends Controller
             }
             return json_encode($ajax_data);
         }
-    }
-
-    /**
-     * Show student options.
-     * @param  \App\Models\User  $user
-     * @param  \App\Models\Course  $course
-     * @return a view of student options
-     */
-    public function newStudentCourse(User $user, Course $course)
-    {
-            //check permissions
-            if(!hasAbility(['add_student_course'])){
-                abort(403);
-            }
-            
-            
     }
 
     /**
@@ -204,150 +237,174 @@ class UsersController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //check permissions
-        if(!hasAbility(['add_users'])){
-            abort(403);
-        }
-        ################ </Get the roles the user can assign to the others> #####################
-        $roles = Role::orderBy('authority', 'DESC')->get();
-        //filter: remove the superior roles from the query
-        $loggedUserAuthority=userDetails('logged', "role")['authority'];
-        foreach($roles as $role){
-            if($role->authority > $loggedUserAuthority){
-                //put the filtered users into a new array
-                $inferiorRoles[]=$role;
-            }
-        }
-        ################ </Get the the roles the user can assign to the others #####################
-        return view('cp.users.createUser')->with(['roles'=> $inferiorRoles]);
-    }
-
-    /**
      * Store a newly created resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request , $type=null, User $lead = null)
+    public function store(Request $request)
     {
         //check permissions
         if(!hasAbility(['add_users'])){
             abort(403);
         }
+        try{
+            ############################### <validation of the form fields> ############################
+                $site_settings = $this->site_settings;
 
-        ############################### <validation of the form fields> ############################
-        $site_settings = SiteSetting::firstOrFail();
-        $hasAbility['assign_roles']= hasAbility('assign_roles');
-        if($hasAbility['assign_roles']){
-            switch ($type) {
-                case 'student':
-                    $rules = $this->getRules('storeAndUpdate',true , false);
-                    $role = Role::findOrFail($site_settings->students_role_id);
-                break;
-                default:
-                    $rules = $this->getRules('storeAndUpdate', true, true);
-                    if($request->role){
-                        //check if the user messed up with the roles select box
-                        $role = Role::where('id', '=', $request->role)->firstOrFail();
-                    }else{
-                        //if the user doesn't have the ability to assign roles, the new user will take the least role
-                        $role = Role::findOrFail($site_settings->leads_role_id);
-                    }
-                break;
-            }
-        }else{//if the current logged user doesn't have the ability to assign roles, the new user will be with "lead" role
-            $role = Role::findOrFail($site_settings->leads_role_id);
+                $hasAbility['assign_roles']= hasAbility('assign_roles');
+                if($hasAbility['assign_roles']){
+                    $info['validate_role'] = true;
+                    $info['password_required'] = true;
+                    $rules = $this->getRules('storeAndUpdate', $info);
+                    $role = Role::findOrFail($request->role);
+                }else{//if the current logged user doesn't have the ability to assign roles, the new user will be with "lead" role
+                    $rules = $this->getRules('storeAndUpdate');
+                    $role = Role::findOrFail($site_settings->leads_role_id);
+                }
+
+                
+                $messages = $this->getMessages('storeAndUpdate');
+                $validator = Validator::make($request->all(), $rules,$messages);
+                if($validator->fails()){
+                    return $validator->errors();
+                }
+
+                //check if the user messed up with the form to assign a superior role to a new user
+                if($role->authority <= userDetails('logged', "role")['authority']){
+                    return ["error"=> "You can't assign a superior or equal role to yours to other users."];
+                }
+                //check if the email address exists to another user
+                if (User::where('email', '=', $request->email)->count() > 0){
+                    return ["error"=> "There is another user with the same email address."];
+                }
+                //check if the main phone number exists to another user
+                if (User::where('phone1', '=', $request->phone1)->count() > 0){
+                    return ["error"=> "There is another user with the same main phone number."];
+                }
+                //check if the national id exists to another user
+                if (User::where('national_id', '=', $request->national_id)->count() > 0 and $request->national_id != null){
+                    return ["error"=> "There is another user with the same national ID."];
+                }
+                //check if the main phone number is the same as the alternative one
+                if ( $request->phone1 == $request->phone2){
+                    return ["error"=> "The main phone number should be different from the alternative one."];
+                }
+            ##############################</validation of the form fields>############################
+                
+            ############################## <inserting the user data> ################################
+                $user= new User;
+                $user->first_name   = $request->first_name;
+                $user->surname      = $request->surname;
+                $user->password     = Hash::make($request->password);
+                $user->email        = $request->email;
+                $user->role_id      = $role->id;
+                $user->address      = $request->address;
+                $user->phone1       = $request->phone1;
+                $user->phone2       = $request->phone2;
+                $user->university   = $request->university;
+                $user->faculty      = $request->faculty;
+                $user->national_id  = $request->national_id;
+                $user->creator_id   = session()->get('user');
+                $user->save();
+                return ["success" => "The ". $role->name . " was created successfully."];
+            ############################## </inserting the user data> ################################
+        }catch(\Exception $ex){
+            return ["error"=> $ex->getMessage()];
+            return ["error"=> "Something went wrong."];
         }
-        $messages = $this->getMessages('storeAndUpdate');
-        $validator = Validator::make($request->all(), $rules,$messages);
-        if($validator->fails()){
-            return $validator->errors();
-        }
-        //check if the user messed up with the form to assign a superior role to a new user
-        if($role->authority <= userDetails('logged', "role")['authority']){
-            return ["error"=> "You can't assign a superior or equal role to yours to other users."];
-        }
-        //هيبقى في مشكلة لو أنا بعمل  تحديث للبيانات لأنه مش هيفحص اذا كانت موجودة قبل كده ولا لأ
-        if(!$lead){//if the process is adding and not updating so I will check if the data exists to another user
-            //check if the email address exists (when adding a new user)
-            if (User::where('email', '=', $request->email)->count() > 0){
-                return ["error"=> "There is another user with the same email address."];
-            }
-            //check if the main phone number exists to another user
-            if (User::where('phone1', '=', $request->phone1)->count() > 0){
-                return ["error"=> "There is another user with the same main phone number."];
-            }
-            //check if the main phone number exists to another user
-            if (User::where('national_id', '=', $request->phone1)->count() > 0){
-                return ["error"=> "There is another user with the same main phone number."];
-            }
-        }else{//if the process is updating so I will check if the data exists to another user
-            //check the role if the lead user if it exists in the parameters
-            if($lead->role_id != $site_settings->leads_role_id){
-                return ["error", "This user is not a lead."];
-            }
-            //check if the email address exists (when adding a new user)
-            if (User::where('email', '=', $request->email)->where('id', '!=', $lead->id)->count() > 0){
-                return ["error"=> "There is another user with the same email address."];
-            }
-            //check if the main phone number exists to another user
-            if (User::where('phone1', '=', $request->phone1)->where('id', '!=', $lead->id)->count() > 0){
-                return ["error"=> "There is another user with the same main phone number."];
-            }
-            //check if the main phone number exists to another user
-            if (User::where('national_id', '=', $request->phone1)->where('id', '!=', $lead->id)->count() > 0){
-                return ["error"=> "There is another user with the same main phone number."];
-            }
-        }
-        //check if the main phone number is the same as the alternative one
-        if ( $request->phone1 == $request->phone2){
-            return ["error"=> "The main phone number should be different from the alternative one."];
-        }
-        ##############################</validation of the form fields>############################
-        
-        ############################## <inserting the user data> ################################
-        //check if a user is a lead and the process is to make it a student
-        if($lead){
-            $user= $lead;
-        }else{
-            $user= new User;
-        }   
-        $user->first_name   = $request->first_name;
-        $user->surname      = $request->surname;
-        $user->password     = Hash::make($request->password);
-        $user->email        = $request->email;
-        $user->role_id     = $role->id;
-        $user->address  = $request->address;
-        $user->phone1 = $request->phone1;
-        $user->phone2 = $request->phone2;
-        $user->university = $request->university;
-        $user->faculty = $request->faculty;
-        $user->national_id = $request->national_id;
-        $user->creator_id = session()->get('user');
-        $user->save();
-        if($lead){
-            return ["success" => "The lead has become a student successfully."];
-        }else{
-            return ["success" => "The student was created successfully."];
-        }
-        ############################## </inserting the user data> ################################
     }
 
-    /**
-     * Display the specified resource.
+        /**
+     * Store a newly created resource in storage.
      *
-     * @param  \App\Models\User  $user
+     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function show(user $user)
+    public function add_student(Request $request, User $lead = null)
     {
-        //
+        //check permissions
+        if(!hasAbility(['add_users'])){
+            abort(403);
+        }
+        try{
+            ############################### <validation of the form fields> ############################   
+                //if there's an id for a lead in the link, so I will add it 
+                if($lead){
+                    $request->role = $lead->role_id;
+                    $rules = $this->getRules('add_student',['lead'=> true]);
+                }else{
+                    $rules = $this->getRules('add_student');
+                }
+                $messages = $this->getMessages('add_student');
+                $validator = Validator::make($request->all(), $rules,$messages);
+                if($validator->fails()){
+                    return $validator->errors();
+                }
+                if(!$lead){//if the process is adding and not updating so I will check if the data exists to any other user
+                    //check if the email address exists (when adding a new user)
+                    if (User::where('email', '=', $request->email)->count() > 0){
+                        return ["error"=> "There is another user with the same email address."];
+                    }
+                    //check if the main phone number exists to another user
+                    if (User::where('phone1', '=', $request->phone1)->count() > 0){
+                        return ["error"=> "There is another user with the same main phone number."];
+                    }
+                    //check if the national id exists to another user
+                    if (User::where('national_id', '=', $request->national_id)->count() > 0 and $request->national_id != null){
+                        return ["error"=> "There is another user with the same national ID."];
+                    }
+                }else{//if the process is updating a 'lead' user into a student, so I will check if the data exists to another user (discluding the lead user)
+                    
+                    //check if the email address exists (when adding a new user)
+                    if (User::where('email', '=', $request->email)->where('id', '!=', $lead->id)->count() > 0){
+                        return ["error"=> "There is another user with the same email address."];
+                    }
+                    //check if the main phone number exists to another user
+                    if (User::where('phone1', '=', $request->phone1)->where('id', '!=', $lead->id)->count() > 0){
+                        return ["error"=> "There is another user with the same main phone number."];
+                    }
+                    //check if the national id exists to another user
+                    if (User::where('national_id', '=', $request->national_id)->where('id', '!=', $lead->id)->count() > 0 and $request->national_id != null){
+                        return ["error"=> "There is another user with the same national ID."];
+                    }
+                }
+                //check if the main phone number is the same as the alternative one
+                if ( $request->phone1 == $request->phone2){
+                    return ["error"=> "The main phone number should be different from the alternative one."];
+                }
+            ##############################</validation of the form fields>############################
+        
+            ############################## <inserting the user data> ################################
+                //check if a user is a lead and the process is to make it a student
+                if($lead){
+                    $student= $lead;
+                }else{
+                    $student= new User;
+                }   
+                $student->first_name    = $request->first_name;
+                $student->surname       = $request->surname;
+                $student->password      = Hash::make($request->password);
+                $student->email         = $request->email;
+                $student->role_id       = $this->site_settings->students_role_id;
+                $student->address       = $request->address;
+                $student->phone1        = $request->phone1;
+                $student->phone2        = $request->phone2;
+                $student->university    = $request->university;
+                $student->faculty       = $request->faculty;
+                $student->national_id   = $request->national_id;
+                $student->creator_id    = session()->get('user');
+                $student->save();
+                if($lead){
+                    return ["success" => "The lead has become a student successfully."];
+                }else{
+                    return ["success" => "The student was created successfully."];
+                }
+            ############################## </inserting the user data> ################################
+        }catch(\Exception $ex){
+            return ["error"=> $ex->getMessage()];
+            return ["error"=> "Something went wrong."];
+        }
     }
 
     /**
@@ -359,7 +416,7 @@ class UsersController extends Controller
     public function edit(user $user)
     {
         //check permissions
-        if(!hasAbility(['add_users'])){
+        if(!hasAbility(['edit_users'])){
             abort(403);
         }
         if($user->role->authority <= userDetails('logged', "role")['authority']){
@@ -388,60 +445,89 @@ class UsersController extends Controller
      */
     public function update(Request $request, user $user)
     {
-         //check permissions
+        //check permissions
         if(!hasAbility(['edit_users'])){
             abort(403);
         }
-        if($user->role->authority <= userDetails('logged', "role")['authority']){
-            abort(403);
-        }
-        ############################### <validation of the form fields> ############################
-        //check if the password was changed to validate the inputs
-        if(!$request->password and !$request->password_confirmation){
-            $rules = $this->getRules('storeAndUpdate', 'no-password');
-        }else{
-            $rules = $this->getRules('storeAndUpdate');
-        }
-        $messages = $this->getMessages('storeAndUpdate');
-        $validator = Validator::make($request->all(), $rules,$messages);
-        if($validator->fails()){
-            return $validator->errors();
-        }
-        if(hasAbility('assign_roles')){
-            //check if the user messed up with the roles select box
-            $role = Role::where('id', '=', $request->role)->firstOrFail();
-        }else{
-            //if the user doesn't have the ability to assign roles, the new user will take the least role
-            $role = Role::orderBy("authority", "DESC")->firstOrFail();
-        }
+        try{
+            ############################### <validation of the form fields> ############################
+                $site_settings = $this->site_settings;
+                //return ["ee"=> strlen($request->surname)];
+                $hasAbility['assign_roles']= hasAbility('assign_roles');
+                $info = array();
+                if($hasAbility['assign_roles']){
+                    $info['validate_role'] = true;
+                    $role = Role::findOrFail($request->role);
+                }else{//if the current logged user doesn't have the ability to assign roles, the new user will be with "lead" role
+                    $role = Role::findOrFail($site_settings->leads_role_id);
+                }
+                
+                $info['password_required'] = false; //not required as it's already set before
 
-        //check if the user messed up with the form to assign a superior role to a new user
-        if($role->authority <= userDetails('logged', "role")['authority']){
-            return ["error"=> "You can't assign a superior or equal role to yours to other users."];
-        }
-        //check if the email address exists and except the email of the user
-        if (User::where('email', '=', $request->email)->where('id' , '!=', $user->id)->count() > 0){
-            return ["error"=> "This email address exists before."];
-        }
-        ##############################</validation of the form fields>############################
-        
-        ############################## <inserting the user data> ################################
-        $user->first_name   = $request->first_name;
-        $user->surname      = $request->surname;
-        //check if the password was changed
-        if($request->password and $request->password_confirmation){
-            $user->password     = Hash::make($request->password);
-        }
+                $rules = $this->getRules('storeAndUpdate', $info);
+                $messages = $this->getMessages('storeAndUpdate');
+                $validator = Validator::make($request->all(), $rules,$messages);
+                if($validator->fails()){
+                    return $validator->errors();
+                }
 
-        $user->email        = $request->email;
-        if(hasAbility('assign_roles')){
-            $user->role_id     = $request->role;
-        }else{
-            $user->role_id     = $role->id;
+                //check if the user messed up with the form to assign a superior role to a new user
+                if($role->authority <= userDetails('logged', "role")['authority']){
+                    return ["error"=> "You can't assign a superior or equal role to yours to other users."];
+                }
+                //check if the user messed up with the form to update a superior user
+                if($user->role->authority <= userDetails('logged', "role")['authority']){
+                    return ["error"=> "You can't update users who are superior to you."];
+                }
+                //check if the email address exists to another user
+                $same_user_email = User::where('email', '=', $request->email)
+                                        ->where('id', '!=', $user->id)
+                                        ->count();
+                if ($same_user_email > 0){
+                    return ["error"=> "There is another user with the same email address."];
+                }
+                //check if the main phone number exists to another user
+                $same_user_phone    =   User::where('phone1', '=', $request->phone1)
+                                            ->where('id', '!=', $user->id)
+                                            ->count();
+                if ($same_user_phone > 0){
+                    return ["error"=> "There is another user with the same main phone number."];
+                }
+                //check if the national id exists to another user
+                $same_user_national_id  =   User::where('national_id', '=', $request->national_id)
+                                                ->where('id', '!=', $user->id)
+                                                ->count();
+                if ($same_user_national_id > 0 and $request->national_id != null){
+                    return ["error"=> "There is another user with the same national ID."];
+                }
+                //check if the main phone number is the same as the alternative one
+                if ($request->phone1 == $request->phone2){
+                    return ["error"=> "The main phone number should be different from the alternative one."];
+                }
+            ##############################</validation of the form fields>############################
+                
+            ############################## <inserting the user data> ################################
+                $user->first_name   = $request->first_name;
+                $user->surname      = $request->surname;
+                $user->password     = Hash::make($request->password);
+                $user->email        = $request->email;
+                if($hasAbility['assign_roles']){
+                    $user->role_id      = $role->id;
+                }
+                $user->address      = $request->address;
+                $user->phone1       = $request->phone1;
+                $user->phone2       = $request->phone2;
+                $user->university   = $request->university;
+                $user->faculty      = $request->faculty;
+                $user->national_id  = $request->national_id;
+                $user->updated_by   = session()->get('user');
+                $user->save();
+                return ["success" => "The user was updated successfully."];
+            ############################## </inserting the user data> ################################
+        }catch(\Exception $ex){
+            return ["error"=> $ex->getMessage()];
+            return ["error"=> "Something went wrong."];
         }
-        $user->save();
-        return ["success" => "The user was updated successfully."];
-        ############################## </inserting the user data> ################################
     }
 
     /**
@@ -450,14 +536,17 @@ class UsersController extends Controller
      * @param  \App\Models\User  $user
      * @return \Illuminate\Http\Response
      */
-    public function destroy(user $user)
+    public function SuspendUser(user $user)
     {
           //check permissions
         if(!hasAbility(['suspend_users'])){
             abort(403);
         }
         if($user->role->authority <= userDetails('logged', "role")['authority']){
-            abort(403);
+            return ["error"=> "You can't suspend any users superior than you."];
+        }
+        if($user->suspended == "1"){
+            return ["error"=> "The user is already suspended."];
         }
         $user->suspended = 1;
         $user->save();
@@ -491,13 +580,13 @@ class UsersController extends Controller
      * @param    $methodName
      * @return \Illuminate\Http\Response
      */
-    protected function getRules($methodName, $password = false, $role = false)
+    protected function getRules($methodName, $info = array())
     {
         switch($methodName){
             case "updateSession":
                 return $rules = [
                     'session_instructor'    => ['required', Rule::exists('users','id')->where(function ($query) {
-                        $query->where('role_id', '=', $this->site_settings[0]->instructors_role_id);
+                        $query->where('role_id', '=', $this->site_settings->instructors_role_id);
                     })],
                     'hours'                 => 'required|numeric|min:0',
                     'deducted_minutes'      => 'required|numeric|min:0',
@@ -515,20 +604,52 @@ class UsersController extends Controller
                         'first_name'    => 'required|min:3|max:20',
                         'surname'       => 'required|min:3|max:20',
                         'email'         => 'required|email|max:255',
-                        'address'       => 'required|max:255',
                         'phone1'        => 'required|numeric',
-                        'phone2'        => 'required|numeric',
-                        'university'    => 'required|max:255',
-                        'faculty'       => 'required|max:255',
-                        'national_id'   => 'required|numeric|max:9999999999999999999999999999',                        
                 ];
-                //remove password verification if it wasn't changed on update
-                if($password){
-                    $rules['password'] = 'required|confirmed|min:8';
+                //remove password validation if it wasn't changed on update
+                if(array_key_exists("password_required",$info)){
+                    if($info['password_required']){
+                        $rules['password'] = 'required|confirmed|min:8';
+                    }else{
+                        $rules['password'] = 'sometimes|nullable|confirmed|min:8';
+                    }
+                }else{
+                    $rules['password'] = 'sometimes|nullable|confirmed|min:8';
                 }
-                //check if there is a role field to add the rule
-                if($role){
-                    $rules['role'] = 'required|numeric|max:11|min:1';
+                //check if there is a role field to add the validation rule
+                if($info['validate_role']){
+                    $rules['role'] = 'required|exists:roles,id';
+                }
+                return $rules;
+            break;
+
+            case "add_student":
+                $rules = [
+                        'first_name'    => 'required|min:3|max:20',
+                        'surname'       => 'required|min:3|max:20',
+                        'email'         => 'required|email|max:255',
+                        'phone1'        => 'required|numeric',
+                        'phone2'        => 'nullable|numeric',
+                        'address'       => 'max:255',
+                        'university'    => 'max:255',
+                        'faculty'       => 'max:255',
+                        'national_id'   => 'max:255',
+                ];
+                //check if the user was registered before, to check whether the user is lead
+                if(array_key_exists("lead",$info)){
+                    if($info['lead']){
+                        $rules['role'] = [
+                            Rule::exists('user', 'id')->where(function($query){
+                                $query->where('role_id', '=', $this->site_settings->leads_role_id);
+                            })
+                        ];
+                        //don't require password if the student was a lead as the password would be already set
+                        $rules['password'] = 'nullable|confirmed|min:8';
+                    }else{
+                        //require password if the student is new and wasn't a lead
+                        $rules['password'] = 'required|confirmed|min:8';
+                    }
+                    
                 }
                 return $rules;
             break;
@@ -581,6 +702,40 @@ class UsersController extends Controller
                     'role.max'              => "The selected role is not valid.",
                     'role.numeric'          => "The selected role is not valid.",
                     'role.exists'           => "The selected role is not valid.",
+                    'password.required'     => 'The password field is rquired.',
+                    'password.min'          => "The password should be at least 8 characters.",
+                    'password.confirmed'    => "The given passwords don't match.",
+                ];
+            break;
+            case "add_student":
+                return $messages = [
+                    'first_name.required'   => 'Please enter the first name.',
+                    'first_name.min'        => 'The first name should be at least 3 characters.',
+                    'first_name.max'        => 'The first name should be maximum 20 characters.',
+                    'surname.required'      => 'Please enter the surname.',
+                    'surname.min'           => 'The surname should be at least 3 characters.',
+                    'surname.max'           => 'The surname should be maximum 20 characters.',
+                    'email.required'        => "Please enter the email address.",
+                    'email.email'           => "This isn't a valid email address.",
+                    'email.max'             => "The given email address is too long.",
+                    'address.required'      => "Please enter the address",
+                    'address.max'           => "The address should be maximum 255 characters.",
+                    'phone1.required'       => "Please enter the main phone number.",
+                    'phone1.numeric'        => "The main phone number is invalid.", 
+                    'phone2.required'       => "Please enter the alternative phone number.",
+                    'phone2.numeric'        => "The alternative phone number is invalid.", 
+                    'university.required'   => "Please enter the student's university.",
+                    'university.max'        => "The university's name is too long.",   
+                    'faculty.required'      => "Please enter the student's faculty.",
+                    'faculty.max'           => "The faculty's name is too long.",
+                    'national_id.required'  => "Please enter the student's national id.",
+                    'national_id.max'       => "The national id is too long.",
+                    'national_id.numeric'   => "The national id is not valid.",
+                    'role.required'         => "Please select a role.",
+                    'role.min'              => "The selected role is not valid.",
+                    'role.max'              => "The selected role is not valid.",
+                    'role.numeric'          => "The selected role is not valid.",
+                    'role.exists'           => "This user is not lead or doesn't exist.",
                     'password.required'     => 'The surname should be at least 3 characters.',
                     'password.min'          => "The password should be at least 8 characters.",
                     'password.confirmed'    => "The given passwords don't match.",

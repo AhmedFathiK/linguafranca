@@ -78,7 +78,7 @@
                             <div class="row">
                                 <div class="col-6">
                                     <div class="form-group">
-                                        <label>Search by student's phone number</label>
+                                        <label>Search by student's name or phone number</label>
                                         <select id="students_search" class="form-control">
                                             @if ($user and !isLead($user))
                                                 <option value="{{$user->id}}">{{$user->fullName}}</option>
@@ -185,7 +185,7 @@
             </div>
             @if($hasAbility["add_users"] and $hasAbility["assign_roles"])
                 <div class="modal fade" id="add_student_modal" tabindex="-1" role="dialog" aria-hidden="true">
-                    <form  id="add_student" action="{{route('store.user', ['type'=> 'student'])}}" method="post">
+                    <form  id="add_student" action="@if($user) {{route('add.student', ['lead' => $user])}} @else {{route('add.student')}} @endif" method="post">
                         @method('POST')
                         @csrf
                         <div class="modal-dialog">
@@ -200,7 +200,7 @@
                                     <div class="container-fluid">
                                         <div class="row">
                                             <div class="col-6 form-group">
-                                                <Label for="first_name">First Name:</Label>
+                                                <Label for="first_name">First Name: <span title="required field" style="color: red">*</span></Label>
                                                 @if ($user and isLead($user))
                                                     <input name="first_name" id="first_name" type="text" value="{{$user->first_name}}" class="form-control" placeholder="Enter the first name." required="required">
                                                 @else
@@ -208,7 +208,7 @@
                                                 @endif
                                             </div>
                                             <div class="col-6 form-group">
-                                                <label for="surname">Surname</label>
+                                                <label for="surname">Surname: <span title="required field" style="color: red">*</span></label>
                                                 @if ($user and isLead($user))
                                                     <input name="surname" id="surname" type="text" value="{{$user->surname}}" class="form-control" placeholder="Enter the surname." required="required">
                                                 @else
@@ -218,13 +218,13 @@
                                             <div class="col-6 form-group">
                                                 <label for="address">Address:</label>
                                                 @if ($user and isLead($user))
-                                                    <input name="address" id="address" type="text" value="{{$user->address}}" class="form-control" placeholder="Enter the student's address." required="required">
+                                                    <input name="address" id="address" type="text" value="{{$user->address}}" class="form-control" placeholder="Enter the student's address.">
                                                 @else
-                                                    <input name="address" id="address" type="text" class="form-control" placeholder="Enter the student's address." required="required">
+                                                    <input name="address" id="address" type="text" class="form-control" placeholder="Enter the student's address.">
                                                 @endif
                                             </div>
                                             <div class="col-6 form-group">
-                                                <label for="email">Email Address:</label>
+                                                <label for="email">Email Address: <span title="required field" style="color: red">*</span></label>
                                                 @if ($user and isLead($user))
                                                     <input name="email" id="email" type="email" value="{{$user->email}}" class="form-control" placeholder="Enter the email address." required="required">
                                                 @else
@@ -232,15 +232,25 @@
                                                 @endif
                                             </div>
                                             <div class="col-6 form-group">
-                                                <label for="password">Password:</label>
-                                                <input name="password" id="password" type="password" class="form-control" placeholder="Enter the password." required="required">
+                                                @if ($user)
+                                                    <label for="password">Password: <span title="required field" style="color: red" class="password_required_sign"></span></label>
+                                                    <input name="password" id="password" type="password" class="form-control" placeholder="Enter the password.">
+                                                @else
+                                                    <label for="password">Password: <span title="required field" style="color: red" class="password_required_sign">*</span></label>
+                                                    <input name="password" id="password" type="password" class="form-control" placeholder="Enter the password." required="required">
+                                                @endif
                                             </div>
                                             <div class="col-6 form-group">
-                                                <label for="password_confirmation">Confirm Password:</label>
-                                                <input name="password_confirmation" id="password_confirmation" type="password" class="form-control" placeholder="Repeat the password." required="required">
+                                                @if ($user)
+                                                    <label for="password_confirmation">Confirm Password: <span title="required field" style="color: red" class="password_required_sign"></span></label>
+                                                    <input name="password_confirmation" id="password_confirmation" type="password" class="form-control" placeholder="Repeat the password.">
+                                                @else
+                                                    <label for="password_confirmation">Confirm Password: <span title="required field" style="color: red" class="password_required_sign">*</span></label>
+                                                    <input name="password_confirmation" id="password_confirmation" type="password" class="form-control" placeholder="Repeat the password." required="required">
+                                                @endif
                                             </div>
                                             <div class="col-6 form-group">
-                                                <label for="phone1">Phone Number:</label>
+                                                <label for="phone1">Phone Number: <span title="required field" style="color: red">*</span></label>
                                                 @if ($user and isLead($user))
                                                     <input name="phone1" id="phone1" type="text" value="{{$user->phone1}}" class="form-control" placeholder="Enter the main phone number." required="required">
                                                 @else
@@ -250,33 +260,33 @@
                                             <div class="col-6 form-group">
                                                 <label for="phone2">Alternative Phone Number:</label>
                                                 @if ($user and isLead($user))
-                                                    <input name="phone2" id="phone2" type="text" value="{{$user->phone2}}" class="form-control" placeholder="Enter an alternative phone number." required="required">
+                                                    <input name="phone2" id="phone2" type="text" value="{{$user->phone2}}" class="form-control" placeholder="Enter an alternative phone number.">
                                                 @else
-                                                    <input name="phone2" id="phone2" type="text" class="form-control" placeholder="Enter an alternative phone number." required="required">
+                                                    <input name="phone2" id="phone2" type="text" class="form-control" placeholder="Enter an alternative phone number.">
                                                 @endif
                                             </div>
                                             <div class="col-6 form-group">
                                                 <label for="university">University:</label>
                                                 @if ($user and isLead($user))
-                                                    <input name="university" id="university" type="text" value="{{$user->university}}" class="form-control" placeholder="Enter the student's university." required="required">
+                                                    <input name="university" id="university" type="text" value="{{$user->university}}" class="form-control" placeholder="Enter the student's university.">
                                                 @else
-                                                    <input name="university" id="university" type="text" class="form-control" placeholder="Enter the student's university." required="required">
+                                                    <input name="university" id="university" type="text" class="form-control" placeholder="Enter the student's university.">
                                                 @endif
                                             </div>
                                             <div class="col-6 form-group">
                                                 <label for="faculty">Faculty:</label>
                                                 @if ($user and isLead($user))
-                                                    <input name="faculty" id="faculty" type="text" value="{{$user->faculty}}" class="form-control" placeholder="Enter the student's faculty name." required="required">
+                                                    <input name="faculty" id="faculty" type="text" value="{{$user->faculty}}" class="form-control" placeholder="Enter the student's faculty name.">
                                                 @else
-                                                    <input name="faculty" id="faculty" type="text" class="form-control" placeholder="Enter the student's faculty name." required="required">
+                                                    <input name="faculty" id="faculty" type="text" class="form-control" placeholder="Enter the student's faculty name.">
                                                 @endif
                                             </div>
                                             <div class="col-6 form-group">
                                                 <label for="national_id">Student's National ID:</label>
                                                 @if ($user and isLead($user))
-                                                    <input name="national_id" id="national_id" type="text" value="{{$user->national_id}}" class="form-control" placeholder="Enter the student's national ID." required="required">
+                                                    <input name="national_id" id="national_id" type="text" value="{{$user->national_id}}" class="form-control" placeholder="Enter the student's national ID.">
                                                 @else
-                                                    <input name="national_id" id="national_id" type="text" class="form-control" placeholder="Enter the student's national ID." required="required">
+                                                    <input name="national_id" id="national_id" type="text" class="form-control" placeholder="Enter the student's national ID.">
                                                 @endif
                                             </div>
                                         </div>
@@ -588,6 +598,10 @@
                         $("#student_name").val(data["text"]);
                         $("#student_phone").val(data["phone"]);
                         $("#student_id").val(data["id"]);
+                        $("#add_student").attr('action', '{{route("add.student")}}');
+                        $("#password").removeAttr('required');
+                        $("#password_confirmation").removeAttr('required');
+                        $(".password_required_sign").html('');
                         window.history.replaceState('', '{{$site_settings->name}}' + ' | ' + data["text"] + "Options" , '{{route("show.student")}}/' + data['id']);
                         $(".options-row").show();
                     });
@@ -596,6 +610,10 @@
                         $("#student_name").val("");
                         $("#student_phone").val("");
                         $("#student_id").val("");
+                        $("#add_student").attr('action', '{{route("add.student")}}');
+                        $("#password").attr('required', 'required');
+                        $("#password_confirmation").attr('required', 'required');
+                        $(".password_required_sign").html('*');
                         window.history.replaceState('', '{{$site_settings->name}}' + ' | ' + data["text"] + "Options" , '{{route("show.student")}}');
                         $(".options-row").hide();
                     });
@@ -616,14 +634,9 @@
                             var buttonText = submitButton.text();
                             var dayId = submitButton.attr('data-day');
                             submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-                            @if($user and isLead($user))
-                                var url = "{{route('store.user', ['type'=> 'student', 'lead' => $user->id])}}";
-                            @else
-                                var url = "{{route('store.user', ['type'=> 'student'])}}";
-                            @endif
                             //{{--submit day data--}}
                             $.ajax({
-                                url: url,
+                                url: $(this).attr('action'),
                                 type: "post",
                                 data: formData,
                                 contentType:false,
@@ -783,7 +796,13 @@
                             var paid = $("#paid_money_course_modal").val();
                             var price = $("#course_price_course_modal").val();
                             var discount = $("#discount_money_course_modal").val();
-                            $("#remaining_money_course_modal").val(price - paid - discount);
+                            var remaining = price-paid-discount;
+                            if(remaining <= 0){
+                                $("#remaining_money_course_modal").val(0);
+                                $("#paid_money_course_modal").val(price-discount);
+                            }else{
+                                $("#remaining_money_course_modal").val(remaining);
+                            }
                         }
                     //{{--############################# </new_course> ##################################--}}
                 @endif
@@ -870,6 +889,7 @@
                                     }
                                 },
                                 error:function (Messages) {
+                                    toastr.error("Failed to carry out the process.");
                                     submitButton.prop( 'disabled', false );
                                     submitButton.html(buttonText);
                                 }
@@ -881,7 +901,13 @@
                             var paid = $("#paid_money_installment_modal").val();
                             var price = $("#total_installment_modal").val();
                             var discount = $("#discount_installment_modal").val();
-                            $("#remaining_money_installment_modal").val(price - paid - discount);
+                            var remaining = price-paid-discount;
+                            if(remaining <= 0){
+                                $("#remaining_money_installment_modal").val(0);
+                                $("#paid_money_installment_modal").val(price-discount);
+                            }else{
+                                $("#remaining_money_installment_modal").val(remaining);
+                            }
                         }
                     //{{--############################# </Installments> ##################################--}}
                 @endif

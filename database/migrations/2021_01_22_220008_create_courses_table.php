@@ -21,6 +21,10 @@ class CreateCoursesTable extends Migration
             $table->string('image',1000)->default('/public/dist/img/no-image-circle.png');
             $table->string('state',255)->default('In Progress');
             $table->integer('level_time')->default('0');
+            $table->integer("max_absence_times")->default("0");
+            $table->integer("max_absence_in_a_row")->default("0");
+            $table->integer("max_apology_times")->default("0");
+            $table->integer("max_apology_in_a_row")->default("0");
             $table->integer('creator_id');
             $table->integer('updated_by');
             $table->timestamps();

@@ -279,8 +279,8 @@
                                 @endif
                                 @if (hasAbility('suspend_users') and hasAbility('view_users'))
                                 <li class="nav-item">
-                                    <a href="{{route('suspended.users')}}" class="nav-link">
-                                        <i class="fas fa-ban nav-icon"></i>
+                                    <a href="{{route('view.users',['type'=>'suspended'])}}" class="nav-link">
+                                        <i class="fas fa-users-slash nav-icon"></i>
                                         <p>Suspended Users Listing</p>
                                     </a>
                                 </li>
@@ -604,8 +604,9 @@
             $(".preloader").fadeIn(0);
         })
     /* {{--</loader>--}} */
+
     /* {{--<inputs-rtl-text-direction>--}} */
-            $(document).on('input', '.check-rtl-dir', function () {
+            $(document).on('input', 'input', function () {
                 var pattern = new RegExp("[أاإآبتثجحخدذرزسشصضطظعغفقكلمنهويلاىؤئء]");
                 var text = $(this).val();
                 if(pattern.test(text)){
@@ -616,10 +617,23 @@
                 
             })
     /* {{--</inputs-rtl-text-direction>--}} */
+
 </script>
 
 @yield('js-codes')
 
+<script>
+    /* {{--<put_AtRisk_sign_to_required_fields>--}} */
+        $(document).ready(function () {
+            $("input:required, select:required").closest('.form-group').find('label').addClass('required_field');
+            $('.modal').on('show.bs.modal', function(event) {
+                $(".form-group label").removeClass('required_field');
+                $("input:required, select:required").closest('.form-group').find('label').addClass('required_field');
+            });
+        });
+        
+    /* {{--</put_AtRisk_sign_to_required_fields>--}} */
+</script>
 </body>
 
 </html>

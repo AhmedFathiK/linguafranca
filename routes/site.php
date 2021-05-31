@@ -69,6 +69,33 @@ Route::get('/test', function () {
     //echo date("H");
     //return $vocab = Question::get();
     //return view('noAccess', compact('vocab'));
-    return Group::find(67)->timeline;
-    
+    echo "<pre>";
+    $num = 50;
+    $colors = ["red", "white", "black"];
+    for ($i = $num / 2; $i <= $num; $i += 2) {
+        for ($x = 1; $x < ($num - $i) /2; $x++) {
+            echo "&nbsp;";
+        }
+        for ($x = 1; $x <= $i; $x++) {
+            echo "<span style='color:". $colors[0] ."'>*</span>";
+        }
+        for ($x = 1; $x <= $num - $i; $x++) {
+            echo "&nbsp;";
+        }
+        for ($x = 1; $x <= $i; $x++) {
+            echo "<span style='color:". $colors[0] ."'>*</span>";
+        }
+        echo "<br/>";
+    }
+
+    for ($i = $num; $i >= 1; $i--) {
+        for ($x = $i; $x < $num; $x++) {
+            echo "&nbsp;";
+        }
+        for ($x = 1; $x <= ($i * 2) - 1; $x++) {
+            echo "<span style='color:". $colors[2] ."'>*</span>";
+        }
+        echo "<br/>";
+    }
+    echo "</pre>";
 });

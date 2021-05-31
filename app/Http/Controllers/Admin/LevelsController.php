@@ -93,6 +93,7 @@ class LevelsController extends Controller
                     $transaction->amount        = $request->paid_money;
                     $transaction->description   = "Level Change";
                     $transaction->in_out   = "Opt-in";
+                    $transaction->confirmed     = "1";
                     $transaction->receipt_id   = $receipt->id;
                     $transaction->creator_id = session()->get("user");
                     $transaction->save();
@@ -134,7 +135,6 @@ class LevelsController extends Controller
         if(!hasAbility(['edit_courses'])){
             abort(403);
         }
-
         ############################### <validation of the form fields> ############################
         $rules = $this->getRules('storeAndUpdate');
         $messages = $this->getMessages('storeAndUpdate');

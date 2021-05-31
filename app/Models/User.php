@@ -43,6 +43,24 @@ class User extends Model
     public function sessions(){
         return $this->hasMany(GroupsTimeline::class,'instructor_id');
     }
+    /**
+     * Capitalize user's name.
+     *
+     * @return string
+     */
+    public function getFirstNameAttribute($value)
+    {
+        return ucwords($value);
+    }
+    /**
+     * Capitalize user's name.
+     *
+     * @return string
+     */
+    public function getSurnameAttribute($value)
+    {
+        return ucwords($value);
+    }
 
     /**
      * Get the user's full name.

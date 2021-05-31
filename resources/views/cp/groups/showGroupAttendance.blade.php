@@ -464,6 +464,9 @@
                             button.html(buttonText);
                         }
                     }
+                },
+                error: function (Messages) {
+                    console.log(Messages);
                 }
             })
         }

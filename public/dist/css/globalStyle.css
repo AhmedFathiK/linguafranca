@@ -60,6 +60,13 @@ th.searchable input{
 }
 /*################## End Text ##################*/
 
+/*################## Inputs ##################*/
+	.required_field::after{
+		content: " *";
+		color: red;
+	}
+/*################## End Inputs ##################*/
+
 /*################## Box-Style ##################*/
 .rounded-button{
 border-radius: 30px;

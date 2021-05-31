@@ -23,6 +23,36 @@ class RoleController extends Controller
         $users=json_encode($users);
         return $users;
     }
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function getInferiorRoles(request $request, $search = "undefined")
+    {
+        //check permissions
+        if(!hasAbility(['view_roles'])){
+            abort(403);
+        }
+        ################ </Get the roles the user can assign to the others> #####################
+        if($search == "undefined"){
+            $roles = Role::orderBy('authority', 'DESC')
+                    ->where('authority' , '>', userDetails('logged', "role")['authority']) //filter: remove the superior roles from the query
+                    ->get();
+        }else{
+            $roles = Role::orderBy('authority', 'DESC')
+                    ->where('authority' , '>', userDetails('logged', "role")['authority']) //filter: remove the superior roles from the query
+                    ->where('name', 'like', "%$search%") //filter: search for select2
+                    ->get();
+        }
+        
+        foreach($roles as $role){
+                //put the filtered users into a new array
+                $role->text = $role->name;
+        }
+        ################ </Get the the roles the user can assign to the others #####################
+        return $roles;
+    }
 
     /**
      * Display a listing of the resource.

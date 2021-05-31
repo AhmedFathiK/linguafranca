@@ -32,15 +32,13 @@ class CoursesController extends Controller
             //return error if the user doesn't have the ability to view courses
             abort(403);
         }
-        //View all the courses if the user has the ability to view them 
-        $courses =  Course::with('creator')->orderBy('id','ASC')->get();
         //put the abilities in an array in order not to use the function "hasAbility" a lot 
         //and reduce queries especially in loops
         $hasAbility['edit_courses']             = hasAbility('edit_courses');
         $hasAbility['add_courses']              = hasAbility('add_courses');
         $hasAbility['delete_courses']           = hasAbility('delete_courses');
         $hasAbility['view_courses_levels']      = hasAbility('view_courses_levels');
-        return view('cp.courses.viewCourses', compact('courses', 'hasAbility'));
+        return view('cp.courses.viewCourses', compact('hasAbility'));
     }
     
     /**
@@ -158,19 +156,6 @@ class CoursesController extends Controller
             ############################ <uploading & inserting the course's image>###################
             //Get the model classes
             $course = new Course;
-            /* $file = new File;
-            if($request->file()) {
-                $fileName = time() . "_" . $request->file('image')->getClientOriginalName();
-                $filePath = $request->file('image')->storeAs('courses/'.date("Y-M-d"),$fileName,'public_uploads');
-                $file->name             = $fileName;
-                $file->file_path        = '/public/uploads/courses/'.date("Y-M-d")."/$fileName";
-                $file->type             = 'image';
-                $file->user_id          = $request->session()->get('user');;
-                $file->save(); 
-                $course->image          = '/public/uploads/courses/'.date("Y-M-d")."/$fileName";
-            }  */
-            ######################### </uploading & inserting the course's image> #####################
-
             ############################## <inserting the course data> ################################
             $course->name           = $request->course_name;
             $course->price          = $request->price;
@@ -179,13 +164,15 @@ class CoursesController extends Controller
             $course->creator_id     = session()->get('user');
             $course->updated_by     = session()->get('user');
             $course->save();
-            $filePath = $request->file('image')->storeAs('courses/'.date("Y-M-d"),$course->id . ".png",'public_uploads');
-            $course->image          = '/public/uploads/courses/'.date("Y-M-d")."/". $course->id . ".png";
-            $course->save();
+            if($request->file()) {
+                $filePath = $request->file('image')->storeAs('courses/'.date("Y-M-d"),$course->id . ".png",'public_uploads');
+                $course->image          = '/public/uploads/courses/'.date("Y-M-d")."/". $course->id . ".png";
+                $course->save();
+            }
             ############################# </inserting the course data> #################################
             return ["success"=> "The course was created successfully."];
         }catch(\Exception $ex){
-            //return ["error"=> $ex->getMessage()];
+            return ["error"=> $ex->getMessage()];
             return ["error"=> "Something went wrong."];
         }
     }
@@ -441,9 +428,10 @@ class CoursesController extends Controller
                 $transaction->amount        = $course_user->original_price;
             }
             $transaction->description   = "Course Enrolment";
-            $transaction->in_out   = "Opt-in";
-            $transaction->receipt_id   = $receipt->id;
-            $transaction->creator_id = session()->get("user");
+            $transaction->in_out        = "Opt-in";
+            $transaction->receipt_id    = $receipt->id;
+            $transaction->confirmed     = "1";
+            $transaction->creator_id    = session()->get("user");
             $transaction->save();
             if($request->voucher){
                 //add +1 to the voucher usage times

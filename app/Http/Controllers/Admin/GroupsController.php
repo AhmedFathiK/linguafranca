@@ -177,6 +177,7 @@ class GroupsController extends Controller
                     $transaction->amount        = $request->paid_money;
                     $transaction->description   = "Group Change";
                     $transaction->in_out   = "Opt-in";
+                    $transaction->confirmed     = "1";
                     $transaction->receipt_id   = $receipt->id;
                     $transaction->creator_id = session()->get("user");
                     $transaction->save();
