@@ -148,7 +148,7 @@
                                             <td>{{ $group->name }}</td>
                                             <td>{{ $group->description }}</td>
                                             <td data-id={{$group->instructor->id}}>
-                                                <a class="{{suspendedClass($group->instructor)}}" href="{{route('show.user', ['user'=> $group->instructor->id])}}">
+                                                <a class="{{suspendedClass($group->instructor)}}" href="javascript:void(0)">
                                                     {{$group->instructor->FullName}}
                                                 </a>
                                             </td>
@@ -160,7 +160,7 @@
                                             <td>{{$group->state}}</td>
                                             <td>{{$group->created_at}}</td>
                                             <td>
-                                                <a class="{{suspendedClass($group->creator)}}" href="{{route('show.user', ['user'=> $group->creator->id])}}">
+                                                <a class="{{suspendedClass($group->creator)}}" href="javascript:void(0)">
                                                     {{$group->creator->FullName}}
                                                 </a>
                                             </td>

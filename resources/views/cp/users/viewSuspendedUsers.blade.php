@@ -149,7 +149,6 @@
     <!-- /.content -->
 @endsection
 @section('js-codes')
-    @if ($hasAbility['suspend_users'])
         <script>
             $(document).ready(function () {
                 //{{--############################# <initialize_the_select2> #############################--}}
@@ -301,7 +300,8 @@
                     });
                 //{{--############################# </tables_options> #############################--}}
             });
-            //{{--############################# <suspend_user> #############################--}}
+            @if ($hasAbility['suspend_users'])
+            //{{--############################# <unsuspend_user> #############################--}}
                 $('#unsuspendUserModal').on('show.bs.modal', function(event) {
                                 var button = $(event.relatedTarget) // Button that triggered the modal
                     var user_id = button.data('userid') // Extract info from data-* attributes
@@ -342,7 +342,7 @@
                         }
                     });
                 }
-            //{{--############################# </suspend_user> #############################--}}
+            //{{--############################# </unsuspend_user> #############################--}}
         </script>
     @endif
 @endsection

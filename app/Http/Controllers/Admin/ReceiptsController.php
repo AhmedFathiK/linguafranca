@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\FinancialTransaction;
 use App\Models\receipt;
 use App\Models\SiteSetting;
 use App\Models\User;
@@ -87,17 +88,46 @@ class ReceiptsController extends Controller
             if($validator->fails()){
                 return $validator->errors();
             }
+            if ($receipt->cost < ($request->paid_money + $receipt->paid) - $receipt->voucher){
+                return ["error" => "The paid money can't be greater than the total money."];
+            }
             ######################## </validation of the form fields> ##############################
-            //edit the receipt
-            $receipt->paid = $request->paid_money;
-            $receipt->updated_by = session()->get("user");
+
+            //add a new receipt for this installment
+            $new_receipt =new receipt;
+            $new_receipt->student_id            =   $receipt->student_id;
+            $new_receipt->cost                  =   $request->paid_money;
+            $new_receipt->paid                  =   $request->paid_money;
+            $new_receipt->title                 =   $receipt->title . "(installment) Remaining: ". ($receipt->cost - ($receipt->paid + $new_receipt->paid));
+            $new_receipt->course_id             =   $receipt->course_id;
+            $new_receipt->voucher               =   '0';
+            $new_receipt->remaining             =   '0';
+            $new_receipt->creator_id            =   session()->get("user");
+            $new_receipt->updated_by            =   session()->get("user");
+            $new_receipt->save();
+
+            //update the old receipt
+            $receipt->paid          +=  $new_receipt->paid;
+            $receipt->remaining     =   $receipt->cost - $receipt->paid;
+            $receipt->updated_by    =   session()->get("user");
             $receipt->save();
+
+            //add a new transaction for the installment
+            $transaction = new FinancialTransaction;
+            $transaction->description   = "Course Enrolment";
+            $transaction->amount        = $new_receipt->paid;
+            $transaction->in_out        = "Opt-in";
+            $transaction->receipt_id    = $receipt->id;
+            $transaction->confirmed     = "1";
+            $transaction->type          = "installment";
+            $transaction->creator_id    = session()->get("user");
+            $transaction->save();
             return [
                 "success" => "The installment was updated successfully.",
-                "receipt_link" => route("print.receipt", ["receipt"=> $receipt->id])
+                "receipt_link" => route("print.receipt", ["receipt"=> $new_receipt->id])
             ];
         }catch(\Exception $ex){
-            //return ['error' => $ex->getMessage()];
+            return ['error' => $ex->getMessage()];
             return ['error' => 'Something went wrong.'];
         }
         
@@ -173,7 +203,7 @@ class ReceiptsController extends Controller
             case "installments":
                 $rules = [
                     'installment'   => 'required|exists:receipts,id',
-                    'paid_money'    => 'required|numeric'
+                    'paid_money'    => 'required|numeric|min:1'
                 ];
                 return $rules;
             break;
@@ -191,10 +221,11 @@ class ReceiptsController extends Controller
         switch($methodName){
             case "installments":
                 return $messages = [
-                    'installment.required' => 'Please select the insallment.',
-                    'installment.exists' => 'This installment doesn\'t exist.',
-                    'paid_money.required' => 'please fill out the paid field.',
-                    'paid_money.numeric' => 'The paid value is invalid.',
+                    'installment.required'      => 'Please select the insallment.',
+                    'installment.exists'        => 'This installment doesn\'t exist.',
+                    'paid_money.required'       => 'please fill out the paid field.',
+                    'paid_money.numeric'        => 'The paid value is invalid.',
+                    'paid_money.min'            => 'Paid Money can\'t be 0.',
                 ];
             break;
         }

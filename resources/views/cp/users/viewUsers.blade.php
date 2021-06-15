@@ -34,12 +34,12 @@
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0">users</h1>
+                    <h1 class="m-0">{{isset($type) ? ucfirst($type) : 'Users'}}</h1>
                 </div><!-- /.col -->
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
                         <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-                        <li class="breadcrumb-item active">users</li>
+                        <li class="breadcrumb-item active">{{isset($type) ? ucfirst($type) : 'Users'}}</li>
                     </ol>
                 </div><!-- /.col -->
 
@@ -56,7 +56,7 @@
                 <div class="col-12">
                     <div class="card">
                         <div class="card-header">
-                            <h3 class="card-title">users table</h3>
+                            <h3 class="card-title">{{isset($type) ? ucfirst($type) : 'Users'}} Table</h3>
                             <div style="float:right;">
                                 @if ($hasAbility['add_users'])
                                     <button data-toggle="modal" data-target="#addAndEditModal" data-process="new" class="btn rounded-button btn-info"><i class="fas fa-plus"></i> Create a new user</button>
@@ -149,7 +149,7 @@
                     </div>
                 </div>
             @endif
-            @if($hasAbility["add_users"])
+            @if($hasAbility["add_users"] and $hasAbility["edit_users"])
                 <div class="modal fade" id="addAndEditModal" tabindex="-1" role="dialog" aria-hidden="true">
                     <form  id="addAndEditUserForm" action="{{route('store.user')}}" method="post">
                         @method('POST')
@@ -234,7 +234,6 @@
     <!-- /.content -->
 @endsection
 @section('js-codes')
-    @if ($hasAbility['suspend_users'])
         <script>
             $(document).ready(function () {
                 //{{--############################# <initialize_the_select2> #############################--}}
@@ -420,7 +419,7 @@
                         });
                     });
                 //{{--############################# </tables_options> #############################--}}
-
+                @if($hasAbility["add_users"] and $hasAbility["edit_users"])
                 //{{--############################# <submit_user_data> #############################--}}
                     $("#addAndEditUserForm").submit(function(e){
                         e.preventDefault();
@@ -522,7 +521,10 @@
                         }
                     })
                 //{{--############################# </submit_user_data> #############################--}}
+                @endif
             });
+
+            @if ($hasAbility['suspend_users'])
             //{{--############################# <suspend_user> #############################--}}
                 $('#suspendUserModal').on('show.bs.modal', function(event) {
                                 var button = $(event.relatedTarget) // Button that triggered the modal
@@ -565,8 +567,9 @@
                     });
                 }
             //{{--############################# </suspend_user> #############################--}}
+            @endif
         </script>
-    @endif
+    
 @endsection
 {{-- @section('body-classes',
 'dark-mode => this is to activate dark mode

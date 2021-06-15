@@ -35,8 +35,16 @@ class UsersController extends Controller
             if(!hasAbility(['view_users'])){
                 abort(403);
             }
-            $site_settings = $this->site_settings;
+            if($type == "suspended"){
+                //check permissions
+                if(!hasAbility(['view_suspended_users'])){
+                    abort(403);
+                }
+            }
 
+            //get site settings
+            $site_settings = $this->site_settings;
+            
             //put the abilities in an array in order not to use the function "hasAbility" a lot 
             //and reduce queries especially in loops
             $hasAbility['assign_roles']     = hasAbility('assign_roles');
@@ -73,6 +81,10 @@ class UsersController extends Controller
                     $role_id =  $site_settings->students_role_id;
                 break;
                 case "suspended":
+                    //check permissions
+                    if(!hasAbility(['view_suspended_users'])){
+                        abort(403);
+                    }
                     $role_id =  -1;
                 break;
                 default:
@@ -171,7 +183,7 @@ class UsersController extends Controller
                 abort(403);
             }
             $site_settings = SiteSetting::first();
-            //check if the user is set or not ##############################لسه مكملتش الأوبشن ده
+            //check if the user is set or not
             if($user){ //if the user is set, his data will show directly in the view
                 $leadsAndStudents = [
                     $site_settings->students_role_id,
@@ -251,7 +263,7 @@ class UsersController extends Controller
         try{
             ############################### <validation of the form fields> ############################
                 $site_settings = $this->site_settings;
-
+                
                 $hasAbility['assign_roles']= hasAbility('assign_roles');
                 if($hasAbility['assign_roles']){
                     $info['validate_role'] = true;

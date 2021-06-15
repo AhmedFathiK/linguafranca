@@ -391,6 +391,10 @@
                                                 <input id="discount_installment_modal" value="0" type="text" class="form-control" readonly>
                                             </div>
                                             <div class="col-6 form-group installment-details">
+                                                <Label for="pre_paid_money_installment_modal">Previosly Paid:</Label>
+                                                <input id="pre_paid_money_installment_modal" value="0" type="text" class="form-control" readonly>
+                                            </div>
+                                            <div class="col-6 form-group installment-details">
                                                 <Label for="paid_money_installment_modal">Paid:</Label>
                                                 <input name="paid_money" id="paid_money_installment_modal" value="0" min="0" type="number" class="form-control">
                                             </div>
@@ -830,7 +834,7 @@
                             var data = e.params.data;
                             $("#total_installment_modal").val(data["cost"]);
                             $("#discount_installment_modal").val(data["voucher"]);
-                            $("#paid_money_installment_modal").val(data["paid"]);
+                            $("#pre_paid_money_installment_modal").val(data["paid"]);
                             $(".installment-details").show();
                             calcRemainingInstallmentModal();                       
                         });
@@ -900,11 +904,12 @@
                         function calcRemainingInstallmentModal() {
                             var paid = $("#paid_money_installment_modal").val();
                             var price = $("#total_installment_modal").val();
+                            var pre_paid = $("#pre_paid_money_installment_modal").val();
                             var discount = $("#discount_installment_modal").val();
-                            var remaining = price-paid-discount;
+                            var remaining = price-paid-discount-pre_paid;
                             if(remaining <= 0){
                                 $("#remaining_money_installment_modal").val(0);
-                                $("#paid_money_installment_modal").val(price-discount);
+                                $("#paid_money_installment_modal").val(price-discount-pre_paid);
                             }else{
                                 $("#remaining_money_installment_modal").val(remaining);
                             }

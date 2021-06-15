@@ -46,7 +46,7 @@ class CoursesController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function viewCoursesAjax()
+    public function viewCoursesAjax($search = "undefined", $state = "all")
     {
         //check if the user has the ability to view the courses
         if(!hasAbility(['view_courses'])){
@@ -54,17 +54,70 @@ class CoursesController extends Controller
             abort(403);
         }
         try{
-            $courses  =    Course::with('updated_user:id,first_name,surname')
-            ->with('creator:id,first_name,surname')
-            ->with('levels')
-            ->with('students')
-            ->get();
+            if($search == "undefined" or !$search){
+                switch($state){
+                    case "all":
+                        $courses  =    Course::with('updated_user:id,first_name,surname')
+                        ->with('creator:id,first_name,surname')
+                        ->with('levels')
+                        ->with('students')
+                        ->get();
+                    break;
+                    case "in-progress":
+                        $courses  =    Course::with('updated_user:id,first_name,surname')
+                        ->with('creator:id,first_name,surname')
+                        ->with('levels')
+                        ->with('students')
+                        ->where('state', '=', 'In Progress')
+                        ->get();
+                    break;
+                    case "completed":
+                        $courses  =    Course::with('updated_user:id,first_name,surname')
+                        ->with('creator:id,first_name,surname')
+                        ->with('levels')
+                        ->with('students')
+                        ->where('state', '=', 'Completed')
+                        ->get();
+                    break;
+                }
+            }else{
+                switch($state){
+                    case "all":
+                        $courses  =    Course::with('updated_user:id,first_name,surname')
+                        ->with('creator:id,first_name,surname')
+                        ->with('levels')
+                        ->with('students')
+                        ->where('name', 'like', "%$search%")
+                        ->get();
+                    break;
+                    case "in-progress":
+                        $courses  =    Course::with('updated_user:id,first_name,surname')
+                        ->with('creator:id,first_name,surname')
+                        ->with('levels')
+                        ->with('students')
+                        ->where('state', '=', 'In Progress')
+                        ->where('name', 'like', "%$search%")
+                        ->get();
+                    break;
+                    case "completed":
+                        $courses  =    Course::with('updated_user:id,first_name,surname')
+                        ->with('creator:id,first_name,surname')
+                        ->with('levels')
+                        ->with('students')
+                        ->where('state', '=', 'Completed')
+                        ->where('name', 'like', "%$search%")
+                        ->get();
+                    break;
+                }
+            }
+            
             if(count($courses)>0){
                 for($i = 0; $i < count($courses); $i++) {
                     $courses[$i]->updated_user->fullname = makeFullName($courses[$i]->updated_user);
                     $courses[$i]->creator->fullname = makeFullName($courses[$i]->creator);
                     $courses[$i]->levelsCount = count($courses[$i]->levels);
                     $courses[$i]->studentsCount = count($courses[$i]->students);
+                    $courses[$i]->text = $courses[$i]->name;
                 }
             }
             
@@ -115,20 +168,6 @@ class CoursesController extends Controller
             //return ['error' => $ex->getMessage()];
             return ['error' => 'Something went wrong.'];
         }
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //check permissions
-        if(!hasAbility(['add_courses'])){
-            abort(403);
-        }
-        return view('cp.courses.createCourse');
     }
 
     /**
@@ -208,21 +247,6 @@ class CoursesController extends Controller
         }
         $hasAbility['edit_courses'] = hasAbility('edit_courses');
         return view('cp.courses.showCourse', compact('course', 'quizzes','hasAbility')); 
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\course  $course
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(course $course)
-    {
-        //check if the user has the ability to edit any courses
-        if (!hasAbility(['edit_courses'])){
-            abort(403); 
-        }
-        return view('cp.courses.editCourse', compact('course'));
     }
 
     /**
@@ -427,10 +451,11 @@ class CoursesController extends Controller
             }else{
                 $transaction->amount        = $course_user->original_price;
             }
-            $transaction->description   = "Course Enrolment";
+            $transaction->description   = "Course Enrollment";
             $transaction->in_out        = "Opt-in";
             $transaction->receipt_id    = $receipt->id;
             $transaction->confirmed     = "1";
+            $transaction->type          = "course_enrollment";
             $transaction->creator_id    = session()->get("user");
             $transaction->save();
             if($request->voucher){
@@ -502,7 +527,7 @@ class CoursesController extends Controller
             case "storeAndUpdate":
                 return $messages = [
                     'course_name.required'  => 'Please enter the name of the course.',
-                    'course_name.min'       => 'The name should be at least 10 characters long.',
+                    'course_name.min'       => 'The name should be at least 5 characters long.',
                     'course_name.max'       => 'The name should be maximum 60 characters long.',
                     'price.required'        => 'Specify the price.',
                     'price.numeric'         => 'Price field is invalid.',

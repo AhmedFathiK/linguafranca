@@ -260,6 +260,7 @@
                             
                         </li>
                         @if (hasAbility('view_users') or hasAbility('suspend_users'))
+                        <li class="nav-header">Members</li>
                         <li class="nav-item">
                             <a href="javascript:void(0)" class="nav-link">
                                 <i class="nav-icon fas fa-users"></i>
@@ -361,7 +362,30 @@
                             </ul>
                         </li>
                         @endif
-
+                        @if (hasAbility('view_all_invoices') or hasAbility('view_daily_finantial_report') or hasAbility('view_all_receipts') or hasAbility('view_receipts_user_created'))
+                            <li class="nav-header">Accounts</li>
+                            @if (hasAbility('view_daily_finantial_report'))
+                                <li class="nav-item">
+                                    <a href="javascript:void(0)" class="nav-link">
+                                        <i class="fas fa-layer-group nav-icon"></i>
+                                        <p>
+                                            Reports
+                                            <i class="right fas fa-angle-left"></i>
+                                        </p>
+                                    </a>
+                                    <ul class="nav nav-treeview">
+                                        @if (hasAbility('view_daily_finantial_report'))
+                                        <li class="nav-item" >
+                                            <a href="{{route('daily.financial.report')}}" class="nav-link">
+                                                <i class="far fa-list-alt nav-icon"></i>
+                                                <p>Daily Financial Report</p>
+                                            </a>
+                                        </li> 
+                                        @endif
+                                    </ul>
+                                </li>
+                            @endif
+                        @endif
                         <li class="nav-header">Education</li>
                         @if (hasAbility('view_courses') or hasAbility('add_courses'))
                             <li class="nav-item">
@@ -429,7 +453,7 @@
                             <a href="{{route('view.questions')}}" class="nav-link">
                                 <i class="fas fa-university nav-icon"></i>
                                 <p>
-                                    Questions bank
+                                    Questions Bank
                                     <span class="badge badge-info right">2</span>
                                 </p>
                             </a>
@@ -448,9 +472,9 @@
                         @endif
                         <li class="nav-header">Settings</li>
                         <li class="nav-item">
-                            <a href="javascript:void(0)" class="nav-link">
+                            <a href="{{route('view.settings')}}" class="nav-link">
                                 <i class="fas fa-sliders-h  nav-icon"></i>
-                                <p>Site settings</p>
+                                <p>Site Settings</p>
                             </a>
                         </li>
                         <li class="nav-item">
@@ -509,6 +533,8 @@
     <!-- Tempusdominus Bootstrap 4 -->
     <script src="{{url('/')}}/public/plugins/moment/moment.min.js"></script>
     <script src="{{url('/')}}/public/plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js"></script>
+    <!-- Bootstrap Switch -->
+    <script src="{{url('/')}}/public/plugins/bootstrap-switch/js/bootstrap-switch.min.js"></script>
     <!-- Summernote -->
     <script src="{{url('/')}}/public/plugins/summernote/summernote-bs4.min.js"></script>
     <!-- overlayScrollbars -->
@@ -629,6 +655,9 @@
             $('.modal').on('show.bs.modal', function(event) {
                 $(".form-group label").removeClass('required_field');
                 $("input:required, select:required").closest('.form-group').find('label').addClass('required_field');
+            });
+            $("input[data-bootstrap-switch]").each(function(){
+                $(this).bootstrapSwitch('state', $(this).prop('checked'));
             });
         });
         

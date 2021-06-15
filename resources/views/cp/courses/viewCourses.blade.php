@@ -63,7 +63,7 @@
                 <div class="col-12">
                     <div class="card">
                         <div class="card-header">
-                            <h3 class="card-title">Coruses table</h3>
+                            <h3 class="card-title">Courses table</h3>
                             <div style="float:right;">
                                 @if ($hasAbility['add_courses'])
                                     <button data-toggle="modal" data-target="#courseModal" data-process="new" class="btn rounded-button btn-info"><i class="fas fa-plus"></i> Create a new course</button>
@@ -422,7 +422,6 @@
                         $("#price").val(course_price);
                         $("#image-preview").attr('src', course_image);
                         $("#state").val(course_state);
-                        console.log(course_state)
                         $("#state_select").show();
                         $("#courseSubmitBtn").html("Update");
                     }

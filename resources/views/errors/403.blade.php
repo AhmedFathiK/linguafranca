@@ -94,7 +94,7 @@
             <use xlink:href="#tornillo" y="60"></use>
         </g>
     </svg>
-    <h1>You are not allowed to enter here</h1>
+    <h1>{{$exception->getMessage() == false ? "You are not allowed to enter here" : $exception->getMessage()}}</h1>
     <h2>Go <a href="{{ url('/') }}">Home!</a></h2>
 
     <script id="rendered-js">

@@ -4,6 +4,7 @@ return [
 
     'permissions' => [
         'use_cp'                     => 'Use Control Panel',
+        'update_settings'            => 'Update Settings',
         'view_courses'               => 'View Courses',
         'view_courses_levels'        => 'View Courses Levels',
         'add_courses'                => 'Add Courses',
@@ -23,6 +24,7 @@ return [
         'remove_group_users'         => 'Remove Group Users',
         'edit_group_timeline'        => 'Edit Group Timeline',
         'view_users'                 => 'View Users',
+        'view_suspended_users'       => 'View Suspended Users',
         'add_users'                  => 'Add Users',
         'edit_users'                 => 'Edit Users',
         'suspend_users'              => 'Suspend Users',
@@ -40,6 +42,12 @@ return [
         'view_all_invoices'          => 'View All Invoices',
         'view_daily_finantial_report'=> 'View Daily Finantial Report',
         'add_transactions_manually'  => 'Add Transactions Manually',
+        'view_all_receipts'          => 'View all receipts',
+        'view_receipts_user_created' => 'View Receipts User Created',
+        'view_books'                 => 'View Books',
+        'add_books'                  => 'Add Books',
+        'edit_books'                 => 'Edit Books',
+        'delete_books'               => 'Delete Books',
         'view_dictionaries'          => 'View Dictionaries',
         'add_dictionaries'           => 'Add Dictionaries',
         'edit_dictionaries'          => 'Edit Dictionaries',

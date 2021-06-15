@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AccountingController;
 use App\Http\Controllers\Admin\AttendanceController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\DashboardController;
@@ -16,6 +17,8 @@ use App\Http\Controllers\Admin\QuizzesController;
 use App\Http\Controllers\Admin\ReceiptsController;
 use App\Http\Controllers\Admin\VocabController;
 use App\Http\Controllers\Admin\VouchersController;
+use App\Http\Controllers\Admin\BooksController;
+use App\Http\Controllers\Admin\SiteSettingsController;
 use GuzzleHttp\Middleware;
 use Illuminate\Auth\Access\Gate;
 use Illuminate\Support\Facades\App;
@@ -90,7 +93,7 @@ Route::group(['middleware' => ['controlPanel']], function () {
     Route::group(['prefix' => 'admincp/courses'], function () {
         Route::post('/levels', [CoursesController::class, 'getLevels'])->name('get.levels');
         Route::get('/', [CoursesController::class, 'index'])->name('view.courses');
-        Route::get('/ajax', [CoursesController::class, 'viewCoursesAjax'])->name('view.courses.ajax');
+        Route::get('/ajax/{search?}/{state?}', [CoursesController::class, 'viewCoursesAjax'])->name('view.courses.ajax');
         Route::post('/ajax/student/{user}', [CoursesController::class, 'viewStudentCoursesAjax'])->name('view.student.courses.ajax');
         Route::post('/', [CoursesController::class, 'store'])->name('store.course');
         Route::get('/{course?}', [CoursesController::class, 'show'])->name('show.course');
@@ -202,6 +205,33 @@ Route::group(['middleware' => ['controlPanel']], function () {
 
     });
     ################################### End Receipts ###########################################
+
+    ################################### Accounting ###############################################
+    Route::prefix('admincp/accounting')->group(function () {
+        Route::get('/daily-report/{date?}', [AccountingController::class, 'dailyReport'])->name('daily.financial.report');
+        Route::post('daily-report/{date}', [AccountingController::class, 'getDailyReportTransactionsByDateAjax'])->name('get.report.ajax');
+
+    });
+    ################################### End Accounting ###########################################
+
+    ################################### Books ###############################################
+    Route::prefix('admincp/books')->group(function () {
+        Route::get('/', [BooksController::class, 'index'])->name('view.books');
+        Route::post('/ajax/get-all', [BooksController::class, 'getBooksByAjax'])->name('view.books.ajax');
+        Route::post('/', [BooksController::class, 'store'])->name('store.book');
+        Route::patch('/{book?}', [BooksController::class, 'update'])->name('update.book');
+        Route::delete('/{book?}', [BooksController::class, 'destroy'])->name('delete.book');
+    });
+    ################################### End Books ###########################################    
+    
+    ################################### Settings ###############################################
+    Route::prefix('admincp/settings')->group(function () {
+        Route::get('/', [SiteSettingsController::class, 'index'])->name('view.settings');
+        Route::patch('/update-general-settings', [SiteSettingsController::class, 'updateGeneralSettings'])->name('update.general.settings');
+        Route::patch('/update-processes-prices', [SiteSettingsController::class, 'updateProcessesPrices'])->name('update.processes.prices');
+        Route::patch('/update-fundamental-roles', [SiteSettingsController::class, 'updateFundamentalRoles'])->name('update.fundamental.roles');
+    });
+    ################################### End Settings ###########################################
 
     ################################### return empty array for ajax ###########################################
     Route::get('admincp/empty_array', function () {
