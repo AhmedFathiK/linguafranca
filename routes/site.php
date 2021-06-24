@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\Site\UserAuth;
+use App\Models\Group;
+use App\Models\GroupsTimeline;
 use App\Models\User;
 
 /*
@@ -67,14 +69,6 @@ Route::get('/test', function () {
     //echo date("H");
     //return $vocab = Question::get();
     //return view('noAccess', compact('vocab'));
-    $users = [
-        ["age"=> 19, "name"=> "mohamed", "edu"=> "هندسة"],
-        ["age"=> 25, "name"=> "Ahmed", "edu"=> "دكتور بشمهندس"],
-        ["age"=> 23, "name"=> "omar", "edu"=> "تربية نوعية"],
-    ];
-    
-    for($i = 0; $i < count($users); $i++){
-            print "Name: ". $users[$i]['name']. " | Age: ". $users[$i]['age']. " | Education: " . $users[$i]['edu'] . "<br>";
-    }
+    return Group::find(67)->timeline;
     
 });

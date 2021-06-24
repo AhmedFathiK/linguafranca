@@ -46,15 +46,13 @@
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0">Groups Students</h1>
+                    <h1 class="m-0">Groups Attendance</h1>
                 </div><!-- /.col -->
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
                         <li class="breadcrumb-item"><a href="{{ url('/') }}/admincp">Home</a></li>
-                        <li class="breadcrumb-item"><a href="{{ route('view.users') }}">Users</a></li>
-                        <li class="breadcrumb-item"><a href="{{ route('view.users', ['type' => 'students']) }}">Students</a>
-                        </li>
                         <li class="breadcrumb-item"><a href="{{ route('view.groups') }}">Groups</a></li>
+                        <li class="breadcrumb-item active">Attendance</li>
                     </ol>
                 </div><!-- /.col -->
 
@@ -71,7 +69,7 @@
                 <div class="col-12">
                     <div class="card">
                         <div class="card-header">
-                            <h3 class="card-title">Group Users</h3>
+                            <h3 class="card-title">Attendance</h3>
                         </div>
                         <!-- /.card-header -->
                         <div class="card-body table-responsive">
@@ -501,8 +499,6 @@
                             var attendance_date = $("#attendance_date").datetimepicker('date').format('YYYY-MM-DD');
                             $('#group_users').DataTable().ajax.url("/admincp/groups/" + group_id + "/attendance/ajax/"  + attendance_date).load();
                             $('#filter_date').datetimepicker('date', moment(attendance_date, 'YYYY-MM-DD') );
-                            //$('#session').html( + 1);
-                            alert($('#group_session').html());
                         } else if (key == "error") { //{{-- if there is a handeled error --}}
                             toastr.error(Messages[key]);
                             submitButton.prop('disabled', false);

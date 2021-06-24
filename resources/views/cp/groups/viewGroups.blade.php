@@ -112,7 +112,7 @@
                                             data-shift="{{$group->shift}}">
                                             <td class="actionsIcons">
                                                 @if ($hasAbility['view_group_users'])
-                                                    <a href="{{route('show.group.attendance', ['group'=> $group->id])}}" title="Group Students">
+                                                    <a href="{{route('show.group.attendance', ['group'=> $group->id])}}" title="Group Attendance">
                                                         <span class="fa-stack" style="vertical-align: top;">
                                                             <i class="fas fa-circle fa-stack-2x"></i>
                                                             <i class="fas fa-users fa-stack-1x"></i>
@@ -425,7 +425,7 @@
                                     var table = $("#groups").DataTable(); 
                                     table.row.add( [
                                         @if ($hasAbility['view_group_users'])
-                                            '<a href="{{url("/")}}/admincp/groups/'+groupID+'/students" title="Group Students">'+
+                                            '<a href="{{url("/")}}/admincp/groups/'+groupID+'/students" title="Group Attendance">'+
                                                 '<span class="fa-stack" style="vertical-align: top;">' + 
                                                     '<i class="fas fa-circle fa-stack-2x"></i>'+
                                                     '<i class="fas fa-users fa-stack-1x"></i>'+

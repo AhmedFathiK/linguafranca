@@ -193,20 +193,29 @@ class GroupsTimelineController extends Controller
                                                 ->where('group_id', '=', $group->id)
                                                 ->count();
                 $targeted_level = null; // the id of the level that's going to be generated
-                if ($level_timeline_session_num > 0 and $group->session < $level_timeline_session_num) { 
-                    return ["error" => "There is already a generated session or more of '" . $group->level->name .  "'."];
-                }elseif ($level_timeline_session_num == 0) {//if current level has no sessions generated before, it will be the targeted level
+
+                if ($level_timeline_session_num == 0) {//if current level has no sessions generated before, it will be the targeted level
                     $targeted_level = $group->current_level_id;
 
                 }elseif ($level_timeline_session_num == $group->session) {//if current level sessions were all taken or todays is the last session of the level, next level will be the targeted one
+                    
                     if($group->next_level){//if there is a next level, it will be the targeted level
                         $targeted_level = $group->next_level->id;
                     }else{ //if there's no next level, this means that the course has come to an end
                         return ["error" => "There are no more levels in this course."];
                     }
-                }else{
-                    return ["error"=> $group->session];
+                }elseif($group->current_level_id == $group->course->last_level->id){
+                    return ["error" => "The ongoing level is the last one in this course."];
                 }
+                
+                #1.1  check if there are any sessions to the targeted level
+                $targeted_level_sessions_num = GroupsTimeline::where('level_id', '=', $targeted_level)
+                                                            ->where('group_id', '=', $group->id)
+                                                            ->count();
+                if ($targeted_level_sessions_num > 0) {
+                    return ["error" => "There is already a generated session or more of '" . Level::find($targeted_level)->name .  "'."];
+                }
+                return Level::find($targeted_level)->name;
                 #2 get group's level time
                 $level_time = $group->course->level_time;
                 #3 get the days of the group to loop through
@@ -583,7 +592,7 @@ class GroupsTimelineController extends Controller
             abort(404);
         }
         try {
-            $session->delete();
+            $session->delete_all();
             //update group's level and session
             $group->update_level_and_session;
             return [

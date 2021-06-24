@@ -31,11 +31,11 @@ class GroupsTimeline extends Model
     }
     public function groupday()
     {
-        return $this->hasMany(GroupsDay::class, 'id', 'group_day_id');
+        return $this->belongsTo(GroupsDay::class, 'group_day_id');
     }
     public function attendance()
     {
-        return $this->hasOne(Attendance::class, 'id', 'session_id');
+        return $this->hasMany(Attendance::class, 'session_id');
     }
     public function getDayAttribute($value)
     {
@@ -57,9 +57,11 @@ class GroupsTimeline extends Model
     {
         $this->attributes['time_to'] = date("Y-m-d H:i:s", strtotime($value));
     }
-    
+    /**
+     * delete all the related info
+     */
     public function delete_all(){
-        $this->attendance()->delete_all();
+        $this->attendance()->delete();
         $this->delete();
     }
 }

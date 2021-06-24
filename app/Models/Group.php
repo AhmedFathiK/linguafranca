@@ -87,24 +87,34 @@ class Group extends Model
     * depending on the last timeline session of the group
     */
     public function getUpdateLevelAndSessionAttribute(){
-        //get the group's level session of the most recent date
+        #1 get the group's level session of the most recent date of maximum today, not after today
         $last_session = GroupsTimeline::whereDate('day', '<=', date("Y-m-d"))
         ->where('group_id', '=', $this->id)
         ->orderBy('day', 'desc')
         ->with('level')
         ->first();
-        if($last_session){ //if a generated session exists with a date of maximum today, not after today
+        if($last_session){#1.1 if the session exists, I'll do the following
+
+            #2 get the sessions count of the new level taken from the last session above
             $taken_sessions_of_current_level =  GroupsTimeline::whereDate('day', '<=', date("Y-m-d"))
             ->where('level_id', '=', $last_session->level->id)
             ->where('group_id', '=', $last_session->group_id)
             ->orderBy('day', 'desc')
             ->with('level')
             ->count();
+            #3 update the group's data
             $this->current_level_id = $last_session->level->id;
             $this->session = $taken_sessions_of_current_level;
             $this->save();
-        }else{// this means there are no generated sessions for this group or there's no session date has come yet
-            //I'll change only the taken sessions to 0, however, I'll leave the level as it is because may be the group started on this level and no sessions has ben generated yet for it
+            #4 update the level of the group's studnets (with same level or below)
+            foreach ($this->AttendanceStudents as $student) {
+                $course_user = CoursesUser::find($student->id);
+                $course_user->level_id = $last_session->level->id;
+                $course_user->save();
+            }
+            
+        }else{// this means there are no generated sessions for this group or there's no session date has come yet (the group is in the beginning)
+            //I'll change only the taken sessions to 0, however, I'll leave the level as it is because may be the group started on this level and no sessions has been generated yet for it
             $this->session =0;
             $this->save();
         }

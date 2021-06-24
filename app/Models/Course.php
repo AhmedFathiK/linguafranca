@@ -40,7 +40,10 @@ class Course extends Model
         return $this->hasManyThrough(GroupsTimeline::class, Group::class)->orderBy('id','ASC');
     }
     
-    
+    public function getLastLevelAttribute()
+    {
+        return Level::where('course_id' , '=', $this->id)->orderBy('level_order', 'DESC')->first();
+    }
     public function delete_all(){
         $this->lessons()->delete();
         $this->transactions()->delete();
