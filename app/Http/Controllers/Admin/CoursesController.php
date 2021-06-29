@@ -6,10 +6,14 @@ use App\Models\Course;
 use App\Models\CoursesUser;
 use App\Models\File;
 use App\Models\FinancialTransaction;
+use App\Models\PostponedCoursesUser;
 use App\Models\User;
 use App\Models\Quiz;
 use App\Models\Receipt;
+use App\Models\SiteSetting;
+use App\Models\StudentsReport;
 use App\Models\Voucher;
+use Doctrine\DBAL\Types\Type;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -20,6 +24,13 @@ use function PHPUnit\Framework\returnSelf;
 
 class CoursesController extends Controller
 {
+
+    protected $site_settings;
+    public function __construct()
+    {
+        $this->site_settings = SiteSetting::first();
+    }
+    
     /**
      * Display a listing of the resource.
      *
@@ -133,7 +144,7 @@ class CoursesController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function viewStudentCoursesAjax(User $user)
+    public function viewStudentCoursesAjax(User $user, $search = "undefined")
     {
         //check if the user has the ability to view the courses
         if(!hasAbility(['view_courses'])){
@@ -141,31 +152,61 @@ class CoursesController extends Controller
             abort(403);
         }
         try{
-            $courses  =    CoursesUser::with('course')
-                                        ->where('user_id', '=', $user->id)
-                                        ->get();
-                                        
-            //prepare the data for select2
-            if(count($courses)>0){
-                for ($i=0; $i < count($courses); $i++) {
-                    $courses[$i]->text = $courses[$i]->course->name;
-                    //prepare the levels name
-                    if(count($courses[$i]->course->levels)>0){
-                        for ($x=0; $x < count($courses[$i]->course->levels); $x++) {
-                            $courses[$i]->course->levels[$x]->text = $courses[$i]->course->levels[$x]->name;
-                        }
-                    }
-                    //prepare the groups name
-                    if(count($courses[$i]->course->groups)>0){
-                        for ($x=0; $x < count($courses[$i]->course->groups); $x++) {
-                            $courses[$i]->course->groups[$x]->text = $courses[$i]->course->groups[$x]->name;
-                        }
-                    }
-                }
+            if($search == "undefined"){
+                $studentCourses  =    CoursesUser::with('course')
+                                    ->where('user_id', '=', $user->id)
+                                    ->get();
+            }else{
+                $studentCourses  =    CoursesUser::leftJoin('courses', function($join){
+                                                        $join->on('courses.id', '=', 'courses_users.course_id');
+                                                    })
+                                                    ->with('course')
+                                                    ->where('user_id', '=', $user->id)
+                                                    ->where('courses.name', 'like', "%$search%")
+                                                    ->get([
+                                                        'courses.name',
+                                                        'courses_users.*'
+                                                    ]);
             }
-            return $courses;
+
+            
+            //prepare the data for select2
+            if(count($studentCourses)>0){
+                foreach ($studentCourses as $studentCourse) {
+                    //prepare the courses names for select2
+                    $studentCourse->text = $studentCourse->course->name;
+                    
+                    //prepare the levels names for select2
+                    if(count($studentCourse->course->levels)>0){
+                        foreach ($studentCourse->course->levels as $level) {
+                            $level->text = $level->name;
+                        }
+                        for ($x=0; $x < count($studentCourse->course->levels); $x++) {
+                            $studentCourse->course->levels[$x]->text = $studentCourse->course->levels[$x]->name;
+                        }
+                    }
+
+                    //prepare the groups names for select2
+                    if(count($studentCourse->course->groups)>0){
+                        foreach ($studentCourse->course->groups as $group) {
+                            $group->text = $group->name;
+                        }
+                    }
+
+                    //prepare the books names for select2
+                    if(count($studentCourse->course->books)>0){
+                        foreach ($studentCourse->course->books as $book) {
+                            $book->text = $book->name;
+                        }
+                    }
+                    
+                }
+                
+            }
+            
+            return $studentCourses;
         }catch(\Exception $ex){
-            //return ['error' => $ex->getMessage()];
+            return ['error' => $ex->getMessage()];
             return ['error' => 'Something went wrong.'];
         }
     }
@@ -271,22 +312,6 @@ class CoursesController extends Controller
                     return $validator->errors();
                 }
             ##############################</validation of the form fields>############################
-            
-            ############################ <uploading & inserting the course's image>###################
-                //Get the model classes
-                /* $file = new File;
-                if($request->file()) {
-                    $fileName = time() . "_" . $request->file('image')->getClientOriginalName();
-                    $filePath = $request->file('image')->storeAs('courses/'.date("Y-M-d"),$fileName,'public_uploads');
-
-                    $file->name             = $fileName;
-                    $file->file_path        = '/public/uploads/courses/'.date("Y-M-d")."/$fileName";
-                    $file->type             = 'image';
-                    $file->user_id          = $request->session()->get('user');;
-                    $file->save(); 
-                    $course->image          = '/public/uploads/courses/'.date("Y-M-d")."/$fileName";
-                }  */
-            ######################### </uploading & inserting the course's image> #####################
 
             ############################## <inserting the course data> ################################
                 $course->name           = $request->course_name;
@@ -404,7 +429,7 @@ class CoursesController extends Controller
                                         ->where("user_id", "=", $user->id)
                                         ->count();
             if($user_course>0){
-                return ["error" => "The user already enrolled on this course."];
+                return ["error" => "The user is already enrolled on this course."];
             }
             ######################## </validation of the form fields> ##############################
             $course_user = new CoursesUser;
@@ -420,70 +445,332 @@ class CoursesController extends Controller
             $course_user->original_price = $course->price;
             if($request->voucher){
                 $course_user->price_after_voucher = $course->price - $voucher->discount;
+            }else{
+                $course_user->price_after_voucher = $course->price;
             }
-
             $course_user->paid = $request->paid_money;
             $course_user->absence_times = 0;
-            $course_user->state = "Waiting Group";
+            $course_user->state = "waiting_group";
+            $course_user->level_id = $course->first_level->id;
             $course_user->creator_id = session()->get("user");
             $course_user->updated_by = session()->get("user");
             $course_user->save();
-            
-            //add the receipt
-            $receipt->student_id = $user->id;
-            $receipt->title = 'Enrolment to "' . $course->name . '" course.';
-            $receipt->course_id = $course->id;
-            $receipt->cost = $course->price;
-            $receipt->paid = $request->paid_money;
-            if($request->voucher){
-                $receipt->voucher = $voucher->discount;
-            }else{
-                $receipt->voucher = 0;
-            }
-            $receipt->remaining = $remaining;
-            $receipt->creator_id = session()->get("user");
-            $receipt->updated_by = session()->get("user");
-            $receipt->save();
-        
-            //add the transaction
-            if($request->voucher){
-                $transaction->amount        = $course_user->price_after_voucher;
-            }else{
-                $transaction->amount        = $course_user->original_price;
-            }
-            $transaction->description   = "Course Enrollment";
-            $transaction->in_out        = "Opt-in";
-            $transaction->receipt_id    = $receipt->id;
-            $transaction->confirmed     = "1";
-            $transaction->type          = "course_enrollment";
-            $transaction->creator_id    = session()->get("user");
-            $transaction->save();
-            if($request->voucher){
+
+            if ($course->price > 0){
+                //add the receipt
+                $receipt->student_id = $user->id;
+                $receipt->title = 'Enrolment to "' . $course->name . '" course.';
+                $receipt->course_id = $course->id;
+                $receipt->cost = $course->price;
+                $receipt->paid = $request->paid_money;
+                if($request->voucher){
+                    $receipt->voucher = $voucher->discount;
+                }else{
+                    $receipt->voucher = 0;
+                }
+                $receipt->remaining = $remaining;
+                $receipt->creator_id = session()->get("user");
+                $receipt->updated_by = session()->get("user");
+                $receipt->save();
+
+                //add the transaction
+                if($request->voucher){
+                    $transaction->amount        = $course_user->price_after_voucher;
+                }else{
+                    $transaction->amount        = $course_user->original_price;
+                }
+                $transaction->description   = "Course Enrollment";
+                $transaction->in_out        = "Opt-in";
+                $transaction->receipt_id    = $receipt->id;
+                $transaction->confirmed     = "1";
+                $transaction->type          = "course_enrollment";
+                $transaction->creator_id    = session()->get("user");
+                $transaction->updated_by    = session()->get("user");
+                $transaction->save();
+
+
                 //add +1 to the voucher usage times
-                $voucher->times_used = $voucher->times_used + 1;
-                $voucher->save();
+                if($request->voucher){
+                    $voucher->times_used = $voucher->times_used + 1;
+                    $voucher->save();
+                }
             }
-            return [
-                "success"=> "The user was enrolled successfully.",
-                "receipt_link" => route("print.receipt", ["receipt"=> $receipt->id])
-            ];
+            //add a note of the enrolment into the student's report
+            $student_report_note = new StudentsReport;
+            $student_report_note->student_id = $user->id;
+            $student_report_note->course_id  = $course_user->course->id;
+            $student_report_note->level_id   = $course_user->level_id;
+            $student_report_note->notes      = 'Enrolled in "'. $course_user->course->name . '"';
+            $student_report_note->creator_id = session()->get("user");
+            $student_report_note->updated_by = session()->get("user");
+            $student_report_note->save();
+
+            $response["success"] =  "The user was enrolled successfully.";
+            if($course->price > 0){
+                $response["receipt_link"] = route("print.receipt", ["receipt"=> $receipt->id]);
+            }
+            return $response;
         }catch (\Exception $ex){
             //roll back any changes in case of an error
             $course_user->delete();
-            $receipt->delete();
-            $transaction->delete();
-            return ['error' => $ex->getMessage()];
+            $student_report_note->delete();
+            if($course->price > 0){
+                $receipt->delete();
+                $transaction->delete();
+            }
+            //return ['error' => $ex->getMessage()];
             return ['error' => 'Something went wrong.'];
         }
     }
     
+    
+    /**
+     * Postpone User Course until a specific date.
+     *
+     * @param  \App\Models\course  $course
+     * @return \Illuminate\Http\Response
+     */
+    public function postponeUserCourse(Request $request, $type = "paid", CoursesUser $user )
+    {
+        //check if the logged user has the ability to postpone students courses
+        if (!hasAbility(['postpone_student_course'])){
+            abort(403);
+        }
+        try{
+            
+            $site_settings = $this->site_settings;
+            ############################### <validation of the form fields> ############################
+                $rules = $this->getRules('postpone_user_course', ["type" => $type]);
+                $messages = $this->getMessages('postpone_user_course');
+                $validator = Validator::make($request->all(), $rules,$messages);
+                if($validator->fails()){
+                    return $validator->errors();
+                }
+                //check if the user is expelled
+                if($user->state == "expelled"){
+                    return ["error" => "The student is expelled."];
+                }
+                if($user->state == "postponed"){
+                    return ["error" => "The student's course is already posponed."];
+                }
+                //check the selected date
+                if(strtotime($request->postpone_date) <= strtotime(date("Y-m-d",time()))){
+                    return ["error" => "Selected date must not be behind or the same as today."];
+                }
+
+                if($type == "paid"){
+                    //check the minus remaining
+                    $days_of_postpone       = (strtotime($request->postpone_date) - strtotime(date("Y-m-d",time()))) / 86400;
+                    $price                  = $site_settings->day_postpone_price * $days_of_postpone;
+                    if($request->paid_money > $price){
+                        return ["error" => "Remaining money must not be below zero."];
+                    }
+                }
+                
+                
+            ##############################</validation of the form fields>############################
+
+            ############################## <postpone_the_user_course> ################################
+                $postpone_data = new PostponedCoursesUser;
+                $postpone_data->course_user = $user->id;
+                $postpone_data->postponed_until = $request->postpone_date;
+                $postpone_data->valid = 1;
+                $postpone_data->save();
+                
+                if($site_settings->day_postpone_price > 0 and $type != "free"){
+                    //add the receipt
+                    $receipt                = new Receipt;
+                    $receipt->student_id    = $user->user_id;
+                    $receipt->course_id     = $user->course_id;
+                    ($days_of_postpone > 1)? $days_word = "days" : $days_word = "day";
+                    $receipt->title         = "Postponement of " . $user->student->fullname . "'s course (" . $user->course->name . ") for " . $days_of_postpone .  " $days_word.";
+                    $receipt->cost          = $price;
+                    $receipt->paid          = $request->paid_money;
+                    $receipt->remaining     = $price - $request->paid_money;
+                    $receipt->creator_id    = session()->get('user');
+                    $receipt->updated_by    = session()->get('user');
+                    $receipt->save();
+
+                    //add the transaction
+                    $transaction = new FinancialTransaction;
+                    $transaction->amount        = $receipt->paid;
+                    $transaction->description   = "Course Postponement";
+                    $transaction->in_out        = "Opt-in";
+                    $transaction->type          = "student_process";
+                    $transaction->confirmed     = "1";
+                    $transaction->receipt_id    = $receipt->id;
+                    $transaction->creator_id    = session()->get('user');
+                    $transaction->updated_by    = session()->get('user');
+                    $transaction->save();
+
+                    //the link of the receipt to be printed
+                    $response["receipt_link"] = route("print.receipt", ["receipt"=> $receipt->id]);
+                }
+                
+                //update student's state
+                $student_current_state  = $user->state;      //for the rollback process if an exception happens
+                $student_updated_by     = $user->updated_by; //for the rollback process if an exception happens
+                $user->state = "postponed";
+                $user->group_id = null;
+                $user->updated_by = session()->get('user');
+                $user->save();
+
+                //add a note of the action into the student's report
+                $student_report_note = new StudentsReport;
+                $student_report_note->student_id = $user->student->id;
+                $student_report_note->course_id  = $user->course->id;
+                $student_report_note->group_id  = $user->group_id;
+                $student_report_note->level_id   = $user->level_id;
+                ($days_of_postpone > 1)? $days_word = "days" : $days_word = "day";
+                $student_report_note->notes      = "Postponed \"" . $user->course->name . "\" course for $days_of_postpone $days_word.";
+                $student_report_note->creator_id = session()->get("user");
+                $student_report_note->updated_by = session()->get("user");
+                $student_report_note->save();
+
+                $response["success"] = "The student's course was postponed successfully.";
+            ############################# </postpone_the_user_course> #################################
+            return $response;
+            
+        }catch(\Exception $ex){
+
+            //roll back
+            $student_report_note->delete();
+            if($site_settings->day_postpone_price > 0 and $type != "free"){
+                $receipt->delete();
+                $transaction->delete();
+                $postpone_data->delete();
+                $user->state = $student_current_state;
+                $user->updated_by = $student_updated_by;
+                $user->save();
+            }
+            //return ["error"=> $ex->getMessage()];
+            return ["error"=> "Something went wrong."];
+        }
+    }    
+    
+    /**
+     * Postpone User Course until a specific date.
+     *
+     * @param  \App\Models\course  $course
+     * @return \Illuminate\Http\Response
+     */
+    public function reJoinCourse(Request $request, CoursesUser $user)
+    {
+        //check if the logged user has the ability to postpone students courses
+        if (!hasAbility(['rejoin_student_course'])){
+            abort(403);
+        }
+        try{
+            $site_settings = $this->site_settings;
+            ############################### <validation of the form fields> ############################
+                $rules = $this->getRules('rejoin_course');
+                $messages = $this->getMessages('rejoin_course');
+                $validator = Validator::make($request->all(), $rules,$messages);
+                if($validator->fails()){
+                    return $validator->errors();
+                }
+                //check if the user is expelled
+                if(!in_array($user->state, ["postponed", "expelled"])){
+                    return ["error" => "The student is neither postponed nor active."];
+                }
+
+                //check the minus remaining
+                $price                  = $site_settings->rejoin_course_price;
+                if($request->paid_money > $price){
+                    return ["error" => "Remaining money must not be below zero."];
+                }
+            ##############################</validation of the form fields>############################
+
+            ############################## <postpone_the_user_course> ################################
+                if ($user->state == "expelled") {
+                    //check if the process needs a transaction and a receipt
+                    if($site_settings->rejoin_course_price > 0){
+                        //add the receipt
+                        $receipt                = new Receipt;
+                        $receipt->student_id    = $user->user_id;
+                        $receipt->course_id     = $user->course_id;
+                        $receipt->title         = "Rejoining a course (". $user->course->name .")";
+                        $receipt->cost          = $site_settings->rejoin_course_price;
+                        $receipt->paid          = $request->paid_money;
+                        $receipt->remaining     = $price - $request->paid_money;
+                        $receipt->creator_id    = session()->get('user');
+                        $receipt->updated_by    = session()->get('user');
+                        $receipt->save();
+
+                        //add the transaction
+                        $transaction = new FinancialTransaction;
+                        $transaction->amount        = $request->paid_money;
+                        $transaction->description   = "Rejoining a course";
+                        $transaction->in_out        = "Opt-in";
+                        $transaction->type          = "student_process";
+                        $transaction->confirmed     = "1";
+                        $transaction->receipt_id    = $receipt->id;
+                        $transaction->creator_id    = session()->get('user');
+                        $transaction->updated_by    = session()->get('user');
+                        $transaction->save();
+
+                        //the link of the receipt to be printed
+                        $response["receipt_link"] = route("print.receipt", ["receipt"=> $receipt->id]);
+                    }
+                }
+                
+                //update student's state
+                $student_current_state  = $user->state;      //for the rollback process if an exception happens
+                $student_updated_by     = $user->updated_by; //for the rollback process if an exception happens
+                if ($user->state == "postponed"){//if user was posponed, just make him/her active
+                    $user->state = "active";
+                    $user->updated_by = session()->get('user');
+                    $user->save();
+                }elseif ($user->state == "expelled") {//if user was expelled, restart absence and apologies times
+                    $user->absence_times = 0;
+                    $user->apology_times = 0;
+                    $user->state = "active";
+                    $user->updated_by = session()->get('user');
+                    $user->save();
+                }
+                $postpone_data = PostponedCoursesUser::where('valid', '=', '1')->get();
+                foreach ($postpone_data as $postponement) {
+                    $postponement->valid = 0;
+                    $postponement->save();
+                }
+
+                //add a note of the action into the student's report
+                $student_report_note = new StudentsReport;
+                $student_report_note->student_id = $user->student->id;
+                $student_report_note->course_id  = $user->course->id;
+                $student_report_note->group_id  = $user->group_id;
+                $student_report_note->level_id   = $user->level_id;
+                $student_report_note->notes      = "Rejoined \"" . $user->course->name . "\" course.";
+                $student_report_note->creator_id = session()->get("user");
+                $student_report_note->updated_by = session()->get("user");
+                $student_report_note->save();
+
+                $response["success"] = "The student's rejoined successfully.";
+            ############################# </postpone_the_user_course> #################################
+            
+            return $response;
+            
+        }catch(\Exception $ex){
+            if($site_settings->rejoin_course_price > 0){
+                $receipt->delete();
+                $transaction->delete();
+                $user->state = $student_current_state;
+                $user->updated_by = $student_updated_by;
+                $user->save();
+            }
+            //return ["error"=> $ex->getMessage()];
+            return ["error"=> "Something went wrong."];
+        }
+    }
+
     /**
      * Get the forms validation rules by method name.
      *
      * @param    $methodName
      * @return \Illuminate\Http\Response
      */
-    protected function getRules($methodName){
+    protected function getRules($methodName, $info = [])
+    {
         switch($methodName){
             case "storeAndUpdate":
                 $course_state = [
@@ -502,7 +789,7 @@ class CoursesController extends Controller
             case "enrolment":
                 $rules = [
                     'course'   => 'required|exists:courses,id',
-                    'paid_money'    => 'required|numeric|min:1',
+                    'paid_money'    => 'required|numeric|min:0',
                 ];
                 return $rules;
             break;
@@ -511,6 +798,28 @@ class CoursesController extends Controller
                     'password'   => 'required'
                 ];
                 return $rules;
+            break;
+            case "postpone_user_course":
+                $rules = [
+                    'postpone_date'     => 'required|date_format:Y-m-d',
+                    'course'            => 'required|numeric|exists:courses_users,id',
+                ];
+                if (key_exists('type', $info)){
+                    if($info['type'] == "paid"){
+                        $rules['paid_money']    = 'required|numeric|min:0';
+                    }
+                } 
+                return $rules;
+            break;
+            case "rejoin_course":
+                $rules = [
+                    'paid_money'     => 'required|numeric|min:0',
+                    'course'            => 'required|numeric|exists:courses_users,id'
+                ];
+                return $rules;
+            break;
+            default:
+                return [];
             break;
         }
         
@@ -522,7 +831,8 @@ class CoursesController extends Controller
      * @param    $methodName
      * @return \Illuminate\Http\Response
      */
-    protected function getMessages($methodName){
+    protected function getMessages($methodName)
+    {
         switch($methodName){
             case "storeAndUpdate":
                 return $messages = [
@@ -555,6 +865,14 @@ class CoursesController extends Controller
                 return $messages = [
                     'password.required'  => 'Please confirm the password.'
                 ];
+            break;
+            case "postpone_user_course":
+                return $messages = [
+                    'password.required'  => 'Please confirm the password.'
+                ];
+            break;
+            default:
+                return [];
             break;
         }
     }

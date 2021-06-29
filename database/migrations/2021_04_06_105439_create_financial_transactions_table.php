@@ -22,6 +22,7 @@ class CreateFinancialTransactionsTable extends Migration
             $table->integer("confirmed");
             $table->integer("receipt_id")->nullable();
             $table->integer("creator_id");
+            $table->integer("updated_by");
             $table->timestamps();
         });
     }

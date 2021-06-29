@@ -414,7 +414,6 @@
                 var button = $(event.relatedTarget); // Button that triggered the modal
                 var timeline_day_id = button.data('dayid'); // Extract info from data-* attributes
                 var modal = $(this);
-                console.log(button.html());
                 if(button.data('process') == "edit"){
                     //{{--enable only the days of the group--}}
                     DatetimePicker_disableDays();

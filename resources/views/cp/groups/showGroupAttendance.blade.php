@@ -433,7 +433,6 @@
         });
 
         function takeAttendance(button) {
-            
             button.prop('disabled', true);
             var buttonText = button.html();
             button.html(
@@ -441,12 +440,12 @@
                 );
             $.ajax({
                 url: "/admincp/groups/" + $('#course_group').val() + "/attendance/" + button.data('attendance') + "/" + button.data('state'),
-                type: "patch",
+                type: "post",
                 data: {
-                    "_token": "{{ csrf_token() }}"
+                    "_token": "{{ csrf_token() }}",
+                    "_method": "patch"
                 },
                 success: function(Messages) {
-                    console.log(Messages);
                     for (var key in Messages) {
                         if (key == "success") { //{{-- if there is no error --}}
                             toastr.success(Messages[key]);
@@ -466,7 +465,9 @@
                     }
                 },
                 error: function (Messages) {
-                    console.log(Messages);
+                    toastr.error(Messages[key]);
+                    button.prop('disabled', false);
+                    button.html(buttonText);
                 }
             })
         }

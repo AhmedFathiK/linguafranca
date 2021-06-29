@@ -4,7 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Book;
+use App\Models\Course;
+use App\Models\CoursesUser;
+use App\Models\FinancialTransaction;
+use App\Models\Receipt;
 use App\Models\User;
+use App\Models\UsersBook;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -33,18 +38,28 @@ class BooksController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function getBooksByAjax()
+    public function getBooksByAjax(Course $course = null)
     {
         if (!hasAbility("view_books")){
             abort(403);
         }
-        $books = Book::with('creator:id,first_name,surname')
+        if($course){
+            $books = Book::with('creator:id,first_name,surname')
+                    ->with('updated_user:id,first_name,surname')
+                    ->with('course:id,name')
+                    ->where('course_id', '=', $course)
+                    ->get();
+        }else{
+            $books = Book::with('creator:id,first_name,surname')
                     ->with("updated_user:id,first_name,surname")
                     ->with("course:id,name")
                     ->get();
+        }
+        
         foreach ($books as $book) {
             $book->creator->fullname = makeFullName($book->creator);
             $book->updated_user->fullname = makeFullName($book->creator);
+            $book->text = $book->name; //for select2 
         }
         return $books;
     }
@@ -101,6 +116,141 @@ class BooksController extends Controller
         //
     }
 
+    /**
+     * Sell books to users.
+     *
+     * @param  \App\Models\Book  $book
+     * @return \Illuminate\Http\Response
+     */
+    public function sell(Request $request, Book $book, CoursesUser $student)
+    {
+        //check permissions
+        if(!hasAbility(['issue_books'])){
+            abort(403);
+        }
+        try{
+            ################################### <validation_of_the_form_fields> ################################
+            $rules = $this->getRules('sell_books');
+            $messages = $this->getMessages('sell_books');
+            $validator = Validator::make($request->all(), $rules,$messages);
+            if($validator->fails()){
+                return $validator->errors();
+            }
+            if($book->course_id != $student->course->id){
+                return ["error" => "Book not found for selected course."];
+            }
+            if($book->price < $request->paid_money){
+                return ["error" => "Remaining money can't be equal or below 0."];
+            }
+            $unissued_same_book = UsersBook::where("student_id", "=", $student->user_id)
+                                            ->where("book_id", "=", $book->id)
+                                            ->where("issued", "=", "0")
+                                            ->count();
+            if($unissued_same_book > 0){
+                return ["error" => "The user has already bought this book before but hasn't received it so far."];
+            }
+            ################################# </validation_of_the_form_fields> ################################
+
+            ############################## <inserting_the_book_isssuance_data> ################################
+            $student_book               = new UsersBook;
+            $student_book->book_id      = $book->id;
+            $student_book->student_id   = $student->user_id;
+            if($book->copies_number > 0){
+                $student_book->issued   = 1;
+            }else{
+                $student_book->issued   = 0;
+            }
+            $student_book->creator_id   = session()->get('user');
+            $student_book->updated_by   = session()->get('user');
+            $student_book->save();
+
+            //decreasing the book copies number by -1
+            $book->copies_number -=1;
+            $book->save();
+            ############################# </inserting_the_book_isssuance_data> #################################
+
+            if($book->price > 0){
+                #################### <issue_receipt_and_transaction> #################################
+                $receipt = new Receipt;
+                $receipt->student_id    = $student->user_id;
+                $receipt->title         = $book->name . " Book";
+                $receipt->course_id     = $student->course_id;
+                $receipt->cost          = $book->price;
+                $receipt->paid          = $request->paid_money;
+                $receipt->voucher       = 0;
+                $receipt->remaining     = $book->price - $request->paid_money;
+                $receipt->creator_id    = session()->get('user');
+                $receipt->updated_by    = session()->get('user');
+                $receipt->save();
+                
+                if($request->paid_money>0){
+                    $transaction                =   new FinancialTransaction;
+                    $transaction->amount        =   $request->paid_money;
+                    $transaction->description   =   "Selling ". $book->name . " Book.";
+                    $transaction->in_out        =   "Opt-in";
+                    $transaction->amount        =   $request->paid_money;
+                    $transaction->confirmed     =   1;
+                    $transaction->type          =   "book";
+                    $transaction->receipt_id    =   $receipt->id;
+                    $transaction->creator_id    = session()->get('user');
+                    $transaction->updated_by    = session()->get('user');
+                    $transaction->save();
+                }
+
+                //the link of the receipt to be printed
+                $response["receipt_link"] = route("print.receipt", ["receipt"=> $receipt->id]);
+                ################### </issue_receipt_and_transaction> #################################
+            }
+            
+            if($book->copies_number > 0){
+                $response["success"]    =   "The book was issued successfully.";
+            }else{
+                $response["success"]    =   "The book was sold successfully but wasn't issued.";
+            }
+            return $response;
+        }catch(\Exception $ex){
+            //return ["error"=> $ex->getMessage()];
+            return ["error"=> "Something went wrong."];
+        }
+    }    
+    
+    /**
+     * Sell books to users.
+     *
+     * @param  \App\Models\Book  $book
+     * @return \Illuminate\Http\Response
+     */
+    public function issue(Request $request, Book $book, User $user)
+    {
+        //check permissions
+        if(!hasAbility(['issue_books'])){
+            abort(403);
+        }
+        try{
+            ############################## <the_book_isssuance_data> ################################
+            $student_book               =  UsersBook::where("student_id", "=", $user->id)
+                                                    ->where("book_id", "=", $book->id)
+                                                    ->where("issued", "=", "0")
+                                                    ->first();
+            
+            if($student_book){
+                $current_issuance_state = $student_book->issued; //for rollback in case of error
+                $student_book->issued      = "1";
+                $student_book->save();
+            }else{
+                return ["error" => "Book not found for selected student."];
+            }
+            
+            ############################# </the_book_isssuance_data> #################################
+            $response["success"]    =   "The book was issued successfully.";
+            return $response;
+        }catch(\Exception $ex){
+            $student_book->issued      = $current_issuance_state;
+            $student_book->save();
+            //return ["error"=> $ex->getMessage()];
+            return ["error"=> "Something went wrong."];
+        }
+    }
 
     /**
      * Update the specified resource in storage.
@@ -188,7 +338,8 @@ class BooksController extends Controller
      * @param    $methodName
      * @return \Illuminate\Http\Response
      */
-    protected function getRules($methodName){
+    protected function getRules($methodName)
+    {
         switch($methodName){
             case "storeAndUpdate":
                 $rules = [
@@ -200,9 +351,17 @@ class BooksController extends Controller
                 ];
                 return $rules;
             break;
+            case "sell_books":
+                $rules = [
+                    'course'        => 'required|numeric|exists:courses_users,id',
+                    'book'          => 'required|numeric|exists:books,id',
+                    'paid_money'    => 'required|numeric|min:0',
+                ];
+                return $rules;
+            break;
             case "delete":
                 $rules = [
-                    'password'   => 'required'
+                    'password'      => 'required'
                 ];
                 return $rules;
             break;
@@ -216,7 +375,8 @@ class BooksController extends Controller
      * @param    $methodName
      * @return \Illuminate\Http\Response
      */
-    protected function getMessages($methodName){
+    protected function getMessages($methodName)
+    {
         switch($methodName){
             case "storeAndUpdate":
                 return $messages = [
@@ -233,6 +393,12 @@ class BooksController extends Controller
                     'course.exists'         => 'This course doesn\'t exist.',
                     'description.max'       => 'The description should be maximum 200 characters long.',
                 ];
+            break;
+            case "sell_books":
+                $messages = [
+                    
+                ];
+                return $messages;
             break;
             case "delete":
                 return $messages = [

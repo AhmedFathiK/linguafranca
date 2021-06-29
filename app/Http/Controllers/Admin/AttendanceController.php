@@ -226,7 +226,7 @@ class AttendanceController extends Controller
                 }
                 if(strtotime($attendance->day) < strtotime(date("Y-m-d", time()))){
                     if(!hasAbility('edit_other_attendance')){
-                        return["error" => "You are allwend to take only todays attendance."];
+                        return["error" => "You are not allowed to change previous attendance."];
                     }
                 }
                  /* get course and course user info to get the numbers of absence and ablogies times */
@@ -339,6 +339,7 @@ class AttendanceController extends Controller
                 #4 expell student if  $will_be_expelled = true and $max_absence_in_a_row is not 0
                     if($will_be_expelled == true and $max_absence_in_a_row > 0){
                         $course_user->state = "expelled";
+                        $course_user->group_id = "";
                         $course_user->save();
                         $messages['error'] = "The user has been expelled because of reaching the maximum absence times in a row.";
                         goto messages; //skip the check if maximum absence times ecause this steop already expelled him/her
@@ -347,6 +348,7 @@ class AttendanceController extends Controller
             #5 expell studnet if $max_absence_times = $course_user->absence_times and $max_absence_times is not 0
                 if($course_user->absence_times >= $max_absence_times and $max_absence_times > 0){
                     $course_user->state = "expelled";
+                    $course_user->group_id = "";
                     $course_user->save();
                     $messages['error'] = "The user has been expelled because of reaching the maximum absence times.";
                     goto messages; //skip the check if maximum absence times ecause this steop already expelled him/her

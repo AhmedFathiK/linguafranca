@@ -334,7 +334,7 @@
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a href="{{route('view.instructors.sessions')}}" class="nav-link">
+                                    <a href="{{route('show.student.report')}}" class="nav-link">
                                         <i class="fas fa-file-alt nav-icon"></i>
                                         <p>Students Report</p>
                                     </a>
@@ -465,6 +465,18 @@
                                 <i class="nav-icon far fa-file-alt"></i>
                                 <p>
                                     Quizzes
+                                    <span class="badge badge-info right">2</span>
+                                </p>
+                            </a>
+                        </li>
+                        @endif
+                        
+                        @if (hasAbility('view_books'))
+                        <li class="nav-item">
+                            <a href="{{route('view.books')}}" class="nav-link">
+                                <i class="nav-icon fas fa-book-reader"></i>
+                                <p>
+                                    Books
                                     <span class="badge badge-info right">2</span>
                                 </p>
                             </a>

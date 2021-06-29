@@ -12,21 +12,39 @@ class Receipt extends Model
     {
         return $this->belongsTo(User::class,  'student_id');
     }
+    
     public function course()
     {
         return $this->belongsTo(Course::class, 'course_id');
     }
+
     public function creator()
     {
         return $this->belongsTo(User::class, 'creator_id');
     }
-    public function transactions()
+
+    public function updated_user()
     {
-        return $this->belongsTo(User::class, 'creator_id');
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function transaction()
+    {
+        return $this->hasOne(FinancialTransaction::class, 'receipt_id');
+    }
+
+    public function getUpdatedAtAttribute($value)
+    {
+        return date("d-M-Y");
+    }
+
+    public function getCreatedAtAttribute($value)
+    {
+        return date("d-M-Y");
     }
 
     public function delete_all()
     {
-        $this->transactions()->delete;
+        $this->transaction()->delete;
     }
 }

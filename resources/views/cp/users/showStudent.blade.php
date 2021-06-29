@@ -125,7 +125,7 @@
                                         </div>
                                         <div class="col-9" dir="rtl">
                                             @if($hasAbility["change_student_course_level"])
-                                                <button class="btn option-button" data-toggle="modal" data-target="#change_level">Change Level <i class="fas fa-exchange-alt"></i></button>
+                                                <button class="btn option-button" data-toggle="modal" data-target="#change_level_modal">Change Level <i class="fas fa-exchange-alt"></i></button>
                                             @endif
                                             @if($hasAbility["edit_reciepts"])
                                                 <button class="btn option-button" data-toggle="modal" data-target="#installment_modal">Installment <i class="fas fa-money-check"></i></button>
@@ -144,7 +144,9 @@
                                         <div class="col-9 col-sm-8" dir="rtl">
                                             <button class="btn option-button disabled">Exams <i class="fas fa-file-alt"></i></button>
                                             <button class="btn option-button disabled">Certificates <i class="fas fa-graduation-cap"></i></button>
-                                            <button class="btn option-button disabled">Books <i class="fas fa-book"></i></button>
+                                            @if($hasAbility['issue_books'])
+                                                <button class="btn option-button" data-toggle="modal" data-target="#books_modal">Books <i class="fas fa-book"></i></button>
+                                            @endif
                                         </div>
                                     </div>
                                 </div>
@@ -154,8 +156,14 @@
                                             Changes
                                         </div>
                                         <div class="col-9 col-sm-8" dir="rtl">
-                                            <button class="btn option-button disabled">Re-Join <i class="fas fa-reply"></i></button>
-                                            <button class="btn option-button disabled">Postpone <i class="fas fa-user-clock"></i></button>
+                                            @if($hasAbility['rejoin_student_course'])
+                                                <button class="btn option-button" data-toggle="modal" data-target="#rejoin_student_course">Re-Join <i class="fas fa-reply"></i></button>
+                                            @endif
+
+                                            @if($hasAbility['postpone_student_course'])
+                                                <button class="btn option-button" data-toggle="modal" data-target="#postpone_student_course">Postpone <i class="fas fa-user-clock"></i></button>
+                                            @endif
+
                                             @if($hasAbility['change_student_course_group'])
                                                 <button class="btn option-button" data-toggle="modal" data-target="#change_group">Change Group <i class="fas fa-exchange-alt"></i></button>
                                             @endif
@@ -169,9 +177,11 @@
                                         </div>
                                         <div class="col-9 col-sm-8" dir="rtl">
                                             <button class="btn option-button disabled">Exchange Points <i class="fas fa-cash-register"></i></button>
-                                            <button class="btn option-button disabled">Postpone <i class="fas fa-user-clock"></i></button>
+                                            @if($hasAbility['postpone_student_course'])
+                                                <button class="btn option-button" data-toggle="modal" data-target="#free_postpone_student_course">Postpone <i class="fas fa-user-clock"></i></button>
+                                            @endif
                                             @if($hasAbility['change_student_course_group'])
-                                                <button class="btn option-button" data-toggle="modal" data-target="#free_change_group">Change Group <i class="fas fa-exchange-alt"></i></button>
+                                                <button class="btn option-button" data-toggle="modal" data-target="#free_change_group">Change/Join Group <i class="fas fa-exchange-alt"></i></button>
                                             @endif
                                         </div>
                                     </div>
@@ -200,7 +210,7 @@
                                     <div class="container-fluid">
                                         <div class="row">
                                             <div class="col-6 form-group">
-                                                <Label for="first_name">First Name: <span title="required field" style="color: red">*</span></Label>
+                                                <Label for="first_name">First Name: </Label>
                                                 @if ($user and isLead($user))
                                                     <input name="first_name" id="first_name" type="text" value="{{$user->first_name}}" class="form-control" placeholder="Enter the first name." required="required">
                                                 @else
@@ -208,7 +218,7 @@
                                                 @endif
                                             </div>
                                             <div class="col-6 form-group">
-                                                <label for="surname">Surname: <span title="required field" style="color: red">*</span></label>
+                                                <label for="surname">Surname: </label>
                                                 @if ($user and isLead($user))
                                                     <input name="surname" id="surname" type="text" value="{{$user->surname}}" class="form-control" placeholder="Enter the surname." required="required">
                                                 @else
@@ -224,7 +234,7 @@
                                                 @endif
                                             </div>
                                             <div class="col-6 form-group">
-                                                <label for="email">Email Address: <span title="required field" style="color: red">*</span></label>
+                                                <label for="email">Email Address: </label>
                                                 @if ($user and isLead($user))
                                                     <input name="email" id="email" type="email" value="{{$user->email}}" class="form-control" placeholder="Enter the email address." required="required">
                                                 @else
@@ -233,24 +243,24 @@
                                             </div>
                                             <div class="col-6 form-group">
                                                 @if ($user)
-                                                    <label for="password">Password: <span title="required field" style="color: red" class="password_required_sign"></span></label>
+                                                    <label for="password">Password:</label>
                                                     <input name="password" id="password" type="password" class="form-control" placeholder="Enter the password.">
                                                 @else
-                                                    <label for="password">Password: <span title="required field" style="color: red" class="password_required_sign">*</span></label>
+                                                    <label for="password">Password: </label>
                                                     <input name="password" id="password" type="password" class="form-control" placeholder="Enter the password." required="required">
                                                 @endif
                                             </div>
                                             <div class="col-6 form-group">
                                                 @if ($user)
-                                                    <label for="password_confirmation">Confirm Password: <span title="required field" style="color: red" class="password_required_sign"></span></label>
+                                                    <label for="password_confirmation">Confirm Password:</label>
                                                     <input name="password_confirmation" id="password_confirmation" type="password" class="form-control" placeholder="Repeat the password.">
                                                 @else
-                                                    <label for="password_confirmation">Confirm Password: <span title="required field" style="color: red" class="password_required_sign">*</span></label>
+                                                    <label for="password_confirmation">Confirm Password:</label>
                                                     <input name="password_confirmation" id="password_confirmation" type="password" class="form-control" placeholder="Repeat the password." required="required">
                                                 @endif
                                             </div>
                                             <div class="col-6 form-group">
-                                                <label for="phone1">Phone Number: <span title="required field" style="color: red">*</span></label>
+                                                <label for="phone1">Phone Number: </label>
                                                 @if ($user and isLead($user))
                                                     <input name="phone1" id="phone1" type="text" value="{{$user->phone1}}" class="form-control" placeholder="Enter the main phone number." required="required">
                                                 @else
@@ -330,7 +340,7 @@
                                             </div>
                                             <div class="col-6 form-group new-course-details">
                                                 <Label for="paid_money_course_modal">Paid:</Label>
-                                                <input name="paid_money" id="paid_money_course_modal" value="0" min="0" type="number" class="form-control">
+                                                <input name="paid_money" id="paid_money_course_modal" value="0" min="0" type="number" class="form-control" required>
                                             </div>
                                             <div class="col-6 form-group new-course-details">
                                                 <Label for="discount_money_course_modal">Discount:</Label>
@@ -396,7 +406,7 @@
                                             </div>
                                             <div class="col-6 form-group installment-details">
                                                 <Label for="paid_money_installment_modal">Paid:</Label>
-                                                <input name="paid_money" id="paid_money_installment_modal" value="0" min="0" type="number" class="form-control">
+                                                <input name="paid_money" id="paid_money_installment_modal" value="0" min="0" type="number" class="form-control" required>
                                             </div>
                                             <div class="col-6 form-group installment-details">
                                                 <Label for="remaining_money_installment_modal">Remaining:</Label>
@@ -416,7 +426,7 @@
                 </div>
             @endif
             @if($hasAbility['change_student_course_level'])
-                <div class="modal fade" id="change_level" tabindex="-1" role="dialog" aria-hidden="true">
+                <div class="modal fade" id="change_level_modal" tabindex="-1" role="dialog" aria-hidden="true">
                     <form  id="level" action="#" method="post">
                         @method('PATCH')
                         @csrf
@@ -451,7 +461,7 @@
                                             </div>
                                             <div class="col-6 form-group level-details">
                                                 <Label for="paid_money_change_level_modal">Paid:</Label>
-                                                <input name="paid_money" id="paid_money_change_level_modal" value="0" min="0" type="number" class="form-control">
+                                                <input name="paid_money" id="paid_money_change_level_modal" value="0" min="0" type="number" class="form-control" required>
                                             </div>
                                             <div class="col-12 form-group level-details">
                                                 <Label for="remaining_money_change_level_modal">Remaining:</Label>
@@ -565,6 +575,209 @@
                         </div>
                     </form>
                 </div>
+            @endif 
+            @if($hasAbility['postpone_student_course'])
+                <div class="modal fade" id="postpone_student_course" tabindex="-1" role="dialog" aria-hidden="true">
+                    <form  id="postpone_student_course_form" action="#" method="post">
+                        @csrf
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="PostponeStudentCourseModalLabel">Postpone Student's Course</h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="container-fluid">
+                                        <div class="row">
+                                            <div class="col-6 form-group">
+                                                <Label for="course_postpone_student_course">Course:</Label>
+                                                <select id="course_postpone_student_course" name="course" class="form-control" required>
+                                                    <option label="Select A Course"></option>
+                                                    
+                                                </select>
+                                            </div>
+                                            <div class="col-6 form-group">
+                                                <label for="input_postpone_date">Postpone Date: </label>
+                                                <div class="input-group date" id="postpone_date" data-target-input="nearest">
+                                                    <input id="input_postpone_date" name="postpone_date" type="text" class="form-control datetimepicker-input" data-target="#postpone_date"  data-toggle="datetimepicker" required/>
+                                                    <div class="input-group-append" data-target="#postpone_date" data-toggle="datetimepicker">
+                                                        <div class="input-group-text"><i class="fa fa-clock"></i></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-5 form-group">
+                                                <Label for="cost_postpone_student_course_modal">Process Cost per day:</Label>
+                                                <input id="cost_postpone_student_course_modal" value="{{$site_settings->day_postpone_price}}" min="0" type="text" class="form-control" readonly>
+                                            </div> 
+                                            <div class="col-3 form-group">
+                                                <Label for="days_postpone_student_course_modal">Days:</Label>
+                                                <input id="days_postpone_student_course_modal" value="0" min="0" type="text" class="form-control" readonly>
+                                            </div> 
+                                            <div class="col-4 form-group">
+                                                <Label for="paid_money_postpone_student_course_modal">Paid:</Label>
+                                                <input name="paid_money" id="paid_money_postpone_student_course_modal" value="0" min="0" type="number" class="form-control" required>
+                                            </div>
+                                            <div class="col-12 form-group">
+                                                <Label for="remaining_money_postpone_student_course_modal">Remaining:</Label>
+                                                <input name="remaining_money" id="remaining_money_postpone_student_course_modal" value="{{$site_settings->postpone_price}}" type="text" class="form-control" readonly>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button id="closePostponeStudentCourseModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                    <button id="FreePostponeStudentCourseSubmitBtn" type="submit" class="btn btn-primary" onclick="">Postpone</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            @endif
+            @if($hasAbility['postpone_student_course'])
+                <div class="modal fade" id="free_postpone_student_course" tabindex="-1" role="dialog" aria-hidden="true">
+                    <form  id="free_postpone_student_course_form" action="#" method="post">
+                        @csrf
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="FreePostponeStudentCourseModalLabel">Free Postponement Of A Student's Course</h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="container-fluid">
+                                        <div class="row">
+                                            <div class="col-6 form-group">
+                                                <Label for="free_course_postpone_student_course">Course:</Label>
+                                                <select id="free_course_postpone_student_course" name="course" class="form-control" required>
+                                                    <option label="Select A Course"></option>
+                                                    
+                                                </select>
+                                            </div>
+                                            <div class="col-6 form-group">
+                                                <label for="free_input_postpone_date">Postpone Date: </label>
+                                                <div class="input-group date" id="free_postpone_date" data-target-input="nearest">
+                                                    <input id="free_input_postpone_date" name="postpone_date" type="text" class="form-control datetimepicker-input" data-target="#free_postpone_date"  data-toggle="datetimepicker" required/>
+                                                    <div class="input-group-append" data-target="#free_postpone_date" data-toggle="datetimepicker">
+                                                        <div class="input-group-text"><i class="fa fa-clock"></i></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button id="freeClosePostponeStudentCourseModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                    <button id="freePostponeStudentCourseSubmitBtn" type="submit" class="btn btn-primary" onclick="">Postpone</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            @endif
+            @if($hasAbility['rejoin_student_course'])
+                <div class="modal fade" id="rejoin_student_course" tabindex="-1" role="dialog" aria-hidden="true">
+                    <form  id="rejoin_student_course_form" action="#" method="post">
+                        @method("PATCH")
+                        @csrf
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="RejoinStudentCourseModalLabel">Rejoin A Student To A Course</h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="container-fluid">
+                                        <div class="row">
+                                            <div class="col-6 form-group">
+                                                <Label for="course_rejoin_student_course">Course:</Label>
+                                                <select id="course_rejoin_student_course" name="course" class="form-control" required>
+                                                    <option label="Select A Course"></option>
+                                                    
+                                                </select>
+                                            </div>
+                                            <div class="col-6 form-group rejoin-details">
+                                                <Label for="cost_rejoin_student_course_modal">Process Cost:</Label>
+                                                <input id="cost_rejoin_student_course_modal" value="{{$site_settings->rejoin_course_price}}" min="0" type="text" class="form-control" readonly>
+                                            </div>
+                                            <div class="col-6 form-group rejoin-details">
+                                                <Label for="paid_money_rejoin_student_course_modal">Paid:</Label>
+                                                <input name="paid_money" id="paid_money_rejoin_student_course_modal" value="0" min="0" type="number" class="form-control" required>
+                                            </div>
+                                            <div class="col-6 form-group rejoin-details">
+                                                <Label for="remaining_money_rejoin_student_course_modal">Remaining:</Label>
+                                                <input name="remaining_money" id="remaining_money_rejoin_student_course_modal" value="{{$site_settings->rejoin_course_price}}" type="text" class="form-control" readonly>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button id="closeRejoinStudentCourseModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                    <button id="FreeRejoinStudentCourseSubmitBtn" type="submit" class="btn btn-primary rejoin-details" onclick="">Rejoin</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            @endif
+            @if($hasAbility['issue_books'])
+                <div class="modal fade" id="books_modal" tabindex="-1" role="dialog" aria-hidden="true">
+                    <form  id="books_form" action="#" method="post">
+                        @csrf
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="BooksModalLabel">Books</h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="container-fluid">
+                                        <div class="row">
+                                            <div class="col-12 form-group">
+                                                <Label for="course_books_modal">Course:</Label>
+                                                <select id="course_books_modal" name="course" class="form-control" required>
+                                                    <option label="Select A Course"></option>
+                                                    
+                                                </select>
+                                            </div>
+                                            <div class="col-6 form-group">
+                                                <Label for="book_books_modal">Book:</Label>
+                                                <select id="book_books_modal" name="book" class="form-control" required>
+                                                    <option label="Select A Book"></option>
+                                                    
+                                                </select>
+                                            </div>
+                                            <div class="col-6 form-group">
+                                                <Label for="cost_books_modal">Book Price:</Label>
+                                                <input id="cost_books_modal" value="0" min="0" type="text" class="form-control" readonly>
+                                            </div>
+                                            <div class="col-6 form-group">
+                                                <Label for="paid_money_books_modal">Paid:</Label>
+                                                <input name="paid_money" id="paid_money_books_modal" value="0" min="0" type="number" class="form-control" required>
+                                            </div>
+                                            <div class="col-6 form-group">
+                                                <Label for="remaining_money_books_modal">Remaining:</Label>
+                                                <input name="remaining_money" id="remaining_money_books_modal" value="0" type="text" class="form-control" readonly>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button id="closeBookModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                    <button id="BooksSubmitBtn" type="submit" class="btn btn-primary" onclick="">Sell</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
             @endif
             
         </div><!-- /.container-fluid -->
@@ -622,6 +835,7 @@
                         $(".options-row").hide();
                     });
                 //{{--############################# </initialize_the_select2> #############################--}}
+                
                 @if($hasAbility["add_users"] and $hasAbility["assign_roles"])
                     //{{--############################# <add_student> ##################################--}}
                         $('#add_student_modal').on('show.bs.modal', function(event) {
@@ -958,7 +1172,8 @@
                             var modal = $(this);
                             modal.find('form').trigger('reset');
                             $(".change_level-details").hide();
-                            $('#levels').val(null).trigger('change');
+                            $('#course_level_modal').val(null).trigger('change');
+                            $('#level_level_modal').val(null).trigger('change');
                         })
                         //{{--calc the remaining money on input in the paid field--}}
                         $(document).on("input", "#paid_money_change_level_modal", function() {
@@ -1047,7 +1262,6 @@
                         //{{--fill out the form data on selecting--}}
                         $('#course_free_change_group_modal').on('select2:select', function (e) {
                             var data = e.params.data;
-                            console.log(data);
                             $('#group_free_change_group_modal').val(null).empty();
                             $("#group_free_change_group_modal").select2({
                                 theme: 'bootstrap4',
@@ -1055,7 +1269,7 @@
                                 allowClear: true,
                                 data: data['course']['groups']
                             });
-                            //{{--select the currents student's course group--}}
+                            //{{--select the current student's course group--}}
                             $("#group_free_change_group_modal").val(data['group_id']).trigger('change');
                         });
                         //{{--clear the form data on selection clear--}}
@@ -1067,6 +1281,12 @@
                             var button = $(event.relatedTarget); // Button that triggered the modal
                             var modal = $(this);
                             modal.find('form').trigger('reset');
+                            $("#group_free_change_group_modal").select2({
+                                theme: 'bootstrap4',
+                                placeholder: "Select A Group",
+                                allowClear: true,
+                            });
+                            $('#course_free_change_group_modal').val(null).trigger('change');
                             $('#group_free_change_group_modal').val(null).trigger('change');
                             $('#group_free_change_group_modal').val(null).empty();
                         })
@@ -1175,7 +1395,14 @@
                             var button = $(event.relatedTarget); // Button that triggered the modal
                             var modal = $(this);
                             modal.find('form').trigger('reset');
+                            $("#group_change_group_modal").select2({
+                                theme: 'bootstrap4',
+                                placeholder: "Select A Group",
+                                allowClear: true,
+                            });
+                            $('#course_change_group_modal').val(null).trigger('change');
                             $('#group_change_group_modal').val(null).trigger('change');
+                            $('#group_change_group_modal').val(null).empty();
                         })
                         //{{--calc the remaining money on input in the paid field--}}
                         $(document).on("input", "#paid_money_change_group_modal", function() {
@@ -1240,6 +1467,507 @@
                             }
                         }
                     //{{--############################# </change_group> ##################################--}}
+                @endif
+                @if($hasAbility['postpone_student_course'])
+                    //{{--############################# <paid_postpone_student_course> ##################################--}}
+                        //{{--initialize course_postpone_student_course select2 in the course_postpone_student_course modal--}}
+                        $("#course_postpone_student_course").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select A Course",
+                            allowClear: true,
+                            ajax: {
+                                    url: function () {
+                                        return '/admincp/courses/ajax/student/' + $("#student_id").val();
+                                    },
+                                    type:"post",
+                                    data:{"_token":"{{csrf_token()}}"},
+                                    processResults:function(response){
+                                        return {results: response}
+                                    },
+                                    delay:250
+                            }
+                        });
+
+                        //{{--initialize_tempusdominus-datetime-picker --}}
+                            $('#postpone_date').datetimepicker({
+                                format: 'YYYY-MM-DD',
+                                date: moment().startOf('day'),
+                                minDate: moment().startOf('day')
+                            });
+
+                            $("#postpone_date").on("change.datetimepicker",function(e){
+                                var postponedate = e.date;
+                                var today = moment().startOf('day');
+                                var days = postponedate.diff(today, 'days');
+                                $("#days_postpone_student_course_modal").val(days);
+                                calcRemainingPostpone_student_courseModal();
+                            });
+
+                        //{{--############################# </initialize_tempusdominus-datetime-picker> #############################--}}
+                        
+                        //{{--clear the form data on modal show--}}
+                        $('#postpone_student_course').on('show.bs.modal', function(event) {
+                            var button = $(event.relatedTarget); // Button that triggered the modal
+                            var modal = $(this);
+                            modal.find('form').trigger('reset');
+                            $('#course_postpone_student_course').val(null).trigger('change');
+                        })
+                        
+                        //{{--Submit postpone data--}}
+                        $("#postpone_student_course_form").submit(function (e) {
+                            e.preventDefault();
+                            var course_user = $("#course_postpone_student_course").val();
+                            if (!course_user){
+                                return toastr.error("Select the course.");
+                            }
+                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                            var formData = new FormData(this);
+                            /* {{--change the text of the submit button--}} */
+                            submitButton.prop( 'disabled', true );
+                            var buttonText = submitButton.text();
+                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                            
+                            $(this).attr("action", "{{route('postpone.course.user', ['type' => 'paid'])}}/" + course_user);
+                            //{{--submit postpone data--}}
+                            $.ajax({
+                                url: "{{route('postpone.course.user' , ['type' => 'paid'])}}/" + course_user,
+                                type: "post",
+                                data: formData,
+                                contentType:false,
+                                processData:false,
+                                success: function (Messages) {
+                                    for (var key in Messages) {
+                                        if (key == "success"){//{{--if there is no error--}}
+                                            toastr.success(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                            $("#closePostponeStudentCourseModal").click();
+                                        }else if (key == "error") {//{{--if there is a handeled error--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }else if (key == "receipt_link") {//{{--print receipt if existed--}}
+                                            $("#print_receipt").attr("src", Messages['receipt_link']);
+                                            $("#closePostponeStudentCourseModal").click();
+                                        }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }
+                                    }
+                                },
+                                error:function (Messages) {
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }
+
+                            });
+                        });
+
+                        //{{--calc the remaining money on input in the paid field--}}
+                        $(document).on("input", "#paid_money_postpone_student_course_modal, #days_postpone_student_course_modal", function() {
+                            calcRemainingPostpone_student_courseModal();
+                        });
+
+                        //{{--function to calculate the remaining money of postpone_student_course modal--}}
+                        function calcRemainingPostpone_student_courseModal() {
+                            var paid = $("#paid_money_postpone_student_course_modal").val();
+                            var price = $("#cost_postpone_student_course_modal").val() * $("#days_postpone_student_course_modal").val();
+                            var remaining = price-paid;
+                            if(remaining <= 0){
+                                $("#remaining_money_postpone_student_course_modal").val(price);
+                                $("#paid_money_postpone_student_course_modal").val(price);
+                            }else{
+                                $("#remaining_money_postpone_student_course_modal").val(remaining);
+                            }
+                        }
+                    //{{--############################# </paid_postpone_student_course> ##################################--}}
+
+                    //{{--############################# <free_postpone_student_course> ##################################--}}
+                        //{{--initialize course_postpone_student_course select2 in the course_postpone_student_course modal--}}
+                        $("#free_course_postpone_student_course").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select A Course",
+                            allowClear: true,
+                            ajax: {
+                                    url: function () {
+                                        return '/admincp/courses/ajax/student/' + $("#student_id").val();
+                                    },
+                                    type:"post",
+                                    data:{"_token":"{{csrf_token()}}"},
+                                    processResults:function(response){
+                                        return {results: response}
+                                    },
+                                    delay:250
+                            }
+                        });
+
+                        //{{--initialize_tempusdominus-datetime-picker --}}
+                            $('#free_postpone_date').datetimepicker({
+                                format: 'YYYY-MM-DD',
+                                date: moment().startOf('day'),
+                                minDate: moment().startOf('day')
+                            });
+
+                        //{{--############################# </initialize_tempusdominus-datetime-picker> #############################--}}
+                        
+                        //{{--clear the form data on modal show--}}
+                        $('#free_postpone_student_course').on('show.bs.modal', function(event) {
+                            var button = $(event.relatedTarget); // Button that triggered the modal
+                            var modal = $(this);
+                            modal.find('form').trigger('reset');
+                            $('#free_course_postpone_student_course').val(null).trigger('change');
+                        })
+                        
+                        //{{--Submit postpone data--}}
+                        $("#free_postpone_student_course_form").submit(function (e) {
+                            e.preventDefault();
+                            var course_user = $("#free_course_postpone_student_course").val();
+                            if (!course_user){
+                                return toastr.error("Select the course.");
+                            }
+                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                            var formData = new FormData(this);
+                            /* {{--change the text of the submit button--}} */
+                            submitButton.prop( 'disabled', true );
+                            var buttonText = submitButton.text();
+                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                            
+                            $(this).attr("action", "{{route('postpone.course.user', ['type' => 'free'])}}/" + course_user);
+                            //{{--submit postpone data--}}
+                            $.ajax({
+                                url: "{{route('postpone.course.user', ['type' => 'free'])}}/" + course_user,
+                                type: "post",
+                                data: formData,
+                                contentType:false,
+                                processData:false,
+                                success: function (Messages) {
+                                    for (var key in Messages) {
+                                        if (key == "success"){//{{--if there is no error--}}
+                                            toastr.success(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                            $("#freeClosePostponeStudentCourseModal").click();
+                                        }else if (key == "error") {//{{--if there is a handeled error--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }else if (key == "receipt_link") {//{{--print receipt if existed--}}
+                                            $("#print_receipt").attr("src", Messages['receipt_link']);
+                                            $("#freeClosePostponeStudentCourseModal").click();
+                                        }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }
+                                    }
+                                },
+                                error:function (Messages) {
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }
+
+                            });
+                        });
+
+                        //{{--calc the remaining money on input in the paid field--}}
+                        $(document).on("input", "#paid_money_postpone_student_course_modal, #days_postpone_student_course_modal", function() {
+                            calcRemainingPostpone_student_courseModal();
+                        });
+
+                        //{{--function to calculate the remaining money of postpone_student_course modal--}}
+                        function calcRemainingPostpone_student_courseModal() {
+                            var paid = $("#paid_money_postpone_student_course_modal").val();
+                            var price = $("#cost_postpone_student_course_modal").val() * $("#days_postpone_student_course_modal").val();
+                            var remaining = price-paid;
+                            if(remaining <= 0){
+                                $("#remaining_money_postpone_student_course_modal").val(price);
+                                $("#paid_money_postpone_student_course_modal").val(price);
+                            }else{
+                                $("#remaining_money_postpone_student_course_modal").val(remaining);
+                            }
+                        }
+                    //{{--############################# </free_postpone_student_course> ##################################--}}
+                @endif
+                @if($hasAbility['rejoin_student_course'])
+                    //{{--############################# <postpone_student_course> ##################################--}}
+                        //##########{{--course_rejoin_student_course select2--}}############
+                        $("#course_rejoin_student_course").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select A Course",
+                            allowClear: true,
+                            ajax: {
+                                    url: function () {
+                                        return '/admincp/courses/ajax/student/' + $("#student_id").val();
+                                    },
+                                    type:"post",
+                                    data:{"_token":"{{csrf_token()}}"},
+                                    processResults:function(response){
+                                        return {results: response}
+                                    },
+                                    delay:250
+                            }
+                        });
+                        $('#course_rejoin_student_course').on('select2:select', function (e) {
+                            var data = e.params.data;
+                            if(data['state'] == "postponed"){
+                                $("#cost_rejoin_student_course_modal").val("0");
+                            }else if(data['state'] == "expelled"){
+                                $("#cost_rejoin_student_course_modal").val({{$site_settings->rejoin_course_price}});
+                            }
+                            
+                            $("#paid_money_rejoin_student_course_modal").val("0");
+                            $(".rejoin-details").show();
+                            calcRemainingRejoin_student_courseModal();
+                        });
+                        
+                        //{{--clear the form data on selection clear--}}
+                        $('#course_rejoin_student_course').on('select2:clear', function (e) {
+                            $(".rejoin-details").hide();
+                        });
+                        //##########{{-- End course_rejoin_student_course select2--}}############
+
+                        //{{--clear the form data on modal show--}}
+                        $('#rejoin_student_course').on('show.bs.modal', function(event) {
+                            var button = $(event.relatedTarget); // Button that triggered the modal
+                            var modal = $(this);
+                            modal.find('form').trigger('reset');
+                            $(".rejoin-details").hide();
+                            $('#course_rejoin_student_course').val(null).trigger('change');
+                        })
+
+                        //{{--Submit postpone data--}}
+                        $("#rejoin_student_course_form").submit(function (e) {
+                            e.preventDefault();
+                            var course_user = $("#course_rejoin_student_course").val();
+                            if (!course_user){
+                                return toastr.error("Select The Course.");
+                            }
+                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                            var formData = new FormData(this);
+                            /* {{--change the text of the submit button--}} */
+                            submitButton.prop( 'disabled', true );
+                            var buttonText = submitButton.text();
+                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                            
+                            $(this).attr("action", "{{route('rejoin.course.user')}}/" + course_user);
+                            //{{--submit postpone data--}}
+                            $.ajax({
+                                url: "{{route('rejoin.course.user')}}/" + course_user,
+                                type: "post",
+                                data: formData,
+                                contentType:false,
+                                processData:false,
+                                success: function (Messages) {
+                                    for (var key in Messages) {
+                                        if (key == "success"){//{{--if there is no error--}}
+                                            toastr.success(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                            $("#closeRejoinStudentCourseModal").click();
+                                        }else if (key == "error") {//{{--if there is a handeled error--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }else if (key == "receipt_link") {//{{--print receipt if existed--}}
+                                            $("#print_receipt").attr("src", Messages['receipt_link']);
+                                            $("#closeRejoinStudentCourseModal").click();
+                                        }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                            toastr.error(Messages[key]);
+                                            alert(buttonText);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }
+                                    }
+                                },
+                                error:function (Messages) {
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }
+
+                            });
+                        });
+
+                        //{{--calc the remaining money on input in the paid field--}}
+                        $(document).on("input", "#paid_money_rejoin_student_course_modal, #days_rejoin_student_course_modal", function() {
+                            calcRemainingRejoin_student_courseModal();
+                        });
+
+                        //{{--function to calculate the remaining money of postpone_student_course modal--}}
+                        function calcRemainingRejoin_student_courseModal() {
+                            var paid = $("#paid_money_rejoin_student_course_modal").val();
+                            var price = $("#cost_rejoin_student_course_modal").val();
+                            var remaining = price-paid;
+                            if(remaining <= 0){
+                                $("#remaining_money_rejoin_student_course_modal").val(price);
+                                $("#paid_money_rejoin_student_course_modal").val(price);
+                            }else{
+                                $("#remaining_money_rejoin_student_course_modal").val(remaining);
+                            }
+                        }
+                    //{{--############################# </postpone_student_course> ##################################--}}
+
+                @endif
+                @if($hasAbility['issue_books'])
+                    //{{--############################# <issue_books> ##################################--}}
+                        //##########{{--course_books_modal select2--}}############
+                        $("#course_books_modal").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select A Course",
+                            allowClear: true,
+                            ajax: {
+                                    url: function (params) {
+                                        if(params.term == null){
+                                            return '/admincp/courses/ajax/student/' + $("#student_id").val() + '/undefined';
+                                        }else{
+                                            var term = params.term.trim();
+                                            if(term == ""){
+                                                return '/admincp/courses/ajax/student/' + $("#student_id").val() + '/undefined';
+                                            }else{
+                                                return "/admincp/courses/ajax/student/" + $("#student_id").val() + '/' +term;
+                                            }
+                                        }
+                                    },
+                                    type:"post",
+                                    data:{"_token":"{{csrf_token()}}"},
+                                    processResults:function(response){
+                                        return {results: response}
+                                    },
+                                    delay:250
+                            }
+                        });
+                        $('#course_books_modal').on('select2:select', function (e) {
+                            var data = e.params.data;
+                            //{{--delete old data and fill books_select2 with the new data--}}
+                            $('#book_books_modal').val(null).empty();
+                            $("#book_books_modal").select2({
+                                theme: 'bootstrap4',
+                                placeholder: "Select A Book",
+                                allowClear: true,
+                                data: data['course']['books']
+                            });
+                            $('#book_books_modal').val(null).trigger('change') //in order not to select the first item automatically
+                            $("#paid_money_books_modal").val("0");
+                            calcRemainingBooksModal();
+                        });
+                        
+                        //{{--clear the form data on selection clear--}}
+                        $('#course_books_modal').on('select2:clear', function (e) {
+                            $('#book_books_modal').val(null).empty();
+                        });
+                        //##########{{-- End course_books_modal select2--}}############
+
+                        //##########{{-- book_books_modal select2--}}############
+                        $("#book_books_modal").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select A Book",
+                            allowClear: true
+                        });
+                        $('#book_books_modal').on('select2:select', function (e) {
+                            var data = e.params.data;
+                            $("#cost_books_modal").val(data['price']);
+                        });
+                        $('#book_books_modal').on('select2:clear', function (e) {
+                            var data = e.params.data;
+                            $("#cost_books_modal").val("0");
+                        });
+                        //##########{{-- End book_books_modal select2--}}############
+
+
+                        //{{--clear the form data on modal show--}}
+                        $('#books_modal').on('show.bs.modal', function(event) {
+                            var button = $(event.relatedTarget); // Button that triggered the modal
+                            var modal = $(this);
+                            modal.find('form').trigger('reset');
+                            $('#course_books_modal').val(null).trigger('change');
+                            $('#book_books_modal').val(null).trigger('change');
+                            $('#book_books_modal').val(null).empty();
+                        })
+
+                        //{{--Submit postpone data--}}
+                        $("#books_form").submit(function (e) {
+                            e.preventDefault();
+                            var course_user = $("#course_books_modal").val();
+                            if (!course_user){
+                                return toastr.error("Select The Course.");
+                            }
+                            var book = $("#book_books_modal").val();
+                            if (!book){
+                                return toastr.error("Select The Book.");
+                            }
+                            //{{--check the number of copies--}}
+                            var book_available_copies = $('#book_books_modal').select2('data')[0]['copies_number'];
+                            if (book_available_copies <= 0){
+                                var proceed = confirm("There are no copies available of this book. Proceeding will mark the book 'unissued' to the student.<br> Are you sure you want to proceed?");
+                                if (!proceed){
+                                    return void(0);
+                                }
+                            }
+
+                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                            var formData = new FormData(this);
+                            /* {{--change the text of the submit button--}} */
+                            submitButton.prop( 'disabled', true );
+                            var buttonText = submitButton.text();
+                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                            
+                            $(this).attr("action", "/admincp/books/sell/"+book+ "/to/" + course_user);
+                            //{{--submit postpone data--}}
+                            $.ajax({
+                                url: "/admincp/books/sell/"+book+ "/to/" + course_user,
+                                type: "post",
+                                data: formData,
+                                contentType:false,
+                                processData:false,
+                                success: function (Messages) {
+                                    for (var key in Messages) {
+                                        if (key == "success"){//{{--if there is no error--}}
+                                            toastr.success(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                            $("#closeBookModal").click();
+                                        }else if (key == "error") {//{{--if there is a handeled error--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }else if (key == "receipt_link") {//{{--print receipt if existed--}}
+                                            $("#print_receipt").attr("src", Messages['receipt_link']);
+                                            $("#closeBookModal").click();
+                                        }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                            toastr.error(Messages[key]);
+                                            alert(buttonText);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }
+                                    }
+                                },
+                                error:function (Messages) {
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }
+
+                            });
+                        });
+
+                        //{{--calc the remaining money on input in the paid field--}}
+                        $(document).on("input", "#paid_money_books_modal", function() {
+                            calcRemainingBooksModal();
+                        });
+
+                        //{{--function to calculate the remaining money of postpone_student_course modal--}}
+                        function calcRemainingBooksModal() {
+                            var paid = $("#paid_money_books_modal").val();
+                            var price = $("#cost_books_modal").val();
+                            var remaining = price-paid;
+                            if(remaining <= 0){
+                                $("#remaining_money_books_modal").val(0);
+                                $("#paid_money_books_modal").val(price);
+                            }else{
+                                $("#remaining_money_books_modal").val(remaining);
+                            }
+                        }
+                    //{{--############################# </issue_books> ##################################--}}
+
                 @endif
             });
         </script>

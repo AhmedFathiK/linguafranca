@@ -142,7 +142,7 @@ class UsersController extends Controller
             }
             return $inferiorUsers;
     }
-
+    
     /**
      * Get user simple data by phone number for ajax call.
      *
@@ -208,6 +208,9 @@ class UsersController extends Controller
             $hasAbility['edit_reciepts']                = hasAbility('edit_reciepts');
             $hasAbility['change_student_course_level']  = hasAbility('change_student_course_level');
             $hasAbility['change_student_course_group']  = hasAbility('change_student_course_group');
+            $hasAbility['postpone_student_course']      = hasAbility('postpone_student_course');
+            $hasAbility['rejoin_student_course']        = hasAbility('rejoin_student_course');
+            $hasAbility['issue_books']                  = hasAbility('issue_books');
             return view("cp.users.showStudent", compact('user', 'courses', 'hasAbility','site_settings'));
     }
 
@@ -417,35 +420,6 @@ class UsersController extends Controller
             return ["error"=> $ex->getMessage()];
             return ["error"=> "Something went wrong."];
         }
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\User  $user
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(user $user)
-    {
-        //check permissions
-        if(!hasAbility(['edit_users'])){
-            abort(403);
-        }
-        if($user->role->authority <= userDetails('logged', "role")['authority']){
-            abort(403);
-        }
-        ################ </Get the roles the user can assign to the others> #####################
-        $roles = Role::orderBy('authority', 'DESC')->get();
-        //filter: remove the superior roles from the query
-        $loggedUserAuthority=userDetails('logged', "role")['authority'];
-        foreach($roles as $role){
-            if($role['authority'] > $loggedUserAuthority){
-                //put the filtered users into a new array
-                $inferiorRoles[]=$role;
-            }
-        }
-        ################ </Get the the roles the user can assign to the others #####################
-        return view('cp.users.editUser')->with(['roles'=> $inferiorRoles, 'user' => $user]);
     }
 
     /**

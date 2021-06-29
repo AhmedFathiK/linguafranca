@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Course;
+use App\Models\CoursesUser;
 use App\Models\FinancialTransaction;
-use App\Models\receipt;
+use App\Models\Receipt;
 use App\Models\SiteSetting;
+use App\Models\StudentsReport;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -88,7 +91,7 @@ class ReceiptsController extends Controller
             if($validator->fails()){
                 return $validator->errors();
             }
-            if ($receipt->cost < ($request->paid_money + $receipt->paid) - $receipt->voucher){
+            if ($receipt->cost - $receipt->voucher < ($request->paid_money + $receipt->paid)){
                 return ["error" => "The paid money can't be greater than the total money."];
             }
             ######################## </validation of the form fields> ##############################
@@ -107,26 +110,54 @@ class ReceiptsController extends Controller
             $new_receipt->save();
 
             //update the old receipt
-            $receipt->paid          +=  $new_receipt->paid;
-            $receipt->remaining     =   $receipt->cost - $receipt->paid;
+            $current_remaining = $receipt->remaining;
+            $current_updated_user = $receipt->updated_by;
+            $receipt->remaining     -=   $new_receipt->paid;
             $receipt->updated_by    =   session()->get("user");
             $receipt->save();
 
             //add a new transaction for the installment
             $transaction = new FinancialTransaction;
-            $transaction->description   = "Course Enrolment";
+            $transaction->description   = 'Installment For "'. $receipt->title . '"';
             $transaction->amount        = $new_receipt->paid;
             $transaction->in_out        = "Opt-in";
             $transaction->receipt_id    = $receipt->id;
             $transaction->confirmed     = "1";
             $transaction->type          = "installment";
             $transaction->creator_id    = session()->get("user");
+            $transaction->updated_by    = session()->get("user");
             $transaction->save();
+            //add a note of the action into the student's report
+            $course_user = CoursesUser::where("course_id", "=", $receipt->course_id)
+                                        ->where("user_id", "=", $receipt->student_id)
+                                        ->first();
+            $student_report_note = new StudentsReport;
+            $student_report_note->student_id = $course_user->student->id;
+            $student_report_note->course_id  = $course_user->course_id;
+            $student_report_note->level_id   = $course_user->level_id;
+            $student_report_note->group_id   = $course_user->group_id;
+            $student_report_note->notes      = 'Paid an installment for "' . $receipt->title . '" with an amount of '. $new_receipt->paid;
+            $student_report_note->creator_id = session()->get("user");
+            $student_report_note->updated_by = session()->get("user");
+            $student_report_note->save();
+
             return [
                 "success" => "The installment was updated successfully.",
                 "receipt_link" => route("print.receipt", ["receipt"=> $new_receipt->id])
             ];
         }catch(\Exception $ex){
+            //roll back changes
+            #1 reset receipt to the old values
+            $receipt->remaining = $current_remaining;
+            $receipt->updated_by = $current_updated_user;
+            $receipt->save();
+            #2 delete the student's report note
+            $student_report_note->delete();
+            #3 delete the new receipt if it was created
+            $new_receipt->delete();
+            #4 delete the transaction if it was created
+            $transaction->delete();
+
             return ['error' => $ex->getMessage()];
             return ['error' => 'Something went wrong.'];
         }

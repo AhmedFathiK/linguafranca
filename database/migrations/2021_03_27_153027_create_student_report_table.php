@@ -16,11 +16,11 @@ class CreateStudentReportTable extends Migration
         Schema::create('student_report', function (Blueprint $table) {
             $table->id();
             $table->integer("student_id");
-            $table->integer("course_id")->nullable();
+            $table->integer("course_id");
             $table->integer("group_id")->nullable();
             $table->integer("day")->nullable();
             $table->integer("group_day_id")->nullable();
-            $table->integer("level_id")->nullable();
+            $table->integer("level_id");
             $table->string("type");
             $table->string("notes");
             $table->timestamps();

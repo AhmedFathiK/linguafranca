@@ -16,12 +16,19 @@ class Attendance extends Model
     public function updated_user(){
         return $this->belongsTo(User::class, 'updated_by');
     }
-    public function group(){
-        return $this->belongsTo(User::class);
-    }
+    
     public function course(){
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(Course::class);
     }
+
+    public function group(){
+        return $this->belongsTo(Group::class);
+    }
+
+    public function level(){
+        return $this->belongsTo(Level::class);
+    }
+    
     public function session(){
         return $this->belongsTo(GroupsTimeline::class);
     }
@@ -32,5 +39,17 @@ class Attendance extends Model
     
     public function level_related_sessions(){
         return $this->hasMany(GroupsTimeline::class, "level_id", "level_id");
+    }
+
+    public function getCreatedAtAttribute($value){
+        return date("d-M-Y", strtotime($value));
+    }
+
+    public function getUpdatedAtAttribute($value){
+        return date("d-M-Y", strtotime($value));
+    }
+
+    public function getDayAttribute($value){
+        return date("d-M-Y", strtotime($value));
     }
 }

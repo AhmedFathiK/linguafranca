@@ -20,7 +20,7 @@ class CreateReceiptsTable extends Migration
             $table->integer("course_id");
             $table->integer("cost");
             $table->integer("paid");
-            $table->integer("voucher")->nullable();
+            $table->integer("voucher")->default("0");
             $table->integer("remaining");
             $table->integer("creator_id");
             $table->integer("updated_by");

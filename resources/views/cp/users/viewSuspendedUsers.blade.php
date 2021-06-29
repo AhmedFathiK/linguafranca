@@ -121,7 +121,7 @@
                     <div class="modal-dialog">
                         <div class="modal-content">
                             <div class="modal-header">
-                                <h5 class="modal-title" id="unsuspendUserModalLabel">Delete</h5>
+                                <h5 class="modal-title" id="unsuspendUserModalLabel">Unsespend A User</h5>
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                     <span aria-hidden="true">&times;</span>
                                 </button>
@@ -137,7 +137,7 @@
                                     @method('DELETE')
                                     @csrf
                                     <input type="hidden" id="user_id" name="user_id">
-                                    <button id="confirm_deletion" type="button" class="btn btn-danger" onclick="unsuspend_user()">Suspend</button>
+                                    <button id="confirm_deletion" type="button" class="btn btn-danger" onclick="unsuspend_user()">Unsuspend</button>
                                 </form>
                             </div>
                         </div>

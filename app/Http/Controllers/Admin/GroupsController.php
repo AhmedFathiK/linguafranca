@@ -11,6 +11,7 @@ use App\Models\GroupsDay;
 use App\Models\GroupsTimeline;
 use App\Models\Receipt;
 use App\Models\SiteSetting;
+use App\Models\StudentsReport;
 use App\Models\User;
 use DateTime;
 use Illuminate\Http\Request;
@@ -136,6 +137,7 @@ class GroupsController extends Controller
             if ($validator->fails()) {
                 return $validator->errors();
             }
+
             if ($type == "paid") {
                 $site_settings = SiteSetting::first();
                 if ($request->paid_money > $site_settings->change_group_price) {
@@ -143,13 +145,34 @@ class GroupsController extends Controller
                 }
             }
 
+            //check if the user is expelled or postponed
+            if($user->state == "expelled"){
+                return ["error" => "The student is expelled."];
+            }
+            if($user->state == "postponed"){
+                return ["error" => "The student's course is posponed."];
+            }
+            if($user->group_id == $request->group){
+                return ["error" => "The student is already in this group."];
+            }
+            $group = Group::find($request->group);
+            if($group){
+                if($user->level->level_order < $group->level->level_order){
+                    return ["error" => "The group's level is ahead of the student's level."];
+                }
+            }else{
+                return ["error" => "The selected group doesn't exist."];
+            }
+            
             ##############################</validation of the form fields>############################
 
             ##############################<Update_the_data>############################
             //get the current group to use it in the rollback process if an error happened
             $current_group = $user->group_id;
-            //change the group
+            //change the group and user state
             $user->group_id = $request->group;
+            $user->state    = "active"; //change state in case it is "waiting_group"
+            
             $user->save();
             //check if the process needs money, so I add a receipt and a transaction
             $receipt  = new Receipt;
@@ -157,10 +180,11 @@ class GroupsController extends Controller
             if ($type == "paid") {
                 //check the price in the settings
                 if ($site_settings->change_group_price > 0) { // if the price of the process is greater than 0, a receipt will be made and its link will be returned 
-                    //prevent 0 paid when the process is not free
+                    /* //prevent 0 paid when the process is not free
                     if ($request->paid_money == 0) {
                         return ["error" => "Paid money can't be \"0\"."];
-                    }
+                    } */
+                    
                     //add the receipt
                     $receipt->student_id = $user->user_id;
                     $receipt->title = 'Changed group of "' . $user->course->name . '" course.';
@@ -181,29 +205,42 @@ class GroupsController extends Controller
                     $transaction->type          = "student_process";
                     $transaction->receipt_id    = $receipt->id;
                     $transaction->creator_id    = session()->get("user");
+                    $transaction->updated_by    = session()->get("user");
                     $transaction->save();
-                    return [
-                        "success" => "The student's group was changed sucessfully.",
-                        "receipt_link" => route("print.receipt", ["receipt" => $receipt->id])
-                    ];
+
+                    $response["success"] = "The student's group was changed sucessfully.";
+                    $response["receipt_link"] = route("print.receipt", ["receipt" => $receipt->id]);
                 } else { //in case the price of the process is 0, no receipt or transaction will be made so it will return only a message
-                    return [
-                        "success" => "The student's group was changed sucessfully."
-                    ];
+                    $response["success"] = "The student's group was changed sucessfully.";
                 }
             } else { //in case the proccess should be done free of charge
-                return [
-                    "success" => "The student's group was changed sucessfully."
-                ];
+                $response["success"] = "The student's group was changed sucessfully.";
             }
             ##############################</Update_the_data>############################
 
+            //add a note of the action into the student's report
+            $old_group_data = Group::find($current_group);
+            $student_report_note = new StudentsReport;
+            $student_report_note->student_id = $user->student->id;
+            $student_report_note->course_id  = $user->course_id;
+            $student_report_note->level_id   = $user->level_id;
+            $student_report_note->group_id   = $user->group_id;
+            if($old_group_data){
+                $student_report_note->notes      = "Changed " . $user->course->name . " course's group from ". $old_group_data->name . " to ". $user->group->name;
+            }else{
+                $student_report_note->notes      = "Changed " . $user->course->name . " course's group to ". $user->group->name;
+            }
+            $student_report_note->creator_id = session()->get("user");
+            $student_report_note->updated_by = session()->get("user");
+            $student_report_note->save();
 
-
+            return $response;
         } catch (\Exception $ex) {
             //rollback on error
             $user->group_id = $current_group;
             $user->save();
+            //delete the student's report note
+            $student_report_note->delete();
             if ($type == "paid") {
                 //delete the receipt if it was created
                 $receipt->delete();

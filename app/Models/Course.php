@@ -33,6 +33,9 @@ class Course extends Model
     public function lessons(){
         return $this->hasManyThrough(Lesson::class, Level::class)->orderBy('id','ASC');
     }
+    public function books(){
+        return $this->hasMany(Book::class)->orderBy('id','ASC');
+    }
     public function transactions(){
         return $this->hasManyThrough(FinancialTransaction::class, Receipt::class)->orderBy('id','ASC');
     }
@@ -40,6 +43,10 @@ class Course extends Model
         return $this->hasManyThrough(GroupsTimeline::class, Group::class)->orderBy('id','ASC');
     }
     
+    public function getFirstLevelAttribute()
+    {
+        return Level::where('course_id' , '=', $this->id)->orderBy('level_order', 'ASC')->first();
+    }
     public function getLastLevelAttribute()
     {
         return Level::where('course_id' , '=', $this->id)->orderBy('level_order', 'DESC')->first();

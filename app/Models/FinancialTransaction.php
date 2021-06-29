@@ -9,7 +9,7 @@ class FinancialTransaction extends Model
 {
     use HasFactory;
     public function receipt(){
-        return $this->belongsTo(receipt::class);
+        return $this->belongsTo(Receipt::class);
     }
     public function getCreatedAtAttribute($value)
     {

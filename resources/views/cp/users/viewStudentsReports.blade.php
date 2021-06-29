@@ -1,0 +1,978 @@
+@extends('cp.layouts.adminMaster')
+@section('head')
+         <style>
+        .actionsIcons{
+            max-width: 77.500px;
+            padding: 5px !important;
+        }
+        .fa-stack{
+            margin: 2px -5px;
+            
+        }
+        .fa-stack .fas.fa-stack-1x{
+            color: #363636;
+        }
+        .fa-stack .fas.fa-circle{
+            color: rgb(148, 165, 182);
+        }
+        .fa-stack:hover .fas.fa-circle{
+            color: lightslategray;
+        }
+        .fa-stack:hover .fas.fa-stack-1x{
+            color: white;
+        }
+        td{
+            text-align: center; 
+        }
+    </style>
+@endsection
+@section('content')
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1 class="m-0">Student Report</h1>
+                </div><!-- /.col -->
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a href="{{ url('/') }}/admincp">Home</a></li>
+                        <li class="breadcrumb-item"><a href="{{route('view.users')}}">Users</a></li>
+                        <li class="breadcrumb-item"><a href="{{route('view.users', ['type'=>'students'])}}">Students</a></li>
+                    </ol>
+                </div><!-- /.col -->
+
+            </div><!-- /.row -->
+        </div><!-- /.container-fluid -->
+
+    </section>
+    <!-- /.content-header -->
+
+    <!-- Main content -->
+    <section class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Students Report</h3>
+                        </div>
+                        <!-- /.card-header -->
+                        <div class="card-body table-responsive">
+                            <h3>Get Student</h3>
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label>Search by student's name or phone number</label>
+                                        <select id="students_search" class="form-control">
+                                            @if ($user and !isLead($user))
+                                                <option value="{{$user->id}}">{{$user->fullName}}</option>
+                                            @endif
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-6"></div>
+                                <div class="col-4">
+                                    <div class="form-group">
+                                        <label>Student Name</label>
+                                        @if ($user)
+                                            <input id="student_name" class="form-control" value="{{$user->fullName}}" readonly>
+                                        @else
+                                            <input id="student_name" class="form-control" value="" readonly>
+                                        @endif
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="form-group">
+                                        <label>Application ID</label>
+                                        {{--Not to Print user _id if he is a lead, just to make him noticable to the employees--}}
+                                        @if ($user  and !isLead($user))
+                                            <input id="student_id" class="form-control" value="{{$user->id}}" readonly>
+                                        @else
+                                            <input id="student_id" class="form-control" value="" readonly>
+                                        @endif
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="form-group">
+                                        <label>Student Phone Number</label>
+                                        @if ($user)
+                                            <input id="student_phone" class="form-control" value="{{$user->phone1}}" readonly>
+                                        @else
+                                            <input id="student_phone" class="form-control" value="" readonly> 
+                                        @endif
+                                    </div>
+                                </div>
+                                
+                            </div>
+                            <form class="reports-details">
+                                <div class="row">
+                                    <div class="col-2">
+                                        Choose A Report
+                                    </div>
+                                    <div class="col-2">
+                                        <div  class="form-group">
+                                            <input type="radio" id="history" name="report" class="report-btn" data-report="notes"> 
+                                            <label for="history">Student History</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-2">
+                                        <div class="form-group">
+                                            <input type="radio" id="attendance" name="report" class="report-btn" data-report="attendance"> 
+                                            <label for="attendance">Student Attendance</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-2">
+                                        <div  class="form-group">
+                                            <input type="radio" id="payment" name="report" class="report-btn" data-report="payments"> 
+                                            <label for="payment">Student Payment</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-2">
+                                        <div  class="form-group">
+                                            <input type="radio" id="books" name="report" class="report-btn" data-report="books"> 
+                                            <label for="books">Student Books</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                            <div class="row reports-details">
+                                <div class="col-12 table-column" id="notes_table_column">
+                                    <div class="table-responsive">
+                                        <table id="notes_table" class="table table-bordered table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Actions</th>
+                                                    <th class="searchable">Course</th>
+                                                    <th class="searchable">Group (ID)</th>
+                                                    <th class="searchable">Level</th>
+                                                    <th class="searchable">Note</th>
+                                                    <th class="searchable">Created By</th>
+                                                    <th class="searchable">Updated By</th>
+                                                    <th class="searchable">Created On</th>
+                                                    <th class="searchable">Updated On</th>
+                                                </tr>
+                                                <tr>
+                                                    <form autocomplete="off">
+                                                        <th><button id="reset_notes_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Group" type="text"></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Level" type="text"></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Note" type="text"></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Created By" type="text"></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Updated By" type="text" ></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Updated On" type="text" ></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Updated On" type="text" ></th>
+                                                    </form>
+                                                </tr>
+                                                
+                                            </thead>
+                                            <tbody>
+            
+                                            </tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <th>Actions</th>
+                                                    <th class="searchable">Course</th>
+                                                    <th class="searchable">Group (ID)</th>
+                                                    <th class="searchable">Level</th>
+                                                    <th class="searchable">Note</th>
+                                                    <th class="searchable">Created By</th>
+                                                    <th class="searchable">Updated By</th>
+                                                    <th class="searchable">Created On</th>
+                                                    <th class="searchable">Updated On</th>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="col-12 table-column" id="payments_table_column">
+                                    <div class="table-responsive">
+                                        <table id="payments_table" class="table table-bordered table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Actions</th>
+                                                    <th class="searchable">Title</th>
+                                                    <th class="searchable">Course</th>
+                                                    <th class="searchable">Cost</th>
+                                                    <th class="searchable">Paid</th>
+                                                    <th class="searchable">Voucher</th>
+                                                    <th class="searchable">Remaining</th>
+                                                    <th class="searchable">Created By</th>
+                                                    <th class="searchable">Updated By</th>
+                                                    <th class="searchable">Created On</th>
+                                                    <th class="searchable">Updated On</th>
+                                                </tr>
+                                                <tr>
+                                                    <form autocomplete="off">
+                                                        <th><button id="reset_payment_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Paid" type="text"></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Voucher" type="text"></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Remaining" type="text"></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Created By" type="text"></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Updated By" type="text" ></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Updated On" type="text" ></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Updated On" type="text" ></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Updated On" type="text" ></th>
+                                                    </form>
+                                                </tr>
+                                                
+                                            </thead>
+                                            <tbody>
+            
+                                            </tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <th></th>
+                                                    <th class="searchable"></th>
+                                                    <th class="searchable"></th>
+                                                    <th class="searchable" id="total_cost"></th>
+                                                    <th class="searchable" id="total_paid"></th>
+                                                    <th class="searchable" id="total_voucher"></th>
+                                                    <th class="searchable" id="total_remaining"></th>
+                                                    <th class="searchable"></th>
+                                                    <th class="searchable"></th>
+                                                    <th class="searchable"></th>
+                                                    <th class="searchable"></th>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="col-12 table-column" id="attendance_table_column">
+                                    <div class="table-responsive">
+                                        <table id="attendance_table" class="table table-bordered table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th class="searchable">Course</th>
+                                                    <th class="searchable">Group</th>
+                                                    <th class="searchable">Level</th>
+                                                    <th class="searchable">Session</th>
+                                                    <th class="searchable">State</th>
+                                                    <th class="searchable">Notes</th>
+                                                    <th class="searchable">Created By</th>
+                                                    <th class="searchable">Updated By</th>
+                                                    <th class="searchable">Created On</th>
+                                                    <th class="searchable">Updated On</th>
+                                                </tr>
+                                                <tr>
+                                                    <form autocomplete="off">
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Group" type="text"></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Level" type="text"></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Session" type="text"></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search State" type="text"></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Notes" type="text"></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Created By" type="text" ></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Updated By" type="text" ></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Created On" type="text" ></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Updated On" type="text" ></th>
+                                                    </form>
+                                                </tr>
+                                                
+                                            </thead>
+                                            <tbody>
+            
+                                            </tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <th class="searchable">Course</th>
+                                                    <th class="searchable">Group</th>
+                                                    <th class="searchable">Level</th>
+                                                    <th class="searchable">Session</th>
+                                                    <th class="searchable">State</th>
+                                                    <th class="searchable">Notes</th>
+                                                    <th class="searchable">Created By</th>
+                                                    <th class="searchable">Updated By</th>
+                                                    <th class="searchable">Created On</th>
+                                                    <th class="searchable">Updated On</th>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="col-12 table-column" id="books_table_column">
+                                    <div class="table-responsive">
+                                        <table id="books_table" class="table table-bordered table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Book ID</th>
+                                                    <th class="searchable">Book</th>
+                                                    <th class="searchable">Course</th>
+                                                    <th class="searchable">Issued</th>
+                                                    <th class="searchable">Created By</th>
+                                                    <th class="searchable">Updated By</th>
+                                                    <th class="searchable">Created On</th>
+                                                    <th class="searchable">Updated On</th>
+                                                </tr>
+                                                <tr>
+                                                    <form autocomplete="off">
+                                                        <th><button id="reset_books_table_search" type="reset" class="form-control padding-5"><small> Reset</small></button></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Book" type="text"></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Issued" type="text"></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Created By" type="text"></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Updated By" type="text"></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Created On" type="text"></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Updated On" type="text" ></th>
+                                                    </form>
+                                                </tr>
+                                                
+                                            </thead>
+                                            <tbody>
+            
+                                            </tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <th>Book ID</th>
+                                                    <th class="searchable">Book</th>
+                                                    <th class="searchable">Course</th>
+                                                    <th class="searchable">Issued</th>
+                                                    <th class="searchable">Created By</th>
+                                                    <th class="searchable">Updated By</th>
+                                                    <th class="searchable">Created On</th>
+                                                    <th class="searchable">Updated On</th>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- /.card-body -->
+                    </div>
+                    <!-- /.card -->
+                </div>
+            </div>
+            
+            @if($hasAbility['issue_books'])
+                <div class="modal fade" id="issueBookMadal" tabindex="-1" role="dialog" aria-hidden="true">
+                    <form  id="books_form" action="#" method="post">
+                        @csrf
+                        @method("patch")
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="BooksModalLabel">Issue A Book</h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="container-fluid">
+                                        <div class="row">
+                                            <div class="col-12 form-group">
+                                                <p>Are you sure you want to issue this book?</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button id="closeBookModal" type="button" class="btn btn-danger" data-dismiss="modal">No</button>
+                                    <button id="BooksSubmitBtn" type="submit" class="btn btn-primary" onclick="">Yes</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            @endif
+            
+        </div><!-- /.container-fluid -->
+    </section>
+    <!-- /.content -->
+@endsection
+@section('js-codes')
+        <script>
+            
+            $(document).ready(function(){
+                @if(!$user)
+                    $(".reports-details").hide();
+                @endif
+                // {{--hide all the tables on page load--}}
+                $('.table-column').hide();
+                //{{--############################# <initialize_the_select2> #############################--}}
+                    $("#students_search").select2({
+                        theme: 'bootstrap4',
+                        placeholder: "Select A Student",
+                        allowClear: true,
+                        minimumInputLength: 4,
+                        ajax: {
+                                url: function (params) {
+                                    return '/admincp/users/student-phone/' + params.term;
+                                },
+                                type:"post",
+                                data:{"_token":"{{csrf_token()}}"},
+                                processResults:function(response){
+                                    return {results: JSON.parse(response)}
+                                },
+                                delay:250
+                        }
+                    });
+                    $('#students_search').on('select2:select', function (e) {
+                        var data = e.params.data;
+                        $("#student_name").val(data["text"]);
+                        $("#student_phone").val(data["phone"]);
+                        $("#student_id").val(data["id"]);
+                        
+                        window.history.replaceState('', '{{$site_settings->name}}' + ' | ' + data["text"] + "Report" , '{{route("show.student.report")}}/' + data['id']);
+                        $(".reports-details").show();
+                    });
+                    $('#students_search').on('select2:clear', function (e) {
+                        var data = e.params.data;
+                        $("#student_name").val("");
+                        $("#student_phone").val("");
+                        $("#student_id").val("");
+                        window.history.replaceState('', '{{$site_settings->name}}' + ' | ' + data["text"] + "Report" , '{{route("show.student.report")}}');
+                        $(".reports-details").hide();
+                    });
+                //{{--############################# </initialize_the_select2> #############################--}}
+
+                //{{--############################# <tables_options> #############################--}}
+                    // {{--notes table--}}
+                    var notes_table = $('#notes_table').DataTable({
+                        orderCellsTop: true,
+                        "processing": true,
+                        "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],
+                        fixedHeader: true,
+                        "searching": true,
+                        "order": [[ 1, "asc" ]],
+                        autoWidth: false,
+                        ajax:{
+                            url:"{{route('post.empty.array')}}",
+                            dataSrc: "",
+                            type:"POST",
+                            data:{
+                                "_token": "{{csrf_token()}}"
+                            }
+                        },
+                        "createdRow": function( row, data, dataIndex ) {
+                            $(row).attr( 'id', "book_" + data['id'] );
+                            $(row).attr( 'data-course', data['course_id'] );
+                        },
+                        "columns":[{
+                                data: 'id',
+                                render: function ( data, type, row ) {
+                                    var buttons = ''
+                                                @if ($hasAbility["edit_student_report"])
+                                                    +'<a data-bookid="'+data+'" data-process="edit" data-toggle="modal" data-target="#reportModal" href="javascript:void(0)" title="Edit The Report">'+
+                                                        '<span class="fa-stack" style="vertical-align: top;">'+
+                                                            '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                            '<i  class="fas fa-edit fa-stack-1x"></i>'+
+                                                        '</span>'+
+                                                    '</a>'
+                                                @endif
+                                                @if ($hasAbility["Delete_student_report"])
+                                                    +' <a href="javascript:void(0)" data-toggle="modal" data-target="#deleteModal" data-reportID="'+data+'" title="Delete The Report">'+
+                                                        '<span class="fa-stack" style="vertical-align: top;">'+
+                                                            '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                            '<i class="fas fa-trash-alt fa-stack-1x"></i>'+
+                                                        '</span>'+
+                                                    '</a>'
+                                                @endif;
+                                    return buttons;
+                                },
+                                className: "actionsIcons",
+                                title: 'Actions', 
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'course.name',
+                                title: 'Course',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'group',
+                                title: 'Group (ID)',
+                                render: function ( data, type, row ) {
+                                    return data['name'];
+                                },
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'level',
+                                title: 'Level',
+                                render: function ( data, type, row ) {
+                                    return data['name'];
+                                },
+                            },
+                            
+                            {
+                                data: 'notes',
+                                title: 'Note'
+                            },
+                            {
+                                data: 'creator.fullname',
+                                title: 'Created By',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'updated_user.fullname',
+                                title: 'Updated By',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'created_at',
+                                title: 'Updated On',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'updated_at',
+                                title: 'Updated On',
+                                class: 'text-nowrap'
+                            },
+                        ],
+                        "columnDefs": [
+                            {
+                                "targets": [0],
+                                "searchable": false,
+                                "sortable":false,
+                            }
+                        ]
+                        ,buttons: ["pdf", "print", "colvis"],
+                    });
+                    notes_table.buttons().container().appendTo('.dataTables_wrapper .col-md-6:eq(0)');
+                    $('#notes_table thead tr:eq(1) th').each(function(i) {
+                        $(this).css({"text-align":"center", "padding":"12px"});
+
+                        $('input, select', this).on('keyup change', function() {
+                            if (notes_table.column(i).search() !== this.value) {
+                                notes_table
+                                    .column(i)
+                                    .search(this.value)
+                                    .draw();
+                            }
+                        });
+                    });
+
+                    // {{--payment table--}}
+                    var payments_table = $('#payments_table').DataTable({
+                        orderCellsTop: true,
+                        "processing": true,
+                        "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],
+                        fixedHeader: true,
+                        "searching": true,
+                        "order": [[ 1, "asc" ]],
+                        autoWidth: false,
+                        ajax:{
+                            url:"{{route('post.empty.array')}}",
+                            dataSrc: "",
+                            type:"POST",
+                            data:{
+                                "_token": "{{csrf_token()}}"
+                            }
+                        },
+                        "createdRow": function( row, data, dataIndex ) {
+                            $(row).attr( 'id', "book_" + data['id'] );
+                            $(row).attr( 'data-course', data['course_id'] );
+                        },
+                        "columns":[{
+                                data: 'id',
+                                className: "actionsIcons",
+                                title: 'Receipt ID', 
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'title',
+                                title: 'Title',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: {_: 'course', sort: "course.id"},
+                                title: 'Course',
+                                render: function ( data, type, row ) {
+                                    return data['name'];
+                                },
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'cost',
+                                title: 'Cost'
+                            },
+                            {
+                                data: 'paid',
+                                title: 'Paid'
+                            },
+                            {
+                                data: 'voucher',
+                                title: 'Voucher'
+                            },
+                            {
+                                data: 'remaining',
+                                title: 'Remaining'
+                            },
+                            {
+                                data: 'creator.fullname',
+                                title: 'Created By',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'updated_user.fullname',
+                                title: 'Updated By',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'created_at',
+                                title: 'Created On',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'updated_at',
+                                title: 'Updated On',
+                                class: 'text-nowrap'
+                            },
+                        ],
+                        "columnDefs": [
+                            {
+                                "targets": [0],
+                                "searchable": false,
+                                "sortable":false,
+                            }
+                        ],
+                        drawCallback: function () {
+                            var api = this.api();
+                            $("#total_cost").html(
+                                api.column( 3, {page:'current'} ).data().sum()
+                            );
+                            $("#total_paid").html(
+                                api.column( 4, {page:'current'} ).data().sum()
+                            );
+                            $("#total_voucher").html(
+                                api.column( 5, {page:'current'} ).data().sum()
+                            );
+                            $("#total_remaining").html(
+                                api.column( 6, {page:'current'} ).data().sum()
+                            );
+                        }
+                    });
+                    $('#payments_table thead tr:eq(1) th').each(function(i) {
+                        $(this).css({"text-align":"center", "padding":"12px"});
+
+                        $('input, select', this).on('keyup change', function() {
+                            if (payments_table.column(i).search() !== this.value) {
+                                payments_table
+                                    .column(i)
+                                    .search(this.value)
+                                    .draw();
+                            }
+                        });
+                    }); 
+
+                    // {{--attendance table--}}
+                    var attendance_table = $('#attendance_table').DataTable({
+                        orderCellsTop: true,
+                        "processing": true,
+                        "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],
+                        fixedHeader: true,
+                        "searching": true,
+                        "order": [[ 1, "asc" ]],
+                        autoWidth: false,
+                        ajax:{
+                            url:"{{route('post.empty.array')}}",
+                            dataSrc: "",
+                            type:"POST",
+                            data:{
+                                "_token": "{{csrf_token()}}"
+                            }
+                        },
+                        "createdRow": function( row, data, dataIndex ) {
+                            
+                        },
+                        "columns":[
+                            {
+                                data: 'course',
+                                title: 'Course',
+                                render: function ( data, type, row ) {
+                                    return data['name'];
+                                },
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: {_: 'group', search: "group.id"},
+                                title: 'Course',
+                                render: function ( data, type, row ) {
+                                    return data['name'];
+                                },
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'level.name',
+                                title: 'Level'
+                            },
+                            {
+                                data: 'day',
+                                title: 'Session Date'
+                            },
+                            {
+                                data: 'state',
+                                title: 'State'
+                            },
+                            {
+                                data: 'note',
+                                title: 'Notes'
+                            },
+                            {
+                                data: 'creator.fullname',
+                                title: 'Created By',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'updated_user.fullname',
+                                title: 'Updated By',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'created_at',
+                                title: 'Created On',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'updated_at',
+                                title: 'Updated On',
+                                class: 'text-nowrap'
+                            },
+                        ],
+                        "columnDefs": [
+                            {
+                                "targets": [0],
+                                "searchable": false,
+                                "sortable":false,
+                            }
+                        ]
+                    });
+                    $('#attendance_table thead tr:eq(1) th').each(function(i) {
+                        $(this).css({"text-align":"center", "padding":"12px"});
+
+                        $('input, select', this).on('keyup change', function() {
+                            if (attendance_table.column(i).search() !== this.value) {
+                                attendance_table
+                                    .column(i)
+                                    .search(this.value)
+                                    .draw();
+                            }
+                        });
+                    });
+
+                    // {{--books table--}}
+                    var books_table = $('#books_table').DataTable({
+                        orderCellsTop: true,
+                        "processing": true,
+                        "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],
+                        fixedHeader: true,
+                        "searching": true,
+                        "order": [[ 1, "asc" ]],
+                        autoWidth: false,
+                        ajax:{
+                            url:"{{route('post.empty.array')}}",
+                            dataSrc: "",
+                            type:"POST",
+                            data:{
+                                "_token": "{{csrf_token()}}"
+                            }
+                        },
+                        "createdRow": function( row, data, dataIndex ) {
+                            var issue_button = $(row).find("td:eq(3) button");
+                            $(issue_button).attr( 'data-bookid', data['book']['id'] );
+                        },
+                        "columns":[
+                            {
+                                data: 'book.id',
+                                title: 'Book ID',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'book.name',
+                                title: 'Book',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'book.course.name',
+                                title: 'Course',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: "issued",
+                                title: 'Issued',
+                                render: function name(data, type, row) {
+                                    @if ($hasAbility["issue_books"])
+                                        if(data == "0"){
+                                            var button = '<button class="btn btn-primary" data-toggle="modal" data-target="#issueBookMadal" data-bookid="" title="Issue Book">Issue</button>';
+                                        }else{
+                                            var button = '<label class="badge badge-info" style="font-size:20px">Issued</label>';
+                                        }
+                                        return button;
+                                    @endif    
+                                }
+                            },
+                            {
+                                data: 'creator.fullname',
+                                title: 'Created By',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'updated_user.fullname',
+                                title: 'Updated By',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'created_at',
+                                title: 'Created On',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'updated_at',
+                                title: 'Updated On',
+                                class: 'text-nowrap'
+                            },
+                        ],
+                        "columnDefs": [
+                            {
+                                "targets": [0],
+                                "searchable": false,
+                                "sortable":false,
+                            }
+                        ]
+                    });
+                    $('#books_table thead tr:eq(1) th').each(function(i) {
+                        $(this).css({"text-align":"center", "padding":"12px"});
+
+                        $('input, select', this).on('keyup change', function() {
+                            if (books_table.column(i).search() !== this.value) {
+                                books_table
+                                    .column(i)
+                                    .search(this.value)
+                                    .draw();
+                            }
+                        });
+                    });
+                //{{--############################# </tables_options> #############################--}}
+
+                //{{--############################# <get_main_reports> #############################--}}
+                    $(".report-btn").click(function(e) {
+                        var report = $(this).data("report");
+                        var student_id = $("#students_search").val();
+                        switch(report){
+                            case "notes":
+                                $('.table-column').hide();
+                                $('#notes_table_column').show();
+                                $('#notes_table').DataTable().ajax.url("/admincp/users/report/notes/student/"  + student_id).load();
+                            break;
+                            case "payments":
+                                $('.table-column').hide();
+                                $('#payments_table_column').show();
+                                $('#payments_table').DataTable().ajax.url("/admincp/users/report/payments/student/"  + student_id).load();
+                            break;
+                            case "attendance":
+                                $('.table-column').hide();
+                                $('#attendance_table_column').show();
+                                $('#attendance_table').DataTable().ajax.url("/admincp/users/report/attendance/student/"  + student_id).load();
+                            break;
+                            case "books":
+                                $('.table-column').hide();
+                                $('#books_table_column').show();
+                                $('#books_table').DataTable().ajax.url("/admincp/users/report/books/student/"  + student_id).load();
+                            break;
+                        }
+                    })
+
+                //{{--############################# </get_main_reports> #############################--}} 
+                
+                //{{--############################# <issue_books> #############################--}}
+                    $(".report-btn").click(function(e) {
+                        var report = $(this).data("report");
+                        var student_id = $("#students_search").val();
+                        switch(report){
+                            case "notes":
+                                $('.table-column').hide();
+                                $('#notes_table_column').show();
+                                $('#notes_table').DataTable().ajax.url("/admincp/users/report/notes/student/"  + student_id).load();
+                            break;
+                            case "payments":
+                                $('.table-column').hide();
+                                $('#payments_table_column').show();
+                                $('#payments_table').DataTable().ajax.url("/admincp/users/report/payments/student/"  + student_id).load();
+                            break;
+                            case "attendance":
+                                $('.table-column').hide();
+                                $('#attendance_table_column').show();
+                                $('#attendance_table').DataTable().ajax.url("/admincp/users/report/attendance/student/"  + student_id).load();
+                            break;
+                            case "books":
+                                $('.table-column').hide();
+                                $('#books_table_column').show();
+                                $('#books_table').DataTable().ajax.url("/admincp/users/report/books/student/"  + student_id).load();
+                            break;
+                        }
+                    })
+                     // modal of books issuance
+                    $(document).on('show.bs.modal','#issueBookMadal', function (event) {
+                        var button = $(event.relatedTarget); // Button that triggered the modal
+                        var book_id = button.data('bookid'); // Extract info from data-* attributes
+                        var modal = $(this);
+                        var form = $(this).find("form");
+                        form.attr("action", "/admincp/books/issue/" + book_id + "/to/" + $("#students_search").val());
+                    });
+
+                    // form  of books issuance submit
+                    $("#books_form").submit(function(event){
+                    event.preventDefault();
+                    var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                    submitButton.prop( 'disabled', true );
+                    var buttonText = submitButton.text();
+                    submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                    $.ajax({
+                        url: $(this).attr('action'),
+                        type: 'post',
+                        data: new FormData(this),
+                        contentType: false,
+                        processData: false,
+                        success:function(Messages){
+                            for (var key in Messages) {
+                                if (key == "success"){//{{--if there is no error--}}
+                                    toastr.success(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                    $('#books_table').DataTable().ajax.reload(null, false);
+                                    $("#closeBookModal").click();
+                                }else if (key == "error") {//{{--if there is a handeled error--}}
+                                    toastr.error(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }else if(key != "success" && key != "error" && key != "data"){//{{--if there is another validation error or an unhandeled one--}}
+                                    toastr.error(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }
+                            }
+                        },
+                        error: function(XMLHttpRequest, textStatus, errorThrown) {
+                            toastr.error("Failed to complete the process.");
+                            $( 'button[type=submit], input[type=submit]' ).prop( 'disabled', false );
+                            $( 'button[type=submit], input[type=submit]' ).html(buttonText);
+                        } 
+                    })
+                });
+                //{{--############################# </issue_books> #############################--}}
+                
+            });
+            
+        </script>
+@endsection
+{{-- @section('body-classes',
+'dark-mode => this is to activate dark mode
+layout-navbar-fixed => this is to make the upper navbar fixed
+sidebar-mini-xs => this is to prevent the sidebar from hiding on small screens
+',) --}}
+{{--
+<!-- sidebar options -->
+@section('sidebar-classes',
+'
+nav-child-indent => this puts indentation to a child <li> in the sidebar, however,
+    if collapse is enebled so this is useless as it gets reset every collapse.
+    nav-flat => These two classes make different background-colors to the children
+<li></li>
+nav-legacy
+',)
+<!-- /.sidebar options -->
+--}}
