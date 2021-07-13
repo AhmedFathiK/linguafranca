@@ -134,6 +134,12 @@
                                             <label for="books">Student Books</label>
                                         </div>
                                     </div>
+                                    <div class="col-2">
+                                        <div  class="form-group">
+                                            <input type="radio" id="courses" name="report" class="report-btn" data-report="courses"> 
+                                            <label for="courses">Courses</label>
+                                        </div>
+                                    </div>
                                 </div>
                             </form>
                             <div class="row reports-details">
@@ -334,6 +340,37 @@
                                                     <th class="searchable">Updated By</th>
                                                     <th class="searchable">Created On</th>
                                                     <th class="searchable">Updated On</th>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="col-12 table-column" id="courses_table_column">
+                                    <div class="table-responsive">
+                                        <table id="courses_table" class="table table-bordered table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th class="searchable">Course</th>
+                                                    <th class="searchable">Group</th>
+                                                    <th class="searchable">Level</th>
+                                                </tr>
+                                                <tr>
+                                                    <form autocomplete="off">
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Group" type="text"></th>
+                                                        <th class="searchable"><input class="form-control" placeholder="Search Level" type="text"></th>
+                                                    </form>
+                                                </tr>
+                                                
+                                            </thead>
+                                            <tbody>
+            
+                                            </tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <th class="searchable">Course</th>
+                                                    <th class="searchable">Group</th>
+                                                    <th class="searchable">Level</th>
                                                 </tr>
                                             </tfoot>
                                         </table>
@@ -846,6 +883,54 @@
                             }
                         });
                     });
+                    
+                    // {{--Courses table--}}
+                    var courses_table = $('#courses_table').DataTable({
+                        orderCellsTop: true,
+                        "processing": true,
+                        "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],
+                        fixedHeader: true,
+                        "searching": true,
+                        "order": [[ 1, "asc" ]],
+                        autoWidth: false,
+                        ajax:{
+                            url:"{{route('post.empty.array')}}",
+                            dataSrc: "",
+                            type:"POST",
+                            data:{
+                                "_token": "{{csrf_token()}}"
+                            }
+                        },
+                        "columns":[
+                            {
+                                data: 'course.name',
+                                title: 'Course',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'group.name',
+                                title: 'Group',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'level.name',
+                                title: 'Level',
+                                class: 'text-nowrap'
+                            },
+                        ]
+                    });
+                    $('#courses_table thead tr:eq(1) th').each(function(i) {
+                        $(this).css({"text-align":"center", "padding":"12px"});
+
+                        $('input, select', this).on('keyup change', function() {
+                            if (books_table.column(i).search() !== this.value) {
+                                books_table
+                                    .column(i)
+                                    .search(this.value)
+                                    .draw();
+                            }
+                        });
+                    });
                 //{{--############################# </tables_options> #############################--}}
 
                 //{{--############################# <get_main_reports> #############################--}}
@@ -872,6 +957,11 @@
                                 $('.table-column').hide();
                                 $('#books_table_column').show();
                                 $('#books_table').DataTable().ajax.url("/admincp/users/report/books/student/"  + student_id).load();
+                            break;
+                            case "courses":
+                                $('.table-column').hide();
+                                $('#courses_table_column').show();
+                                $('#courses_table').DataTable().ajax.url("/admincp/users/report/courses/student/"  + student_id).load();
                             break;
                         }
                     })
@@ -916,43 +1006,43 @@
 
                     // form  of books issuance submit
                     $("#books_form").submit(function(event){
-                    event.preventDefault();
-                    var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
-                    submitButton.prop( 'disabled', true );
-                    var buttonText = submitButton.text();
-                    submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-                    $.ajax({
-                        url: $(this).attr('action'),
-                        type: 'post',
-                        data: new FormData(this),
-                        contentType: false,
-                        processData: false,
-                        success:function(Messages){
-                            for (var key in Messages) {
-                                if (key == "success"){//{{--if there is no error--}}
-                                    toastr.success(Messages[key]);
-                                    submitButton.prop( 'disabled', false );
-                                    submitButton.html(buttonText);
-                                    $('#books_table').DataTable().ajax.reload(null, false);
-                                    $("#closeBookModal").click();
-                                }else if (key == "error") {//{{--if there is a handeled error--}}
-                                    toastr.error(Messages[key]);
-                                    submitButton.prop( 'disabled', false );
-                                    submitButton.html(buttonText);
-                                }else if(key != "success" && key != "error" && key != "data"){//{{--if there is another validation error or an unhandeled one--}}
-                                    toastr.error(Messages[key]);
-                                    submitButton.prop( 'disabled', false );
-                                    submitButton.html(buttonText);
+                        event.preventDefault();
+                        var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                        submitButton.prop( 'disabled', true );
+                        var buttonText = submitButton.text();
+                        submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                        $.ajax({
+                            url: $(this).attr('action'),
+                            type: 'post',
+                            data: new FormData(this),
+                            contentType: false,
+                            processData: false,
+                            success:function(Messages){
+                                for (var key in Messages) {
+                                    if (key == "success"){//{{--if there is no error--}}
+                                        toastr.success(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                        $('#books_table').DataTable().ajax.reload(null, false);
+                                        $("#closeBookModal").click();
+                                    }else if (key == "error") {//{{--if there is a handeled error--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }else if(key != "success" && key != "error" && key != "data"){//{{--if there is another validation error or an unhandeled one--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }
                                 }
-                            }
-                        },
-                        error: function(XMLHttpRequest, textStatus, errorThrown) {
-                            toastr.error("Failed to complete the process.");
-                            $( 'button[type=submit], input[type=submit]' ).prop( 'disabled', false );
-                            $( 'button[type=submit], input[type=submit]' ).html(buttonText);
-                        } 
-                    })
-                });
+                            },
+                            error: function(XMLHttpRequest, textStatus, errorThrown) {
+                                toastr.error("Failed to complete the process.");
+                                $( 'button[type=submit], input[type=submit]' ).prop( 'disabled', false );
+                                $( 'button[type=submit], input[type=submit]' ).html(buttonText);
+                            } 
+                        })
+                    });
                 //{{--############################# </issue_books> #############################--}}
                 
             });

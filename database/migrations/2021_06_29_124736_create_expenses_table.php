@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class ChangeStudentReportTableName extends Migration
+class CreateExpensesTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,7 +13,13 @@ class ChangeStudentReportTableName extends Migration
      */
     public function up()
     {
-        Schema::rename("student_report", "students_reports");
+        Schema::create('expenses', function (Blueprint $table) {
+            $table->id();
+            $table->integer("category_id");
+            $table->integer("creator_id");
+            $table->integer("updated_by");
+            $table->timestamps();
+        });
     }
 
     /**
@@ -23,6 +29,6 @@ class ChangeStudentReportTableName extends Migration
      */
     public function down()
     {
-        Schema::rename("students_reports","student_report");
+        Schema::dropIfExists('expenses');
     }
 }

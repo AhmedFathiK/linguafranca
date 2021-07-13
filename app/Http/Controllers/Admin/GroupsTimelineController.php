@@ -188,6 +188,7 @@ class GroupsTimelineController extends Controller
             $group->update_level_and_session;
             //auto generate the group's level timeline
             if ($type == "Auto") {
+                
                 #1 check if the current session is the last one in the level to determine which level to generate timeline for (the current or the next)
                 $level_timeline_session_num = GroupsTimeline::where('level_id', '=', $group->current_level_id)
                                                 ->where('group_id', '=', $group->id)
@@ -206,6 +207,12 @@ class GroupsTimelineController extends Controller
                     }
                 }elseif($group->current_level_id == $group->course->last_level->id){
                     return ["error" => "The ongoing level is the last one in this course."];
+                }else{
+                    if($group->next_level){//if there is a next level, it will be the targeted level
+                        $targeted_level = $group->next_level->id;
+                    }else{ //if there's no next level, this means that the course has come to an end
+                        return ["error" => "There are no more levels in this course."];
+                    }
                 }
                 
                 #1.1  check if there are any sessions to the targeted level
@@ -215,7 +222,7 @@ class GroupsTimelineController extends Controller
                 if ($targeted_level_sessions_num > 0) {
                     return ["error" => "There is already a generated session or more of '" . Level::find($targeted_level)->name .  "'."];
                 }
-                return Level::find($targeted_level)->name;
+                
                 #2 get group's level time
                 $level_time = $group->course->level_time;
                 #3 get the days of the group to loop through

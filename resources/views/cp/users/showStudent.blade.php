@@ -69,7 +69,7 @@
                                 @if($hasAbility["add_users"] and $hasAbility["assign_roles"])
                                     <button data-toggle="modal" data-target="#add_student_modal" class="btn rounded-button btn-info"><i class="fas fa-plus"></i> Add a Student</button>
                                 @endif
-                                <button class="btn rounded-button btn-warning"><i class="fas fa-print"></i> Print the last Receipt</button>
+                                <button id="print_last_receipt" class="btn rounded-button btn-warning"><i class="fas fa-print"></i> Print the last Receipt</button>
                             </div>
                         </div>
                         <!-- /.card-header -->
@@ -331,6 +331,13 @@
                                                 <Label for="new_courses">Course:</Label>
                                                 <select id="new_courses" name="course" class="form-control" required>
                                                     <option label="Select A Course"></option>
+                                                    
+                                                </select>
+                                            </div>                                            
+                                            <div class="col-6 form-group">
+                                                <Label for="max_user_level">Max Level:</Label>
+                                                <select id="max_user_level" name="max_user_level" class="form-control">
+                                                    <option label="Select A Level"></option>
                                                     
                                                 </select>
                                             </div>
@@ -792,6 +799,34 @@
                 @if(!$user or isLead($user))
                     $(".options-row").hide();
                 @endif
+
+                $("#print_last_receipt").click(function () {
+                    $.ajax({
+                        url: "{{route('last.receipt')}}",
+                        type: "post",
+                        data: {
+                            "_token": '{{csrf_token()}}'
+                        },
+                        success: function (Messages) {
+                            for (var key in Messages) {
+                                if (key == "receipt_link"){//{{--if there is no error--}}
+                                    $("#print_receipt").attr("src", Messages['receipt_link']);
+                                }else if (key == "error") {//{{--if there is a handeled error--}}
+                                    toastr.error(Messages[key]);
+                                }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another unhandeled error--}}
+                                    toastr.error(Messages[key]);
+                                }
+                            }
+                        },
+                        error:function (Messages) {
+                            toastr.error("Failed to add the note.");
+                            submitButton.prop( 'disabled', false );
+                            submitButton.html(buttonText);
+                        }
+
+                    });
+                })
+
                 //{{--############################# <initialize_the_select2> #############################--}}
                     $("#students_search").select2({
                         theme: 'bootstrap4',
@@ -878,6 +913,7 @@
                                     }
                                 },
                                 error:function (Messages) {
+                                    toastr.error("Process Failed!");
                                     submitButton.prop( 'disabled', false );
                                     submitButton.html(buttonText);
                                 }
@@ -887,6 +923,7 @@
                         });
                     //{{--############################# </add_student> ##################################--}}
                 @endif
+
                 @if($hasAbility["enroll_courses_students"])
                     //{{--############################# <new_course> ##################################--}}
                         //{{--initialize courses select2 in the new-course modal--}}
@@ -894,8 +931,27 @@
                             theme: 'bootstrap4',
                             placeholder: "Select A Course",
                             allowClear: true,
-                            data: {!!$courses!!}
+                            ajax: {
+                                url: function (params) {
+                                    if(params.term == null){
+                                        return '/admincp/courses/ajax/undefined/completed';
+                                    }else{
+                                        var term = params.term.trim();
+                                        if(term == ""){
+                                            return '/admincp/courses/ajax/undefined/completed';
+                                        }else{
+                                            return '/admincp/courses/ajax/'+ term +'/completed';
+                                        }
+                                    }
+                                },
+                                type:"get",
+                                processResults:function(response){
+                                    return {results: response}
+                                },
+                                delay:250
+                            }
                         });
+
                         //{{--fill out the form data on selecting--}}
                         $('#new_courses').on('select2:select', function (e) {
                             var data = e.params.data;
@@ -904,13 +960,25 @@
                             $("#paid_money_course_modal").val("0");
                             $("#use_voucher_course_modal").val("");
                             $(".new-course-details").show();
+                            $('#max_user_level').empty();
+                            console.log(data);
+                            $("#max_user_level").select2({
+                                theme: 'bootstrap4',
+                                placeholder: "Select A Level",
+                                allowClear: true,
+                                data: data['levels']
+                            });
+                            $('#max_user_level').val(null).trigger("change");
                             calcRemainingCourseModal();
                         });
+
                         //{{--clear the form data on selection clear--}}
                         $('#new_courses').on('select2:clear', function (e) {
                             $("#course_price_course_modal").val("");
                             $(".new-course-details").hide();
+                            $('#max_user_level').val(null).empty();
                         });
+
                         //{{--clear the form data on modal show--}}
                         $('#new_course_modal').on('show.bs.modal', function(event) {
                             var button = $(event.relatedTarget); // Button that triggered the modal
@@ -923,6 +991,7 @@
                         $(document).on("input", "#paid_money_course_modal", function() {
                             calcRemainingCourseModal();
                         });
+
                         //{{--apply a voucher for a course--}}
                         $("#apply_voucher").click(function () {
                             if($("#use_voucher_course_modal").val() == ""){
@@ -961,6 +1030,7 @@
                                 });
                             }
                         })
+
                         //{{--submit the course data--}}
                         $("#new_course").submit(function (e) {
                             e.preventDefault();
@@ -1003,12 +1073,14 @@
                                     }
                                 },
                                 error:function (Messages) {
+                                    toastr.error("Process Failed!");
                                     submitButton.prop( 'disabled', false );
                                     submitButton.html(buttonText);
                                 }
 
                             });
                         });
+                        
                         //{{--function o calculate the remaining money--}}
                         function calcRemainingCourseModal() {
                             var paid = $("#paid_money_course_modal").val();
@@ -1024,6 +1096,7 @@
                         }
                     //{{--############################# </new_course> ##################################--}}
                 @endif
+
                 @if($hasAbility['edit_reciepts'])
                     //{{--############################# <Installments> ##################################--}}
                         //{{--initialize installment select2 in the installments modal--}}
@@ -1107,7 +1180,7 @@
                                     }
                                 },
                                 error:function (Messages) {
-                                    toastr.error("Failed to carry out the process.");
+                                    toastr.error("Process Failed!");
                                     submitButton.prop( 'disabled', false );
                                     submitButton.html(buttonText);
                                 }
@@ -1178,6 +1251,7 @@
                         //{{--calc the remaining money on input in the paid field--}}
                         $(document).on("input", "#paid_money_change_level_modal", function() {
                             calcRemainingChange_levelModal();
+                            
                         });
                         //{{--Submit new chosen level--}}
                         $("#level").submit(function (e) {
@@ -1219,6 +1293,7 @@
                                     }
                                 },
                                 error:function (Messages) {
+                                    toastr.error("Process Failed!");
                                     submitButton.prop( 'disabled', false );
                                     submitButton.html(buttonText);
                                 }
@@ -1230,8 +1305,9 @@
                             var paid = $("#paid_money_change_level_modal").val();
                             var price = $("#cost_change_level_modal").val();
                             var remaining = price-paid;
+                            
                             if(remaining <= 0){
-                                $("#remaining_money_change_level_modal").val(0);
+                                $("#remaining_money_change_level_modal").val("0");
                                 $("#paid_money_change_level_modal").val(price);
                             }else{
                                 $("#remaining_money_change_level_modal").val(remaining);
@@ -1334,24 +1410,14 @@
                                     }
                                 },
                                 error:function (Messages) {
+                                    toastr.error("Process Failed!");
                                     submitButton.prop( 'disabled', false );
                                     submitButton.html(buttonText);
                                 }
 
                             });
                         });
-                        //{{--function to calculate the remaining money of level modal--}}
-                        function calcRemainingChange_levelModal() {
-                            var paid = $("#paid_money_change_level_modal").val();
-                            var price = $("#cost_change_level_modal").val();
-                            var remaining = price-paid;
-                            if(remaining <= 0){
-                                $("#remaining_money_change_level_modal").val(price);
-                                $("#paid_money_change_level_modal").val(price);
-                            }else{
-                                $("#remaining_money_change_level_modal").val(remaining);
-                            }
-                        }
+                        
                     //{{--############################# </Free_change_group> ##################################--}}
 
                     //{{--############################# <change_group> ##################################--}}
@@ -1448,6 +1514,7 @@
                                     }
                                 },
                                 error:function (Messages) {
+                                    toastr.error("Process Failed!");
                                     submitButton.prop( 'disabled', false );
                                     submitButton.html(buttonText);
                                 }
@@ -1468,6 +1535,7 @@
                         }
                     //{{--############################# </change_group> ##################################--}}
                 @endif
+
                 @if($hasAbility['postpone_student_course'])
                     //{{--############################# <paid_postpone_student_course> ##################################--}}
                         //{{--initialize course_postpone_student_course select2 in the course_postpone_student_course modal--}}
@@ -1557,6 +1625,7 @@
                                     }
                                 },
                                 error:function (Messages) {
+                                    toastr.error("Process Failed!");
                                     submitButton.prop( 'disabled', false );
                                     submitButton.html(buttonText);
                                 }
@@ -1663,6 +1732,7 @@
                                     }
                                 },
                                 error:function (Messages) {
+                                    toastr.error("Process Failed!");
                                     submitButton.prop( 'disabled', false );
                                     submitButton.html(buttonText);
                                 }
@@ -1689,6 +1759,7 @@
                         }
                     //{{--############################# </free_postpone_student_course> ##################################--}}
                 @endif
+
                 @if($hasAbility['rejoin_student_course'])
                     //{{--############################# <postpone_student_course> ##################################--}}
                         //##########{{--course_rejoin_student_course select2--}}############
@@ -1781,6 +1852,7 @@
                                     }
                                 },
                                 error:function (Messages) {
+                                    toastr.error("Process Failed!");
                                     submitButton.prop( 'disabled', false );
                                     submitButton.html(buttonText);
                                 }
@@ -1808,6 +1880,7 @@
                     //{{--############################# </postpone_student_course> ##################################--}}
 
                 @endif
+
                 @if($hasAbility['issue_books'])
                     //{{--############################# <issue_books> ##################################--}}
                         //##########{{--course_books_modal select2--}}############
@@ -1935,13 +2008,13 @@
                                             $("#closeBookModal").click();
                                         }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
                                             toastr.error(Messages[key]);
-                                            alert(buttonText);
                                             submitButton.prop( 'disabled', false );
                                             submitButton.html(buttonText);
                                         }
                                     }
                                 },
                                 error:function (Messages) {
+                                    toastr.error("Process Failed!");
                                     submitButton.prop( 'disabled', false );
                                     submitButton.html(buttonText);
                                 }

@@ -53,12 +53,61 @@ class GroupsController extends Controller
             $hasAbility['delete_groups']            = hasAbility('delete_groups');
             $hasAbility['edit_group_timeline']      = hasAbility('edit_group_timeline');
             $hasAbility['view_group_users']         = hasAbility('view_group_users');
+            $hasAbility['view_groups_attendance']   = hasAbility('view_groups_attendance');
             $index = 1;
 
             return view('cp.groups.viewGroups', compact('groups', 'index', 'hasAbility', 'courses', 'instructors'));
         } catch (\Exception $ex) {
             //return ['error' => $ex->getMessage()];
             return ['error' => 'Something went wrong.'];
+        }
+    }
+
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function info(Group $group)
+    {
+        //check if the user has the ability to view the groups' users
+        if (!hasAbility(['view_group_users'])) {
+            abort(403);
+        }
+        return view('cp.groups.showGroupInfo', compact("group"));
+    }
+
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function getGroupStudentsAjax(Group $group)
+    {
+        //check if the user has the ability to view the groups' users
+        if (!hasAbility(['view_group_users'])) {
+            abort(403);
+        }
+        try {
+            $group_students = CoursesUser::where("group_id", "=", $group->id)
+                                        ->with("student:id,first_name,surname")
+                                        ->with("level:id,name")
+                                        ->with("max_level:id,name")
+                                        ->get();
+            if($group_students){
+                foreach ($group_students as $student) {
+                    $student->student->fullname = makeFullName($student->student); //create full name of each student
+                    $student->state = str_replace("_", " ", $student->state);
+                    $student->state = ucwords($student->state);
+                    $student->student->reports_link = route("show.student.report", ["user"=> $student->user_id]);
+                    $student->student->options_link = route("show.student", ["user"=> $student->user_id]);
+                }
+            }                        
+            
+            return $group_students;
+        } catch (\Exception $ex) {
+            return ["error" => $ex->getMessage()];
+            return ["error" => "Something went wrong."];
         }
     }
 
@@ -90,7 +139,7 @@ class GroupsController extends Controller
             $group->course_id           = $request->group_course;
             $group->capacity            = $request->group_capacity;
             $group->current_level_id    = $request->group_level;
-            $group->session   = "1";
+            $group->session   = "0";
             $group->attendance   = "0";
             $group->last_attendance   = "0";
             $group->state               = $request->group_state;
@@ -272,6 +321,7 @@ class GroupsController extends Controller
                 $groups    =   Group::with('instructor:id,first_name,surname')
                                     ->with('days')
                                     ->with('level')
+                                    ->with('timeline:group_id,day')
                                     ->with('course:id,name')
                                     ->where('name', 'like', "%$search%")
                                     ->limit(4)
@@ -293,8 +343,17 @@ class GroupsController extends Controller
                         "days" => $selected_group->days_names,
                         "state" => $selected_group->state,
                         "level" => $selected_group->level->name,
-                        "session" => $selected_group->session
+                        "session" => $selected_group->session,
+                        "generated_sessions" => []
                     );
+
+                    //put all groups generated timeline in one array for datepicker filter
+                    if($selected_group->timeline){
+                        foreach ($selected_group->timeline as $session) {
+                            $ajax_data[count($ajax_data)-1]["generated_sessions"][] = date("Y-m-d", strtotime($session->day));
+                        }
+                    }
+                    
                 }
                 return $ajax_data;
             }else{
@@ -303,6 +362,7 @@ class GroupsController extends Controller
                 ->with('instructor:id,first_name,surname')
                 ->with('days')
                 ->with('level')
+                ->with('timeline:group_id,day')
                 ->with('course:id,name')
                 ->get();
                 foreach($todays_groups as $todays_group){
@@ -324,6 +384,13 @@ class GroupsController extends Controller
                         "level" => $todays_group->level->name,
                         "session" => $todays_group->session
                     );
+
+                    //put all groups generated timeline in one array for datepicker filter
+                    if($todays_group->timeline){
+                        foreach ($todays_group->timeline as $session) {
+                            $ajax_data["generated_sessions"][] = $session->day;
+                        }
+                    }
                 }
                 return $ajax_data;
             }
@@ -364,9 +431,6 @@ class GroupsController extends Controller
             $group->course_id           = $request->group_course;
             $group->capacity            = $request->group_capacity;
             $group->current_level_id    = $request->group_level;
-            $group->session             = $request->group_session;
-            $group->attendance          = "0";
-            $group->last_attendance     = "0";
             $group->state               = $request->group_state;
             $group->creator_id          = session()->get('user');
             $group->save();
@@ -457,7 +521,6 @@ class GroupsController extends Controller
                             $query->where('course_id', '=', $info['course']);
                         })
                     ],
-                    'group_session'         => 'required|numeric|min:1',
                     'group_state'           => ['required', Rule::in($group_state)],
                 ];
                 return $rules;

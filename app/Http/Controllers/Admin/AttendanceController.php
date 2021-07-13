@@ -69,6 +69,7 @@ class AttendanceController extends Controller
                 $group =   Group::with('instructor:id,first_name,surname')
                     ->with('users')
                     ->with('days')
+                    ->with('timeline:group_id,day')
                     ->with('course:id,name')
                     ->findOrFail($group->id);
                 //get group days text to show them in the details in the view
@@ -79,10 +80,18 @@ class AttendanceController extends Controller
                         $group->days_names = $group->days[$i]->group_day;
                     }
                 }
+
+                //put all groups generated timeline in one array for datepicker filter
+                $generated_sessions = [];
+                if($group->timeline){
+                    foreach ($group->timeline as $session) {
+                        $generated_sessions[] = date("Y-m-d", strtotime($session->day));
+                    }
+                }
                 $site_settings = $this->site_settings;
                 $hasAbility['take_groups_attendance'] = hasAbility('take_groups_attendance');
                 $hasAbility['edit_other_attendance'] = hasAbility('edit_other_attendance');
-                return view('cp.groups.showGroupAttendance', compact('group','site_settings','hasAbility'));
+                return view('cp.groups.showGroupAttendance', compact('group','generated_sessions', 'site_settings','hasAbility'));
             }
         } catch (\Exception $ex) {
             //return ['error' => $ex->getMessage()];
@@ -142,7 +151,10 @@ class AttendanceController extends Controller
         }
         //check if the user has ability
         if(!hasAbility('edit_other_attendance') and date("Y-m-d", strtotime($day)) != date("Y-m-d")){
-            return ["error"=> "You are allowed to generate only today's attendance."];
+            return["error" => "You are allowed to generate the attendance of only today."];
+        }
+        if(strtotime($day) > strtotime(date("Y-M-d"))){
+            return["error" => "This is an upcoming session."];
         }
         if($group->state != "Active"){
             return ['error' => 'This group is not active.'];
@@ -158,7 +170,7 @@ class AttendanceController extends Controller
                                             ->where("day", "=", $attendanceDate)
                                             ->get();
 
-            if(count($sessions) == 1){//Now everything is OK because there is only one session o the same day to the ame group
+            if(count($sessions) == 1){//Now everything is OK because there is only one session of the same day to the same group
                 //check if any attendace was generated for the same group today
                 $selected_day_attendance = Attendance::where('session_id', '=', $sessions[0]->id)
                                                 ->get();
@@ -224,12 +236,20 @@ class AttendanceController extends Controller
                 if(!in_array("$state", ['Attended', 'Apologized', 'Absent'])){
                     return ['error' => 'There\'s something wrong with the attendance.'];
                 }
+
+                //check if the selected attendance is of an old session
                 if(strtotime($attendance->day) < strtotime(date("Y-m-d", time()))){
                     if(!hasAbility('edit_other_attendance')){
-                        return["error" => "You are not allowed to change previous attendance."];
+                        return["error" => "You are allowed to change the attendance of only today."];
                     }
                 }
-                 /* get course and course user info to get the numbers of absence and ablogies times */
+
+                //check if the selected attendance is of an upcoming session
+                if(strtotime($attendance->day) > strtotime(date("Y-m-d", time()))){
+                    return["error" => "This is an upcoming session."];
+                }
+
+                /* get course and course user info to get the numbers of absence and ablogies times */
                 $course_user            = CoursesUser::findOrFail($attendance->course_user->id);
                 $course                 = Course::findOrFail($attendance->course_id); // this vairable will be used in absence below, too
                 //start checking if the user's apology will be accepted because of apology times in a row or max abology times
@@ -339,7 +359,7 @@ class AttendanceController extends Controller
                 #4 expell student if  $will_be_expelled = true and $max_absence_in_a_row is not 0
                     if($will_be_expelled == true and $max_absence_in_a_row > 0){
                         $course_user->state = "expelled";
-                        $course_user->group_id = "";
+                        $course_user->group_id = null;
                         $course_user->save();
                         $messages['error'] = "The user has been expelled because of reaching the maximum absence times in a row.";
                         goto messages; //skip the check if maximum absence times ecause this steop already expelled him/her
@@ -348,11 +368,31 @@ class AttendanceController extends Controller
             #5 expell studnet if $max_absence_times = $course_user->absence_times and $max_absence_times is not 0
                 if($course_user->absence_times >= $max_absence_times and $max_absence_times > 0){
                     $course_user->state = "expelled";
-                    $course_user->group_id = "";
+                    $course_user->group_id = null;
                     $course_user->save();
                     $messages['error'] = "The user has been expelled because of reaching the maximum absence times.";
                     goto messages; //skip the check if maximum absence times ecause this steop already expelled him/her
                 }
+                
+            //check if the student reached his last session in his reserved course
+            if ($group->level->level_order == $course_user->max_level->level_order) {
+                $last_session = GroupsTimeline::where('group_id', '=', $group->id)
+                                                ->orderBy('day', 'desc')
+                                                ->first();
+                if($last_session){
+                    if(strtotime($last_session->day) <= strtotime(date("Y-M-d"))){
+                        $course_user->state = "finished";
+                        $course_user->group_id = null;
+                        $course_user->save();
+                        $messages['info'] = "The user has finished his course.";
+                    }
+                }
+            }elseif ($group->level->level_order > $course_user->level->level_order) { //in case student exceeded his his reserved level accidentally 
+                $course_user->state = "finished";
+                $course_user->group_id = null;
+                $course_user->save();
+                $messages['info'] = "The user has finished his course.";
+            }
 
             messages:
             $messages['success']='The attendance was updated successfully.';

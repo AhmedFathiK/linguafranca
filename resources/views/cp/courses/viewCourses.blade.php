@@ -80,6 +80,10 @@
                                         <th class="searchable">Description</th>
                                         <th class="searchable">State</th>
                                         <th class="searchable">Levels</th>
+                                        <th class="searchable"><abbr title="Max Absence Times">MaxAbTimes</abbr></th>
+                                        <th class="searchable"><abbr title="Max Absence In A Row">MAbIR</abbr></th>
+                                        <th class="searchable"><abbr title="Max Apologies Times">MaxApTimes</abbr></th>
+                                        <th class="searchable"><abbr title="Max Apologies In A Row">MApIR</abbr></th>
                                         <th class="searchable">Level Time</th>
                                         <th class="searchable">Price</th>
                                         <th class="searchable">Students</th>
@@ -92,7 +96,11 @@
                                             <th class="searchable"><input class="form-control" placeholder="Search Name" type="text"></th>
                                             <th class="searchable"><input class="form-control" placeholder="Search Description" type="text"></th>
                                             <th class="searchable"><input class="form-control" placeholder="Search State" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Level" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Levels" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Max Absence Times" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Max Absence In A Row" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Max Apologies Times" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Max Apologies In A Row" type="text"></th>
                                             <th class="searchable"><input class="form-control" placeholder="Search Level Time" type="text"></th>
                                             <th class="searchable"><input class="form-control" placeholder="Search Price" type="text"></th>
                                             <th class="searchable"><input class="form-control" placeholder="Search Students" type="text"></th>
@@ -114,6 +122,10 @@
                                         <th class="searchable">Description</th>
                                         <th class="searchable">State</th>
                                         <th class="searchable">Levels</th>
+                                        <th class="searchable"><abbr title="Max Absence Times">MaxAbTimes</abbr></th>
+                                        <th class="searchable"><abbr title="Max Absence In A Row">MAbIR</abbr></th>
+                                        <th class="searchable"><abbr title="Max Apologies Times">MaxApTimes</abbr></th>
+                                        <th class="searchable"><abbr title="Max Apologies In A Row">MApIR</abbr></th>
                                         <th class="searchable">Level Time</th>
                                         <th class="searchable">Price</th>
                                         <th class="searchable">Students</th>
@@ -177,11 +189,11 @@
                                         <div class="row">
                                             <div class="col-6 form-group">
                                                 <Label for="course_name">Name:</Label>
-                                                <input name="course_name" id="course_name" type="text" class="form-control">
+                                                <input name="course_name" id="course_name" type="text" class="form-control" required>
                                             </div> 
                                             <div class="col-6 form-group">
                                                 <Label for="price">Price:</Label>
-                                                <input name="price" id="price" value="0" min="0" type="number" class="form-control">
+                                                <input name="price" id="price" value="0" min="0" type="number" class="form-control" required>
                                             </div>
                                             <div class="col-6 form-group">
                                                 <label>Image:<span style="font-size: smaller">it's preferred to be round-shaped.</span></label>
@@ -195,12 +207,28 @@
                                                 <textarea name="description" id="course_description" class="form-control" rows="3" placeholder="Enter a description that helps students understand what the content of this course is about."></textarea>
                                             </div>
                                             <div class="col-6 form-group">
+                                                <Label for="max_absence_times">Max Absence Times:</Label>
+                                                <input name="max_absence_times" id="max_absence_times" value="0" min="0" type="number" class="form-control" required>
+                                            </div>
+                                            <div class="col-6 form-group">
+                                                <Label for="max_absence_in_a_row">Max Absence In A Row:</Label>
+                                                <input name="max_absence_in_a_row" id="max_absence_in_a_row" value="0" min="0" type="number" class="form-control" required>
+                                            </div>
+                                            <div class="col-6 form-group">
+                                                <Label for="max_apology_times">Max Apology Times:</Label>
+                                                <input name="max_apology_times" id="max_apology_times" value="0" min="0" type="number" class="form-control" required>
+                                            </div>
+                                            <div class="col-6 form-group">
+                                                <Label for="max_apology_in_a_row">Max Apology In A Row:</Label>
+                                                <input name="max_apology_in_a_row" id="max_apology_in_a_row" value="0" min="0" type="number" class="form-control" required>
+                                            </div>
+                                            <div class="col-6 form-group">
                                                 <Label for="level_time">Level Hours:</Label>
-                                                <input name="level_time" id="level_time" value="1" min="1" type="number" class="form-control">
+                                                <input name="level_time" id="level_time" value="1" min="1" type="number" class="form-control" required>
                                             </div>
                                             <div class="col-6 form-group" id="state_select">
                                                 <Label for="state">State:</Label>
-                                                <select name="state" id="state" class="form-control">
+                                                <select name="state" id="state"  class="form-control selectpicker" required>
                                                     <option value="In Progress">In Progress</option>
                                                     <option value="Completed">Completed</option>
                                                 </select>
@@ -347,6 +375,22 @@
                         {
                             data: 'levelsCount',
                             title: 'Levels'
+                        },
+                        {
+                            data: 'max_absence_times',
+                            title: '<abbr title="Max Absence Times">MaxAbTimes</abbr>'
+                        },
+                        {
+                            data: 'max_absence_in_a_row',
+                            title: '<abbr title="Max Absence In A Row">MAbIR</abbr>'
+                        },
+                        {
+                            data: 'max_apology_times',
+                            title: '<abbr title="Max Apologies Times">MaxApTimes</abbr>'
+                        },
+                        {
+                            data: 'max_apology_in_a_row',
+                            title: '<abbr title="Max Apologies In A Row">MApIR</abbr>'
                         },
                         {
                             data: 'level_time',

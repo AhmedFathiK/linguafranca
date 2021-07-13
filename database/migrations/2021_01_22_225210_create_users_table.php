@@ -30,7 +30,8 @@ class CreateUsersTable extends Migration
             $table->string('language')->default('en');
             $table->tinyInteger('suspended')->default('0');
             $table->tinyInteger('availability')->default('0');
-            $table->string("creator_id");
+            $table->integer("creator_id");
+            $table->integer("updated_by");
             $table->timestamps();
 
 

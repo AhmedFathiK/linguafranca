@@ -130,6 +130,8 @@ Route::group(['middleware' => ['controlPanel']], function () {
     Route::group(['prefix' => 'admincp/groups'], function () {
         //groups listing page
         Route::get('/', [GroupsController::class, 'index'])->name('view.groups');
+        Route::get('/{group}/info', [GroupsController::class, 'info'])->name('show.group.info');
+        Route::post('/{group}/info/ajax', [GroupsController::class, 'getGroupStudentsAjax'])->name('show.group.info.ajax');
         Route::get('/course/{course}', [GroupsController::class, 'index'])->name('view.course.groups');
         Route::get('/create', [GroupsController::class, 'create'])->name('create.group');
         Route::post('/', [GroupsController::class, 'store'])->name('store.group');
@@ -204,6 +206,7 @@ Route::group(['middleware' => ['controlPanel']], function () {
     ################################### Receipts ###############################################
     Route::prefix('admincp/receipts')->group(function () {
         Route::get('/print/{receipt}', [ReceiptsController::class, 'print'])->name('print.receipt');
+        Route::post('/last_receipt', [ReceiptsController::class, 'lastReceiptByEmployee'])->name('last.receipt');
         Route::post('/installments/ajax/{user}', [ReceiptsController::class, 'installmentsAjax'])->name('get.installments');
         Route::patch('/installments/pay/{receipt?}', [ReceiptsController::class, 'payInstallments'])->name('pay.installment');
 
@@ -214,6 +217,12 @@ Route::group(['middleware' => ['controlPanel']], function () {
     Route::prefix('admincp/accounting')->group(function () {
         Route::get('/daily-report/{date?}', [AccountingController::class, 'dailyReport'])->name('daily.financial.report');
         Route::post('daily-report/{date}', [AccountingController::class, 'getDailyReportTransactionsByDateAjax'])->name('get.report.ajax');
+        Route::get('/expenses', [AccountingController::class, 'expenses'])->name('view.expenses');
+        Route::post('/expenses/ajax/{from?}/{to?}', [AccountingController::class, 'getExpensesByAjax'])->name('get.expenses.ajax');
+        Route::post('/add/expense', [AccountingController::class, 'addExpense'])->name('store.expense');
+        Route::post('/add/expense-category', [AccountingController::class, 'addExpenseCategory'])->name('store.expense.category');
+        Route::patch('/edit/expense/{expense}', [AccountingController::class, 'updateExpense'])->name('update.expense');
+        Route::post('/expenses/categories/ajax/{search?}', [AccountingController::class, 'getExpensesCatogoriesByAjax'])->name('get.expenses.categories.ajax');
 
     });
     ################################### End Accounting ###########################################

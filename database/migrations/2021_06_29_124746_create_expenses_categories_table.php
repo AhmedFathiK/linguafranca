@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class AddValidToPostponedCoursesUsers extends Migration
+class CreateExpensesCategoriesTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,8 +13,12 @@ class AddValidToPostponedCoursesUsers extends Migration
      */
     public function up()
     {
-        Schema::table('postponed_courses_users', function (Blueprint $table) {
-            $table->tinyInteger("valid")->after("postponed_until");
+        Schema::create('expenses_categories', function (Blueprint $table) {
+            $table->id();
+            $table->string("name");
+            $table->integer("creator_id");
+            $table->integer("updated_by");
+            $table->timestamps();
         });
     }
 
@@ -25,8 +29,6 @@ class AddValidToPostponedCoursesUsers extends Migration
      */
     public function down()
     {
-        Schema::table('postponed_courses_users', function (Blueprint $table) {
-            $table->dropColumn("valid");
-        });
+        Schema::dropIfExists('expenses_categories');
     }
 }

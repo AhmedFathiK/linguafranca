@@ -223,7 +223,25 @@ class ReceiptsController extends Controller
         //
     }
 
-        /**
+    /**
+     * Display the specified resource.
+     *
+     * @param  \App\Models\receipt  $receipt
+     * @return \Illuminate\Http\Response
+     */
+    public function lastReceiptByEmployee(receipt $receipt)
+    {
+        try{
+            $receipt =  Receipt::select("id", "creator_id")->where("creator_id", "=", session()->get("user"))->orderBy("id", "DESC")->first();
+            if($receipt){
+                return ['receipt_link' => Route('print.receipt', ['receipt' => $receipt->id])];
+            }
+        }catch(\Exception $ex){
+            return ['error' => $ex->getMessage()];
+        }
+    } 
+
+    /**
      * Get the forms validation rules by method name.
      *
      * @param    $methodName

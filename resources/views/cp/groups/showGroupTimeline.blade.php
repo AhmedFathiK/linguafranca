@@ -701,6 +701,7 @@
                         }
                     },
                     error:function (Messages) {
+                        toastr.error("Process Failed!");
                         submitButton.prop( 'disabled', false );
                         submitButton.html(buttonText);
                     }
@@ -743,6 +744,7 @@
                         }
                     },
                     error:function (Messages) {
+                        toastr.error("Process Failed!");
                         submitButton.prop( 'disabled', false );
                         submitButton.html(buttonText);
                     }
@@ -782,6 +784,7 @@
                         }
                     },
                     error:function (Messages) {
+                        toastr.error("Process Failed!");
                         submitButton.prop( 'disabled', false );
                         submitButton.html(buttonText);
                     }
@@ -809,15 +812,18 @@
                             }else if (key == "error") {//{{--if there is a handeled error--}}
                                 toastr.error(Messages[key]);
                                 submitButton.prop( 'disabled', false );
+                                
                                 submitButton.html(buttonText);
                             }else{//{{--if there is another validation error or an unhandeled one--}}
                                 toastr.error(Messages[key]);
                                 submitButton.prop( 'disabled', false );
                                 submitButton.html(buttonText);
+                                console.log(Messages[key]);
                             }
                         }
                     },
                     error:function (Messages) {
+                        toastr.error("Process Failed!");
                         submitButton.prop( 'disabled', false );
                         submitButton.html(buttonText);
                     }
@@ -859,6 +865,7 @@
 
                     },
                     error:function (Messages) {
+                        toastr.error("Process Failed!");
                         submitButton.prop( 'disabled', false );
                         submitButton.html(buttonText);
                     }

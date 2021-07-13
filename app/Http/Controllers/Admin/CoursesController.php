@@ -123,13 +123,26 @@ class CoursesController extends Controller
             }
             
             if(count($courses)>0){
-                for($i = 0; $i < count($courses); $i++) {
+                foreach ($courses as $course) {
+                    $course->updated_user->fullname = makeFullName($course->updated_user);
+                    $course->creator->fullname = makeFullName($course->creator);
+                    $course->levelsCount = count($course->levels);
+                    $course->studentsCount = count($course->students);
+                    $course->text = $course->name;
+
+                    if($course->levels){
+                        foreach ($course->levels as $level) {
+                            $level->text = $level->name; // for select2
+                        }
+                    }
+                }
+                /* for($i = 0; $i < count($courses); $i++) {
                     $courses[$i]->updated_user->fullname = makeFullName($courses[$i]->updated_user);
                     $courses[$i]->creator->fullname = makeFullName($courses[$i]->creator);
                     $courses[$i]->levelsCount = count($courses[$i]->levels);
                     $courses[$i]->studentsCount = count($courses[$i]->students);
                     $courses[$i]->text = $courses[$i]->name;
-                }
+                } */
             }
             
             return $courses;
@@ -237,16 +250,20 @@ class CoursesController extends Controller
             //Get the model classes
             $course = new Course;
             ############################## <inserting the course data> ################################
-            $course->name           = $request->course_name;
-            $course->price          = $request->price;
-            $course->description    = $request->description;
-            $course->level_time     = $request->level_time;
-            $course->creator_id     = session()->get('user');
-            $course->updated_by     = session()->get('user');
+            $course->name                   = $request->course_name;
+            $course->price                  = $request->price;
+            $course->description            = $request->description;
+            $course->level_time             = $request->level_time;
+            $course->max_absence_times      = $request->max_absence_times;
+            $course->max_absence_in_a_row   = $request->max_absence_in_a_row;
+            $course->max_apology_times      = $request->max_apology_times;
+            $course->max_apology_in_a_row   = $request->max_apology_in_a_row;
+            $course->creator_id             = session()->get('user');
+            $course->updated_by             = session()->get('user');
             $course->save();
             if($request->file()) {
-                $filePath = $request->file('image')->storeAs('courses/'.date("Y-M-d"),$course->id . ".png",'public_uploads');
-                $course->image          = '/public/uploads/courses/'.date("Y-M-d")."/". $course->id . ".png";
+                $filePath                   = $request->file('image')->storeAs('courses/'.date("Y-M-d"),$course->id . ".png",'public_uploads');
+                $course->image              = '/public/uploads/courses/'.date("Y-M-d")."/". $course->id . ".png";
                 $course->save();
             }
             ############################# </inserting the course data> #################################
@@ -314,13 +331,16 @@ class CoursesController extends Controller
             ##############################</validation of the form fields>############################
 
             ############################## <inserting the course data> ################################
-                $course->name           = $request->course_name;
-                $course->price          = $request->price;
-                $course->description    = $request->description;
-                $course->state          = $request->state;
-                $course->level_time     = $request->level_time;
-                $course->creator_id     = session()->get('user');
-                $course->updated_by     = session()->get('user');
+                $course->name                   = $request->course_name;
+                $course->price                  = $request->price;
+                $course->description            = $request->description;
+                $course->state                  = $request->state;
+                $course->level_time             = $request->level_time;
+                $course->max_absence_times      = $request->max_absence_times;
+                $course->max_absence_in_a_row   = $request->max_absence_in_a_row;
+                $course->max_apology_times      = $request->max_apology_times;
+                $course->max_apology_in_a_row   = $request->max_apology_in_a_row;
+                $course->updated_by             = session()->get('user');
                 if($request->file()){
                     if (file_exists($course->image)){
                         unlink($course->image);
@@ -452,6 +472,7 @@ class CoursesController extends Controller
             $course_user->absence_times = 0;
             $course_user->state = "waiting_group";
             $course_user->level_id = $course->first_level->id;
+            $course_user->max_user_level = $request->max_user_level;
             $course_user->creator_id = session()->get("user");
             $course_user->updated_by = session()->get("user");
             $course_user->save();
@@ -778,11 +799,15 @@ class CoursesController extends Controller
                     'Completed'
                 ];
                 $rules = [
-                    'course_name'   =>  'required|min:5|max:60',
-                    'price'         =>  'required|numeric|min:0',
-                    'level_time'    =>  'required|numeric|min:1',
-                    'image'         =>  'mimes:jpg,bmp,png|max:200',
-                    'state'         =>  ['required',Rule::in($course_state)],
+                    'course_name'           =>  'required|min:5|max:60',
+                    'price'                 =>  'required|numeric|min:0',
+                    'level_time'            =>  'required|numeric|min:1',
+                    'max_absence_times'     =>  'required|numeric|min:0',
+                    'max_absence_in_a_row'  =>  'required|numeric|min:0',
+                    'max_apology_times'     =>  'required|numeric|min:0',
+                    'max_apology_in_a_row'  =>  'required|numeric|min:0',
+                    'image'                 =>  'mimes:jpg,bmp,png|max:200',
+                    'state'                 =>  ['required',Rule::in($course_state)],
                 ];
                 return $rules;
             break;

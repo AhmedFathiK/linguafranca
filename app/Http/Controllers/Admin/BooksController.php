@@ -58,7 +58,7 @@ class BooksController extends Controller
         
         foreach ($books as $book) {
             $book->creator->fullname = makeFullName($book->creator);
-            $book->updated_user->fullname = makeFullName($book->creator);
+            $book->updated_user->fullname = makeFullName($book->updated_user);
             $book->text = $book->name; //for select2 
         }
         return $books;
@@ -236,6 +236,7 @@ class BooksController extends Controller
             if($student_book){
                 $current_issuance_state = $student_book->issued; //for rollback in case of error
                 $student_book->issued      = "1";
+                $student_book->updated_by = session()->get("user");
                 $student_book->save();
             }else{
                 return ["error" => "Book not found for selected student."];

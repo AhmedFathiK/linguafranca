@@ -23,8 +23,10 @@ class CreateSiteSettingsTable extends Migration
             $table->integer("leads_role_id");
             $table->integer("change_group_price")->default("0");
             $table->integer("change_level_price")->default("0");
+            $table->integer("rejoin_course_price")->default("0");
             $table->double("day_postpone_price",10,2)->default("0");
-
+            $table->string("action_after_postpone");
+            $table->integer("post_postpone_action_deadline");
             $table->timestamps();
         });
     }

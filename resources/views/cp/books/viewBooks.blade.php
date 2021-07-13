@@ -358,7 +358,7 @@
             //{{--############################# </tables_options> #############################--}}
 
             //{{--############################# <add_or_edit_book> #############################--}}
-                // modal of adding and editing a timeline
+                // modal of adding and editing a book
                 $(document).on('show.bs.modal','#bookModal', function (event) {
                     var button = $(event.relatedTarget); // Button that triggered the modal
                     var book_id = button.data('bookid'); // Extract info from data-* attributes

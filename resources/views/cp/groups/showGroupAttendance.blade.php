@@ -266,16 +266,16 @@
                     allowClear: true,
                     ajax: {
                         url: function (params) {
-                            return '{{ route('search.groups.or.get.today.groups') }}/' + params.term;
+                            return '{{ route("search.groups.or.get.today.groups") }}/' + params.term;
                         },
                         type:"post",
                         data:{"_token":"{{csrf_token()}}"},
                         processResults:function(response){
-                            console.log(response);
                             return {results: response}
                         }
                     }
                 });
+                
                 $('#course_group').on('select2:select', function (e) {
                     var data = e.params.data;
                     $("#instructor_name").val(data["instructor"]);
@@ -283,6 +283,10 @@
                     $("#state").val(data["state"]);
                     $("#level").val(data["level"]);
                     $("#group_session").val(data["session"]);
+
+                    $('#filter_date').datetimepicker('enabledDates', data["generated_sessions"])
+                    $('#attendance_date').datetimepicker('enabledDates', data["generated_sessions"])
+
                     //{{--change url--}}
                     window.history.replaceState('', '{{$site_settings->name}}' + ' | ' + data["text"] + "Options" , '/admincp/groups/'+ data['id'] +'/attendance');
                     //{{--load today's attensance of selected group--}}
@@ -306,13 +310,18 @@
             //{{-- ############################# </initialize_the_select2> ############################# --}}
             
             //{{--############################# <initialize_tempusdominus-datetime-picker> #############################--}}
+                
                 $('#filter_date').datetimepicker({
                     format: 'YYYY-MM-DD',
-                    date: moment()
+                    @if($group)
+                        enabledDates: {!!json_encode($generated_sessions)!!}
+                    @endif
                 });
                 $('#attendance_date').datetimepicker({
                     format: 'YYYY-MM-DD',
-                    date: moment()
+                    @if($group)
+                        enabledDates: {!!json_encode($generated_sessions)!!}
+                    @endif
                 });
             //{{--############################# </initialize_tempusdominus-datetime-picker> #############################--}}
 
@@ -456,8 +465,11 @@
                             toastr.error(Messages[key]);
                             button.prop('disabled', false);
                             button.html(buttonText);
-                        } else if (key != "success" && key != "error" && key !=
-                            "data") { //{{-- if there is another validation error or an unhandeled one --}}
+                        } else if (key == "info") { //{{-- if there is a handeled error --}}
+                            toastr.info(Messages[key]);
+                            button.prop('disabled', false);
+                            button.html(buttonText);
+                        } else if (key != "success" && key != "error" && key != "warning" && key != "data") { //{{-- if there is another validation error or an unhandeled one --}}
                             toastr.error(Messages[key]);
                             button.prop('disabled', false);
                             button.html(buttonText);
@@ -465,7 +477,7 @@
                     }
                 },
                 error: function (Messages) {
-                    toastr.error(Messages[key]);
+                    toastr.error("Failed to take the attendance");
                     button.prop('disabled', false);
                     button.html(buttonText);
                 }

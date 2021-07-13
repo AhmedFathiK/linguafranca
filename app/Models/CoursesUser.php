@@ -20,8 +20,16 @@ class CoursesUser extends Model
     public function level(){
         return $this->belongsTo(Level::class);
     }
+    public function max_level(){
+        return $this->belongsTo(Level::class, "max_user_level");
+    }
     public function group(){
-        return $this->belongsTo(Group::class)->with("level");
+        return $this->belongsTo(Group::class)->with("level")->withDefault(function () {
+            $group = new group();
+            $group->id = "";
+            $group->name = "";
+            return $group;
+        });;
     }
     public function student(){
         return $this->belongsTo(User::class, "user_id");

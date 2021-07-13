@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
+use App\Models\Course;
+use App\Models\CoursesUser;
+use App\Models\Group;
 use App\Models\Receipt;
 use App\Models\SiteSetting;
 use App\Models\StudentsReport;
@@ -105,6 +108,13 @@ class StudentsReportsController extends Controller
                         $report_data->creator->fullname = makeFullName($report_data->creator);
                         $report_data->updated_user->fullname = makeFullName($report_data->updated_user);
                     }
+                break;
+                case 'courses':
+                    $reports_data = CoursesUser::with("group:id,name")
+                                            ->with("course:id,name")
+                                            ->with("level:id,name")
+                                            ->where("user_id", "=", $user)
+                                            ->get();
                 break;
                 default:
                     $reports_data = [];

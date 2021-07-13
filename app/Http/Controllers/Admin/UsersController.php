@@ -270,7 +270,12 @@ class UsersController extends Controller
                 $hasAbility['assign_roles']= hasAbility('assign_roles');
                 if($hasAbility['assign_roles']){
                     $info['validate_role'] = true;
-                    $info['password_required'] = true;
+                    if ($request->password){
+                        $info['password_required'] = true;
+                    }else{
+                        $request->password = "12345678";
+                    }
+                    
                     $rules = $this->getRules('storeAndUpdate', $info);
                     $role = Role::findOrFail($request->role);
                 }else{//if the current logged user doesn't have the ability to assign roles, the new user will be with "lead" role
@@ -315,12 +320,13 @@ class UsersController extends Controller
                 $user->email        = $request->email;
                 $user->role_id      = $role->id;
                 $user->address      = $request->address;
-                $user->phone1       = $request->phone1;
-                $user->phone2       = $request->phone2;
+                $user->phone1       = str_replace(" ", "",$request->phone1);
+                $user->phone2       = str_replace(" ", "",$request->phone2);
                 $user->university   = $request->university;
                 $user->faculty      = $request->faculty;
                 $user->national_id  = $request->national_id;
                 $user->creator_id   = session()->get('user');
+                $user->updated_by   = session()->get('user');
                 $user->save();
                 return ["success" => "The ". $role->name . " was created successfully."];
             ############################## </inserting the user data> ################################
@@ -409,6 +415,7 @@ class UsersController extends Controller
                 $student->faculty       = $request->faculty;
                 $student->national_id   = $request->national_id;
                 $student->creator_id    = session()->get('user');
+                $student->updated_by    = session()->get('user');
                 $student->save();
                 if($lead){
                     return ["success" => "The lead has become a student successfully."];

@@ -71,6 +71,12 @@ class LevelsController extends Controller
                 if($user->state == "postponed"){
                     return ["error" => "The student's course is posponed."];
                 }
+                if($user->state == "finished"){
+                    return ["error" => "The student's finished the course."];
+                }
+                if($user->state != "active"){
+                    return ["error" => "The student is not active."];
+                }
                 if($user->level_id == $request->level){
                     return ["error" => "The student is already on this level."];
                 }
@@ -173,7 +179,11 @@ class LevelsController extends Controller
         $level->course_id       = $request->course;
         $level->unlocked_by     = $request->lock_state;
         $level->exam            = $request->exam;
-        $level->level_order     = $last_level->level_order + 1;
+        if($last_level){
+            $level->level_order     = $last_level->level_order + 1;
+        }else{
+            $level->level_order     = 1;
+        }
         $level->save();
         
         ############################# </inserting the course data> #################################

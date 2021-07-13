@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateStudentReportTable extends Migration
+class CreateStudentsReportsTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,16 +13,15 @@ class CreateStudentReportTable extends Migration
      */
     public function up()
     {
-        Schema::create('student_report', function (Blueprint $table) {
+        Schema::create('students_reports', function (Blueprint $table) {
             $table->id();
             $table->integer("student_id");
             $table->integer("course_id");
             $table->integer("group_id")->nullable();
-            $table->integer("day")->nullable();
-            $table->integer("group_day_id")->nullable();
             $table->integer("level_id");
-            $table->string("type");
             $table->string("notes");
+            $table->integer("creator_id");
+            $table->integer("updated_by");
             $table->timestamps();
         });
     }

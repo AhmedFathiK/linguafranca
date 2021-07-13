@@ -111,7 +111,7 @@
                                             data-time="{{$group->time}}"
                                             data-shift="{{$group->shift}}">
                                             <td class="actionsIcons">
-                                                @if ($hasAbility['view_group_users'])
+                                                @if ($hasAbility['view_groups_attendance'])
                                                     <a href="{{route('show.group.attendance', ['group'=> $group->id])}}" title="Group Attendance">
                                                         <span class="fa-stack" style="vertical-align: top;">
                                                             <i class="fas fa-circle fa-stack-2x"></i>
@@ -265,15 +265,11 @@
                                                     @endforeach
                                                 </select>
                                             </div>
-                                            <div class="col-3 form-group">
+                                            <div class="col-6 form-group">
                                                 <Label for="group_level">Level</Label>
                                                 <select name="group_level" id="group_level" required="required" class="form-control">
                                                     <option label="Select A Level"></option>
                                                 </select>
-                                            </div>
-                                            <div class="col-3 form-group" id="groupSessionField">
-                                                <Label for="group_session">Session</Label>
-                                                <input type="number" name="group_session" id="group_session" min="1" max="7" required="required" class="form-control">
                                             </div>
                                             <div class="col-12 form-group">
                                                 <Label for="group_state">State</Label>
@@ -425,7 +421,7 @@
                                     var table = $("#groups").DataTable(); 
                                     table.row.add( [
                                         @if ($hasAbility['view_group_users'])
-                                            '<a href="{{url("/")}}/admincp/groups/'+groupID+'/students" title="Group Attendance">'+
+                                            '<a href="{{url("/")}}/admincp/groups/'+groupID+'/attendance" title="Group Attendance">'+
                                                 '<span class="fa-stack" style="vertical-align: top;">' + 
                                                     '<i class="fas fa-circle fa-stack-2x"></i>'+
                                                     '<i class="fas fa-users fa-stack-1x"></i>'+
@@ -471,6 +467,7 @@
                                     ] ).node().id = 'group_' + groupID;
                                     table.draw( false );
                                     $("#group").trigger('reset');
+                                    $("#closeCreateModal").click();
                                 }else if(buttonText == "Update"){ //edit a group row when updating a group
                                     $("#group_"+ groupID + " td:eq(2)").html(Messages['data']['name']);
                                     $("#group_"+ groupID).attr("data-search",Messages['data']['name']);

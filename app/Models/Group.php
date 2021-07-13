@@ -28,6 +28,7 @@ class Group extends Model
     //or lower (not students with higher level to avoid making other students who are waiting for the group absent) 
     public function getAttendanceStudentsAttribute(){
         $all_group_users =  CoursesUser::where("group_id", "=", $this->id)
+                                        ->where("state", "=", "active")
                                         ->with("student:id,first_name,surname")
                                         ->with("level")
                                         ->with("group")

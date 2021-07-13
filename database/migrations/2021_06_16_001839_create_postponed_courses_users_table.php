@@ -17,6 +17,7 @@ class CreatePostponedCoursesUsersTable extends Migration
             $table->id();
             $table->integer('course_user');
             $table->dateTime('postponed_until');
+            $table->tinyInteger("valid");
             $table->timestamps();
         });
     }
