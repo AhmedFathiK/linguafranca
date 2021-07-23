@@ -197,7 +197,7 @@
                                             </div>
                                             <div class="col-6 form-group">
                                                 <label>Image:<span style="font-size: smaller">it's preferred to be round-shaped.</span></label>
-                                                <input name="image" class="form-control" type="file" onchange="readURL(this);" accept="image/png, image/jpeg">
+                                                <input name="image" class="form-control-file" type="file" onchange="readURL(this);" accept="image/png, image/jpeg">
                                             </div>
                                             <div class="col-6 form-group text-center">
                                                 <img id="image-preview" src="https://dummyimage.com/600x400/cccccc/000000&text=Preview" alt="Course image preview">

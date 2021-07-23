@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Site\HomePageController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Artisan;
@@ -45,12 +46,7 @@ Route::get('/logout', function () {
 });
 
 //main page (landing pages for logged in users and for visitors)
-Route::get('/', function () {
-    if (session()->has('user')) {
-        return  view('home');
-    }
-    return view('welcome');
-})->name('main');
+Route::get('/', [HomePageController::class, 'index'])->name('main');
 
 //explore courses
 Route::get('/courses', function () {
@@ -63,39 +59,15 @@ use App\Models\Quiz;
 use App\Models\QuizzesQuestions;
 
 Route::get('/test', function () {
-    //$users = userDetails('logged', "role")['authority'];
-    //return $users;//view('noAccess', compact('users'));
-    //$chosen_quizzes=['1','2','3'];
-    //echo date("H");
-    //return $vocab = Question::get();
-    //return view('noAccess', compact('vocab'));
-    echo "<pre>";
-    $num = 50;
-    $colors = ["red", "white", "black"];
-    for ($i = $num / 2; $i <= $num; $i += 2) {
-        for ($x = 1; $x < ($num - $i) /2; $x++) {
-            echo "&nbsp;";
-        }
-        for ($x = 1; $x <= $i; $x++) {
-            echo "<span style='color:". $colors[0] ."'>*</span>";
-        }
-        for ($x = 1; $x <= $num - $i; $x++) {
-            echo "&nbsp;";
-        }
-        for ($x = 1; $x <= $i; $x++) {
-            echo "<span style='color:". $colors[0] ."'>*</span>";
-        }
-        echo "<br/>";
-    }
 
-    for ($i = $num; $i >= 1; $i--) {
-        for ($x = $i; $x < $num; $x++) {
-            echo "&nbsp;";
-        }
-        for ($x = 1; $x <= ($i * 2) - 1; $x++) {
-            echo "<span style='color:". $colors[2] ."'>*</span>";
-        }
-        echo "<br/>";
-    }
-    echo "</pre>";
+    $questions= Question::where('creator_id', '=', session()->get('user'))
+    ->orWhere('native', '=', '1')
+    ->get();
+
+foreach($questions as $question){
+$question->creator->fullname = makeFullName($question->creator);
+$question->updated_user->fullname = makeFullName($question->updated_user);
+}
+return $questions;
+
 });

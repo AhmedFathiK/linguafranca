@@ -432,8 +432,9 @@ class CoursesController extends Controller
             //check if the user has a voucher
             if($request->voucher){
                 //check if the employee has changed the voucher after applying it
-                if(!array_key_exists("discount",getVoucher($request->voucher, "course", $course->id))){
-                    return getVoucher($request->voucher, "course", $course->id);
+                $check_voucher =  getVoucher($request->voucher, "course", ["course" => $course->id]);
+                if(!array_key_exists("discount",$check_voucher)){
+                    return $check_voucher;
                 }else{//get data of the voucher
                     $voucher = Voucher::where("code", '=', $request->voucher)->first();
                     //prevent minus remaining
@@ -485,8 +486,10 @@ class CoursesController extends Controller
                 $receipt->cost = $course->price;
                 $receipt->paid = $request->paid_money;
                 if($request->voucher){
+                    $receipt->voucher_code = $request->voucher;
                     $receipt->voucher = $voucher->discount;
                 }else{
+                    $receipt->voucher_code = "";
                     $receipt->voucher = 0;
                 }
                 $receipt->remaining = $remaining;

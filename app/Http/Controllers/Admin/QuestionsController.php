@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Question;
+use App\Models\Tag;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -26,6 +27,41 @@ class QuestionsController extends Controller
             $question->tags = explode(',', $question->tags);
         }
         return view('cp.questions.viewQuestions', compact('questions', 'hasAbility', 'index'));
+    }
+
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function getQuestionsByAjax()
+    {
+        $questions= Question::where('creator_id', '=', session()->get('user'))
+                            ->orWhere('native', '=', '1')
+                            ->get();
+        
+        foreach($questions as $question){
+            $question->creator->fullname = makeFullName($question->creator);
+            $question->updated_user->fullname = makeFullName($question->updated_user);
+        }
+        return $questions;
+    }
+
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function getQuestionByIdByAjax(Request $request, Question $question)
+    {
+        try{
+            $question->grammar_rule = $question->grammar_rule; //get the relationship of grammar_rule
+            return ["question"=> $question];
+        }catch(\Exception $ex){
+            //return ["error"=> $ex->getMessage()];
+            return ["error"=> "Something went wrong."];
+        }
+        
     }
 
     /**
@@ -55,53 +91,89 @@ class QuestionsController extends Controller
             abort(403);
         }
         ############################### <validation-of-the-form-fields> ############################
-        $rules = $this->getRules('storeAndUpdate');
-        $messages = $this->getMessages('storeAndUpdate');
-        $validator = Validator::make($request->all(), $rules,$messages);
-        if($validator->fails()){
-            return $validator->errors();
-        }
+            $rules = $this->getRules('storeAndUpdate');
+            $messages = $this->getMessages('storeAndUpdate');
+            $validator = Validator::make($request->all(), $rules,$messages);
+            if($validator->fails()){
+                return $validator->errors();
+            }
         ##############################</validation-of-the-form-fields>############################
 
         ##############################<insertion-of-the-form-fields>############################
-        try{
-            $answers = "";
-            switch($request->question_type){
-                case "multiple_choice_question":
-                    $answers = $this->getMCQsAnswersArray($request, "mcq");
-                break;
-                case "multiple_answer_question":
-                    $answers = $this->getMCQsAnswersArray($request, "maq");
-                break;
-                case "true_false_question":
-                    $answers = $this->getMCQsAnswersArray($request, "tfq");
-                break;
+            try{
+                $answers = "";
+                switch($request->question_type){
+                    case "multiple_choice_question":
+                        $answers = $this->getMCQsAnswersArray($request, "mcq");
+                    break;
+                    case "multiple_answer_question":
+                        $answers = $this->getMCQsAnswersArray($request, "maq");
+                    break;
+                    case "true_false_question":
+                        $answers = $this->getMCQsAnswersArray($request, "tfq");
+                    break;
+                    default:
+                        return ["error"=> "Unknown Question Type"];
+                    break;
+                }
+                
+                $question = new Question;
+                $question->question = $request->question_text;
+
+                if($request->tags){
+                    //get the existed tags out of tags the use used
+                    $existed_tags = Tag::whereIn('id', $request->tags)->get();
+                    $existed_tags_ids = []; // an array to put already existed tags ids in
+                    if(count($existed_tags)>0){
+                        foreach ($existed_tags as $existed_tag) { // collect existed tags ids to use them down instead of making many quaries
+                            $existed_tags_ids[] = $existed_tag->id;
+                        }
+                    }
+
+                    //add tag to tags tags table in case it dowsn't exist in it (they are new)
+                    foreach ($request->tags as $tag) {
+                        if(!in_array($tag, $existed_tags_ids)){
+                            $new_tag = new Tag;
+                            $new_tag->name = $tag;
+                            $new_tag->creator_id = session()->get('user');
+                            $new_tag->save();
+                            $tag = $new_tag->id; // replace the name of the newly added tag with its id
+                        }
+        
+                    }
+                    $question->tags = $request->tags;
+                } 
+
+                if(isset($request->vocab)){
+                    $question->vocab = $request->vocab;
+                }
+
+                if(isset($request->grammar_rule)){
+                    $question->grammar_rule = $request->grammar_rule;
+                }
+                $question->title = $request->title;
+                $question->type = $request->question_type;        
+                if($request->right_answer_comment){
+                    $question->comment_right = $request->right_answer_comment;
+                }
+                if($request->wrong_answer_comment){
+                    $question->comment_wrong = $request->wrong_answer_comment;
+                }
+
+                $question->answers = $answers;
+                $question->creator_id = session()->get('user');
+                $question->updated_by = session()->get('user');
+                $question->save();
+                if($request->file()) {
+                    $filePath                   = $request->file('audio')->storeAs('questions/audios/'.date("Y-M-d"),$question->id . ".afmp3",'public_uploads');
+                    $question->audio            = '/public/uploads/questions/audios/'.date("Y-M-d")."/". $question->id . ".afmp3";
+                    $question->save();
+                }
+                return ["success"=> "The question was added successfully."];
+            }catch(\Exception $ex){
+                return ["error" => $ex->getMessage()];
+                return ["error" => "Something went wrong."];
             }
-            
-            $question = new Question;
-            $question->question = $request->question_text;
-            if($request->tags){
-                $question->tags = $request->tags;
-            } 
-            if(isset($request->vocab)){
-                $question->vocab = json_encode($request->vocab);
-            } 
-            $question->title = $request->title;
-            $question->type = $request->question_type;        
-            if($request->right_answer_comment){
-                $question->comment_right = $request->right_answer_comment;
-            }
-            if($request->wrong_answer_comment){
-                $question->comment_wrong = $request->wrong_answer_comment;
-            } 
-            $question->answers = $answers;
-            $question->creator_id = session()->get('user');
-            $question->save();
-            return ["success"=> "The question was added successfully."];
-        }catch(\Exception $ex){
-            //return $ex->getMessage();
-            return ["error" => "Something wrong happened."];
-        }
         ##############################</insertion-of-the-form-fields>############################
 
     }
@@ -148,60 +220,105 @@ class QuestionsController extends Controller
             abort(403);
         }
         ############################### <validation-of-the-form-fields> ############################
-        $rules = $this->getRules('storeAndUpdate');
-        $messages = $this->getMessages('storeAndUpdate');
-        $validator = Validator::make($request->all(), $rules,$messages);
-        if($validator->fails()){
-            return $validator->errors();
-        }
+            $rules = $this->getRules('storeAndUpdate');
+            $messages = $this->getMessages('storeAndUpdate');
+
+            //validate question type for only the original type to avoid users from changing the type of the question
+            $request->question_type = $question->type['slug'];
+            
+            $validator = Validator::make($request->all(), $rules,$messages);
+            if($validator->fails()){
+                return $validator->errors();
+            }
         ##############################</validation-of-the-form-fields>############################
 
-        ##############################<updating-of-the-form-fields>############################
-        try{
-            $answers = "";
-            switch($request->question_type){
-                case "multiple_choice_question":
-                    $answers = $this->getMCQsAnswersArray($request, "mcq");
-                break;
-                case "multiple_answer_question":
-                    $answers = $this->getMCQsAnswersArray($request, "maq");
-                break;
-                case "true_false_question":
-                    $answers = $this->getMCQsAnswersArray($request, "tfq");
-                break;
-            }
+        ##############################<updating_question_data>############################
             
-            $question->question = $request->question_text;
-            if($request->tags){
-                $question->tags = $request->tags;
-            }else{
-                $question->tags = "[]";
+            try{
+                $answers = "";
+                switch($question->type['slug']){
+                    case "multiple_choice_question":
+                        $answers = $this->getMCQsAnswersArray($request, "mcq");
+                    break;
+                    case "multiple_answer_question":
+                        $answers = $this->getMCQsAnswersArray($request, "maq");
+                    break;
+                    case "true_false_question":
+                        $answers = $this->getMCQsAnswersArray($request, "tfq");
+                    break;
+                    default: //in case someone messed with the DB
+                        return ["error"=> "Unknown Question Type"];
+                    break;
+                }
+                
+                $question->question = $request->question_text;
+
+                if($request->tags){
+                    //get the existed tags out of tags the use used
+                    $existed_tags = Tag::whereIn('id', $request->tags)->get();
+                    $existed_tags_ids = []; // an array to put already existed tags ids in
+                    if(count($existed_tags)>0){
+                        foreach ($existed_tags as $existed_tag) { // collect existed tags ids to use them down instead of making many quaries
+                            $existed_tags_ids[] = $existed_tag->id;
+                        }
+                    }
+
+                    //add tag to tags table in case it doesn't exist in it (they are new)
+                    foreach ($request->tags as $tag) {
+                        if(!in_array($tag, $existed_tags_ids)){
+                            $new_tag = new Tag;
+                            $new_tag->name = $tag;
+                            $new_tag->creator_id = session()->get('user');
+                            $new_tag->save();
+                            $tag = $new_tag->id; // replace the name of the newly added tag with its id
+                        }
+        
+                    }
+                    $question->tags = $request->tags;
+                } 
+
+                if(isset($request->vocab)){
+                    $question->vocab = $request->vocab;
+                }
+
+                if(isset($request->grammar_rule)){
+                    $question->grammar_rule = $request->grammar_rule;
+                }
+                $question->title = $request->title;    
+                if($request->right_answer_comment){
+                    $question->comment_right = $request->right_answer_comment;
+                }
+                if($request->wrong_answer_comment){
+                    $question->comment_wrong = $request->wrong_answer_comment;
+                }
+
+                $question->answers = $answers;
+                $question->updated_by = session()->get('user');
+                
+                if($request->file()) {
+                    $baseDir = realpath($_SERVER["DOCUMENT_ROOT"]);
+                    $audio_file_path = "$baseDir". $question->audio;
+                    if (file_exists($audio_file_path)){
+                        unlink($audio_file_path);
+                    }
+                    $filePath                   = $request->file('audio')->storeAs('questions/audios/'.date("Y-M-d"),$question->id . ".afmp3",'public_uploads');
+                    $question->audio            = '/public/uploads/questions/audios/'.date("Y-M-d")."/". $question->id . ".afmp3";
+                }
+                if(!$request->file() and $request->delete_audio == 1){
+                    $baseDir = realpath($_SERVER["DOCUMENT_ROOT"]);
+                    $audio_file_path = "$baseDir". $question->audio;
+                    if (file_exists($audio_file_path)){
+                        unlink($audio_file_path);
+                    }
+                    $question->audio  = null;
+                }
+                $question->save();
+                return ["success"=> "The question was updated successfully."];
+            }catch(\Exception $ex){
+                return ["error" => $ex->getMessage()];
+                return ["error" => "Something went wrong."];
             }
-            if(isset($request->vocab)){
-                $question->vocab = json_encode($request->vocab);
-            }else{
-                $question->vocab = "[]";
-            }
-            $question->title = $request->title;
-            $question->type = $request->question_type;        
-            if($request->right_answer_comment){
-                $question->comment_right = $request->right_answer_comment;
-            }else{
-                $question->comment_right = "";
-            }
-            if($request->wrong_answer_comment){
-                $question->comment_wrong = $request->wrong_answer_comment;
-            }else{
-                $question->comment_wrong = "";
-            }
-            $question->answers = $answers;
-            $question->save();
-            return ["success"=> "The question was updated successfully."];
-        }catch(\Exception $ex){
-            //return $ex->getMessage();
-            return ["error" => "Something wrong happened."];
-        }
-        ##############################</updating-of-the-form-fields>############################
+        ##############################</updating_question_data>############################
     }
 
     /**
@@ -244,6 +361,25 @@ class QuestionsController extends Controller
         return $answers;
     }
 
+
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function getTagsByAjax($search)
+    {
+        if($search){
+            $tags= Tag::where('name', 'like', "%$search%")->get();
+            foreach ($tags as $tag) {
+                $tag->text = $tag->name;
+            }
+        }else{
+            $tags = [];
+        }
+        return $tags;
+    }
+
     /**
      * Get the forms validation rules by method name.
      *
@@ -266,13 +402,18 @@ class QuestionsController extends Controller
                     'title'                 => 'required|max:255',
                     'question_text'         => 'required',
                     'question_type'         => ['required', Rule::in($question_types)],
+                    'vocab'                 => 'array|exists:vocabs,id',
+                    'grammar_rule'          => 'exists:grammar_rules,id',
+
                     'mcq_answers_texts'     => 'required_if:question_type,==,multiple_choice_question|array',
                     'mcq_answers_texts.*'   => 'required_if:question_type,==,multiple_choice_question',
                     'mcq_answers'           => 'required_if:question_type,==,multiple_choice_question|array',
 
                     'maq_answers_texts'     => 'required_if:question_type,==,multiple_answer_question|array',
                     'maq_answers_texts.*'   => 'required_if:question_type,==,multiple_answer_question',
-                    'maq_answers'           => 'required_if:question_type,==,multiple_answer_question|array'
+                    'maq_answers'           => 'required_if:question_type,==,multiple_answer_question|array',
+                    
+                    'tfq_answers'           => 'required_if:question_type,==,true_false_question|array'
                 ];
                 return $rules;
             break;
@@ -307,6 +448,9 @@ class QuestionsController extends Controller
                     'maq_answers_texts.*.required_if'   => 'You left an empty answer.',
                     'maq_answers.required_if'           => 'Please choose at least one right answer.',
                     'maq_answers.array'                 => 'There is something wrong with the answers',
+                    
+                    'tfq_answers.required_if'           => 'Please choose at least one right answer.',
+                    'tfq_answers.array'                 => 'There is something wrong with the answers',
                 ];
                 return $messages;
             break;

@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\ReceiptsController;
 use App\Http\Controllers\Admin\VocabController;
 use App\Http\Controllers\Admin\VouchersController;
 use App\Http\Controllers\Admin\BooksController;
+use App\Http\Controllers\Admin\GrammarRulesController;
 use App\Http\Controllers\Admin\SiteSettingsController;
 use App\Http\Controllers\Admin\StudentsReportsController;
 use GuzzleHttp\Middleware;
@@ -57,11 +58,15 @@ Route::group(['middleware' => ['controlPanel']], function () {
     ###################################### Questions #######################################
     Route::group(['prefix' => 'admincp/questions'], function () {
         Route::get('/', [QuestionsController::class, 'index'])->name('view.questions');
+        Route::post('/ajax', [QuestionsController::class, 'getQuestionsByAjax'])->name('view.questions.ajax');
+        Route::post('/ajax/get/{question?}', [QuestionsController::class, 'getQuestionByIdByAjax'])->name('get.question.ajax');
+        Route::post('/tags/ajax/{search?}', [QuestionsController::class, 'getTagsByAjax'])->name('view.tags.ajax');
+        Route::post('/grammar-rules/ajax/{search?}', [GrammarRulesController::class, 'getGrammarRulesByAjax'])->name('view.grammar.rules.ajax');
         Route::get('/create', [QuestionsController::class, 'create'])->name('create.question');
         Route::post('/', [QuestionsController::class, 'store'])->name('store.question');
         Route::get('/{question}', [QuestionsController::class, 'show'])->name('show.question');
         Route::get('/{question}/edit', [QuestionsController::class, 'edit'])->name('edit.question');
-        Route::patch('/{question}', [QuestionsController::class, 'update'])->name('update.question');
+        Route::patch('/{question?}', [QuestionsController::class, 'update'])->name('update.question');
         Route::delete('/{question}', [QuestionsController::class, 'destroy'])->name('delete.question');
     });
     ###################################### End Questions #######################################
@@ -199,7 +204,11 @@ Route::group(['middleware' => ['controlPanel']], function () {
 
     ################################### Vouchers ###############################################
     Route::prefix('admincp/vouchers')->group(function () {
-        Route::post('/apply/{code}/{type?}/{course?}', [VouchersController::class, 'getVoucher'])->name('get.voucher');
+        Route::get('/', [VouchersController::class, 'index'])->name('view.vouchers');
+        Route::post('/all/ajax', [VouchersController::class, 'viewVouchersAjax'])->name('view.vouchers.ajax');
+        Route::patch('/{voucher}', [VouchersController::class, 'update'])->name('update.voucher');
+        Route::delete('/{voucher}', [VouchersController::class, 'destroy'])->name('delete.voucher');
+        Route::post('/apply/{code}/{type?}/{info?}', [VouchersController::class, 'getVoucher'])->name('get.voucher');
     });
     ################################### End Vouchers ###########################################
 

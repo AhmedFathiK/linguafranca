@@ -212,7 +212,7 @@
         <aside class="main-sidebar sidebar-dark-primary elevation-4">
             <!-- Brand Logo -->
             <a href="javascript:void(0)" class="brand-link">
-                <img src="{{url('/')}}/public/dist/img/logo.png" alt="AdminLTE Logo" class="brand-image img-circle elevation-3"
+                <img src="/public/dist/img/logo.png" alt="Lingua Franca" class="brand-image img-circle elevation-3"
                     style="opacity: .8">
                 <span class="brand-text font-weight-light">Lingua Franca</span>
             </a>
@@ -363,7 +363,7 @@
                         </li>
                         @endif
                         @if (hasAbility('view_all_invoices') or hasAbility('view_daily_finantial_report') or hasAbility('view_all_receipts') or hasAbility('view_receipts_user_created'))
-                            <li class="nav-header">Accounts</li>
+                            <li title="Accounting" class="nav-header">ACCT</li>
                             @if (hasAbility('view_daily_finantial_report'))
                                 <li class="nav-item">
                                     <a href="javascript:void(0)" class="nav-link">
@@ -379,6 +379,14 @@
                                             <a href="{{route('daily.financial.report')}}" class="nav-link">
                                                 <i class="far fa-list-alt nav-icon"></i>
                                                 <p>Daily Financial Report</p>
+                                            </a>
+                                        </li> 
+                                        @endif
+                                        @if (hasAbility('view_vouchers'))
+                                        <li class="nav-item" >
+                                            <a href="{{route('view.vouchers')}}" class="nav-link">
+                                                <i class="far fa-list-alt nav-icon"></i>
+                                                <p>Vouchers</p>
                                             </a>
                                         </li> 
                                         @endif
@@ -549,6 +557,8 @@
     <script src="{{url('/')}}/public/plugins/bootstrap-switch/js/bootstrap-switch.min.js"></script>
     <!-- Summernote -->
     <script src="{{url('/')}}/public/plugins/summernote/summernote-bs4.min.js"></script>
+    <script src="{{url('/')}}/public/plugins/summernote/plugin/rtl/summernote-ext-rtl.js"></script>
+
     <!-- overlayScrollbars -->
     <script src="{{url('/')}}/public/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js"></script>
     <!-- AdminLTE App -->

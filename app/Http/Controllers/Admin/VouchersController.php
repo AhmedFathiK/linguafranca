@@ -92,8 +92,8 @@ class VouchersController extends Controller
      * @param  $course
      * @return \Illuminate\Http\Response
      */
-    public function getVoucher($code, $type = "general", $course = "-1")
+    public function getVoucher($code, $type = "general", $info = [])
     {
-        return getVoucher($code, $type, $course);
+        return getVoucher($code, $type, $info);
     }
 }

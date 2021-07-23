@@ -177,6 +177,7 @@ class BooksController extends Controller
                 $receipt->course_id     = $student->course_id;
                 $receipt->cost          = $book->price;
                 $receipt->paid          = $request->paid_money;
+                $receipt->voucher_code  = "";
                 $receipt->voucher       = 0;
                 $receipt->remaining     = $book->price - $request->paid_money;
                 $receipt->creator_id    = session()->get('user');

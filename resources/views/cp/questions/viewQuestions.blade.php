@@ -1,6 +1,34 @@
 @extends('cp.layouts.adminMaster')
 @section('head')
     <style>
+        #player-container #play-pause {
+  cursor: pointer;
+  text-indent: -999999px;
+  height:40px;
+  width: 40px;
+  padding: 12px 18px;
+  z-index: 2;
+    background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMiAyNHYtMjRsMjAgMTItMjAgMTJ6Ii8+PC9zdmc+);
+    background-repeat: no-repeat!important;
+    background-position: center;
+    background-size: 16px;
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:20px;
+  background-color: gainsboro;
+}
+.play {
+  background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMiAyNHYtMjRsMjAgMTItMjAgMTJ6Ii8+PC9zdmc+);
+}
+.pause {
+   background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMTAgMjRoLTZ2LTI0aDZ2MjR6bTEwLTI0aC02djI0aDZ2LTI0eiIvPjwvc3ZnPg==)!important;
+}
+        @media (min-width:769px) {
+            .border_right {
+                border-right: 1px solid #ddd;
+                margin: 10px 0px;
+            }
+        }
         .actionsIcons{
             text-align: center;
             min-width:140px;
@@ -40,78 +68,52 @@
                     <div class="card">
                         <div class="card-header">
                             <h3 class="card-title">Questions table</h3>
-                            @if ($hasAbility['add_questions'])
-                            <a class="btn btn-primary float-right" href="{{route('create.question')}}">
-                                Create a new question
-                            </a>
-                            @endif
+                            <div style="float:right;">
+                                @if ($hasAbility['add_questions'])
+                                    <button data-toggle="modal" data-target="#questionModal" data-process="new" class="btn rounded-button btn-info"><i class="fas fa-plus"></i> Create a new Question</button>
+                                @endif
+                            </div>
                         </div>
                         <!-- /.card-header -->
                         <div class="card-body table-responsive">
-                            <table id="questions" class="table table-bordered table-striped dataTable">
+                            <table id="questions" class="table table-bordered table-striped">
                                 <thead>
                                     <tr>
-                                        <th>#</th>
+                                        <th>Actions</th>
                                         <th class="searchable">Title</th>
                                         <th class="searchable">Question</th>
                                         <th class="searchable">Type</th>
                                         <th class="searchable">Tags</th>
                                         <th class="searchable">Vocab</th>
-                                        <th>Actions</th>
+                                        <th class="searchable">Created By</th>
+                                        <th class="searchable">Updated By</th>
+                                    </tr>
+                                    <tr>
+                                        <form autocomplete="off">
+                                            <th><button id="reset_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Title" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Question" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Type" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Tags" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Vocab" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Created By" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Updated By" type="text" ></th>
+                                        </form>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach ($questions as $question)
-                                        <tr id="question_{{$question['id']}}">
-                                            <td>{{ $index++ }}</td>
-                                            <td>{{ $question->title }}</td>
-                                            <td>{!! $question->question !!}</td>
-                                            <td>{{ $question->type['name'] }}</td>
-                                            <td>
-                                                <ul class="tags_list">
-                                                    @foreach ($question->tags as  $tag)
-                                                        <li>{{$tag}}</li>
-                                                    @endforeach
-                                                </ul>
-                                            </td>
-                                            <td>
-                                                <ul class="tags_list">
-                                                    @foreach ($question->vocab as  $word)
-                                                        <li>{{$word['text']}}</li>
-                                                    @endforeach
-                                                </ul>
-                                            </td>
-                                            <td class="actionsIcons">
-                                                <a href="{{route('show.question', ['question'=> $question->id])}}">
-                                                    <i style="color: dodgerblue;" class="fas fa-eye fa-2x"></i>
-                                                </a>
-                                                @if ($hasAbility['edit_questions'])
-                                                    <a href="{{route('edit.question', ['question'=> $question->id])}}">
-                                                        <i style="color: rgb(73, 192, 89); " class="fas fa-edit fa-2x"></i>
-                                                    </a>
-                                                @endif
-
-                                                @if ($hasAbility['delete_questions'])
-                                                <a href="javascript:void(0)" data-toggle="modal" data-target="#deleteModal" data-questionid="{{$question['id']}}">
-                                                    <i style="color: red;" class="fas fa-trash-alt fa-2x"></i>
-                                                </a>
-                                                @endif
-                                            </td>
-
-                                        </tr>
-
-                                    @endforeach
 
                                 </tbody>
                                 <tfoot>
                                     <tr>
-                                        <th>#</th>
+                                        <th>Actions</th>
                                         <th class="searchable">Title</th>
                                         <th class="searchable">Question</th>
                                         <th class="searchable">Type</th>
                                         <th class="searchable">Tags</th>
                                         <th class="searchable">Vocab</th>
-                                        <th>Actions</th>
+                                        <th class="searchable">Created By</th>
+                                        <th class="searchable">Updated By</th>
                                     </tr>
                                 </tfoot>
                             </table>
@@ -146,6 +148,216 @@
                     </div>
                 </div>
             </div>
+            @endif
+
+            @if($hasAbility["add_questions"])
+                <div class="modal fade" id="questionModal" tabindex="-1" role="dialog" aria-hidden="true">
+                    <form  id="question" action="{{route('store.question')}}" method="post">
+                        @method('POST')
+                        @csrf
+                        <div class="modal-dialog modal-xl">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="QuestionModalLabel">Question</h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="container-fluid">
+                                        <div class="row">
+                                            <div class="col-12 col-md-9 border_right">
+                                                <div class="form-group">
+                                                    <label for="title">Title</label>
+                                                    <input name="title" id="question_title" type="text" class="form-control check-rtl-dir"
+                                                        placeholder="Enter the title of this question." required="required">
+                                                    <span id="titleHelpBlock" class="form-text text-muted">This appears right
+                                                        above the question text. You can write an explanation to what is
+                                                        requested to e done with the question.</span>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label for="question_text" class="col-12 col-form-label">Question</label>
+                                                    <textarea id="question_text" name="question_text"
+                                                        placeholder="Write the question's content here."
+                                                        class="form-control editor" rows="5"></textarea>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label for="question_type">Type</label>
+                                                    <select id="question_type" name="question_type"
+                                                        class="selectpicker" required>
+                                                        <option value="multiple_choice_question">Multiple Choice Question</option>
+                                                        <option value="multiple_answer_question">Multiple Answer Question</option>
+                                                        <option value="true_false_question">True False Question</option>{{-- 
+                                                        <option value="fill_in_the_blanks">Fill In The Blanks</option>
+                                                        <option value="matching_question">Matching Question</option>
+                                                        <option value="order_sentences_question">Order Sentences Question</option>
+                                                        <option value="order_words_question">Order Words Question</option> --}}
+                                                    </select>
+                                                </div>
+                                                <label>Answers</label>
+                                                {{--<multiple_choice_question>--}}
+                                                    <div id="multiple_choice_question" class="answers_type">
+                                                        <div id="mcq_answer_row_1" class="row mcq_answer_row margin-bottom-5" data-row="1">
+                                                            <div class="col-10">
+                                                                <div class="input-group">
+                                                                    <div class="input-group-prepend" onclick="$(this).find('input').prop('checked', true);">
+                                                                        <span class="input-group-text">
+                                                                        <input value="1" id="mcq_answer_1" name="mcq_answers[]" type="radio" required>
+                                                                        </span>
+                                                                    </div>
+                                                                    <input type="text" name="mcq_answers_texts[]" class="form-control check-rtl-dir" required>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div id="mcq_answer_row_2" class="row mcq_answer_row margin-bottom-5" data-row="2">
+                                                            <div class="col-10">
+                                                                <div class="input-group">
+                                                                    <div class="input-group-prepend" onclick="$(this).find('input').prop('checked', true);">
+                                                                        <span class="input-group-text">
+                                                                        <input value="2" id="mcq_answer_2" name="mcq_answers[]" type="radio" required>
+                                                                        </span>
+                                                                    </div>
+                                                                    <input type="text" name="mcq_answers_texts[]" class="form-control check-rtl-dir" required>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                {{--</multiple_choice_question>--}}
+        
+                                                {{--<multiple_answer_question>--}}
+                                                    <div id="multiple_answer_question" class="answers_type">
+                                                        <div id="maq_answer_row_1" class="row maq_answer_row margin-bottom-5" data-row="1">
+                                                            <div class="col-10">
+                                                                <div class="input-group">
+                                                                    <div class="input-group-prepend">
+                                                                        <span class="input-group-text">
+                                                                            <input value="1" id="maq_answer_1" name="maq_answers[]" type="checkbox">
+                                                                        </span>
+                                                                    </div>
+                                                                    <input type="text" name="maq_answers_texts[]" class="form-control check-rtl-dir" required>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div id="maq_answer_row_2" class="row maq_answer_row margin-bottom-5" data-row="2">
+                                                            <div class="col-10">
+                                                                <div class="input-group">
+                                                                    <div class="input-group-prepend" onclick="">
+                                                                        <span class="input-group-text">
+                                                                            <input value="2" id="maq_answer_2" name="maq_answers[]" type="checkbox" >
+                                                                        </span>
+                                                                    </div>
+                                                                    <input type="text" name="maq_answers_texts[]" class="form-control check-rtl-dir" required>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                {{--</multiple_answer_question>--}}
+        
+                                                {{--<true_false_question>--}}
+                                                    <div id="true_false_question" class="answers_type">
+                                                        <div id="tfq_answer_row_1" class="row tfq_answer_row margin-bottom-5" data-row="1">
+                                                            <div class="col-12">
+                                                                <div class="input-group">
+                                                                    <div class="input-group-prepend" onclick="$(this).find('input').prop('checked', true);">
+                                                                        <span class="input-group-text">
+                                                                        <input value="1" id="tfq_answer_1" name="tfq_answers[]" type="radio" required>
+                                                                        </span>
+                                                                    </div>
+                                                                    <input type="text" value="True" name="tfq_answers_texts[]" class="form-control check-rtl-dir" onclick="$(this).closest('.input-group').find('input[type=\'radio\']').click();" readonly>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div id="tfq_answer_row_2" class="row tfq_answer_row margin-bottom-5" data-row="2">
+                                                            <div class="col-12">
+                                                                <div class="input-group">
+                                                                    <div class="input-group-prepend" onclick="$(this).find('input').prop('checked', true);">
+                                                                        <span class="input-group-text">
+                                                                            <input value="2" id="tfq_answer_2" name="tfq_answers[]" type="radio" required>
+                                                                        </span>
+                                                                    </div>
+                                                                    <input type="text" value="False" name="tfq_answers_texts[]" class="form-control check-rtl-dir" onclick="$(this).closest('.input-group').find('input[type=\'radio\']').click();" readonly>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                {{--</true_false_question>--}}
+        
+                                                <button id="add_row" onclick="addAnswerRow()" type="button" class="form-control btn btn-success">(+)</button>
+                                            </div>
+                                            
+                                            <div class="col-12 col-md-3">
+                                                <div class="form-group">
+                                                    <label for="audio">Audio</label>
+                                                    <input id="audio" type="file" name="audio" class="form-control-file" accept="audio/mp3">
+                                                    <div id="audio_preview">
+                                                        <audio id="track" style="display:none; " controls>
+                                                            <source src="" type="audio/mpeg" />
+                                                        </audio>
+
+                                                        <label for="audio">Current Audio</label>
+                                                        <div id="player-container">
+                                                            <div id="play-pause" class="play">Play</div>
+                                                        </div>
+                                                        
+                                                        <div class="custom-control custom-checkbox">
+                                                            <input type="checkbox" class="custom-control-input" id="delete_audio" value="1" name="delete_audio">
+                                                            <label class="custom-control-label" for="delete_audio">Delete Audio</label>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                </div>
+                                                <div class="form-group">
+                                                    <label for="tags">Tags</label>
+                                                    <select id="tags" name="tags[]" class="form-control" multiple>
+                                                        
+                                                    </select>
+                                                    <span id="question_tagsHelpBlock" class="form-text text-muted">The
+                                                        tags of this question</span>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label for="vocab">Question vocab</label>
+                                                    <select id="vocab" name="vocab[]" class="form-control" multiple>
+                                                        
+                                                    </select>
+                                                    <span id="question_vocabHelpBlock" class="form-text text-muted">The
+                                                        vocabulary this question tests</span>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label for="grammar_rule">Grammar</label>
+                                                    <select id="grammar_rule" name="grammar_rule" class="form-control">
+                                                        
+                                                    </select>
+                                                    <span id="question_grammar_ruleHelpBlock" class="form-text text-muted">The
+                                                        grammar rule this question tests</span>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label for="right_answer_comment">Right answer comment:</label>
+                                                    <textarea name="right_answer_comment" id="right_answer_comment"
+                                                        class="form-control check-rtl-dir" rows="3" style="resize: none;"></textarea>
+                                                    <span id="question_rightAnswerCommentHelpBlock"
+                                                        class="form-text text-muted"> This appears right after a question has
+                                                        been answered right. (Only when quizzes' comments enabled)</span>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label for="wrong_answer_comment">Wrong answer comment:</label>
+                                                    <textarea name="wrong_answer_comment" id="wrong_answer_comment"
+                                                        class="form-control check-rtl-dir" rows="3" style="resize: none;"></textarea>
+                                                    <span id="question_wrongAnswerCommentHelpBlock"
+                                                        class="form-text text-muted">This appears right after a question has
+                                                        been answered wrong. (Only when quizzes' comments enabled)</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button id="closeQuestionModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                    <button id="questionsubmitBtn" type="submit" class="btn btn-primary" onclick="">Create</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
             @endif
         </div><!-- /.container-fluid -->
     </section>
@@ -184,6 +396,544 @@
             });
         }
         @endif
+
+        $(document).ready(function () {
+            
+            //{{--############################# <tables_options> #############################--}}
+                var table = $('#questions').DataTable({
+                    orderCellsTop: true,
+                    "processing": true,
+                    "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],
+                    fixedHeader: true,
+                    "searching": true,
+                    "order": [[ 1, "asc" ]],
+                    autoWidth: false,
+                    ajax:{
+                        url:"{{route('view.questions.ajax')}}",
+                        dataSrc: "",
+                        type:"POST",
+                        data:{
+                            "_token": "{{csrf_token()}}"
+                        }
+                    },
+                    "createdRow": function( row, data, dataIndex ) {
+                        $(row).attr( 'id', "question_" + data['id'] );
+                        $(row).attr( 'data-course', data['course_id'] );
+                    },
+                    "columns":[{
+                            data: 'id',
+                            render: function ( data, type, row ) {
+                                var buttons = ''
+                                            @if ($hasAbility["edit_questions"])
+                                                +'<a data-questionid="'+data+'" data-process="edit" data-toggle="modal" data-target="#questionModal" href="javascript:void(0)" title="Edit The Question">'+
+                                                    '<span class="fa-stack" style="vertical-align: top;">'+
+                                                        '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                        '<i  class="fas fa-edit fa-stack-1x"></i>'+
+                                                    '</span>'+
+                                                '</a> '
+                                            @endif
+                                            @if ($hasAbility["delete_questions"])
+                                                +'<a href="javascript:void(0)" data-toggle="modal" data-target="#deleteModal" data-questionid="'+data+'" title="Delete The Question">'+
+                                                    '<span class="fa-stack" style="vertical-align: top;">'+
+                                                        '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                        '<i class="fas fa-trash-alt fa-stack-1x"></i>'+
+                                                    '</span>'+
+                                                '</a>'
+                                            @endif;
+                                return buttons;
+                            },
+                            className: "actionsIcons",
+                            title: 'Actions', 
+                        },
+                        {
+                            data: 'title',
+                            title: 'Title'
+                        },
+                        {
+                            data: 'question',
+                            title: 'Question'
+                        },
+                        {
+                            data: 'type.name',
+                            title: 'Type'
+                        },
+                        {
+                            data: 'tags',
+                            title: 'Tags',
+                            render: function (data, type, row) {
+                                var tags = '<ul class="tags_list">';
+                                for (var key in data) {
+                                    tags += '<li>'+data[key]['name']+'</li>';
+                                }
+                                tags += '</ul>';
+                                return tags;
+                            }
+                        },
+                        {
+                            data: 'vocab',
+                            title: 'Vocab',
+                            render: function (data, type, row) {
+                                var vocab = '<ul class="tags_list">';
+                                for (var key in data) {
+                                    vocab += '<li>'+data[key]['word']+'</li>';
+                                }
+                                vocab += '</ul>';
+                                return vocab;
+                            }
+                        },
+
+                        {
+                            data: 'creator.fullname',
+                            title: 'Created By'
+                        },
+                        {
+                            data: 'updated_user.fullname',
+                            title: 'Updated By'
+                        },
+                    ],
+                    "columnDefs": [
+                        {
+                            "targets": [0],
+                            "searchable": false,
+                            "sortable":false,
+                        }
+                    ]
+                });
+                $('#questions thead tr:eq(1) th').each(function(i) {
+                    $(this).css({"text-align":"center", "padding":"12px"});
+
+                    $('input, select', this).on('keyup change', function() {
+                        if (table.column(i).search() !== this.value) {
+                            table
+                                .column(i)
+                                .search(this.value)
+                                .draw();
+                        }
+                    });
+                });
+            //{{--############################# </tables_options> #############################--}}
+
+            //{{--############################# <answers_form_fields> #############################--}}
+                //{{--change the fields once the page is loaded--}}
+                $('.answers_type').hide();
+                $('.answers_type input').removeAttr('required');
+                $("#"+ $("#question_type").val()+ " input").prop('required',true);
+                //{{--remove required from check boxes in order not to force the user to check them all--}}
+                if($("#question_type").val() == "multiple_answer_question"){
+                    $("#multiple_answer_question input[type=checkbox]").prop('required',false);
+                }
+
+                $("#"+ $("#question_type").val()).fadeIn();
+
+                //{{--hide the add row buton in true/false question as it'll be useless--}}
+                if($("#question_type").val() == "true_false_question"){
+                    $("#add_row").hide();
+                }else{
+                    $("#add_row").fadeIn();
+                }
+                //{{--change the fields once the selected type changes--}}
+                $("#question_type").on("change", function(){
+                    $('.answers_type').hide();
+                    $('.answers_type input').removeAttr('required');
+                    $("#"+ $(this).val() + " input").prop('required',true);
+                    //{{--remove required from check boxes in order not to force the user to check them all--}}
+                    if($(this).val() == "multiple_answer_question"){
+                        $("#multiple_answer_question input[type=checkbox]").prop('required',false);
+                    }
+                    $("#"+ $(this).val()).fadeIn();
+                    //{{--hide the add row buton in true/false question as it'll be useless--}}
+                    if($(this).val() == "true_false_question"){
+                        $("#add_row").hide();
+                    }else{
+                        $("#add_row").fadeIn();
+                    }
+                });
+                /* {{--</answers_form_fields>--}} */
+            //{{--############################# </answers_form_fields> #############################--}}
+
+            //{{--############################# <tags> #############################--}}
+                            
+                //{{-- initialize the select2--}}
+                    $('#tags').select2({
+                        theme: 'bootstrap4',
+                        minimumInputLength:1,
+                        ajax: {
+                            url: function (params) {
+                                return '{{route("view.tags.ajax")}}/' + params.term;
+                            },
+                            type:"post",
+                            data:{"_token":"{{csrf_token()}}"},
+                            processResults:function(response){
+                                return {results: response}
+                            },
+                            delay:250
+                        },
+                        tags: true
+                    })
+            //{{--############################# </tags> #############################--}}
+
+            //{{--############################# <vocab> #############################--}}
+                //{{-- initialize the select2--}}
+                    $('#vocab').select2({
+                        theme: 'bootstrap4',
+                        minimumInputLength:1,
+                        ajax: {
+                            url: function (params) {
+                                return '/admincp/universal-dictionary/' + params.term;
+                            },
+                            type:"post",
+                            data:{"_token":"{{csrf_token()}}"},
+                            processResults:function(response){
+                                return {results: JSON.parse(response)}
+                            },
+                            delay:250
+                        }
+                    })
+                //{{--show the default options if they exist--}}
+                    var defaultSelectedOptions = [];
+                    $("#vocab option").each(function () {
+                        defaultSelectedOptions.push($(this)[0].value);
+                    });
+                    $("#vocab").val(defaultSelectedOptions).trigger("change");
+            //{{--############################# </vocab> #############################--}}
+            
+            //{{--############################# <grammar_rule> #############################--}}
+                //{{-- initialize the select2--}}
+                    $('#grammar_rule').select2({
+                        theme: 'bootstrap4',
+                        minimumInputLength:1,
+                        placeholder: "Select A Course",
+                        allowClear: true,
+                        ajax: {
+                            url: function (params) {
+                                if(params.term == null){
+                                    return '{{route("view.grammar.rules.ajax", ["search"=>"undefined"])}}';
+                                }else{
+                                    var term = params.term.trim();
+                                    if(term == ""){
+                                        return '{{route("view.grammar.rules.ajax", ["search"=>"undefined"])}}';
+                                    }else{
+                                        return '{{route("view.grammar.rules.ajax")}}/'+ term +'';
+                                    }
+                                }
+                            },
+                            type:"post",
+                            data:{"_token":"{{csrf_token()}}"},
+                            processResults:function(response){
+                                return {results: response}
+                            },
+                            delay:250
+                        }
+                    })
+                //{{--show the default options if they exist--}}
+                    var defaultSelectedOptions = [];
+                    $("#grammar_rule option").each(function () {
+                        defaultSelectedOptions.push($(this)[0].value);
+                    });
+                    $("#grammar_rule").val(defaultSelectedOptions).trigger("change");
+            //{{--############################# </grammar_rule> #############################--}}
+
+            //{{--############################# <add_or_edit_question> #############################--}}
+                // modal of adding and editing a question
+                $(document).on('show.bs.modal','#questionModal', function (event) {
+                    var button = $(event.relatedTarget); // Button that triggered the modal
+                    var question_id = button.data('questionid'); // Extract info from data-* attributes
+                    var modal = $(this);
+                    var row = $("#question_" + question_id);
+                    $("#audio_preview").hide(); //{{--hide audio player until data loads (if there's an audio it will show again after loading)--}}
+                    if(button.data('process') == "new"){
+                        $("#question").trigger("reset");
+                        $("#question_type").trigger("change");
+                        $("#question").find('input[name="_method"]').val("Post");
+                        $("#question").attr('action', "{{route('store.question')}}");
+                        $("#question_text").summernote("code", "");
+                        $("#questionsubmitBtn").html("Create");
+                        $("#tags").empty().trigger("change");
+                        $("#vocab").empty().trigger("change");
+                        $("#grammar_rule").empty().trigger("change");
+                        $("#questionsubmitBtn").html("Create");
+                        $("#delete_audio").prop("checked", false);
+
+                        //answers' type
+                        $('#question_type').closest("div[class=form-group]").show();
+                        $("#question_type").val("multiple_choice_question").trigger("change");
+                    }else if (button.data('process') == "edit"){
+                        $("#question").find('input[name="_method"]').val("Patch");
+                        $("#question").attr('action', "{{route('update.question')}}/"+ question_id);
+                        $("#question_title").val("Loading...");
+                        $("#question_text").val("Loading...");
+                        $("#right_answer_comment").val("Loading...");
+                        $("#wrong_answer_comment").val("Loading...");
+                        $("#question_text").summernote("code", "Loading...");
+                        $("#track").val('');
+                        $("#questionsubmitBtn").html("Update");
+                        $("#delete_audio").prop("checked", false);
+
+                        //answers' type
+                        $('#question_type').closest("div[class=form-group]").hide();
+
+                        //{{--load data of the question via ajax--}}
+                        $.ajax({
+                        url: "{{route('get.question.ajax')}}/" + question_id,
+                        type: 'post',
+                        data: {
+                            "_token": '{{csrf_token()}}'
+                        },
+                        success:function(Messages){
+                            for (var key in Messages) {
+                                if (key == "question"){//{{--if there is no error--}}
+                                    var question_title              = Messages['question']['title'];
+                                    var question_text               = Messages['question']['question'];
+                                    var audio                       = Messages['question']['audio'];
+                                    var right_answer_comment        = Messages['question']['comment_right'];
+                                    var wrong_answer_comment        = Messages['question']['comment_wrong'];
+                                    $("#question_title").val(question_title);
+                                    $("#right_answer_comment").val(right_answer_comment);
+                                    $("#wrong_answer_comment").val(wrong_answer_comment);
+                                    $("#question_text").summernote("code", question_text);
+                                    if(audio != '' && audio != null){
+                                        $("#track").attr('src', audio);
+                                        $("#audio_preview").show();
+                                    }else{
+                                        $("#track").attr('src', '');
+                                    }
+                                    //tags
+                                    $('#tags').val("").empty();
+                                    for(tag_key in Messages['question']['tags']){
+                                        var tag = Messages['question']['tags'][tag_key];
+                                        $("#tags").append("<option value='" + tag['id'] + "' selected>" + tag['name'] + "</option>");
+                                    }
+                                    $("#tags").trigger('change');
+
+                                    //vocab
+                                    $('#vocab').val("").empty();
+                                    for(vocab_key in Messages['question']['vocab']){
+                                        var vocab = Messages['question']['vocab'][vocab_key];
+                                        $("#vocab").append("<option value='" + vocab['id'] + "' selected>" + vocab['word'] + "</option>");
+                                    }
+                                    $("#vocab").trigger('change');
+                                    
+                                    //grammar rule
+                                    $('#grammar_rule').val("").empty();
+                                    var grammar_rule = Messages['question']['grammar_rule'];
+                                    if(grammar_rule){
+                                        $("#grammar_rule").append("<option value='" + grammar_rule['id'] + "' selected>" + grammar_rule['name'] + "</option>");
+                                        $("#grammar_rule").trigger('change');
+                                    }
+
+                                    //answers fields
+                                    var answers = Messages['question']['answers'];
+                                    var MSQs_types = ['multiple_choice_question', 'multiple_answer_question', 'true_false_question']; // put the MCQs types in one array as ther have the same html structure
+                                    if(jQuery.inArray(Messages['question']['type']['slug'], MSQs_types) != -1) { //check if the type of this question is one of the MCQs types
+                                        if(answers.length <= 2 ){//in case the answers are only 2, so no need to add new rows to show answers as ther are 2 row by default
+                                            switch (Messages['question']['type']['slug']) {
+                                                case 'multiple_choice_question':
+                                                    $("#mcq_answer_row_1 input[type=text]").val(answers[0]['answer']);
+                                                    if(answers[0]['right'] == 1){
+                                                        $("#mcq_answer_row_1 input[type=radio]").prop("checked", true);
+                                                    }else{
+                                                        $("#mcq_answer_row_1 input[type=radio]").prop("checked", false);
+                                                    }
+                                                    
+                                                    $("#mcq_answer_row_2 input[type=text]").val(answers[1]['answer']);
+                                                    if(answers[1]['right'] == 1){
+                                                        $("#mcq_answer_row_2 input[type=radio]").prop("checked", true);
+                                                    }else{
+                                                        $("#mcq_answer_row_2 input[type=radio]").prop("checked", false);
+                                                    }
+                                                break;
+                                                case 'multiple_answer_question':
+                                                    $("#maq_answer_row_1 input[type=text]").val(answers[0]['answer']);
+                                                    if(answers[0]['right'] == 1){
+                                                        $("#maq_answer_row_1 input[type=checkbox]").prop("checked", true);
+                                                    }else{
+                                                        $("#maq_answer_row_1 input[type=checkbox]").prop("checked", false);
+                                                    }
+                                                    
+                                                    $("#maq_answer_row_2 input[type=text]").val(answers[1]['answer']);
+                                                    if(answers[1]['right'] == 1){
+                                                        $("#maq_answer_row_2 input[type=checkbox]").prop("checked", true);
+                                                    }else{
+                                                        $("#maq_answer_row_2 input[type=checkbox]").prop("checked", false);
+                                                    }
+                                                break;
+                                            
+                                                default:
+                                                    break;
+                                            }
+                                        }else{//in case the answers are more than two answers
+                                            $(".additional-row").remove(); //remove all of the other additional rows if existed and leave only the first 2 default rows
+                                            var count = 1;
+                                            for(answer_key in answers){
+                                                if(answers[answer_key]["right"] == 1){// in case the answer is among the right answers, it will be checked
+                                                    if(count<=2){ // check this to put the first two answers in the default existing inputs
+                                                        switch (Messages['question']['type']['slug']) {
+                                                            case 'multiple_choice_question':
+                                                                $("#mcq_answer_row_"+count+" input[type=text]").val(answers[answer_key]['answer']);
+                                                                $("#mcq_answer_row_"+count+" input[type=radio]").prop("checked", true);
+                                                            break;
+                                                            case 'multiple_answer_question':
+                                                                $("#maq_answer_row_"+count+" input[type=text]").val(answers[answer_key]['answer']);
+                                                                $("#maq_answer_row_"+count+" input[type=checkbox]").prop("checked", true);
+                                                            break;
+                                                        }
+                                                    }else{//add additional answers in new rows
+                                                        addAnswerRow(answers[answer_key]["answer"], 'checked');
+                                                    }
+                                                    count++;
+                                                }else{// in case the answers is wrong, the readio or checknox won't be checked [just add the answers texts]
+                                                    if(count<=2){ // check this to put the first two answers in the default existing inputs
+                                                        switch (Messages['question']['type']['slug']) {
+                                                            case 'multiple_choice_question':
+                                                                $("#mcq_answer_row_"+count+" input[type=text]").val(answers[answer_key]['answer']);
+                                                            break;
+                                                            case 'multiple_answer_question':
+                                                                $("#maq_answer_row_"+count+" input[type=text]").val(answers[answer_key]['answer']);
+                                                            break;
+                                                        }
+                                                    }else{//add additional answers in new rows
+                                                        addAnswerRow(answers[answer_key]["answer"]);
+                                                    }
+                                                    count++;
+                                                }
+                                                
+                                            }
+                                        }
+                                    }
+                                    console.log(Messages["question"]);
+                                }else if (key == "error") {//{{--if there is a handeled error--}}
+                                    toastr.error(Messages[key]);
+                                    $("#closeQuestionModal").click();
+                                }else if(key != "question" && key != "error"){//{{--if there is another validation error or an unhandeled one--}}
+                                    toastr.error(Messages[key]);
+                                    $("#closeQuestionModal").click();
+                                }
+                            }
+                        },
+                        error: function(XMLHttpRequest, textStatus, errorThrown) {
+                            toastr.error("Failed to load data.");
+                        } 
+                    })
+                    }
+                });
+
+                $("#question").submit(function(event){
+                    event.preventDefault();
+                    var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                    submitButton.prop( 'disabled', true );
+                    var buttonText = submitButton.text();
+                    submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                    
+                    $.ajax({
+                        url: $(this).attr('action'),
+                        type: 'post',
+                        data: new FormData(this),
+                        contentType: false,
+                        processData: false,
+                        success:function(Messages){
+                            for (var key in Messages) {
+                                if (key == "success"){//{{--if there is no error--}}
+                                    toastr.success(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                    $('#questions').DataTable().ajax.reload(null, false);
+                                    $("#closeQuestionModal").click();
+                                }else if (key == "error") {//{{--if there is a handeled error--}}
+                                    toastr.error(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }else if(key != "success" && key != "error" && key != "data"){//{{--if there is another validation error or an unhandeled one--}}
+                                    toastr.error(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }
+                            }
+                        },
+                        error: function(XMLHttpRequest, textStatus, errorThrown) {
+                            toastr.error("Failed to complete the process.");
+                            $( 'button[type=submit], input[type=submit]' ).prop( 'disabled', false );
+                            $( 'button[type=submit], input[type=submit]' ).html(buttonText);
+                        } 
+                    })
+                });
+            //{{--############################# </add_or_edit_question> #############################--}}
+
+        });
+
+        function addRemoveQuestionsTyps(type = null) {
+            
+        }
+
+        //{{--Add MSQs answers rows--}}
+        function addAnswerRow(answerTxt = '', checked = '') {
+            switch($( "#question_type option:selected" ).val()){
+                case "multiple_choice_question":
+                    var lastRowIndex = parseInt($("#multiple_choice_question .mcq_answer_row").last().attr('data-row')) + 1;
+                    $("#multiple_choice_question").append('<div id="mcq_answer_row_'+lastRowIndex+'" class="row mcq_answer_row margin-bottom-5 additional-row" data-row="'+lastRowIndex+'"> <div class="col-10"> <div class="input-group"> <div class="input-group-prepend" onclick="$(this).find(\'input\').prop(\'checked\', true);"> <span class="input-group-text"> <input value="'+lastRowIndex+'" id="mcq_answer_'+lastRowIndex+'" name="mcq_answers[]" type="radio" required ' + checked + '> </span> </div><input value="' + answerTxt + '" type="text" name="mcq_answers_texts[]" class="form-control check-rtl-dir" required> </div></div><div class="col-2 text-center"> <a href="javascript:void(0)" class="delete-row"> <i style="color: red;" class="fas fa-trash-alt fa-2x"></i> </a> </div></div>');
+                break;
+                case "multiple_answer_question":
+                var lastRowIndex = parseInt($("#multiple_answer_question .maq_answer_row").last().attr('data-row')) + 1;
+                    $("#multiple_answer_question").append('<div id="maq_answer_row_'+lastRowIndex+'" class="row maq_answer_row margin-bottom-5 additional-row" data-row="'+lastRowIndex+'"> <div class="col-10"> <div class="input-group"> <div class="input-group-prepend"> <span class="input-group-text"> <input value="'+lastRowIndex+'" id="maq_answer_'+lastRowIndex+'" name="maq_answers[]" type="checkbox" ' + checked + '> </span> </div><input value="' + answerTxt + '" type="text" name="maq_answers_texts[]" class="form-control check-rtl-dir" required> </div></div><div class="col-2 text-center"> <a href="javascript:void(0)" class="delete-row"> <i style="color: red;" class="fas fa-trash-alt fa-2x"></i> </a> </div></div>');
+                break;
+            }
+        }
+
+        //{{--remove MSQs answers rows--}}
+        $(document).on("click",".delete-row",function (event) {
+            switch($( "#question_type option:selected" ).val()){
+                case "multiple_choice_question":
+                    if($("#multiple_choice_question .mcq_answer_row").length>2){
+                        $(event.target).closest('.mcq_answer_row').remove();
+                    }
+                break;
+                case "multiple_answer_question":
+                    if($("#multiple_answer_question .maq_answer_row").length>2){
+                        $(event.target).closest('.maq_answer_row').remove();
+                    }
+                break;
+            }
+        });
+        //{{--############################# <initialize_summernote> #############################--}}
+            $("#question_text").summernote({
+                height: 300,                
+                placeholder: 'Start typing your text...',
+                toolbar: [
+                    ['style', ['bold', 'italic', 'underline', 'clear']],
+                    ['fontsize', ['fontsize']],
+                    ['color', ['color']],
+                    ['para', ['ul', 'ol', 'paragraph', 'ltr','rtl']],
+                    ['insert', ['link','picture', 'video', 'hr', 'table']],
+                    ['view', ['fullscreen', 'codeview']]
+
+                ],
+                dialogsInBody: true
+            });
+        //{{--############################# </initialize_summernote> #############################--}}
+
+
+        //{{--############################# <custom_player> #############################--}}
+            
+            var track = document.getElementById('track');
+            var controlBtn = document.getElementById('play-pause');
+            function playPause() {
+                if (track.paused) {
+                    track.play();
+                    //controlBtn.textContent = "Pause";
+                    controlBtn.className = "pause";
+                } else { 
+                    track.pause();
+                    //controlBtn.textContent = "Play";
+                    controlBtn.className = "play";
+                }
+            }
+
+            controlBtn.addEventListener("click", playPause);
+            track.addEventListener("ended", function() {
+            controlBtn.className = "play";
+            });
+        //{{--############################# </custom_player> #############################--}}
+
+
     </script>
 @endsection
 {{-- @section('body-classes',

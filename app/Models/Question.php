@@ -9,26 +9,50 @@ class Question extends Model
 {
     use HasFactory;
     
+    public function grammar_rule()
+    {
+        return $this->hasOne(GrammarRule::class);
+    }
+
     public function getTypeAttribute($value)
     {
         $type['name'] = ucwords(str_replace("_", " ", $value));
         $type['slug'] = $value;
         return $type;
     }
-
+    //vocabs
     public function getVocabAttribute($value)
     {
         //get the name of the word from the id and puts them in an array that suits select2 input
         $value = json_decode($value);
         $results = Vocab::whereIn('id', $value)->get();
         foreach ($results as $result) {
-            $vocab[]= [
-                'id'    => $result->id,
-                'text'  => $result->word
-            ];
+            $result->text =  $result->word; // for the compatiblity with select2
         }
-        return $vocab;
+        return $results;
     }
+    public function setVocabAttribute($value)
+    {
+        $this->attributes['vocab'] = json_encode($value);
+    }
+    
+    //tags
+    function getTagsAttribute($value)
+    {
+        
+        //get the name of the word from the id and puts them in an array that suits select2 input
+        $value = json_decode($value);
+        $results = Tag::whereIn('id', $value)->get();
+        foreach ($results as $result) {
+            $result->text =  $result->name; // for the compatiblity with select2
+        }
+        return $results;
+    }
+    public function setTagsAttribute($value)
+    {
+        $this->attributes['tags'] = json_encode($value);
+    }
+
     public function setAnswersAttribute($value)
     {
         $this->attributes['answers'] = json_encode($value);
@@ -36,5 +60,13 @@ class Question extends Model
     public function getAnswersAttribute($value)
     {
         return json_decode($value);
+    }
+
+    
+    public function creator(){
+        return $this->belongsTo(User::class, 'creator_id');
+    }
+    public function updated_user(){
+        return $this->belongsTo(User::class, 'creator_id');
     }
 }
