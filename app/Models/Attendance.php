@@ -38,7 +38,7 @@ class Attendance extends Model
     }
     
     public function level_related_sessions(){
-        return $this->hasMany(GroupsTimeline::class, "level_id", "level_id");
+        return $this->hasMany(GroupsTimeline::class, "level_id", "level_id")->orderBy("id", "ASC");
     }
 
     public function getCreatedAtAttribute($value){

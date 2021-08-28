@@ -12,4 +12,5 @@ class Dictionary extends Model
     public function vocab(){
         return $this->hasMany(Vocab::class, "dictionary_id")->orderBy("id", "ASC");
     }
+
 }

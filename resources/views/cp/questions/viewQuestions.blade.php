@@ -651,6 +651,8 @@
                         $("#tags").empty().trigger("change");
                         $("#vocab").empty().trigger("change");
                         $("#grammar_rule").empty().trigger("change");
+                        $("#audio").val('');
+                        $("#track").attr('src', '');
                         $("#questionsubmitBtn").html("Create");
                         $("#delete_audio").prop("checked", false);
 
@@ -665,7 +667,8 @@
                         $("#right_answer_comment").val("Loading...");
                         $("#wrong_answer_comment").val("Loading...");
                         $("#question_text").summernote("code", "Loading...");
-                        $("#track").val('');
+                        $("#audio").val('');
+                        $("#track").attr('src', '');
                         $("#questionsubmitBtn").html("Update");
                         $("#delete_audio").prop("checked", false);
 
@@ -715,7 +718,8 @@
                                     
                                     //grammar rule
                                     $('#grammar_rule').val("").empty();
-                                    var grammar_rule = Messages['question']['grammar_rule'];
+                                    console.log(Messages['question']);
+                                    var grammar_rule = Messages['question']['grammar'];
                                     if(grammar_rule){
                                         $("#grammar_rule").append("<option value='" + grammar_rule['id'] + "' selected>" + grammar_rule['name'] + "</option>");
                                         $("#grammar_rule").trigger('change');
@@ -859,40 +863,41 @@
             //{{--############################# </add_or_edit_question> #############################--}}
 
         });
-
-        function addRemoveQuestionsTyps(type = null) {
-            
-        }
-
-        //{{--Add MSQs answers rows--}}
-        function addAnswerRow(answerTxt = '', checked = '') {
-            switch($( "#question_type option:selected" ).val()){
-                case "multiple_choice_question":
-                    var lastRowIndex = parseInt($("#multiple_choice_question .mcq_answer_row").last().attr('data-row')) + 1;
-                    $("#multiple_choice_question").append('<div id="mcq_answer_row_'+lastRowIndex+'" class="row mcq_answer_row margin-bottom-5 additional-row" data-row="'+lastRowIndex+'"> <div class="col-10"> <div class="input-group"> <div class="input-group-prepend" onclick="$(this).find(\'input\').prop(\'checked\', true);"> <span class="input-group-text"> <input value="'+lastRowIndex+'" id="mcq_answer_'+lastRowIndex+'" name="mcq_answers[]" type="radio" required ' + checked + '> </span> </div><input value="' + answerTxt + '" type="text" name="mcq_answers_texts[]" class="form-control check-rtl-dir" required> </div></div><div class="col-2 text-center"> <a href="javascript:void(0)" class="delete-row"> <i style="color: red;" class="fas fa-trash-alt fa-2x"></i> </a> </div></div>');
-                break;
-                case "multiple_answer_question":
-                var lastRowIndex = parseInt($("#multiple_answer_question .maq_answer_row").last().attr('data-row')) + 1;
-                    $("#multiple_answer_question").append('<div id="maq_answer_row_'+lastRowIndex+'" class="row maq_answer_row margin-bottom-5 additional-row" data-row="'+lastRowIndex+'"> <div class="col-10"> <div class="input-group"> <div class="input-group-prepend"> <span class="input-group-text"> <input value="'+lastRowIndex+'" id="maq_answer_'+lastRowIndex+'" name="maq_answers[]" type="checkbox" ' + checked + '> </span> </div><input value="' + answerTxt + '" type="text" name="maq_answers_texts[]" class="form-control check-rtl-dir" required> </div></div><div class="col-2 text-center"> <a href="javascript:void(0)" class="delete-row"> <i style="color: red;" class="fas fa-trash-alt fa-2x"></i> </a> </div></div>');
-                break;
+        
+        //{{--############################# <add_edit_questions_functions> #############################--}}
+                    
+            //{{--Add MSQs answers rows--}}
+            function addAnswerRow(answerTxt = '', checked = '') {
+                switch($( "#question_type option:selected" ).val()){
+                    case "multiple_choice_question":
+                        var lastRowIndex = parseInt($("#multiple_choice_question .mcq_answer_row").last().attr('data-row')) + 1;
+                        $("#multiple_choice_question").append('<div id="mcq_answer_row_'+lastRowIndex+'" class="row mcq_answer_row margin-bottom-5 additional-row" data-row="'+lastRowIndex+'"> <div class="col-10"> <div class="input-group"> <div class="input-group-prepend" onclick="$(this).find(\'input\').prop(\'checked\', true);"> <span class="input-group-text"> <input value="'+lastRowIndex+'" id="mcq_answer_'+lastRowIndex+'" name="mcq_answers[]" type="radio" required ' + checked + '> </span> </div><input value="' + answerTxt + '" type="text" name="mcq_answers_texts[]" class="form-control check-rtl-dir" required> </div></div><div class="col-2 text-center"> <a href="javascript:void(0)" class="delete-row"> <i style="color: red;" class="fas fa-trash-alt fa-2x"></i> </a> </div></div>');
+                    break;
+                    case "multiple_answer_question":
+                    var lastRowIndex = parseInt($("#multiple_answer_question .maq_answer_row").last().attr('data-row')) + 1;
+                        $("#multiple_answer_question").append('<div id="maq_answer_row_'+lastRowIndex+'" class="row maq_answer_row margin-bottom-5 additional-row" data-row="'+lastRowIndex+'"> <div class="col-10"> <div class="input-group"> <div class="input-group-prepend"> <span class="input-group-text"> <input value="'+lastRowIndex+'" id="maq_answer_'+lastRowIndex+'" name="maq_answers[]" type="checkbox" ' + checked + '> </span> </div><input value="' + answerTxt + '" type="text" name="maq_answers_texts[]" class="form-control check-rtl-dir" required> </div></div><div class="col-2 text-center"> <a href="javascript:void(0)" class="delete-row"> <i style="color: red;" class="fas fa-trash-alt fa-2x"></i> </a> </div></div>');
+                    break;
+                }
             }
-        }
 
-        //{{--remove MSQs answers rows--}}
-        $(document).on("click",".delete-row",function (event) {
-            switch($( "#question_type option:selected" ).val()){
-                case "multiple_choice_question":
-                    if($("#multiple_choice_question .mcq_answer_row").length>2){
-                        $(event.target).closest('.mcq_answer_row').remove();
-                    }
-                break;
-                case "multiple_answer_question":
-                    if($("#multiple_answer_question .maq_answer_row").length>2){
-                        $(event.target).closest('.maq_answer_row').remove();
-                    }
-                break;
-            }
-        });
+            //{{--remove MSQs answers rows--}}
+            $(document).on("click",".delete-row",function (event) {
+                switch($( "#question_type option:selected" ).val()){
+                    case "multiple_choice_question":
+                        if($("#multiple_choice_question .mcq_answer_row").length>2){
+                            $(event.target).closest('.mcq_answer_row').remove();
+                        }
+                    break;
+                    case "multiple_answer_question":
+                        if($("#multiple_answer_question .maq_answer_row").length>2){
+                            $(event.target).closest('.maq_answer_row').remove();
+                        }
+                    break;
+                }
+            });
+
+        //{{--############################# </add_edit_questions_functions> #############################--}}
+
         //{{--############################# <initialize_summernote> #############################--}}
             $("#question_text").summernote({
                 height: 300,                

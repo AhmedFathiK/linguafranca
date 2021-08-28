@@ -45,12 +45,12 @@ class LessonsController extends Controller
         $currentUserID= session()->get('user');
         $quizzes =  Quiz::select('quizzes.id', 'quizzes.name', 'quizzes.creator_id', 'users.first_name', 'users.surname')
         ->where('native', '=', '1')
-        ->orWhere('creator_id', '=', $currentUserID)
+        ->orWhere('quizzes.creator_id', '=', $currentUserID)
         ->leftJoin('users', function($join){
             $join->on('quizzes.creator_id', '=', 'users.id');
         })
         ->orderByRaw(
-            "CASE WHEN creator_id = '$currentUserID' THEN 1 ELSE 2 END ASC"
+            "CASE WHEN quizzes.creator_id = '$currentUserID' THEN 1 ELSE 2 END ASC"
         )->get();
         // preceed the quiz name by the quiz creator name
         foreach($quizzes as $quiz){
@@ -112,7 +112,10 @@ class LessonsController extends Controller
             if(!chosenQuizzesValidity($request->unlocked_by)){
                 return ['error' => "You can't use a quiz that belongs to neither the site nor to you"];
             }
-            $lesson->unlocked_by    = json_encode($request->unlocked_by);
+            $lesson->unlocked_by    = $request->unlocked_by;
+        }
+        if(isset($request->vocab)){
+            $lesson->vocab = $request->vocab;
         }
         $lesson->state              = $request->state;
         $lesson->pass_all_quizzes   = $request->pass_quizzes;
@@ -134,7 +137,9 @@ class LessonsController extends Controller
             if(!chosenQuizzesValidity($request->quizzes)){
                 return ['error' => "You can't use a quiz that belongs to neither the site nor to you"];
             }
-            $lesson->quizzes        = json_encode($request->quizzes);
+            $lesson->quizzes        = $request->quizzes;
+        }else{
+            $lesson->quizzes = [];
         }
         $lesson->creator_id         = session()->get('user');
         $lesson->save(); 
@@ -172,16 +177,16 @@ class LessonsController extends Controller
         if(!hasAbility(['edit_courses'])){
             abort(403);
         }
-        //get the quizzes ordered so that the quizzes o the current user come first then the quizzes of the others
+        //get the quizzes ordered so that the quizzes of the current user come first then the quizzes of the others
         $currentUserID= session()->get('user');
         $quizzes =  Quiz::select('quizzes.id', 'quizzes.name', 'quizzes.creator_id', 'users.first_name', 'users.surname')
         ->where('native', '=', '1')
-        ->orWhere('creator_id', '=', $currentUserID)
+        ->orWhere('quizzes.creator_id', '=', $currentUserID)
         ->leftJoin('users', function($join){
             $join->on('quizzes.creator_id', '=', 'users.id');
         })
         ->orderByRaw(
-            "CASE WHEN creator_id = '$currentUserID' THEN 1 ELSE 2 END ASC"
+            "CASE WHEN quizzes.creator_id = '$currentUserID' THEN 1 ELSE 2 END ASC"
         )->get();
         // preceed the quiz name by the quiz creator name
         foreach($quizzes as $quiz){
@@ -244,7 +249,12 @@ class LessonsController extends Controller
             if(!chosenQuizzesValidity($request->unlocked_by)){
                 return ['error' => "You can't unlock a lesson by a quiz that belongs to neither the site nor to you"];
             }
-            $lesson->unlocked_by    = json_encode($request->unlocked_by);
+            $lesson->unlocked_by    = $request->unlocked_by;
+        }else{
+            $lesson->unlocked_by = [];
+        }
+        if(isset($request->vocab)){
+            $lesson->vocab = $request->vocab;
         }
         $lesson->state              = $request->state;
         $lesson->pass_all_quizzes   = $request->pass_quizzes;
@@ -255,7 +265,9 @@ class LessonsController extends Controller
             if(!chosenQuizzesValidity($request->quizzes)){
                 return ['error' => "You can't use a quiz that belongs to neither the site nor to you"];
             }
-            $lesson->quizzes        = json_encode($request->quizzes);
+            $lesson->quizzes        = $request->quizzes;
+        }else{
+            $lesson->quizzes = [];
         }
         $lesson->save(); 
         ############################# </inserting the lesson data> #################################

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Question;
+use App\Models\QuizzesQuestions;
 use App\Models\Tag;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -55,27 +56,13 @@ class QuestionsController extends Controller
     public function getQuestionByIdByAjax(Request $request, Question $question)
     {
         try{
-            $question->grammar_rule = $question->grammar_rule; //get the relationship of grammar_rule
+            $question->load('grammar'); //get the relationship of grammar_rule
             return ["question"=> $question];
         }catch(\Exception $ex){
             //return ["error"=> $ex->getMessage()];
             return ["error"=> "Something went wrong."];
         }
         
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //check permissions
-        if(!hasAbility(['add_questions'])){
-            abort(403);
-        }
-        return view('cp.questions.createQuestion');
     }
 
     /**
@@ -165,8 +152,8 @@ class QuestionsController extends Controller
                 $question->updated_by = session()->get('user');
                 $question->save();
                 if($request->file()) {
-                    $filePath                   = $request->file('audio')->storeAs('questions/audios/'.date("Y-M-d"),$question->id . ".afmp3",'public_uploads');
-                    $question->audio            = '/public/uploads/questions/audios/'.date("Y-M-d")."/". $question->id . ".afmp3";
+                    $filePath                   = $request->file('audio')->storeAs('questions/audios',$question->id . ".afmp3",'public_uploads');
+                    $question->audio            = '/public/uploads/questions/audios/'. $question->id . ".afmp3";
                     $question->save();
                 }
                 return ["success"=> "The question was added successfully."];
@@ -187,22 +174,6 @@ class QuestionsController extends Controller
     public function show(Question $question)
     {
         //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Question  $question
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Question $question)
-    {
-        //check permissions
-        if(!hasAbility(['edit_questions'])){
-            abort(403);
-        }
-        
-        return view('cp.questions.editQuestion', compact('question'));
     }
 
     /**
@@ -296,21 +267,29 @@ class QuestionsController extends Controller
                 $question->updated_by = session()->get('user');
                 
                 if($request->file()) {
-                    $baseDir = realpath($_SERVER["DOCUMENT_ROOT"]);
-                    $audio_file_path = "$baseDir". $question->audio;
-                    if (file_exists($audio_file_path)){
-                        unlink($audio_file_path);
+
+                    if($question->audio){//in case the question has an audio
+                        $baseDir = realpath($_SERVER["DOCUMENT_ROOT"]);
+                        $audio_file_path = "$baseDir". $question->audio;
+                        if (file_exists($audio_file_path)){
+                            unlink($audio_file_path);
+                        }
                     }
-                    $filePath                   = $request->file('audio')->storeAs('questions/audios/'.date("Y-M-d"),$question->id . ".afmp3",'public_uploads');
-                    $question->audio            = '/public/uploads/questions/audios/'.date("Y-M-d")."/". $question->id . ".afmp3";
+                    
+
+                    $filePath                   = $request->file('audio')->storeAs('questions/audios',$question->id . ".afmp3",'public_uploads');
+                    $question->audio            = '/public/uploads/questions/audios/' . $question->id . ".afmp3";
                 }
+                //in case the user wants to delete the audio
                 if(!$request->file() and $request->delete_audio == 1){
-                    $baseDir = realpath($_SERVER["DOCUMENT_ROOT"]);
-                    $audio_file_path = "$baseDir". $question->audio;
-                    if (file_exists($audio_file_path)){
-                        unlink($audio_file_path);
+                    if($question->audio){//in case the question has an audio
+                        $baseDir = realpath($_SERVER["DOCUMENT_ROOT"]);
+                        $audio_file_path = "$baseDir". $question->audio;
+                        if (file_exists($audio_file_path)){
+                            unlink($audio_file_path);
+                        }
+                        $question->audio  = null;
                     }
-                    $question->audio  = null;
                 }
                 $question->save();
                 return ["success"=> "The question was updated successfully."];
@@ -329,7 +308,26 @@ class QuestionsController extends Controller
      */
     public function destroy(Question $question)
     {
-        //
+
+        ///////////////////////////////////ناقص كود اختبار الصلاحيات 
+        //check i the question exists in any quizzes
+        $quizzes_having_question = QuizzesQuestions::where("question_id", '=', $question->id)->count();
+        if($quizzes_having_question > 0){
+            return ["error" => "Remove question from all quizzes first"];
+        }
+
+        //check if the audio Is used by another questions
+        $same_audio = Question::where('audio', '=', $question->audio)
+                                ->where('id', '!=', $question->id)
+                                ->count();
+        if($same_audio < 1){
+            $baseDir = realpath($_SERVER["DOCUMENT_ROOT"]);
+            $audio_file_path = "$baseDir". $question->audio;
+            if (file_exists($audio_file_path)){
+                unlink($audio_file_path);
+            }
+        }
+
     }
 
     /**

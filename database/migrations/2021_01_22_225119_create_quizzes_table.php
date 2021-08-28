@@ -23,7 +23,7 @@ class CreateQuizzesTable extends Migration
             $table->tinyInteger('paginate_questions')->default('0');
             $table->tinyInteger('show_statistics')->default('0');
             $table->tinyInteger('show_answers')->default('0');
-            $table->tinyInteger('should_answer_all_right')->default('0');
+            $table->tinyInteger('should_answer_all_right')->default('0')->comment("This is an option to make the quiz get the question answered wrong to the student over and over until he/she answers all the question correctly.");
             $table->tinyInteger('allow_retake')->default('0');
             $table->tinyInteger('shuffle_questions')->default('0');
             $table->tinyInteger('shuffle_answers')->default('0');

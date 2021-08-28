@@ -20,6 +20,9 @@ use Ramsey\Uuid\Type\Integer;
      * @return array with two elements (name and id)
      */
     function hasAbility($askedPermissions){
+        if(!session()->has("user")){
+            return false;
+        }
         //get the current user's role permisions 
         $user = User::leftJoin('roles', function($join){
             $join->on('users.role_id', '=', 'roles.id');
@@ -88,8 +91,7 @@ use Ramsey\Uuid\Type\Integer;
     /**
      * Get all the details of a course.
      *
-     * @param    $userID and $askedDetails
-     *           userId = "logged" will get the logged in user
+     * @param    $courseId and $askedDetails
      * @return array with all the asked details
      */ 
     function courseDetails($courseID, $askedDetails){
@@ -413,7 +415,18 @@ use Ramsey\Uuid\Type\Integer;
     function makeFullName($user){
         return $user->first_name . " " . $user->surname;
     }
-
+    function noImage($type = null){
+        switch ($type) {
+            case "preview":
+                return "/public/dist/img/no-preview.jpg";
+            break;
+            
+            default:
+                return "/public/dist/img/no-image-circle.png";
+            break;
+        }
+        
+    }
     /**
      * check if quizzes a user chose to lock something by are really his or the site's.
      *
@@ -425,6 +438,9 @@ use Ramsey\Uuid\Type\Integer;
         $allowed_quizzes = Quiz::select('id')->where('native', '=', '1')
         ->orWhere('creator_id', '=', session()->get('user'))
         ->get();
+        if(!$allowed_quizzes){
+            return false;
+        }
         $userAndSite_quizzes_ids = [];
         foreach($allowed_quizzes as $allowed_quiz){
             $userAndSite_quizzes_ids[] = $allowed_quiz->id;

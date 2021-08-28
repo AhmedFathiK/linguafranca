@@ -116,7 +116,14 @@
                                                     <option value="{{ $quiz['id'] }}">{{ $quiz['name'] }}</option>
                                                 @endforeach
                                             </select>
-                                            
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="vocab">Question vocab</label>
+                                            <select id="vocab" name="vocab[]" class="form-control" multiple>
+                                                
+                                            </select>
+                                            <span id="question_vocabHelpBlock" class="form-text text-muted">The
+                                                vocabulary this question tests</span>
                                         </div>
                                     </div>
                                 </div>
@@ -136,6 +143,24 @@
 @section('js-codes')
     <script>
         $().ready(function() {
+            //{{--############################# <vocab> #############################--}}
+                //{{-- initialize the select2--}}
+                $('#vocab').select2({
+                        theme: 'bootstrap4',
+                        minimumInputLength:1,
+                        ajax: {
+                            url: function (params) {
+                                return '/admincp/universal-dictionary/' + params.term;
+                            },
+                            type:"post",
+                            data:{"_token":"{{csrf_token()}}"},
+                            processResults:function(response){
+                                return {results: JSON.parse(response)}
+                            },
+                            delay:250
+                        }
+                    })
+            //{{--############################# </vocab> #############################--}}
             $("#lesson").submit(function(event) {
                 
                 event.preventDefault();

@@ -17,4 +17,9 @@ class Quiz extends Model
     {
         return json_decode($value);
     }
+
+    public function questions()
+    {
+        return $this->hasMany(QuizzesQuestions::class)->orderBy("id", "ASC");
+    }
 }

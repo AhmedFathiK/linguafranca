@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Validator;
 
 class SiteSettingsController extends Controller
 {
-    protected $site_settings;
+    public $site_settings;
     public function __construct()
     {
         $this->site_settings = SiteSetting::first();
@@ -23,6 +23,10 @@ class SiteSettingsController extends Controller
      */
     public function index()
     {
+        //check if the user has the ability to edit any courses
+        if (!hasAbility(['update_site_settings'])){
+            abort(403);
+        }
         $site_settings = $this->site_settings;
         //load roles relations
         $site_settings->instructors_role;
@@ -41,7 +45,7 @@ class SiteSettingsController extends Controller
     public function updateGeneralSettings(Request $request, SiteSetting $siteSetting)
     {
         //check if the user has the ability to update settings
-        if(!hasAbility("update_settings")){
+        if(!hasAbility("update_site_settings")){
             abort(403);
         }
         try{
@@ -79,7 +83,7 @@ class SiteSettingsController extends Controller
     public function updateProcessesPrices(Request $request, SiteSetting $siteSetting)
     {
         //check if the user has the ability to update settings
-        if(!hasAbility("update_settings")){
+        if(!hasAbility("update_site_settings")){
             abort(403);
         }
         try{
@@ -117,7 +121,7 @@ class SiteSettingsController extends Controller
     public function updateFundamentalRoles(Request $request, SiteSetting $siteSetting)
     {
         //check if the user has the ability to update settings
-        if(!hasAbility("update_settings")){
+        if(!hasAbility("update_site_settings")){
             abort(403);
         }
         try{

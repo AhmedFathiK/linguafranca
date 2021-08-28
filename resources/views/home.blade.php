@@ -122,11 +122,15 @@
         .no-padding{
             padding: 0;
         }
+        .main-courses{
+            max-width: 726px;
+        }
         .widget-language{
             border-radius: 10px;
             background-color: #ffffff;
             text-align: center;
             margin-bottom: 10px;
+            border: 1px solid #ddd;
         }
         .widget-language-header{
             border-radius: 10px;
@@ -139,7 +143,22 @@
         section{
             margin: 50px 0;
         }
+        .widget-language .details-title{
+            background-color: #ddd;
+            padding-right: 5px;
+            border: 1px solid #bbb;
+            box-shadow: 0px 10px 13px -7px #000000, inset -2px 11px 50px 4px rgba(0,0,0,0);
+        }
         
+        .progress-bar.progress-bar-striped.bg-danger{
+            box-shadow: 5px -5px 10px #000 inset;
+            font-size:large;
+        }
+        .progress-bar.progress-bar-striped.bg-warning{
+            box-shadow: 0px -0px 10px #000 inset;
+            font-size:large;
+            border-radius: 0 30px 30px 0;
+        }
     </style>
 @endsection
 
@@ -148,24 +167,18 @@
         <header>
             <div class="container-fluid">
                 <div class="row">
-                        <div class="col-6">
-                            <img class="header-logo" alt="Header logo" src="/public/dist/img/linguafranca.png"/>
-                        </div>
-                        @if (!session()->has('user'))
-                            <div class="col-6 header-nav">
-                                <a class="btn-link" href="{{route('login')}}">SIGN IN</a>
-                                <a class="btn-link" href="#">Get started</a>
-                            </div>
-                        @endif
+                    <div class="col-6">
+                        <img class="header-logo" alt="Header logo" src="/public/dist/img/linguafranca.png"/>
+                    </div>
                 </div>
                 <div class="row">
                     <div class="col-12 offset-md-6 col-md-6 content-container">
                         <img class="home-banner" alt="Header banner" src="/public/dist/img/logo.svg"/>
                         <div class="header-content">
-                            <h1>Lingua franca</h1>
+                            <h1>{{$site_settings->name}}</h1>
                             <span id="header-title-accent" class="header-title-accent has-cursor"></span> 
                             <p>Push your language skills to the next level, through expert teachers, comprehensive curricula, fun games and so much more.</p>
-                            <a href="#" class="btn-link">Browse Courses</a>
+                            <a href="{{route("site.browse.courses")}}" class="btn-link">Browse Courses</a>
                         </div>
                         
                     </div>
@@ -177,129 +190,101 @@
         <main>
             <section id="languages">
                 <div class="container-fuid">
-                    <div class="row" style="margin: 0;">
-                        <div class="col-12 offset-md-4 col-md-4 text-center">
-                            <h2>
-                                Explore the courses
-                            </h2>
-                        </div>
-                    </div>
-                    <div class="row main-courses" style="margin: 0;">
-                        {{-- <!-- language --> --}}
-                        <div class="col-12 col-md-3 main-course">
-                            <div class="container-fluid widget-language shadow-lg">
-                                <div class="row" >
-                                    <div class="col-6 col-md-12 no-padding text-white">
-                                        <div class="widget-language-header">
-                                            <a href="#">
-                                                <img style="width: 120px;height:120px;" src="/public/dist/img/english.png" alt="English">
-                                            </a>
-                                            <h3>English</h3>
-                                        </div>
-                                    </div>
-                                    <div class="col-6 col-md-12 widget-language-footer">
-                                        <div class="row">
-                                            <div class=" col-5">
-                                                Teachers
-                                            </div>
-                                            <div class="col-5">
-                                                Teachers
-                                            </div>
-                                        </div>
-                                        
-                                    </div>
-                                </div>  
-                            </div> 
-                        </div>
-                        {{--  <!-- End language --> --}}
+                    @switch($role)
+                        @case("student")
+                            <div class="row" style="margin: 0;">
+                                <div class="col-12 offset-md-4 col-md-4 text-center">
+                                    <h2>
+                                        Your Courses
+                                    </h2>
+                                </div>
+                            </div>
+                            <div class="row main-courses centered">
+                                @foreach ($student_courses as $student_course)
+                                    {{-- <!-- Course --> --}}
+                                    <div class="col-12 col-md-12 main-course">
+                                        <div class="container-fluid widget-language shadow-sm">
+                                            <div class="row" >
+                                                <div class="col-4 col-md-4 no-padding text-white">
+                                                    <div class="widget-language-header">
+                                                        <a href="{{route("site.browse.course", ["course"=> $student_course->course_id])}}">
+                                                            <img style="width: 120px;height:120px;" src="{{$student_course->course->image}}" alt="English">
+                                                        </a>
+                                                        <a href="{{route("site.browse.course", ["course"=> $student_course->course_id])}}" class="text-white"><h3>{{$student_course->course->name}}</h3></a>
+                                                    </div>
+                                                </div>
+                                                <div class="col-8 padding-10 text-left">
+                                                    <label class="" >Your Progress:</label>
+                                                    <div class="progress rounded-button" style="height: 20px;">
+                                                        <div class="progress-bar progress-bar-striped bg-danger progress-bar-animated" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width: 60%;">60%</div>
+                                                        <div class="progress-bar progress-bar-striped bg-warning progress-bar-animated" role="progressbar" aria-valuenow="10" aria-valuemin="0" aria-valuemax="100" style="width: 10%;">10%</div>
+                                                    </div>
+                                                    <div>
 
-                        {{-- <!-- language --> --}}
-                        <div class="col-12 col-md-3">
-                            <div class="container-fluid widget-language shadow-lg">
-                                <div class="row" >
-                                    <div class="col-6 col-md-12 no-padding text-white">
-                                        <div class="widget-language-header">
-                                            <a href="#">
-                                                <img style="width: 120px;height:120px;" src="/public/dist/img/english.png" alt="English">
-                                            </a>
-                                            <h3>English</h3>
-                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12 widget-language-footer">
+                                                    <div class="row margin-5 margin-bottom-0">
+                                                        <div class="col-3">
+                                                            <div class="rounded-button details-title">
+                                                                Levels
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-3">
+                                                            <div class="rounded-button details-title">
+                                                                State
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-3">
+                                                            <div class="rounded-button details-title">
+                                                                Teacher
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-3">
+                                                            <div class="rounded-button details-title">
+                                                                Words Learned
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row margin-5 margin-bottom-0">
+                                                        <div class="col-3">
+                                                            <div class="padding-right-5">
+                                                                18
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-3">
+                                                            <div class="padding-right-5">
+                                                                {{ucwords(str_replace("_", " ", $student_course->state))}}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-3">
+                                                            <div class="padding-right-5">
+                                                                @if($student_course->group->instructor)
+                                                                    {{$student_course->group->instructor->fullName}}
+                                                                @else
+                                                                ...
+                                                                @endif
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-3">
+                                                            <div class="padding-right-5">
+                                                                240
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                </div>
+                                            </div>  
+                                        </div> 
                                     </div>
-                                    <div class="col-6 col-md-12 widget-language-footer">
-                                        <div class="row">
-                                            <div class=" col-5">
-                                                Teachers
-                                            </div>
-                                            <div class="col-5">
-                                                Teachers
-                                            </div>
-                                        </div>
-                                        
-                                    </div>
-                                </div>  
-                            </div> 
-                        </div>
-                        {{--  <!-- End language --> --}}
+                                    {{--  <!-- End course --> --}}
+                                @endforeach
+                                
 
-                        {{-- <!-- language --> --}}
-                        <div class="col-12 col-md-3">
-                            <div class="container-fluid widget-language shadow-lg">
-                                <div class="row" >
-                                    <div class="col-6 col-md-12 no-padding text-white">
-                                        <div class="widget-language-header">
-                                            <a href="#">
-                                                <img style="width: 120px;height:120px;" src="/public/dist/img/english.png" alt="English">
-                                            </a>
-                                            <h3>English</h3>
-                                        </div>
-                                    </div>
-                                    <div class="col-6 col-md-12 widget-language-footer">
-                                        <div class="row">
-                                            <div class=" col-5">
-                                                Teachers
-                                            </div>
-                                            <div class="col-5">
-                                                Teachers
-                                            </div>
-                                        </div>
-                                        
-                                    </div>
-                                </div>  
-                            </div> 
-                        </div>
-                        {{--  <!-- End language --> --}}
+                            </div>
+                        @break
 
-                        {{-- <!-- language --> --}}
-                        <div class="col-12 col-md-3">
-                            <div class="container-fluid widget-language shadow-lg">
-                                <div class="row" >
-                                    <div class="col-6 col-md-12 no-padding text-white">
-                                        <div class="widget-language-header">
-                                            <a href="#">
-                                                <img style="width: 120px;height:120px;" src="/public/dist/img/english.png" alt="English">
-                                            </a>
-                                            <h3>English</h3>
-                                        </div>
-                                    </div>
-                                    <div class="col-6 col-md-12 widget-language-footer">
-                                        <div class="row">
-                                            <div class="col-6 border-right">
-                                                <span>Teachers</span>
-                                                <span>5</span>
-                                            </div>
-                                            <div class="col-6">
-                                                <span class="d-block">Hours of Learning</span>
-                                                <span>300</span>
-                                            </div>
-                                        </div>
-                                        
-                                    </div>
-                                </div>  
-                            </div> 
-                        </div>
-                        {{--  <!-- End language --> --}}
-
-                    </div>
+                    @endswitch
                 </div>
                 
             </section>

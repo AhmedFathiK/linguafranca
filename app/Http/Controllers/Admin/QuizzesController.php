@@ -55,12 +55,12 @@ class QuizzesController extends Controller
         $currentUserID= session()->get('user');
         $quizzes =  Quiz::select('quizzes.id', 'quizzes.name', 'quizzes.creator_id', 'users.first_name', 'users.surname')
         ->where('native', '=', '1')
-        ->orWhere('creator_id', '=', $currentUserID)
+        ->orWhere('quizzes.creator_id', '=', $currentUserID)
         ->leftJoin('users', function($join){
             $join->on('quizzes.creator_id', '=', 'users.id');
         })
         ->orderByRaw(
-            "CASE WHEN creator_id = '$currentUserID' THEN 1 ELSE 2 END ASC"
+            "CASE WHEN quizzes.creator_id = '$currentUserID' THEN 1 ELSE 2 END ASC"
         )->get();
         // preceed the quiz name by the quiz creator name
         foreach($quizzes as $quiz){
@@ -116,6 +116,8 @@ class QuizzesController extends Controller
                     return ['error' => "You can't unlock a lesson by a quiz that belongs to neither the site nor to you"];
                 }
                 $quiz->unlocked_by  = json_encode($request->unlocked_by);
+            }else{
+                $quiz->unlocked_by = [];
             }
             $quiz->name = $request->name;
             $quiz->description = $request->description;
@@ -130,7 +132,7 @@ class QuizzesController extends Controller
             if (hasAbility('edit_quizzes')){
                 $quiz->native = $request->native_site_quiz;
             }
-            $quiz->limited_time = round($request->limited_time,0 , PHP_ROUND_HALF_DOWN);
+            $quiz->limited_time = round($request->limited_time,0 , PHP_ROUND_HALF_DOWN) * 60;
             $quiz->creator_id = session()->get('user');
             $quiz->save();
             ############################## </inserting_the_quiz_data> ################################
@@ -193,12 +195,12 @@ class QuizzesController extends Controller
         $currentUserID= session()->get('user');
         $quizzes =  Quiz::select('quizzes.id', 'quizzes.name', 'quizzes.creator_id', 'users.first_name', 'users.surname')
         ->where('native', '=', '1')
-        ->orWhere('creator_id', '=', $currentUserID)
+        ->orWhere('quizzes.creator_id', '=', $currentUserID)
         ->leftJoin('users', function($join){
             $join->on('quizzes.creator_id', '=', 'users.id');
         })
         ->orderByRaw(
-            "CASE WHEN creator_id = '$currentUserID' THEN 1 ELSE 2 END ASC"
+            "CASE WHEN quizzes.creator_id = '$currentUserID' THEN 1 ELSE 2 END ASC"
         )->get();
         // preceed the quiz name by the quiz creator name
         foreach($quizzes as $unlocker_quiz){
@@ -259,6 +261,8 @@ class QuizzesController extends Controller
                     return ['error' => "You can't unlock a lesson by a quiz that belongs to neither the site nor to you"];
                 }
                 $quiz->unlocked_by  = json_encode($request->unlocked_by);
+            }else{
+                $quiz->unlocked_by = [];
             }
             $quiz->name = $request->name;
             $quiz->description = $request->description;
@@ -273,7 +277,7 @@ class QuizzesController extends Controller
             if (hasAbility('edit_quizzes')){
                 $quiz->native = $request->native_site_quiz;
             }
-            $quiz->limited_time = round($request->limited_time,0 , PHP_ROUND_HALF_DOWN);
+            $quiz->limited_time = round($request->limited_time,0 , PHP_ROUND_HALF_DOWN) * 60;
             $quiz->save();
             ############################## </inserting_the_quiz_data> ################################
         }catch(\Exception $ex){

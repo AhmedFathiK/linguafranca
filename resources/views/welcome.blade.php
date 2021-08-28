@@ -177,7 +177,7 @@
                             <h1>Lingua franca</h1>
                             <span id="header-title-accent" class="header-title-accent has-cursor"></span> 
                             <p>Push your language skills to the next level, through expert teachers, comprehensive curricula, fun games and so much more.</p>
-                            <a href="#" class="btn-link">Browse Courses</a>
+                            <a href="{{route("site.browse.courses")}}" class="btn-link">Browse Courses</a>
                         </div>
                         
                     </div>

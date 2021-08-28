@@ -23,25 +23,25 @@ class User extends Model
         return $this->belongsTo(Role::class);
     }
     public function courses(){
-        return $this->hasMany(Course::class,'creator_id','id');
+        return $this->hasMany(Course::class,'creator_id','id')->orderBy("id", "ASC");
     }
     public function quizzes(){
-        return $this->hasMany(Quiz::class,'creator_id','id');
+        return $this->hasMany(Quiz::class,'creator_id','id')->orderBy("id", "ASC");
     }
     public function questions(){
-        return $this->hasMany(Question::class,'creator_id','id');
+        return $this->hasMany(Question::class,'creator_id','id')->orderBy("id", "ASC");
     }    
     public function lessons(){
-        return $this->hasMany(Lesson::class,'creator_id','id');
+        return $this->hasMany(Lesson::class,'creator_id','id')->orderBy("id", "ASC");
     }
     public function vocab(){
-        return $this->hasMany(Vocab::class,'creator_id','id');
+        return $this->hasMany(Vocab::class,'creator_id','id')->orderBy("id", "ASC");
     }
     public function tags(){
-        return $this->hasMany(Tag::class,'creator_id','id');
+        return $this->hasMany(Tag::class,'creator_id','id')->orderBy("id", "ASC");
     }
     public function sessions(){
-        return $this->hasMany(GroupsTimeline::class,'instructor_id');
+        return $this->hasMany(GroupsTimeline::class,'instructor_id')->orderBy("id", "ASC");
     }
     /**
      * Capitalize user's name.

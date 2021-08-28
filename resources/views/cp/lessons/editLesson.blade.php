@@ -20,7 +20,7 @@
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1 class="m-0">Create a new lesson</h1>
+                    <h1 class="m-0">Edit a new lesson</h1>
                 </div><!-- /.col -->
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
@@ -138,9 +138,10 @@
                                         </div>
                                         <div class="form-group">
                                             <label>Quizzes after lesson</label>
+                                                
                                             <select name="quizzes[]" id="quizzes" class="form-control selectpicker" multiple>
                                                 @foreach ($quizzes as $quiz)
-                                                    @if (in_array($quiz->id, $lesson->quizzes))
+                                                    @if (array_key_exists($quiz->id, $lesson->quizzes))
                                                         <option value="{{ $quiz->id }}" selected>{{ $quiz->name }}</option>
                                                     @else
                                                         <option value="{{ $quiz->id }}">{{ $quiz->name }}</option>
@@ -148,6 +149,17 @@
                                                 @endforeach
                                             </select>
                                             
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="vocab">Question vocab</label>
+                                            <select id="vocab" name="vocab[]" class="form-control" multiple>
+                                                @foreach ($lesson->vocab as $word)
+                                                    <option value="{{$word->id}}">{{$word->word}}</option>
+                                                @endforeach
+                                                
+                                            </select>
+                                            <span id="question_vocabHelpBlock" class="form-text text-muted">The
+                                                vocabulary this question tests</span>
                                         </div>
                                     </div>
                                 </div>
@@ -167,6 +179,31 @@
 @section('js-codes')
     <script>
         $().ready(function() {
+            //{{--############################# <vocab> #############################--}}
+                //{{-- initialize the select2--}}
+                $('#vocab').select2({
+                        theme: 'bootstrap4',
+                        minimumInputLength:1,
+                        ajax: {
+                            url: function (params) {
+                                return '/admincp/universal-dictionary/' + params.term;
+                            },
+                            type:"post",
+                            data:{"_token":"{{csrf_token()}}"},
+                            processResults:function(response){
+                                return {results: JSON.parse(response)}
+                            },
+                            delay:250
+                        }
+                    })
+                //{{--show the default options if they exist--}}
+                    var defaultSelectedOptions = [];
+                    $("#vocab option").each(function () {
+                        defaultSelectedOptions.push($(this)[0].value);
+                    });
+                    $("#vocab").val(defaultSelectedOptions).trigger("change");
+            //{{--############################# </vocab> #############################--}}
+
             $("#lesson").submit(function(event) {
                 event.preventDefault();
                 $('button[type=submit], input[type=submit]').prop('disabled', true);

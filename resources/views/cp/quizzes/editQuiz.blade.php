@@ -65,7 +65,7 @@
                                         </div>
                                         <div class="form-group">
                                             <label>limited time</label>
-                                            <input name="limited_time" id="limited_time" type="number" value="{{$quiz->limited_time}}" min="0" max="240"  class="form-control">
+                                            <input name="limited_time" id="limited_time" type="number" value="{{$quiz->limited_time / 60}}" min="0" max="240"  class="form-control">
                                         </div>
                                         <div class="form-group">
                                             <label>Unlocked by</label>

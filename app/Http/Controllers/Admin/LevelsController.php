@@ -179,7 +179,7 @@ class LevelsController extends Controller
         $level->course_id       = $request->course;
         $level->unlocked_by     = $request->lock_state;
         $level->exam            = $request->exam;
-        if($last_level){
+        if($last_level){//put the level order
             $level->level_order     = $last_level->level_order + 1;
         }else{
             $level->level_order     = 1;

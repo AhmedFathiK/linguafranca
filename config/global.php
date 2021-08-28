@@ -4,7 +4,7 @@ return [
 
     'permissions' => [
         'use_cp'                        => 'Use Control Panel',
-        'update_settings'               => 'Update Settings',
+        'update_site_settings'          => 'Update Site Settings',
         'view_courses'                  => 'View Courses',
         'view_courses_levels'           => 'View Courses Levels',
         'add_courses'                   => 'Add Courses',

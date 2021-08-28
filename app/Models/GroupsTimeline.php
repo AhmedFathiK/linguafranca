@@ -35,7 +35,7 @@ class GroupsTimeline extends Model
     }
     public function attendance()
     {
-        return $this->hasMany(Attendance::class, 'session_id');
+        return $this->hasMany(Attendance::class, 'session_id')->orderBy("id", "ASC");
     }
     public function getDayAttribute($value)
     {

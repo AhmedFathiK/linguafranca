@@ -35,6 +35,7 @@ class UserAuth extends Controller
             $rec->session()->put('user',$userData->id);
             return json_encode(["message"=>"You logged in successfully."]);
         }
+
         //</checking_user_credentials_by_function_checkCredentials>
     }
 

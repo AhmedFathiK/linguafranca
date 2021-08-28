@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Route;
 
 class UseCP
 {
@@ -17,9 +18,6 @@ class UseCP
      */
     public function handle(Request $request, Closure $next)
     {
-        if (!session()->has('user')){
-            return redirect('login');
-        }
         if (!hasAbility('use_cp')){
             abort(404);
         }

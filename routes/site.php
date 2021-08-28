@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\Site\CoursesController;
 use App\Http\Controllers\Site\HomePageController;
+use App\Http\Controllers\Site\QuizzesController;
+use App\Http\Controllers\Site\StudentsController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Artisan;
@@ -8,6 +11,10 @@ use App\Http\Controllers\Site\UserAuth;
 use App\Models\Group;
 use App\Models\GroupsTimeline;
 use App\Models\User;
+use App\Models\Vocab;
+use App\Models\Question;
+use App\Models\Quiz;
+use App\Models\QuizzesQuestions;
 
 /*
 |--------------------------------------------------------------------------
@@ -20,10 +27,7 @@ use App\Models\User;
 |
 */
 //login
-Route::post('/session', [UserAuth::class, 'userLogin']);
-Route::get('/session', function () {
-    return redirect('login');
-});
+Route::post('/session', [UserAuth::class, 'userLogin'])->name("check.login");
 
 Route::get('login/', function () {
     App::setlocale('en');
@@ -42,32 +46,29 @@ Route::get('/logout', function () {
     header("Cache-Control: no-cache, no-store, must-revalidate"); // HTTP 1.1.
     header("Pragma: no-cache"); // HTTP 1.0.
     header("Expires: 0"); // Proxies.
-    return redirect(route('login'))->header('Cache-Control', 'no-store, no-cache, must-revalidate, post-check=0, pre-check=0, max-age=0');;
-});
+    return redirect(route('login'))->header('Cache-Control', 'no-store, no-cache, must-revalidate, post-check=0, pre-check=0, max-age=0');
+})->name("logout");
 
 //main page (landing pages for logged in users and for visitors)
 Route::get('/', [HomePageController::class, 'index'])->name('main');
 
-//explore courses
-Route::get('/courses', function () {
-    return view('courses');
-});
-//test
-use App\Models\Vocab;
-use App\Models\Question;
-use App\Models\Quiz;
-use App\Models\QuizzesQuestions;
+//Browse A Student's Course
 
-Route::get('/test', function () {
-
-    $questions= Question::where('creator_id', '=', session()->get('user'))
-    ->orWhere('native', '=', '1')
-    ->get();
-
-foreach($questions as $question){
-$question->creator->fullname = makeFullName($question->creator);
-$question->updated_user->fullname = makeFullName($question->updated_user);
-}
-return $questions;
-
-});
+    ###################################### Courses #######################################
+    Route::group(['prefix' => 'courses'], function () {
+        Route::get('/{course?}', [CoursesController::class, 'index'])->name('site.browse.courses');
+        Route::get('/{course?}/quiz/{quiz}', [QuizzesController::class, 'showQuiz'])->name('site.show.quiz');
+        Route::post('/{course?}/quiz/{quiz}/take', [QuizzesController::class, 'takeQuiz'])->name('site.take.quiz');
+        Route::post('/{course?}/quiz/{quiz}/results', [QuizzesController::class, 'showResults'])->name('site.show.quiz.results');
+        Route::post('/{course?}/quiz/{quiz}/question/{question}/check/', [QuizzesController::class, 'checkQuestion'])->name('site.check.quiz.question');
+        Route::get('/{course}/browse', [CoursesController::class, 'show'])->name('site.browse.course');
+        Route::get('/{course}/lesson/{lesson}', [CoursesController::class, 'showLesson'])->name('site.show.lesson');
+    });
+    ###################################### End Courses #######################################
+    
+    ###################################### Vocab #######################################
+    Route::group(['prefix' => 'vocab'], function () {
+        Route::get('/{dictionary?}/{filter?}', [StudentsController::class, 'vocab'])->name('site.student.vocab');
+        Route::post('/add-favorite/{student_word?}', [StudentsController::class, 'toggleStudentFavoriteWord'])->name('site.Add.student.favorite.word');
+    });
+    ###################################### End Vocab #######################################

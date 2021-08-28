@@ -16,8 +16,8 @@ class CreateQuestionsTable extends Migration
         Schema::create('questions', function (Blueprint $table) {
             $table->id();
             $table->longText('question');
-            $table->string('tags', 1000)->nullable()->default('[]');
-            $table->string('vocab', 1000)->nullable()->default('[]');
+            $table->string('tags', 10000)->nullable()->default('[]');
+            $table->string('vocab', 10000)->nullable()->default('[]');
             $table->string('title')->default('Question');
             $table->string('type');
             $table->string('comment_right')->nullable();

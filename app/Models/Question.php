@@ -9,15 +9,23 @@ class Question extends Model
 {
     use HasFactory;
     
-    public function grammar_rule()
+    public function grammar()
     {
-        return $this->hasOne(GrammarRule::class);
+        return $this->hasOne(GrammarRule::class, "id", "grammar_rule");
     }
 
     public function getTypeAttribute($value)
     {
         $type['name'] = ucwords(str_replace("_", " ", $value));
         $type['slug'] = $value;
+        switch ($value) {
+            case 'multiple_choice_question':
+                $type['input'] = "radio";
+            break;
+            case 'multiple_answer_question':
+                $type['input'] = "checkbox";
+            break;
+        }
         return $type;
     }
     //vocabs
@@ -29,6 +37,7 @@ class Question extends Model
         foreach ($results as $result) {
             $result->text =  $result->word; // for the compatiblity with select2
         }
+       
         return $results;
     }
     public function setVocabAttribute($value)

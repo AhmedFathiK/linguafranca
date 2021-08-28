@@ -65,7 +65,7 @@
                                             <td>{{ $quiz['name'] }}</td>
                                             <td>{{ $quiz->description }}</td>
                                             <td>
-                                                <a class="{{suspendedClass($quiz->creator)}}" href="{{route('show.user', ['user'=> $quiz->creator->id])}}">
+                                                <a class="{{suspendedClass($quiz->creator)}}" href="#">
                                                     {{$quiz->creator->FullName}}
                                                 </a>
                                             </td>

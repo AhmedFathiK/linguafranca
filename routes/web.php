@@ -8,6 +8,7 @@ use App\Http\Controllers\UserAuth;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Level;
+use App\Models\Question;
 use App\Models\Vocab;
 use GuzzleHttp\Middleware;
 use Illuminate\Support\Facades\App;
@@ -119,4 +120,58 @@ Route::get('fill-courses', function () {
         }
         
     }
+});
+
+
+
+//test
+Route::get('/test', function () {
+    //الملك الكامل $start = 1648551; $end = 1649497;
+    //المنصورة ث بنات $start = 1647491; $end = 1648356;
+    //جيهات $start = 1649503; $end = 1650008;
+    
+    for($i = 1649200; $i <= 1649497; $i++){
+        $url = 'https://natega.elwatannews.com/Home/Result';
+
+        $data = array('seating_no' => $i);
+
+        $ch = curl_init($url);
+
+        curl_setopt($ch,CURLOPT_RETURNTRANSFER,1);
+        curl_setopt($ch,CURLOPT_AUTOREFERER,1);
+        curl_setopt($ch,CURLOPT_POST,1);
+        curl_setopt($ch,CURLOPT_POSTFIELDS,$data);
+
+        $result = curl_exec($ch);
+
+
+        curl_close($ch);
+        if (stripos($result, "محمد مدحت") !== false) {
+            echo "Mohamed Medhat >> $i" . "<br>";
+        }else if (stripos($result, "أحمد هاني") !== false) {
+            echo "Ahmed Hani >> $i" . "<br>";
+        }else if (stripos($result, "احمد هاني") !== false) {
+            echo "Ahmed Hani >> $i" . "<br>";
+        }else if (stripos($result, "أحمد هانى") !== false) {
+            echo "Ahmed Hani >> $i" . "<br>";
+        }else if (stripos($result, "احمد هانى") !== false) {
+            echo "Ahmed Hani >> $i" . "<br>";
+        }else if (stripos($result, "شروق مدحت") !== false) {
+            echo "Shrouk >> $i" . "<br>";
+        }else if (stripos($result, "روان أسامة") !== false) {
+            echo "Rawan >> $i" . "<br>";
+        }else if (stripos($result, "روان اسامة") !== false) {
+            echo "Rawan >> $i" . "<br>";
+        }else if (stripos($result, "روان أسامه") !== false) {
+            echo "Rawan >> $i" . "<br>";
+        }else if (stripos($result, "روان اسامه") !== false) {
+            echo "Rawan >> $i" . "<br>";
+        }else if (stripos($result, "محمود محمد") !== false) {
+            echo "Mahmoud Yasser >> $i" . "<br>";
+        }else{
+            echo $i . "<br>";
+        }
+    }
+    
+    //print_r($result);
 });

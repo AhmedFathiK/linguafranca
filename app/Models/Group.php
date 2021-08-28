@@ -17,7 +17,7 @@ class Group extends Model
         return $this->belongsTo(User::class);
     }
     public function users(){
-        $users =  $this->hasMany(CoursesUser::class)->with("student:id,first_name,surname");
+        $users =  $this->hasMany(CoursesUser::class)->orderBy("id", "ASC")->with("student:id,first_name,surname");
         foreach ($users as $user) {
             $user->fullname = $user->student->fullName;
         }
@@ -62,7 +62,7 @@ class Group extends Model
     }
 
     public function timeline(){
-        return $this->hasMany(GroupsTimeline::class)->with('groupday')->with('level');
+        return $this->hasMany(GroupsTimeline::class)->orderBy("id", "ASC")->with('groupday')->with('level');
     }
 
     public function todays_session(){
