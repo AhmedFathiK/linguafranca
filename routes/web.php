@@ -9,6 +9,8 @@ use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Level;
 use App\Models\Question;
+use App\Models\StudentsQuizzesQuestion;
+use App\Models\Tag;
 use App\Models\Vocab;
 use GuzzleHttp\Middleware;
 use Illuminate\Support\Facades\App;
@@ -130,7 +132,7 @@ Route::get('/test', function () {
     //المنصورة ث بنات $start = 1647491; $end = 1648356;
     //جيهات $start = 1649503; $end = 1650008;
     
-    for($i = 1649200; $i <= 1649497; $i++){
+    /* for($i = 1649200; $i <= 1649497; $i++){
         $url = 'https://natega.elwatannews.com/Home/Result';
 
         $data = array('seating_no' => $i);
@@ -171,7 +173,15 @@ Route::get('/test', function () {
         }else{
             echo $i . "<br>";
         }
-    }
-    
+    } */
+
     //print_r($result);
+    return json_decode("[]");
+    return date("Y-m-d H:i:s", time() - 86400);
+    $yesterday = date("Y-m-d H:i:s", strtotime(now()) - 86400);
+    $question = StudentsQuizzesQuestion::where("answered_right", null)->orderBy("id", "DESC")->first();
+    $question->created_at;
+    if($question->created_at < $yesterday){
+        echo "yesssss";
+    }
 });

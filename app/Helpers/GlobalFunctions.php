@@ -57,34 +57,35 @@ use Ramsey\Uuid\Type\Integer;
      *           
      * @return array with all the asked details
      */ 
-    function userDetails($userID, $askedDetails){
+    function userDetails($userID, $askedDetails = null){
         if ($userID == "logged"){
             $userID = session()->get('user');
             
         }
+        switch ($askedDetails) {
+            case 'name&id'://get the name, id and suspended state
+                $user = User::select('first_name','surname', 'suspended')->where('id', '=', $userID)->firstOrFail();
+                $userBasicDetails = [
+                    'id'=> $userID,
+                    'name'=> $user->FullName,
+                ];
+                if ($user->suspended == "1"){
+                    $userBasicDetails['suspended'] = "suspended-user";
+                }else{
+                    $userBasicDetails['suspended'] = "";
+                }
+                return $userBasicDetails;
+            break;
+            case 'role':
+                $user_role = User::select('role_id')->where('id', '=', $userID)->with('role')->firstOrFail();
+                return $user_role->role;
+            break;
+            default:
+                $user = User::findOrFail($userID);
+                return $user;
+            break;
+        }
         
-        //get the name, id and suspended state
-        if($askedDetails == "name&id"){
-            $user = User::select('first_name','surname', 'suspended')->where('id', '=', $userID)->firstOrFail();
-            $userBasicDetails = [
-                'id'=> $userID,
-                'name'=> $user->FullName,
-            ];
-            if ($user->suspended == "1"){
-                $userBasicDetails['suspended'] = "suspended-user";
-            }else{
-                $userBasicDetails['suspended'] = "";
-            }
-            return $userBasicDetails;
-        }
-        if($askedDetails == "details"){
-            $user = User::findOrFail($userID);
-            return $user;
-        }
-        if($askedDetails == "role"){
-            $user_role = User::select('role_id')->where('id', '=', $userID)->with('role')->firstOrFail();
-            return $user_role->role;
-        }
         
     }
 

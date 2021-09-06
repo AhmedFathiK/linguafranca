@@ -34,6 +34,8 @@ class Sidebar extends Component
      */
     public function render()
     {
-        return view('components.site.main.sidebar');
+        $site_settings  =   $this->site_settings;
+        $user    =   $this->logged_user;
+        return view('components.site.main.sidebar', compact("user", "site_settings"));
     }
 }

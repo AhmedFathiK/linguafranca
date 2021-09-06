@@ -124,30 +124,30 @@
                 </div>
             </div>
             @if ($hasAbility['delete_questions'])
-            <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="exampleModalLabel">Delete</h5>
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
-                        </div>
-                        <div class="modal-body">
-                            Are you sure you want to delete the question?
-                        </div>
-                        <div class="modal-footer">
-                            <button id="close_modal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                            <form method="POST" >
-                                @method('DELETE')
-                                @csrf
-                                <input type="hidden" id="question_id" name="question_id">
-                                <button id="confirm_deletion" type="button" class="btn btn-danger" onclick="delete_question()">Delete</button>
-                            </form>
+                <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="exampleModalLabel">Delete</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                Are you sure you want to delete the question?
+                            </div>
+                            <div class="modal-footer">
+                                <button id="close_modal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <form method="POST" >
+                                    @method('DELETE')
+                                    @csrf
+                                    <input type="hidden" id="question_id" name="question_id">
+                                    <button id="confirm_deletion" type="button" class="btn btn-danger" onclick="delete_question()">Delete</button>
+                                </form>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
             @endif
 
             @if($hasAbility["add_questions"])
@@ -323,8 +323,8 @@
                                                         vocabulary this question tests</span>
                                                 </div>
                                                 <div class="form-group">
-                                                    <label for="grammar_rule">Grammar</label>
-                                                    <select id="grammar_rule" name="grammar_rule" class="form-control">
+                                                    <label for="grammar_rules">Grammar</label>
+                                                    <select id="grammar_rules" name="grammar_rules[]" class="form-control" multiple>
                                                         
                                                     </select>
                                                     <span id="question_grammar_ruleHelpBlock" class="form-text text-muted">The
@@ -577,6 +577,7 @@
                     $('#vocab').select2({
                         theme: 'bootstrap4',
                         minimumInputLength:1,
+                        placeholder: "Select words",
                         ajax: {
                             url: function (params) {
                                 return '/admincp/universal-dictionary/' + params.term;
@@ -599,11 +600,10 @@
             
             //{{--############################# <grammar_rule> #############################--}}
                 //{{-- initialize the select2--}}
-                    $('#grammar_rule').select2({
+                    $('#grammar_rules').select2({
                         theme: 'bootstrap4',
                         minimumInputLength:1,
-                        placeholder: "Select A Course",
-                        allowClear: true,
+                        placeholder: "Select Rules",
                         ajax: {
                             url: function (params) {
                                 if(params.term == null){
@@ -627,10 +627,10 @@
                     })
                 //{{--show the default options if they exist--}}
                     var defaultSelectedOptions = [];
-                    $("#grammar_rule option").each(function () {
+                    $("#grammar_rules option").each(function () {
                         defaultSelectedOptions.push($(this)[0].value);
                     });
-                    $("#grammar_rule").val(defaultSelectedOptions).trigger("change");
+                    $("#grammar_rules").val(defaultSelectedOptions).trigger("change");
             //{{--############################# </grammar_rule> #############################--}}
 
             //{{--############################# <add_or_edit_question> #############################--}}
@@ -650,7 +650,7 @@
                         $("#questionsubmitBtn").html("Create");
                         $("#tags").empty().trigger("change");
                         $("#vocab").empty().trigger("change");
-                        $("#grammar_rule").empty().trigger("change");
+                        $("#grammar_rules").empty().trigger("change");
                         $("#audio").val('');
                         $("#track").attr('src', '');
                         $("#questionsubmitBtn").html("Create");
@@ -715,15 +715,15 @@
                                         $("#vocab").append("<option value='" + vocab['id'] + "' selected>" + vocab['word'] + "</option>");
                                     }
                                     $("#vocab").trigger('change');
-                                    
-                                    //grammar rule
-                                    $('#grammar_rule').val("").empty();
-                                    console.log(Messages['question']);
-                                    var grammar_rule = Messages['question']['grammar'];
-                                    if(grammar_rule){
-                                        $("#grammar_rule").append("<option value='" + grammar_rule['id'] + "' selected>" + grammar_rule['name'] + "</option>");
-                                        $("#grammar_rule").trigger('change');
+
+                                    //grammar_rules
+                                    $('#grammar_rules').val("").empty();
+                                    for(grammar_rule_key in Messages['question']['grammar_rules']){
+                                        var grammar_rule = Messages['question']['grammar_rules'][grammar_rule_key];
+                                        $("#grammar_rules").append("<option value='" + grammar_rule['id'] + "' selected>" + grammar_rule['name'] + "</option>");
                                     }
+                                    $("#grammar_rules").trigger('change');
+                                    
 
                                     //answers fields
                                     var answers = Messages['question']['answers'];
@@ -804,7 +804,6 @@
                                             }
                                         }
                                     }
-                                    console.log(Messages["question"]);
                                 }else if (key == "error") {//{{--if there is a handeled error--}}
                                     toastr.error(Messages[key]);
                                     $("#closeQuestionModal").click();

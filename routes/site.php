@@ -2,7 +2,7 @@
 
 use App\Http\Controllers\Site\CoursesController;
 use App\Http\Controllers\Site\HomePageController;
-use App\Http\Controllers\Site\QuizzesController;
+use App\Http\Controllers\Site\StudentsReviewController;
 use App\Http\Controllers\Site\StudentsController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\App;
@@ -54,21 +54,28 @@ Route::get('/', [HomePageController::class, 'index'])->name('main');
 
 //Browse A Student's Course
 
-    ###################################### Courses #######################################
+    ###################################### Courses Pages #######################################
     Route::group(['prefix' => 'courses'], function () {
         Route::get('/{course?}', [CoursesController::class, 'index'])->name('site.browse.courses');
-        Route::get('/{course?}/quiz/{quiz}', [QuizzesController::class, 'showQuiz'])->name('site.show.quiz');
-        Route::post('/{course?}/quiz/{quiz}/take', [QuizzesController::class, 'takeQuiz'])->name('site.take.quiz');
-        Route::post('/{course?}/quiz/{quiz}/results', [QuizzesController::class, 'showResults'])->name('site.show.quiz.results');
-        Route::post('/{course?}/quiz/{quiz}/question/{question}/check/', [QuizzesController::class, 'checkQuestion'])->name('site.check.quiz.question');
+        Route::get('/{course?}/quiz/{quiz}', [StudentsReviewController::class, 'showQuiz'])->name('site.show.quiz');
+        Route::post('/{course?}/quiz/{quiz}/take', [StudentsReviewController::class, 'takeQuiz'])->name('site.take.quiz');
+        Route::post('/{course?}/quiz/{quiz}/results', [StudentsReviewController::class, 'showResults'])->name('site.show.quiz.results');
+        Route::post('/{course?}/quiz/{quiz}/question/{question}/check/', [StudentsReviewController::class, 'checkQuestion'])->name('site.check.quiz.question');
         Route::get('/{course}/browse', [CoursesController::class, 'show'])->name('site.browse.course');
         Route::get('/{course}/lesson/{lesson}', [CoursesController::class, 'showLesson'])->name('site.show.lesson');
     });
-    ###################################### End Courses #######################################
+    ################################### End Courses Pages #######################################
     
-    ###################################### Vocab #######################################
-    Route::group(['prefix' => 'vocab'], function () {
-        Route::get('/{dictionary?}/{filter?}', [StudentsController::class, 'vocab'])->name('site.student.vocab');
-        Route::post('/add-favorite/{student_word?}', [StudentsController::class, 'toggleStudentFavoriteWord'])->name('site.Add.student.favorite.word');
+    ###################################### Review #######################################
+    Route::group(['prefix' => 'review'], function () {
+        Route::get('/{dictionary}/vocab/revision/{revision_quiz?}', [StudentsReviewController::class, 'reviewVocab'])->name('site.review.student.vocab');
+        Route::get('/{dictionary}/grammar/revision/{revision_quiz?}', [StudentsReviewController::class, 'reviewGrammar'])->name('site.review.student.grammar');
+        Route::post('/{dictionary}/revision/{revision_quiz}', [StudentsReviewController::class, 'reviewQuizNextQuestion'])->name('site.review.student.quiz.next.question');
+        Route::post('/{dictionary}/revision/{revision_quiz}/question/{question}/check', [StudentsReviewController::class, 'checkReviewQuizQuestion'])->name('site.student.quiz.question.check');
+        route::get("/{dictionary?}/{module?}/{filter?}", [StudentsReviewController::class, "review"])->name("site.student.review");
+
+        /* Route::get('/{dictionary}/vocab/{filter?}', [StudentsController::class, 'vocab'])->name('site.student.vocab'); */
     });
-    ###################################### End Vocab #######################################
+    Route::post('vocab/add-favorite/{student_word?}', [StudentsController::class, 'toggleStudentFavoriteWord'])->name('site.Add.student.favorite.word');
+    Route::post('grammar/add-favorite/{student_rule?}', [StudentsController::class, 'toggleStudentFavoriteGrammarRule'])->name('site.Add.student.favorite.grammar.rule');
+    ###################################### End Review #######################################

@@ -93,6 +93,7 @@ class VocabController extends Controller
                 $vocab->native = $request->native;
             }
             $vocab->creator_id = session()->get('user');
+            $vocab->updated_by = session()->get('user');
             $vocab->save();
             return ["success"=>"The word was added successfully.", "added_word"=> $vocab];
         } catch(\Exception $ex){
@@ -152,6 +153,8 @@ class VocabController extends Controller
             if($hasAbility['edit_dictionaries']){
                 $vocab->native = $request->native;
             }
+            $vocab->updated_by = session()->get('user');
+
             $vocab->save();
             return ["success"=>"The word was updated successfully.", "updated_word"=> $vocab];
         } catch(\Exception $ex){

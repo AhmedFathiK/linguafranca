@@ -61,7 +61,7 @@ Route::group(['middleware' => ['controlPanel']], function () {
         Route::post('/ajax', [QuestionsController::class, 'getQuestionsByAjax'])->name('view.questions.ajax');
         Route::post('/ajax/get/{question?}', [QuestionsController::class, 'getQuestionByIdByAjax'])->name('get.question.ajax');
         Route::post('/tags/ajax/{search?}', [QuestionsController::class, 'getTagsByAjax'])->name('view.tags.ajax');
-        Route::post('/grammar-rules/ajax/{search?}', [GrammarRulesController::class, 'getGrammarRulesByAjax'])->name('view.grammar.rules.ajax');
+        Route::post('/grammar-rules/ajax/{search?}', [GrammarRulesController::class, 'getSubGrammarRulesByAjax'])->name('view.grammar.rules.ajax');
         Route::get('/create', [QuestionsController::class, 'create'])->name('create.question');
         Route::post('/', [QuestionsController::class, 'store'])->name('store.question');
         Route::get('/{question}', [QuestionsController::class, 'show'])->name('show.question');

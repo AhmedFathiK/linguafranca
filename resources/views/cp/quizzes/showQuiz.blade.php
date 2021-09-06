@@ -117,7 +117,7 @@
 @section('js-codes')
     <script>
         @if ($hasAbility['edit_quizzes'])
-            $('.add-btn').on('click', function (event){
+            $(document).on('click', '.add-btn',  function (event){
                 var questionId = $(event.target).data('qid');
                 $( '.add-btn[data-qid="'+ questionId +'"]' ).prop( 'disabled', true );
                 $( '.add-btn[data-qid="'+ questionId +'"]' ).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );

@@ -18,6 +18,7 @@ class CreateStudentsGrammarRulesTable extends Migration
             $table->integer("student_id");
             $table->integer("rule_id");
             $table->integer("strength")->default(0);
+            $table->tinyInteger("favorite")->default(0)->nullable();
             $table->timestamps();
         });
     }

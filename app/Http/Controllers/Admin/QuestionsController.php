@@ -45,6 +45,7 @@ class QuestionsController extends Controller
             $question->creator->fullname = makeFullName($question->creator);
             $question->updated_user->fullname = makeFullName($question->updated_user);
         }
+        
         return $questions;
     }
 
@@ -56,7 +57,7 @@ class QuestionsController extends Controller
     public function getQuestionByIdByAjax(Request $request, Question $question)
     {
         try{
-            $question->load('grammar'); //get the relationship of grammar_rule
+            
             return ["question"=> $question];
         }catch(\Exception $ex){
             //return ["error"=> $ex->getMessage()];
@@ -136,7 +137,7 @@ class QuestionsController extends Controller
                 }
 
                 if(isset($request->grammar_rule)){
-                    $question->grammar_rule = $request->grammar_rule;
+                    $question->grammar_rules = $request->grammar_rule;
                 }
                 $question->title = $request->title;
                 $question->type = $request->question_type;        
@@ -246,23 +247,25 @@ class QuestionsController extends Controller
         
                     }
                     $question->tags = $request->tags;
-                } 
+                }else{
+                    $question->tags = [];
+                }
 
                 if(isset($request->vocab)){
                     $question->vocab = $request->vocab;
+                }else{
+                    $question->vocab = [];
                 }
 
-                if(isset($request->grammar_rule)){
-                    $question->grammar_rule = $request->grammar_rule;
+                if($request->grammar_rules){
+                    $question->grammar_rules = $request->grammar_rules;
+                }else{
+                    $question->grammar_rules = [];
                 }
                 $question->title = $request->title;    
-                if($request->right_answer_comment){
-                    $question->comment_right = $request->right_answer_comment;
-                }
-                if($request->wrong_answer_comment){
-                    $question->comment_wrong = $request->wrong_answer_comment;
-                }
-
+                
+                $question->comment_right = $request->right_answer_comment;
+                $question->comment_wrong = $request->wrong_answer_comment;
                 $question->answers = $answers;
                 $question->updated_by = session()->get('user');
                 
@@ -401,7 +404,9 @@ class QuestionsController extends Controller
                     'question_text'         => 'required',
                     'question_type'         => ['required', Rule::in($question_types)],
                     'vocab'                 => 'array|exists:vocabs,id',
-                    'grammar_rule'          => 'exists:grammar_rules,id',
+                    'grammar_rules'         => ['array',
+                                                Rule::exists("grammar_rules","id")->where("primary_rule", 0)
+                                                ],
 
                     'mcq_answers_texts'     => 'required_if:question_type,==,multiple_choice_question|array',
                     'mcq_answers_texts.*'   => 'required_if:question_type,==,multiple_choice_question',
@@ -449,6 +454,9 @@ class QuestionsController extends Controller
                     
                     'tfq_answers.required_if'           => 'Please choose at least one right answer.',
                     'tfq_answers.array'                 => 'There is something wrong with the answers',
+                    
+                    'grammar_rules.array'              => 'The selected grammar rules are invalid.',
+                    'grammar_rules.exists'              => 'The selected grammar rules are invalid.'
                 ];
                 return $messages;
             break;

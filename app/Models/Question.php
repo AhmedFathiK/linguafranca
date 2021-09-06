@@ -8,12 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 class Question extends Model
 {
     use HasFactory;
-    
-    public function grammar()
-    {
-        return $this->hasOne(GrammarRule::class, "id", "grammar_rule");
-    }
-
     public function getTypeAttribute($value)
     {
         $type['name'] = ucwords(str_replace("_", " ", $value));
@@ -45,6 +39,26 @@ class Question extends Model
         $this->attributes['vocab'] = json_encode($value);
     }
     
+    //grammar rules
+    public function getGrammarRulesAttribute($value)
+    {
+        $value = json_decode($value);
+        if(is_array($value)){
+            $results = GrammarRule::whereIn('id', $value)->get();
+            foreach ($results as $result) {
+                $result->text =  $result->word; // for the compatiblity with select2
+            }
+            return $results;
+        }else{
+            return [];
+        }
+        
+    }
+    public function setGrammarRulesAttribute($value)
+    {
+        $this->attributes['grammar_rules'] = json_encode($value);
+    }
+
     //tags
     function getTagsAttribute($value)
     {

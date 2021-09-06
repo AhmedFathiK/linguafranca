@@ -23,7 +23,7 @@ class GrammarRulesController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function getGrammarRulesByAjax($search)
+    public function getSubGrammarRulesByAjax($search)
     {
         switch ($search) {
             case 'undefined':
@@ -32,6 +32,7 @@ class GrammarRulesController extends Controller
             break;
             default:
                 $grammar_rules = GrammarRule::where("name", "like", "%$search%")
+                                                    ->where("primary_rule", 0)
                                                     ->with("dictionary")
                                                     ->get();
             break;

@@ -286,6 +286,7 @@
 
                     <div class="col-12 quiz-questions-container mt-2">
                         @if ($quiz->reserved){{--check if the quiz has been reserved == passed field is equal to -1 --}}
+                            
                             @if ($quiz->locked) {{--check if the quiz is locked for this student (he/she didn't pass the required quizzes)--}}
                                 <h3 class="text-center text-danger mt-3 h1">Oops!</h3>
                                 <p class="text-center text-danger h3">It seems that this quiz is locked for you. <br> You
@@ -350,10 +351,10 @@
                                         {{-- here the question content should be --}}
                                         <div class="question-wrapper"></div>
                                     @else {{--if the student hasn't started the quiz, a start button will show--}}
-                                    <div class="question-wrapper">
-                                        <div class="h3">Are you ready to start?</div>
-                                        <button id="start" class="btn btn-primary rounded-button"><span class="h3">Start</span></button>
-                                    </div>
+                                        <div class="question-wrapper">
+                                            <div class="h3">Are you ready to start?</div>
+                                            <button id="start" class="btn btn-primary rounded-button"><span class="h3">Start</span></button>
+                                        </div>
                                         
                                     @endif
                                     
@@ -371,10 +372,6 @@
                                 You haven't reserved it yet.
                             </p>
                         @endif
-
-
-
-
                     </div>
                     <div class="col-12">
 
@@ -393,6 +390,7 @@
         $(document).ready(function() {
             @if($quiz->currentReservation)
                 function nextQuestion(next_question = null) {
+                    
                     //{{--define the data that will be sent--}}
                     var data = {
                             "_token" : '{{csrf_token()}}',
@@ -530,20 +528,21 @@
             @endif
             
             //{{--######################## Load Quiz ########################--}}
-                @if(!$quiz->finished_at)
-                    if($(".question-wrapper").html() == ""){
+                {{--@if(!$quiz->finished_at)--}}
+                    if($(".question-wrapper").html() == ""){ //{{--if the page has just loaded and there's nothing being showed--}}
                         @if($quiz->currentReservation)
                             nextQuestion();
+                            $(".questions-nav-wrapper").show();
+                            $(".countdown-timer-wrapper").show();
+                            $(".progress").show();
+                            $(".question-wrapper").html("Results page should be here or any other message");
                         @else
                             $(".question-wrapper").html("Results");
                         @endif
                     }
-                @else
-                    $(".questions-nav-wrapper").show();
-                    $(".countdown-timer-wrapper").show();
-                    $(".progress").show();
-                    $(".question-wrapper").html("Results page should be here or any other message");
-                @endif
+                {{--@else--}}
+                    
+                {{--@endif --}}
             //{{--##################### End Load Quiz #######################--}}
 
             //{{--######################## Questions Nav Toggler ########################--}}
@@ -587,13 +586,21 @@
                                 "student_quiz": id
                             },
                             success: function (response) {
-                                if(!Array.isArray(response)){
+                                
+                                if(!Array.isArray(response) && typeof response != 'object'){
                                     $(".quiz-questions-container").html(response);
                                 }else{
                                     var Messages = response;
                                     for (var key in Messages) {
                                         if (key == "error") {//{{--if there is a handled error--}}
-                                            toastr.error(Messages[key]);
+                                            //{{--in case the page has just loaded and there's nothing in the question box --}}
+                                            //{{--the response message will be show in the question box --}}
+                                            if($('.question-wrapper').length == 0){
+                                                $(".quiz-questions-container").html('<span class="h4 text-danger">' + Messages[key] + '</span>');
+                                            }else{
+                                                toastr.error(Messages[key]);
+                                            }
+                                            
                                         }else {//{{--if there is another validation error or an unhandeled one--}}
                                             toastr.error(Messages[key]);
                                         }
@@ -605,6 +612,8 @@
                             } 
                         });
                     }
+
+                    //{{--if this exists so there's no current available unfinished quiz and the last taken reservation results will be shown--}}
                     @if ($quiz->last_reserved_quiz) 
                         getResults({{$quiz->last_reserved_quiz->id}});
                     @endif
@@ -627,17 +636,12 @@
 
 
 {{-- @section('body-classes',
-    'dark-mode => this is to activate dark mode
-layout-navbar-fixed => this is to make the upper navbar fixed
-sidebar-mini-xs => this is to prevent the sidebar from hiding on small screens
-',) --}}
+    'dark-mode => this is to activate dark mode 
+    layout-navbar-fixed => this is to make the upper navbar fixed
+    sidebar-mini-xs => this is to prevent the sidebar from hiding on small screens',) --}}
 {{-- <!-- sidebar options -->
-@section('sidebar-classes',
-    '
-nav-child-indent => this puts indentation to a child <li> in the sidebar, however,
-    if collapse is enebled so this is useless as it gets reset every collapse.
-    nav-flat => These two classes make different background-colors to the children
-<li></li>
-nav-legacy
-',)
+@section(
+    'sidebar-classes',
+    'nav-child-indent => this puts indentation to a child <li> in the sidebar, however, if collapse is enebled so this is useless as it gets reset every collapse. nav-flat => These two classes make different background-colors to the children<li></li> nav-legacy',
+) 
 <!-- /.sidebar options --> --}}

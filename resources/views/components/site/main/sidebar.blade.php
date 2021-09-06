@@ -63,15 +63,16 @@
 
 
                 <li class="nav-header">Education</li>
-                
-                <li class="nav-item">
-                    <a href="{{route("site.student.vocab")}}" class="nav-link">
-                        <i class="fas fa-book-open nav-icon"></i>
-                        <p>
-                            My vocab
-                        </p>
-                    </a>
-                </li>
+                @if(isStudent($user))
+                    <li class="nav-item">
+                        <a href="{{route("site.student.review")}}" class="nav-link">
+                            <i class="fas fa-project-diagram nav-icon"></i>
+                            <p>
+                                Review
+                            </p>
+                        </a>
+                    </li>
+                @endif
                 <li class="nav-item">
                     <a href="javascript:void(0)" class="nav-link">
                         <i class="fas fa-university nav-icon"></i>

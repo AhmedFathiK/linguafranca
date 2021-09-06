@@ -14,7 +14,7 @@ class AddGrammarRuleAndUpdatedByToQuestionsTable extends Migration
     public function up()
     {
         Schema::table('questions', function (Blueprint $table) {
-            $table->integer("grammar_rule")->after("vocab")->nullable();
+            $table->string("grammar_rules", 1000)->after("vocab")->nullable();
             $table->string("audio",500)->after("grammar_rule")->nullable();
             $table->integer("updated_by")->after("creator_id");
         });
@@ -28,7 +28,7 @@ class AddGrammarRuleAndUpdatedByToQuestionsTable extends Migration
     public function down()
     {
         Schema::table('questions', function (Blueprint $table) {
-            $table->dropColumn("grammar_rule");
+            $table->dropColumn("grammar_rules");
             $table->dropColumn("audio");
             $table->dropColumn("updated_by");
         });
