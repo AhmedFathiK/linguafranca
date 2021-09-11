@@ -118,12 +118,20 @@
                                             </select>
                                         </div>
                                         <div class="form-group">
-                                            <label for="vocab">Question vocab</label>
+                                            <label for="vocab">Lesson vocab</label>
                                             <select id="vocab" name="vocab[]" class="form-control" multiple>
                                                 
                                             </select>
                                             <span id="question_vocabHelpBlock" class="form-text text-muted">The
-                                                vocabulary this question tests</span>
+                                                vocabulary this lesson explains</span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="grammar_rules">Grammar</label>
+                                            <select id="grammar_rules" name="grammar_rules[]" class="form-control" multiple>
+                                                
+                                            </select>
+                                            <span id="question_grammar_ruleHelpBlock" class="form-text text-muted">The
+                                                grammar rules this lesson explains</span>
                                         </div>
                                     </div>
                                 </div>
@@ -161,6 +169,42 @@
                         }
                     })
             //{{--############################# </vocab> #############################--}}
+
+            //{{--############################# <grammar_rule> #############################--}}
+                //{{-- initialize the select2--}}
+                $('#grammar_rules').select2({
+                        theme: 'bootstrap4',
+                        minimumInputLength:1,
+                        placeholder: "Select Rules",
+                        ajax: {
+                            url: function (params) {
+                                if(params.term == null){
+                                    return '{{route("view.grammar.rules.ajax", ["search"=>"undefined"])}}';
+                                }else{
+                                    var term = params.term.trim();
+                                    if(term == ""){
+                                        return '{{route("view.grammar.rules.ajax", ["search"=>"undefined"])}}';
+                                    }else{
+                                        return '{{route("view.grammar.rules.ajax")}}/'+ term +'';
+                                    }
+                                }
+                            },
+                            type:"post",
+                            data:{"_token":"{{csrf_token()}}"},
+                            processResults:function(response){
+                                return {results: response}
+                            },
+                            delay:250
+                        }
+                    })
+                //{{--show the default options if they exist--}}
+                    var defaultSelectedOptions = [];
+                    $("#grammar_rules option").each(function () {
+                        defaultSelectedOptions.push($(this)[0].value);
+                    });
+                    $("#grammar_rules").val(defaultSelectedOptions).trigger("change");
+            //{{--############################# </grammar_rule> #############################--}}
+
             $("#lesson").submit(function(event) {
                 
                 event.preventDefault();

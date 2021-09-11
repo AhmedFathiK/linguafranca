@@ -13,9 +13,16 @@ class Quiz extends Model
     public function creator(){
         return $this->belongsTo(User::class, 'creator_id', 'id');
     }
+    public function course(){
+        return $this->belongsTo(Course::class, 'course_id', 'id');
+    }
     public function getUnlockedByAttribute($value)
     {
         return json_decode($value);
+    }
+    public function setUnlockedByAttribute($value)
+    {
+        $this->attributes['unlocked_by'] = json_encode($value);
     }
 
     public function questions()

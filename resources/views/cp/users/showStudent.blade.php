@@ -931,6 +931,7 @@
                             theme: 'bootstrap4',
                             placeholder: "Select A Course",
                             allowClear: true,
+                            minimumInputLength: 2,
                             ajax: {
                                 url: function (params) {
                                     if(params.term == null){

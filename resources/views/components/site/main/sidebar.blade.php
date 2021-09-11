@@ -12,7 +12,7 @@
             <!-- Sidebar user panel (optional) -->
             <div class="user-panel mt-3 pb-3 mb-3 d-flex">
                 <div class="image">
-                    <img src="/public/dist/img/user2-160x160.jpg" class="img-circle elevation-2" alt="User Image">
+                    <img src="{{$logged_user->avatar}}" class="img-circle elevation-2" alt="User Image">
                 </div>
                 <div class="info">
                     <a href="javascript:void(0)" class="d-block">{{$logged_user->fullname}}</a>
@@ -40,6 +40,15 @@
                 role="menu" data-accordion="false">
                 <!-- Add icons to the links using the .nav-icon class
                     with font-awesome or any other icon font library -->
+                    <li class="nav-item d-block d-sm-none">
+                        <a href="{{route("main")}}" class="nav-link">
+                            <i class="nav-icon fas fa-home"></i>
+                            <p>
+                                Home
+                            </p>
+                        </a>
+                    </li>
+
                 @if (hasAbility('use_cp'))
                     <li class="nav-header">Adminstration</li>
                     <li class="nav-item">
@@ -53,7 +62,7 @@
                 @endif
                 <li class="nav-header">Social</li>
                 <li class="nav-item">
-                    <a href="javascript:void(0)" class="nav-link">
+                    <a href="javascript:void(0);" class="nav-link">
                         <i class="nav-icon fas fa-users"></i>
                         <p>
                             Chat
@@ -73,21 +82,12 @@
                         </a>
                     </li>
                 @endif
-                <li class="nav-item">
-                    <a href="javascript:void(0)" class="nav-link">
-                        <i class="fas fa-university nav-icon"></i>
+                <li class="nav-header">General</li>
+                <li class="nav-item d-block d-sm-none">
+                    <a href="javascript:void(0);" class="nav-link">
+                        <i class="nav-icon fas fa-phone-alt"></i>
                         <p>
-                            My Statistics
-                            <span class="badge badge-info right">2</span>
-                        </p>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="javascript:void(0)" class="nav-link">
-                        <i class="nav-icon far fa-calendar-alt"></i>
-                        <p>
-                            Quizzes
-                            <span class="badge badge-info right">2</span>
+                            Contact Us
                         </p>
                     </a>
                 </li>

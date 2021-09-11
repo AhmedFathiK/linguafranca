@@ -13,7 +13,12 @@ class Level extends Model
     }
     public function lessons(){
         return $this->hasMany(Lesson::class)->orderBy('id','ASC');
+    } 
+    
+    public function test(){
+        return $this->hasOne(Quiz::class,"id", "exam");
     }
+
     public function delete_all(){
         $this->lessons()->delete();
         $this->delete();

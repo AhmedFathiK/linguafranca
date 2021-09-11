@@ -8,6 +8,10 @@ use App\Models\CoursesUser;
 use App\Models\Lesson;
 use App\Models\Quiz;
 use App\Models\StudentsQuiz;
+use App\Models\InstructorsLessonsAddition;
+use App\Models\StudentsGrammarRule;
+use App\Models\StudentsVocab;
+use App\Models\Vocab;
 use Exception;
 use Illuminate\Http\Request;
 
@@ -39,73 +43,139 @@ class CoursesController extends Controller
     {
         // check if the student is enrolled into this course
         $user_id = session()->get("user");
-        $user_course = CoursesUser::with("group")
+        $student_course = CoursesUser::with("group")
                                     ->where("user_id", "=", $user_id)
                                     ->where("course_id", "=", $course->id)
                                     ->first();
-        if(!$user_course){
+        if(!$student_course){
             abort(404);
         }
-        $course->load("levels"); // load course's levels
 
+        $course->load("levels"); // load course's levels
+        $course_levels = $course->levels->sortBy("level_order");
+        $student_max_level = $student_course->max_level;
         try{
-            
-            foreach ($course->levels as $level) {
-                switch ($level->unlocked_by) {
-                    case 0://if it's an apen level
-                        $level->locked = false;
-                        $level->load("lessons");
-                    break;
-                    case -1://if it's a locked level (locked not by an exam)
-                        $level->locked = true;
-                    break;
-                    
-                    default://if it's a locked level (by an exam)
-                        $quiz_passed_check  = StudentsQuiz::where("student_id", "=", $user_id)
-                        ->where("quiz_id", "=", $level->unlocked_by)
-                        ->where("passed", "=", "1")
-                        ->count();
-                        if($quiz_passed_check > 0){
-                            $level->locked = false;
-                            $level->load("lessons");
-                        }else{
-                            $level->locked = true;
-                        }
-                    break;
-                }
-                foreach ($level->lessons as $lesson) {
-                    if($lesson->unlocked_by){//check if the lesson is locked by a quiz or more
-                        if($lesson->pass_all_quizzes == 1){//check if the student has to pass all the quizzes locking the lessons
-                            $lesson->locked = false;//lock checker
-                            foreach ($lesson->unlocked_by as $quiz) {
+            $student_studied_lessons_ids =  $student_course->studied_lessons->filter()->pluck("id");
+            foreach ($course_levels as $key => $level) {
+                
+                if ($student_max_level) {
+                    if($level->level_order <= $student_max_level->level_order){//make sure to stop on the last level the student has reserved from this course
+                        //check locked levels
+                        switch ($level->unlocked_by) {
+                            case 0://if it's an apen level
+                                $level->locked = false;
+                                $level->load("lessons");
+                            break;
+                            case -1://if it's a locked level (locked not by an exam)
+                                $level->locked = true;
+                            break;
+                            
+                            default://if it's a locked level (by an exam)
                                 $quiz_passed_check  = StudentsQuiz::where("student_id", "=", $user_id)
-                                ->where("quiz_id", "=", $quiz)
+                                ->where("quiz_id", "=", $level->unlocked_by)
                                 ->where("passed", "=", "1")
                                 ->count();
-                                if($quiz_passed_check < 1){//lock the lesson if the student didn't pass any of the quizzes
-                                    $lesson->locked = true;
+                                if($quiz_passed_check > 0){
+                                    $level->locked = false;
+                                    $level->load("lessons");
+                                }else{
+                                    $level->locked = true;
+                                }
+                            break;
+                        }
+                        //check locked lessons
+                        foreach ($level->lessons as $lesson) {
+                            if($lesson->unlocked_by){//check if the lesson is locked by a quiz or more
+                                if($lesson->pass_all_quizzes == 1){//check if the student has to pass all the quizzes locking the lessons
+                                    $lesson->locked = false;//lock checker
+                                    foreach ($lesson->unlocked_by as $quiz) {
+                                        $quiz_passed_check  = StudentsQuiz::where("student_id", "=", $user_id)
+                                        ->where("quiz_id", "=", $quiz)
+                                        ->where("passed", "=", "1")
+                                        ->count();
+                                        if($quiz_passed_check < 1){//lock the lesson if the student didn't pass any of the quizzes
+                                            $lesson->locked = true;
+                                        }
+                                        
+                                    }
+                                }else{// if the user pass any of the quizzes the lesson will be unlocked 
+                                    $lesson->locked = true;//lock checker
+                                    foreach ($lesson->unlocked_by as $quiz) {
+                                        $quiz_passed_check  = StudentsQuiz::where("student_id", "=", $user_id)
+                                        ->where("quiz_id", "=", $quiz)
+                                        ->where("passed", "=", "1")
+                                        ->count();
+                                        if($quiz_passed_check > 0){//unlock the lesson if the student passed any of the quizzes
+                                            $lesson->locked = false;
+                                        }
+                                    }
                                 }
                                 
                             }
-                        }else{// if the user pass any of the quizzes the lesson will be unlocked 
-                            $lesson->locked = true;//lock checker
-                            foreach ($lesson->unlocked_by as $quiz) {
-                                $quiz_passed_check  = StudentsQuiz::where("student_id", "=", $user_id)
-                                ->where("quiz_id", "=", $quiz)
-                                ->where("passed", "=", "1")
-                                ->count();
-                                if($quiz_passed_check > 0){//unlock the lesson if the student passed any of the quizzes
-                                    $lesson->locked = false;
+                        }
+                    }else{
+                        //remove level from the collection in order not to be viewed
+                        $course_levels->forget($key);
+                    }
+                }else{ //if the student has reserved all the levels
+                    //check locked levels
+                    switch ($level->unlocked_by) {
+                        case 0://if it's an apen level
+                            $level->locked = false;
+                            $level->load("lessons");
+                        break;
+                        case -1://if it's a locked level (locked not by an exam)
+                            $level->locked = true;
+                        break;
+                        
+                        default://if it's a locked level (by an exam)
+                            $quiz_passed_check  = StudentsQuiz::where("student_id", "=", $user_id)
+                            ->where("quiz_id", "=", $level->unlocked_by)
+                            ->where("passed", "=", "1")
+                            ->count();
+                            if($quiz_passed_check > 0){
+                                $level->locked = false;
+                                $level->load("lessons");
+                            }else{
+                                $level->locked = true;
+                            }
+                        break;
+                    }
+                    //check locked lessons
+                    foreach ($level->lessons as $lesson) {
+                        if($lesson->unlocked_by){//check if the lesson is locked by a quiz or more
+                            if($lesson->pass_all_quizzes == 1){//check if the student has to pass all the quizzes locking the lessons
+                                $lesson->locked = false;//lock checker
+                                foreach ($lesson->unlocked_by as $quiz) {
+                                    $quiz_passed_check  = StudentsQuiz::where("student_id", "=", $user_id)
+                                    ->where("quiz_id", "=", $quiz)
+                                    ->where("passed", "=", "1")
+                                    ->count();
+                                    if($quiz_passed_check < 1){//lock the lesson if the student didn't pass any of the quizzes
+                                        $lesson->locked = true;
+                                    }
+                                }
+                            }else{// if the user pass any of the quizzes the lesson will be unlocked 
+                                $lesson->locked = true;//lock checker
+                                foreach ($lesson->unlocked_by as $quiz) {
+                                    $quiz_passed_check  = StudentsQuiz::where("student_id", "=", $user_id)
+                                    ->where("quiz_id", "=", $quiz)
+                                    ->where("passed", "=", "1")
+                                    ->count();
+                                    if($quiz_passed_check > 0){//unlock the lesson if the student passed any of the quizzes
+                                        $lesson->locked = false;
+                                    }
                                 }
                             }
+                            
                         }
-                        
                     }
                 }
             }
-            return view("courses.browseCourse", compact("course", "user_course"));  
-        }catch(\Exception $ex){
-            return abort(404);
+            return view("courses.browseCourse", compact("course", "course_levels", "student_course"));  
+        }catch(\Throwable $th){
+            throw $th;
+            abort(405);
         }
                     
     }    
@@ -136,6 +206,7 @@ class CoursesController extends Controller
         $course->load("levels"); // load course's levels
 
         try{
+
             switch ($lesson->level->unlocked_by) {
                 case 0:
                     //do nothing
@@ -185,8 +256,8 @@ class CoursesController extends Controller
                     }
                 }
             }
+
             //load quizzes
-            
             $quizzes = $lesson->quizzes;
             if(count($lesson->quizzes) > 0){
                 $quizzes = $lesson->quizzes;
@@ -213,14 +284,181 @@ class CoursesController extends Controller
                 }
                 $lesson->get_quizzes = $quizzes;
             }
-            $quiz->taken_quizzes;
-            return view("courses.showLesson", compact("course", "lesson", "user_course"));  
-        }catch(\Exception $ex){
-            //return ["error"=> $ex->getMessage()];
-            if($ex->getStatusCode()==404){
-                abort(404);
+            
+            //load instructor Addition
+            $instructor_additions = InstructorsLessonsAddition::where("instructor_id", $user_course->group->instructor->id)
+                                                        ->where("lesson_id", $lesson->id)
+                                                        ->first();
+            if($instructor_additions){
+                $lesson->instructor_additions = $instructor_additions;
             }
+
+            //check if the student studied this lesson
+            if ($user_course->studied_lessons->contains("id", $lesson->id)) {
+                $lesson->studied = true;
+            }else{
+                $lesson->studied = false;
+            }
+
+            return view("courses.showLesson", compact("course", "lesson", "user_course"));  
+        }catch(\Throwable $th){
+            //return ["error"=> $ex->getMessage()];
+            throw $th;
         }
+        
+    }
+    
+    /**
+     * Display the specified resource.
+     *
+     * @param  \App\Models\Course  $course
+     * @return \Illuminate\Http\Response
+     */
+    public function setStudentLessonAsStudied(Course $course, Lesson $lesson)
+    {
+        // check if the student is enrolled into this course
+        $user_id = session()->get("user");
+        $user_course = CoursesUser::with("group")
+                                    ->where("user_id", "=", $user_id)
+                                    ->where("course_id", "=", $course->id)
+                                    ->first();
+        if(!$user_course){
+            abort(404);
+        }
+        //check if the lesson belongs to this course
+        if($lesson->level->course->id != $course->id){
+            abort(404);
+        }
+        
+        $course->load("levels"); // load course's levels
+
+        try{
+            switch ($lesson->level->unlocked_by) {
+                case 0:
+                    //do nothing
+                break;
+                case -1://if it's a locked level (locked not by an exam)
+                    return ["error" => "This level is locked."];
+                break;
+                
+                default://if it's a locked level (by an exam)
                     
+                    $quiz_passed_check  = StudentsQuiz::where("student_id", "=", $user_id)
+                    ->where("quiz_id", "=", $lesson->level->unlocked_by)
+                    ->where("passed", "=", "1")
+                    ->count();
+                    if($quiz_passed_check < 1){
+                        return ["error" => "This level is locked."];
+                    }
+                    
+                break;
+            }
+            
+            //check if the lesson is locked by a quiz or more
+            if($lesson->unlocked_by){
+                if($lesson->pass_all_quizzes == 1){//check if the student has to pass all the quizzes locking the lessons
+                    $lesson->locked = false;//lock checker
+                    foreach ($lesson->unlocked_by as $quiz) {
+                        $quiz_passed_check  = StudentsQuiz::where("student_id", "=", $user_id)
+                        ->where("quiz_id", "=", $quiz)
+                        ->where("passed", "=", "1")
+                        ->count();
+                        if($quiz_passed_check < 1){//lock the lesson if the student didn't pass any of the quizzes
+                            $lesson->locked = true;
+                            return ["error" => "This lesson is locked."];
+                        }
+                        
+                    }
+                }else{// if the user pass any of the quizzes the lesson will be unlocked 
+                    $lesson->locked = true;//lock checker
+                    foreach ($lesson->unlocked_by as $quiz) {
+                        $quiz_passed_check  = StudentsQuiz::where("student_id", "=", $user_id)
+                        ->where("quiz_id", "=", $quiz)
+                        ->where("passed", "=", "1")
+                        ->count();
+                        if($quiz_passed_check > 0){//unlock the lesson if the student passed any of the quizzes
+                            $lesson->locked = false;
+                        }
+                    }
+                    //check the lock
+                    if($lesson->locked){
+                        return ["error" => "This lesson is locked."];
+                    }
+                }
+            }
+
+            //get user studied lessons of this course and put their IDs into a collection
+            $user_studied_lessons = collect(
+                $user_course->studied_lessons->filter()//remove null items (not found lessons [May be deleted and the ids were still there in studied lessons field])
+                ->pluck('id')//get only the ids from the lessons collection and put them into an array(will be turned into a collection)
+            );
+            
+            ###################### <Add-vocab-to-the-student> #######################
+                //add the lessons vocab to the students vocab
+                $students_vocab = StudentsVocab::where("student_id", $user_id)->get();
+                foreach ($lesson->vocab as $word) {
+                    if(!$students_vocab->contains("word_id", $word->id)){
+                        $new_student_word = new StudentsVocab;
+                        $new_student_word->student_id = $user_id;
+                        $new_student_word->word_id = $word->id;
+                        $new_student_word->strength = 0;
+                        $new_student_word->favorite = 0;
+                        $new_student_word->course_id = $course->id;
+                        $new_student_word->save();
+                    }
+                }
+                //add the instructor's extended vocab to the students vocab
+                $instructor = $user_course->group->instructor;
+                $instructor_additions = InstructorsLessonsAddition::where("instructor_id", $instructor->id)
+                                                                        ->where("lesson_id", $lesson->id)
+                                                                        ->first();
+                if($instructor_additions){
+                    foreach ($instructor_additions->vocab as $word) {
+                        if(!$students_vocab->contains("word_id", $word->id)){
+                            $new_student_word = new StudentsVocab;
+                            $new_student_word->student_id = $user_id;
+                            $new_student_word->word_id = $word->id;
+                            $new_student_word->strength = 0;
+                            $new_student_word->favorite = 0;
+                            $new_student_word->course_id = $course->id;
+                            $new_student_word->save();
+                        }
+                    }
+                }
+                
+            ###################### </Add-vocab-to-the-student> ####################### 
+            
+            ###################### <Add-grammar-rules-to-the-student> #######################
+                //add the lessons grammar-rules to the students grammar rules
+                $students_grammar_rules = StudentsGrammarRule::where("student_id", $user_id)->get();
+                foreach ($lesson->grammar_rules as $rule) {
+                    if(!$students_grammar_rules->contains("rule_id", $rule->id)){
+                        $new_student_grammar_rule = new StudentsGrammarRule;
+                        $new_student_grammar_rule->student_id = $user_id;
+                        $new_student_grammar_rule->rule_id = $rule->id;
+                        $new_student_grammar_rule->strength = 0;
+                        $new_student_grammar_rule->favorite = 0;
+                        $new_student_grammar_rule->course_id = $course->id;
+                        $new_student_grammar_rule->save();
+                    }
+                }
+            ###################### </Add-grammar-rules-to-the-student> #######################
+            //set lesson as studied
+            if(!$user_studied_lessons->contains($lesson->id)){
+                $user_studied_lessons->push($lesson->id);
+                $user_course->studied_lessons = $user_studied_lessons;
+                $user_course->save();
+                return ["success" => "Saved successfully."];
+            }else{
+                return ["studied_before" => "You've already studied this leasson before."];
+            }
+
+            return $user_studied_lessons;
+            
+        }catch(\Throwable $th){
+            throw $th;
+            return ["error"=> "Something went wrong."];
+        }
+        
     }
 }

@@ -14,7 +14,7 @@ class Lesson extends Model
     //get vocabulary from the json array
     public function getVocabAttribute($value)
     {
-        //get the name of the word from the id and puts them in an array that suits select2 input
+        //get the names of the words and puts them in an array that suits select2 input
         $value = json_decode($value);
         $words = [];
         if(is_array($value)){
@@ -31,7 +31,26 @@ class Lesson extends Model
     {
         $this->attributes['vocab'] = json_encode($value);
     }
-    
+    //get Grammar from the json array
+    public function getGrammarRulesAttribute($value)
+    {
+        //get the names of the rules from puts them in an array that suits select2 input
+        $value = json_decode($value);
+        $grammar_rules = [];
+        if(is_array($value)){
+            $grammar_rules = GrammarRule::whereIn('id', $value)->get();
+            foreach ($grammar_rules as $rule) {
+                $rule->text = $rule->name; // for the compatiblity with select2
+            }
+        }
+        return $grammar_rules;
+    }
+    //Automatically encode grammar rules arrays into JSON
+    public function setGrammarRulesAttribute($value)
+    {
+        $this->attributes['grammar_rules'] = json_encode($value);
+    }
+        
     //handle arrays for unlocked_by field
     public function getUnlockedByAttribute($value)
     {

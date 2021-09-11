@@ -72,7 +72,9 @@
             background-color: #f1838c;
             cursor: pointer;
         }
-
+        .lesson-nav-btn.active{
+            background-color: #f1838c;
+        }
         .lesson-nav-btn-left {
             border-bottom-left-radius: 20px;
         }
@@ -127,27 +129,29 @@
                     <div class="col-12 lesson-title">
                         <h3 class="margin-0">{{ $lesson->title }}</h3>
                     </div>
-                    @if ($lesson->video)
-                        <div class="col-12 video-container">
-                            <h3><i class="fas fa-play fa-x3"></i> Video</h3>
-                            <div class="video">
-                                <iframe class="video-player" width="100%" height="100%"
-                                    src="https://www.youtube.com/embed/WHYMGNbPv2U" title="YouTube video player" frameborder="0"
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                    allowfullscreen></iframe>
+                    @if ($lesson->instructor_additions)
+                        @if ($lesson->instructor_additions->video_link)
+                            <div class="col-12 video-container">
+                                <h3><i class="fas fa-play fa-x3"></i> Video</h3>
+                                <div class="video" >
+                                    <iframe id="lesson_video_player" class="video-player" width="100%" height="100%"
+                                        src="{{$lesson->instructor_additions->embed_video_link}}" title="YouTube video player" frameborder="0"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                        allowfullscreen></iframe>
+                                </div>
                             </div>
-                        </div>
+                        @endif
                     @endif
                     
                     <div class="col-12">
                         <div class="row lesson-nav">
-                            <div class="col-3 col-md-3 lesson-nav-btn lesson-nav-btn-left" data-lessoncontent="overview">
-                                <i class="fas fa-info-circle"></i><br>
-                                <span class="d-none d-md-inline-block"><b>Overview</b></span>
-                            </div>
-                            <div class="col-3 col-md-3 lesson-nav-btn" data-lessoncontent="lesson">
+                            <div class="col-3 col-md-3 lesson-nav-btn lesson-nav-btn-left active" data-lessoncontent="lesson">
                                 <i class="fas fa-align-justify"></i><br>
                                 <span class="d-none d-md-inline-block"><b>Lesson</b></span>
+                            </div>
+                            <div class="col-3 col-md-3 lesson-nav-btn" data-lessoncontent="notes">
+                                <i class="fas fa-info-circle"></i><br>
+                                <span class="d-none d-md-inline-block"><b>Notes</b></span>
                             </div>
                             <div class="col-3 col-md-3 lesson-nav-btn" data-lessoncontent="vocab">
                                 <i class="fab fa-leanpub"></i><br>
@@ -162,11 +166,33 @@
 
                 </div>
                 <div class="row">
-                    <div class="col-12 lesson-content" id="lesson_overview">
-                        {{$lesson->description}}
-                    </div>
                     <div class="col-12 lesson-content" id="lesson_text">
+                        
                         {!!strip_tags($lesson->text, '<p><a><abbr><acronym><audio><bdi><b><blockquote><caption><cite><col><colgroup><del><div><em><embed><fieldset><figcaption><figure><font><h1><h2><h3><h4><h5><h6><hr><label><span><summary><sub><tbody><td><tfoot><th><thead><title><u><ul><img>')!!}
+                        @if ($lesson->instructor_additions)
+                            {!!strip_tags($lesson->instructor_additions->text, '<p><a><abbr><acronym><audio><bdi><b><blockquote><caption><cite><col><colgroup><del><div><em><embed><fieldset><figcaption><figure><font><h1><h2><h3><h4><h5><h6><hr><label><span><summary><sub><tbody><td><tfoot><th><thead><title><u><ul><img>')!!}
+                        @endif
+                        <div class="text-center">
+                            @if ($lesson->studied)
+                                <button id="study" class="btn  btn-secondary btn-3d" disabled>
+                                    <span class="h3">Studied</span>
+                                </button>
+                            @else
+                                <button id="study" class="btn  btn-primary btn-3d">
+                                    <span class="h3">Set As Studied</span>
+                                </button>
+                            @endif
+                            
+                        </div>
+                    </div>
+                    <div class="col-12 lesson-content" id="lesson_notes">
+                        @if ($lesson->instructor_additions)
+                            @if($lesson->instructor_additions->notes)
+                                {{$lesson->instructor_additions->notes}}
+                            @else
+                                <div class="text-center"><span class="h3">No notes here...</span></div>
+                            @endif
+                        @endif
                     </div>
                     <div class="col-12 lesson-content" id="lesson_vocab">
                         <div class="row margin-0">
@@ -174,8 +200,6 @@
                                     <div class="row">
                                         <div class="col-12 col-md-6" id="left-col">
                                             <div class="row">
-                                                
-                                                    
                                                     @foreach ($lesson->vocab as $word)
                                                         @if ($loop->iteration%2 != 0)
                                                             <div class="col-12 word-wrapper padding-10">
@@ -205,7 +229,38 @@
                                                             </div>
                                                         @endif
                                                     @endforeach
-                                                
+                                                    {{--extended instructor's extensions--}}
+                                                    @if ($lesson->instructor_additions)
+                                                        @foreach ($lesson->instructor_additions->vocab as $word)
+                                                            @if ($loop->iteration%2 != 0)
+                                                                <div class="col-12 word-wrapper padding-10">
+                                                                    <div class="row word-container">
+                                                                        <div class="col-12 col-md-4 col-xl-3 word-image">
+                                                                            @if($word->image)
+                                                                                <img src="{{$word->image}}" alt="{{$word->word}}">
+                                                                                
+                                                                            @else
+                                                                                <img src="{{noimage()}}" alt="no image">
+                                                                            @endif
+                                                                        </div>
+                                                                        <div class="col-12 col-md-8 col-xl-9 word-details" >
+                                                                            <span class="word">{{$word->word}}</span> <span class="word" style="float: right;">{{$word->translation}}</span>
+                                                                            <div class="en-desc">{{$word->definition}}</div>
+                                                                            <div class="en-exam" style="padding-top: 5px;">
+                                                                                <span class="arrow">→</span>
+                                                                                @if($word->example)
+                                                                                    {{$word->example}}
+                                                                                @else
+                                                                                    No Example
+                                                                                @endif
+                                                                            </div>
+                                                                            
+                                                                        </div>
+                                                                    </div> 
+                                                                </div>
+                                                            @endif
+                                                        @endforeach
+                                                    @endif
                                             </div>
                                         </div>
                                         <div class="col-12 col-md-6" id="right-col">
@@ -239,47 +294,41 @@
                                                         </div>
                                                     @endif
                                                 @endforeach
+                                                @if ($lesson->instructor_additions)
+                                                    @foreach ($lesson->instructor_additions->vocab as $word)
+                                                            @if ($loop->iteration%2 == 0)
+                                                                <div class="col-12 word-wrapper padding-10">
+                                                                    <div class="row word-container">
+                                                                        <div class="col-12 col-md-4 col-xl-3 word-image">
+                                                                            @if($word->image)
+                                                                                <img src="{{$word->image}}" alt="{{$word->word}}">
+                                                                                
+                                                                            @else
+                                                                                <img src="{{noimage()}}" alt="no image">
+                                                                            @endif
+                                                                        </div>
+                                                                        <div class="col-12 col-md-8 col-xl-9 word-details" >
+                                                                            <span class="word">{{$word->word}}</span> <span class="word" style="float: right;">{{$word->translation}}</span>
+                                                                            <div class="en-desc">{{$word->definition}}</div>
+                                                                            <div class="en-exam" style="padding-top: 5px;">
+                                                                                <span class="arrow">→</span>
+                                                                                @if($word->example)
+                                                                                    {{$word->example}}
+                                                                                @else
+                                                                                    No Example
+                                                                                @endif
+                                                                            </div>
+                                                                            
+                                                                        </div>
+                                                                    </div> 
+                                                                </div>
+                                                            @endif
+                                                    @endforeach
+                                                @endif
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                                
-                            
-{{-- 
-                            <div class="col-12 col-md-6 word-wrapper padding-10">
-                                <div class="row word-container">
-                                    <div class="col-12 col-md-4 col-xl-3 word-image">
-                                        <img src="https://www.essentialenglish.review/apps-data/4000-essential-english-words-1/data/unit-1/wordlist/23061.jpg"
-                                            alt="afraid">
-                                    </div>
-                                    <div class="col-12 col-md-8 col-xl-9 word-details" >
-                                        <span class="word">agree</span> <span class="word" style="float: right;">يوافق</span>
-                                        <div class="en-desc">To <strong>agree</strong> is to say “yes” or to think the same way.</div>
-                                        <div class="en-exam" style="padding-top: 5px;">
-                                            <span class="arrow">→</span>
-                                            A: The food is very good in that restaurant. B: I <strong>agree</strong> with you.
-                                        </div>
-                                        
-                                    </div>
-                                </div> 
-                            </div>
-                            <div class="col-12 col-md-6 word-wrapper padding-10">
-                                <div class="row word-container">
-                                    <div class="col-12 col-md-4 col-xl-3 word-image">
-                                        <img src="https://www.essentialenglish.review/apps-data/4000-essential-english-words-1/data/unit-1/wordlist/23061.jpg"
-                                            alt="afraid">
-                                    </div>
-                                    <div class="col-12 col-md-8 col-xl-9 word-details" >
-                                        <span class="word">agree</span> <span class="word" style="float: right;">يوافق</span>
-                                        <div class="en-desc">To <strong>agree</strong> is to say “yes” or to think the same way.</div>
-                                        <div class="en-exam" style="padding-top: 5px;">
-                                            <span class="arrow">→</span>
-                                            A: The food is very good in that restaurant. B: I <strong>agree</strong> with you.
-                                        </div>
-                                        
-                                    </div>
-                                </div> 
-                            </div> --}}
                         </div>
                     </div>
                     <div class="col-12 lesson-content" id="lesson_quizzes">
@@ -301,7 +350,7 @@
                                             <tr id="quiz_{{$quiz->id}}" >
                                                 <td><a href="{{route("site.show.quiz", ["course"=> $course->id, "quiz"=> $quiz->id])}}">{{$quiz->name}}</a></td>
                                                 @if ($quiz->limited_time == 0 or $quiz->limited_time > 1)
-                                                    <td>{{$quiz->limited_time}} mins</td>
+                                                    <td>{{secondsToTime($quiz->limited_time)}}</td>
                                                 @else
                                                     <td>{{$quiz->limited_time}} min</td>
                                                 @endif
@@ -326,13 +375,61 @@
                                 </table>
                             </div>
                         @else
-                            <p class="text-center text-danger text-bold" style="font-size: 25px;">
-                                No quizzes for this lesson.
-                            </p>
-                            
+                            {{--if there isn't any main quiz or even a quiz that the instructor extended>> show no quizzes message--}}
+                            @if(!$lesson->instructor_additions or !$lesson->instructor_additions->quizzes)
+                                <p class="text-center text-danger text-bold" style="font-size: 25px;">
+                                    No quizzes for this lesson.
+                                </p>
+                            @endif
                         @endif
-                        
-                        
+                        @if ($lesson->instructor_additions)
+                            @if($lesson->instructor_additions->quizzes)
+                                <div class="text-center">
+                                    <h3>Extra Quizzes</h3>
+                                    <div class="table-responsive custom-scroll">
+                                        <table class="table table-stiped">
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col">Quiz</td>
+                                                    <th scope="col">Time</th>
+                                                    <th scope="col">Retakeable</th>
+                                                    <th scope="col">Times Taken</th>
+                                                    <th scope="col">Best Score</th>
+                                                    <th scope="col">Passed</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="text-center">
+                                                @foreach ($lesson->instructor_additions->quizzes as $quiz)
+                                                    <tr id="quiz_{{$quiz->id}}" >
+                                                        <td><a href="{{route("site.show.quiz", ["course"=> $course->id, "quiz"=> $quiz->id])}}">{{$quiz->name}}</a></td>
+                                                        @if ($quiz->limited_time == 0 or $quiz->limited_time > 1)
+                                                            <td>{{secondsToTime($quiz->limited_time)}}</td>
+                                                        @else
+                                                            <td>{{$quiz->limited_time}} min</td>
+                                                        @endif
+                                                        
+                                                        @if ($quiz->allow_retake == 1)
+                                                            <td class="text-success">Yes</td>
+                                                        @else
+                                                            <td class="text-danger">No</td>
+                                                        @endif
+                                                        
+                                                        <td>{{$quiz->times_taken}}</td>
+                                                        <td>{{$quiz->best_score}}</td>
+                                                        @if ($quiz->passed)
+                                                            <td class="text-success">Yes</td>
+                                                        @else
+                                                            <td class="text-danger">No</td>
+                                                        @endif
+                                                    </tr>
+                                                @endforeach
+                                                
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            @endif
+                        @endif
                     </div>
 
             </div>
@@ -344,15 +441,16 @@
 
 @section('js-codes')
     <script>
-      
         $(document).ready(function() {
             $(".lesson-content").hide();
+            $("#lesson_text").show();
             $(".lesson-nav-btn").click(function (event) {
-                button = $(this);
-                switch (button.data("lessoncontent")) {
-                    case "overview":
+                $(".lesson-nav-btn").removeClass("active");
+                $(this).addClass("active");
+                switch ($(this).data("lessoncontent")) {
+                    case "notes":
                         $(".lesson-content").hide();
-                        $("#lesson_overview").show();
+                        $("#lesson_notes").show();
                     break;
                     case "quizzes":
                         $(".lesson-content").hide();
@@ -369,9 +467,54 @@
                 }
             })
 
+            $("#study").click(function () {
+                var Button = $(this);
+                var ButtonLabel = $(this).find('.label');
+                Button.prop( 'disabled', true );
+                var ButtonLabelText = ButtonLabel.html();
+                ButtonLabel.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                $.ajax({
+                    url: '{{route("site.set.lesson.as.studied", ["course"=> $course->id, "lesson"=> $lesson->id])}}',
+                    type: "post",
+                    data: {
+                        "_token" : '{{csrf_token()}}',
+                        "_method" : 'post'
+                    },
+                    success: function (Messages) {
+                        for (var key in Messages) {
+                            if (key == "success") {
+                                toastr.success(Messages[key]);
+                                Button.addClass("btn-secondary");
+                                Button.removeClass("btn-primary");
+                                ButtonLabel.html("Studied");
+                            }else if(key == "studied_before"){//{{--if the student has studied this lesson before--}}
+                                toastr.error(Messages[key]);
+                                Button.addClass("btn-secondary");
+                                Button.removeClass("btn-primary");
+                                ButtonLabel.html('<span class="h3">Studied</span>');
+
+                            }else if(key == "error"){//{{--if there is a handled error--}}
+                                toastr.error(Messages[key]);
+                                Button.prop( 'disabled', false );
+                                ButtonLabel.html(ButtonLabelText);
+                            }else {//{{--if there is another validation error or an unhandeled one--}}
+                                toastr.error(Messages[key]);
+                                ButtonLabel.html(ButtonLabelText);
+                                Button.prop( 'disabled', false );
+                            }
+                        }
+                    },
+                    error: function() {
+                        toastr.error("Failed to complete the process.");
+                        ButtonLabel.html(ButtonLabelText);
+                        Button.prop( 'disabled', false );
+                    } 
+                });
+            })
             
         })
     </script>
+    
 @endsection
 
 

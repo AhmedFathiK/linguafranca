@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Models\Course;
+use App\Models\CoursesUser;
 use App\Models\Dictionary;
 use App\Models\Question;
 use App\Models\Quiz;
@@ -15,7 +16,7 @@ use App\Models\StudentsVocab;
 use App\Models\User;
 use Illuminate\Http\Request;
 
-class StudentsReviewController extends Controller
+class StudentsQuizzesController extends Controller
 {
     
     /**
@@ -498,7 +499,7 @@ class StudentsReviewController extends Controller
 
 
 
-            ########## get the next question and it's answers #############
+            ################### Get the next question and it's answers #########################
                 if(count($remaining_questions) > 0){
                     ############################ get specific question (pagination) ###################
                     if($request->next_question){//if a request to paginate is received>> check if quiz pagination option is enabled
@@ -522,16 +523,12 @@ class StudentsReviewController extends Controller
                     if($next_question){ //if there's a question>> it will show up
                         //assign the question's answers into a variable to ease the usage
                         $answers = $next_question->question->answers;
-                    }else{
+                    }else{//if there's no next questions show results
                         
-                        $last_reserved_quiz  = StudentsQuiz::where("student_id", "=", $user_id)
-                                                ->where("quiz_id", "=", $quiz->id)
-                                                ->orderBy("id", "DESC")
-                                                ->first();
-                        return ["results" => $last_reserved_quiz->id];
+                        return ["results" => $student_quiz->id];
                     }
                 }else{//this means that the student answered all the questions
-                    //make sure if finished_at has been set before
+                    //make sure if finished_at has been set before (because that means that the quiz has already ended for the student)
                     if(!$student_quiz->finished_at){
 
                         if ($quiz->limited_time and $quiz->limited_time > 0){
@@ -558,16 +555,10 @@ class StudentsReviewController extends Controller
                         
                         $student_quiz->save();
                     }
-                    $last_reserved_quiz  = StudentsQuiz::where("student_id", "=", $user_id)
-                                            ->where("quiz_id", "=", $quiz->id)
-                                            ->orderBy("id", "DESC")
-                                            ->first();
-                    return ["results" => $last_reserved_quiz->id];
+                    
+                    return ["results" => $student_quiz->id];
                 }
                 
-                
-                
-
                 answers:
                 //check if the quiz option "shuffle_answers" is activated so the answers should be shuffled
                 if($quiz->shuffle_answers = 1){
@@ -576,9 +567,7 @@ class StudentsReviewController extends Controller
                         shuffle($answers);
                     }
                 }
-
-            
-            ################ End get the next question and it's answers ########################
+            ################ End Get the next question and it's answers ########################
             return view("courses.takeQuiz", compact("course","quiz", "next_question", "answers", "student_quiz"));
         }catch(\Exception $ex){
             return ["error"=> $ex->getMessage()];
@@ -596,11 +585,16 @@ class StudentsReviewController extends Controller
      */
     public function checkQuestion(Request $request, Course $course, Quiz $quiz, StudentsQuizzesQuestion $question)
     {
-        if($quiz->course_id != $course->id){
-            return ["error" => "Quiz Not Found"];
-        }
         try{
-            
+            ################### Validation #########################
+                if($quiz->course_id != $course->id){
+                    return ["error" => "Quiz Not Found"];
+                }
+                if($question->quiz_id != $quiz->id){
+                    return ["error" => "Question Not Found"];
+                }
+            ################# End Validation ########################
+
             $user_id = session()->get("user");
             //get the requested student quiz reservation
             $student_quiz = StudentsQuiz::where("student_id", "=", $user_id)
@@ -691,22 +685,24 @@ class StudentsReviewController extends Controller
                                     $question_details->total_answered_times +=1;
                                     $question_details->save();
 
+                                    
+
                                     //check if the question has vocabs to strengthen them to the student because of his/her right answer
                                     if($question->question->vocab){
                                         foreach ($question->question->vocab as $word) {
                                             $student_learned_word = StudentsVocab::where("student_id", "=", $user_id)
-                                                                        ->where("word_id", "=", $word->id)
-                                                                        ->first();
+                                                                                ->where("word_id", "=", $word->id)
+                                                                                ->first();
                                             if($student_learned_word){//in case the student had learned this word before answering this question>> the word strength will increase +1
-                                                
                                                 $student_learned_word->strength +=1;
                                                 $student_learned_word->save();
                                             }else{//in case the student hadn't learned this word before answering this question>> the word will be added to his vocab with the strength of 1
-                                                return ["error"=> "error is near here"];
+                                                
                                                 $student_new_word = new StudentsVocab;
                                                 $student_new_word->student_id = $user_id;
                                                 $student_new_word->word_id = $word->id;
                                                 $student_new_word->strength = 1;
+                                                $student_new_word->course_id = $quiz->course_id;
                                                 $student_new_word->save();
                                             }
 
@@ -728,6 +724,7 @@ class StudentsReviewController extends Controller
                                                 $student_new_rule->student_id = $user_id;
                                                 $student_new_rule->rule_id = $grammar_rule->id;
                                                 $student_new_rule->strength = 1;
+                                                $student_new_rule->course_id = $quiz->course_id;
                                                 $student_new_rule->save();
                                             }
                                         }
@@ -844,26 +841,47 @@ class StudentsReviewController extends Controller
                                         ->where("quiz_id", "=", $quiz->id)
                                         ->where("id", "=", $request->student_quiz)
                                         ->first();
+                                        
             if($student_quiz){
-                
-                if(!$student_quiz->finished_at){//if the student hasn't finished the quiz yet>>
-                    return ["error" => "The quiz hasn't been finished yet."];
-                }
-
                 if($student_quiz->passed == -1){//if it's the first time to get results>>
                     $total_marks = count($student_quiz->questions);
                     $collected_marks = 0;
+                    $student_collected_points = 0;
                     //collect right marks
                     foreach ($student_quiz->questions as $question) {
                         if($question->answered_right == 1){
                             $collected_marks++;
+                            $student_collected_points++;
                         }
                     }
-                    //determine whether the student has passed the half or not 
+                    
+                    //determine whether the student has passed the half or not
                     if($collected_marks >= $total_marks/2){
+                        
                         $student_quiz->score = $collected_marks * 100 / $total_marks;
                         $student_quiz->passed = 1;
                         $student_quiz->save();
+
+                        //Add extra points on getting full mark
+                        $extra_points = 5;
+                        if($collected_marks == $total_marks){
+                            $student_collected_points += $extra_points;
+                        }
+
+                        //collect student's points
+                        $student_course = CoursesUser::where("user_id", $user_id)
+                        ->where("course_id", $course->id)
+                        ->first();
+                        if ($student_course) {
+                            $student_course->points += $student_collected_points;
+                            $student_course->save();
+                        }
+                        $user = User::find($user_id);
+                        if ($user) {
+                            $user->points += $student_collected_points;
+                            $user->save();
+                        }
+
                     }else{
                         $student_quiz->score = $collected_marks * 100 / $total_marks;
                         $student_quiz->passed = 0;
@@ -956,14 +974,14 @@ class StudentsReviewController extends Controller
                     ->get();
 
                     
-                    // loop over questions 
+                    // loop over questions to priorate them
                     foreach ($questions as $question) {
                         
                         $question_repetition = $questions->where('id', $question->id);//get all question repetitions to loop over
                         $wrong_answered_question_repetition = count($question_repetition);// will be decreased
                         $right_answered_question_repetition = count($question_repetition);// will be decreased if there are any wrong answers
 
-                        //loop over the qusrtion repetition times
+                        //loop over the question repetition times
                         foreach ($question_repetition as $repetition) {
                             if($repetition->answered_right == 1){
                                 $wrong_answered_question_repetition -=1;
@@ -1079,7 +1097,7 @@ class StudentsReviewController extends Controller
                 foreach ($student_grammar_rules as $student_rule) {
                     $grammar_questions = collect([]);
 
-                    //get question for the student's vocab 
+                    //get question for the student's grammar rules 
                     $questions = Question::select(
                         'questions.*',
                         'students_quizzes_questions.question_id', 
@@ -1094,7 +1112,7 @@ class StudentsReviewController extends Controller
                     ->where("questions.grammar_rules", "like", '%"' . $student_rule->grammar->id .'"%')
                     ->get();
 
-                    // loop over questions 
+                    // loop over questions to priorate them
                     foreach ($questions as $question) {
                         
                         $question_repetition = $questions->where('id', $question->id);//get all question repetitions to loop over
@@ -1363,6 +1381,13 @@ class StudentsReviewController extends Controller
                                     $question_details->total_answered_times +=1;
                                     $question_details->save();
 
+                                    //collect student's points
+                                    $user = User::find($user_id);
+                                    if ($user) {
+                                        $user->points +=1;
+                                        $user->save();
+                                    }
+
                                     //check if the question has vocabs to strengthen them to the student because of his/her right answer
                                     if($question->question->vocab){
                                         foreach ($question->question->vocab as $word) {
@@ -1374,7 +1399,7 @@ class StudentsReviewController extends Controller
                                                 $student_learned_word->strength +=1;
                                                 $student_learned_word->save();
                                             }else{//in case the student hadn't learned this word before answering this question>> the word will be added to his vocab with the strength of 1
-                                                return ["error"=> "error is near here"];
+                                                
                                                 $student_new_word = new StudentsVocab;
                                                 $student_new_word->student_id = $user_id;
                                                 $student_new_word->word_id = $word->id;

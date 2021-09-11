@@ -2,7 +2,7 @@
 
 use App\Http\Controllers\Site\CoursesController;
 use App\Http\Controllers\Site\HomePageController;
-use App\Http\Controllers\Site\StudentsReviewController;
+use App\Http\Controllers\Site\StudentsQuizzesController;
 use App\Http\Controllers\Site\StudentsController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\App;
@@ -57,22 +57,23 @@ Route::get('/', [HomePageController::class, 'index'])->name('main');
     ###################################### Courses Pages #######################################
     Route::group(['prefix' => 'courses'], function () {
         Route::get('/{course?}', [CoursesController::class, 'index'])->name('site.browse.courses');
-        Route::get('/{course?}/quiz/{quiz}', [StudentsReviewController::class, 'showQuiz'])->name('site.show.quiz');
-        Route::post('/{course?}/quiz/{quiz}/take', [StudentsReviewController::class, 'takeQuiz'])->name('site.take.quiz');
-        Route::post('/{course?}/quiz/{quiz}/results', [StudentsReviewController::class, 'showResults'])->name('site.show.quiz.results');
-        Route::post('/{course?}/quiz/{quiz}/question/{question}/check/', [StudentsReviewController::class, 'checkQuestion'])->name('site.check.quiz.question');
+        Route::get('/{course?}/quiz/{quiz}', [StudentsQuizzesController::class, 'showQuiz'])->name('site.show.quiz');
+        Route::post('/{course?}/quiz/{quiz}/take', [StudentsQuizzesController::class, 'takeQuiz'])->name('site.take.quiz');
+        Route::post('/{course?}/quiz/{quiz}/results', [StudentsQuizzesController::class, 'showResults'])->name('site.show.quiz.results');
+        Route::post('/{course?}/quiz/{quiz}/question/{question}/check/', [StudentsQuizzesController::class, 'checkQuestion'])->name('site.check.quiz.question');
         Route::get('/{course}/browse', [CoursesController::class, 'show'])->name('site.browse.course');
         Route::get('/{course}/lesson/{lesson}', [CoursesController::class, 'showLesson'])->name('site.show.lesson');
+        Route::post('/{course}/lesson/{lesson}', [CoursesController::class, 'setStudentLessonAsStudied'])->name('site.set.lesson.as.studied');
     });
     ################################### End Courses Pages #######################################
     
     ###################################### Review #######################################
     Route::group(['prefix' => 'review'], function () {
-        Route::get('/{dictionary}/vocab/revision/{revision_quiz?}', [StudentsReviewController::class, 'reviewVocab'])->name('site.review.student.vocab');
-        Route::get('/{dictionary}/grammar/revision/{revision_quiz?}', [StudentsReviewController::class, 'reviewGrammar'])->name('site.review.student.grammar');
-        Route::post('/{dictionary}/revision/{revision_quiz}', [StudentsReviewController::class, 'reviewQuizNextQuestion'])->name('site.review.student.quiz.next.question');
-        Route::post('/{dictionary}/revision/{revision_quiz}/question/{question}/check', [StudentsReviewController::class, 'checkReviewQuizQuestion'])->name('site.student.quiz.question.check');
-        route::get("/{dictionary?}/{module?}/{filter?}", [StudentsReviewController::class, "review"])->name("site.student.review");
+        Route::get('/{dictionary}/vocab/revision/{revision_quiz?}', [StudentsQuizzesController::class, 'reviewVocab'])->name('site.review.student.vocab');
+        Route::get('/{dictionary}/grammar/revision/{revision_quiz?}', [StudentsQuizzesController::class, 'reviewGrammar'])->name('site.review.student.grammar');
+        Route::post('/{dictionary}/revision/{revision_quiz}', [StudentsQuizzesController::class, 'reviewQuizNextQuestion'])->name('site.review.student.quiz.next.question');
+        Route::post('/{dictionary}/revision/{revision_quiz}/question/{question}/check', [StudentsQuizzesController::class, 'checkReviewQuizQuestion'])->name('site.student.quiz.question.check');
+        route::get("/{dictionary?}/{module?}/{filter?}", [StudentsQuizzesController::class, "review"])->name("site.student.review");
 
         /* Route::get('/{dictionary}/vocab/{filter?}', [StudentsController::class, 'vocab'])->name('site.student.vocab'); */
     });

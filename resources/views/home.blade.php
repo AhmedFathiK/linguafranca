@@ -139,13 +139,13 @@
         }
         .widget-language-footer{
             min-height: 75px;
+            text-align: center;
         }
         section{
             margin: 50px 0;
         }
         .widget-language .details-title{
             background-color: #ddd;
-            padding-right: 5px;
             border: 1px solid #bbb;
             box-shadow: 0px 10px 13px -7px #000000, inset -2px 11px 50px 4px rgba(0,0,0,0);
         }
@@ -225,40 +225,20 @@
                                                 </div>
                                                 <div class="col-12 widget-language-footer">
                                                     <div class="row margin-5 margin-bottom-0">
-                                                        <div class="col-3">
-                                                            <div class="rounded-button details-title">
-                                                                Levels
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-3">
-                                                            <div class="rounded-button details-title">
-                                                                State
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-3">
+                                                        <div class="col-6">
                                                             <div class="rounded-button details-title">
                                                                 Teacher
                                                             </div>
                                                         </div>
-                                                        <div class="col-3">
-                                                            <div class="rounded-button details-title">
-                                                                Words Learned
+                                                        <div class="col-6">
+                                                            <div class="rounded-button details-title text-center">
+                                                                Points
                                                             </div>
                                                         </div>
                                                     </div>
                                                     <div class="row margin-5 margin-bottom-0">
-                                                        <div class="col-3">
-                                                            <div class="padding-right-5">
-                                                                18
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-3">
-                                                            <div class="padding-right-5">
-                                                                {{ucwords(str_replace("_", " ", $student_course->state))}}
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-3">
-                                                            <div class="padding-right-5">
+                                                        <div class="col-6">
+                                                            <div class="text-center">
                                                                 @if($student_course->group->instructor)
                                                                     {{$student_course->group->instructor->fullName}}
                                                                 @else
@@ -266,9 +246,9 @@
                                                                 @endif
                                                             </div>
                                                         </div>
-                                                        <div class="col-3">
-                                                            <div class="padding-right-5">
-                                                                240
+                                                        <div class="col-6">
+                                                            <div class="text-center">
+                                                                {{$student_course->points}}
                                                             </div>
                                                         </div>
                                                     </div>

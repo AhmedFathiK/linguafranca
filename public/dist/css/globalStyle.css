@@ -1,5 +1,4 @@
 
-
 /*################## Alerts ##################*/
 .toast-top-right{
 	margin-top: 50px;
@@ -83,6 +82,62 @@ th.searchable input{
 	.rounded-button{
 		border-radius: 30px;
 	}
+	
+	.btn-3d{
+		border-radius: 12px;
+		border: none;
+		padding: 0;
+		cursor: pointer;
+		outline-offset: 4px;
+	}
+	.btn-3d[disabled] .label{
+		pointer-events: none;
+	}
+	.btn-3d.btn-primary, .btn-3d.bg-primary{
+		background-color: #0062cc;
+	}
+	.btn-3d.bg-primary .label, .btn-3d.btn-primary .label{
+		background-color: var(--primary);
+	}
+	.btn-3d.bg-primary .label:hover, .btn-3d.btn-primary .label:hover{
+		background-color: #1084ff;
+	}
+	.btn-3d.btn-secondary, .btn-3d.bg-secondary{
+		background-color: #545b62;
+	}
+	.btn-3d.bg-secondary .label, .btn-3d.btn-secondary .label{
+		background-color: var(--secondary);
+	}
+	.btn-3d.btn-success, .btn-3d.bg-success{
+		background-color: #218838;
+	}
+	.btn-3d.bg-success .label, .btn-3d.btn-success .label{
+		background-color: var(--success);
+	}
+	.btn-3d.btn-danger, .btn-3d.bg-danger{
+		background-color: #bd2130;
+	}
+	.btn-3d.bg-danger .label, .btn-3d.btn-danger .label{
+		background-color: var(--danger);
+	}
+	.btn-3d.btn-info, .btn-3d.bg-info{
+		background-color: #138496;
+	}
+	.btn-3d.bg-info .label, .btn-3d.btn-info .label{
+		background-color: var(--info);
+	}	
+	.btn-3d .label{
+		display: block;
+		padding: 12px 42px;
+		border-radius: 12px;
+		font-size: 1.25rem;
+		color: white;
+		transform: translateY(-6px);
+	}
+	.btn-3d:active .label {
+		transform: translateY(-2px);
+	}
+	
 	.select2 {
 		width:100%!important;
 	}

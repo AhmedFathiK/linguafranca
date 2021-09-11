@@ -458,3 +458,32 @@ use Ramsey\Uuid\Type\Integer;
         }
         return true;
     }
+
+    /**
+     * change seconds into readable time string.
+     *
+     * @param    $ID
+     * @return array with two elements (name and id)
+     */ 
+    function secondsToTime($seconds, $delimiter = " ") {
+        $dtF = new \DateTime('@0'); //time from unix time + 0 $seconds
+        $dtT = new \DateTime("@$seconds");//time to 0 unix + $seconds time
+        $diff = $dtF->diff($dtT);
+        $timeText = "";
+        //dd($diff);
+        //show days if exists
+        if($diff->days > 0){
+            $timeText = $timeText . $diff->days . "d ";
+        }
+        //show hours if exists
+        if($diff->h > 0){
+            $timeText = $timeText . $diff->h . "h ";
+        }
+        //show minutes if exists
+        if($diff->i > 0){
+            $timeText = $timeText . $diff->i . "m";
+        }
+        //replace the white space after each unit with the delimiter
+        $timeText = str_replace(" ", $delimiter, $timeText);
+        return $timeText;
+    }

@@ -115,12 +115,15 @@ class QuizzesController extends Controller
                 if(!chosenQuizzesValidity($request->unlocked_by)){
                     return ['error' => "You can't unlock a lesson by a quiz that belongs to neither the site nor to you"];
                 }
-                $quiz->unlocked_by  = json_encode($request->unlocked_by);
+                $quiz->unlocked_by  = $request->unlocked_by;
             }else{
+                
                 $quiz->unlocked_by = [];
             }
             $quiz->name = $request->name;
             $quiz->description = $request->description;
+            $quiz->course_id = $request->course;
+
             $quiz->show_comments = $request->show_comments;
             $quiz->paginate_questions = $request->paginate_questions;
             $quiz->show_statistics = $request->show_statistics;
@@ -134,10 +137,11 @@ class QuizzesController extends Controller
             }
             $quiz->limited_time = round($request->limited_time,0 , PHP_ROUND_HALF_DOWN) * 60;
             $quiz->creator_id = session()->get('user');
+            
             $quiz->save();
             ############################## </inserting_the_quiz_data> ################################
-        }catch(\Exception $ex){
-            //return $ex->getMessage();
+        }catch(\Throwable $th){
+            //throw $th;
             return ['error'=> 'Something went wrong on creating the quiz.'];
         }
         return ['success'=> 'The quiz was created successfully.'];
@@ -206,6 +210,10 @@ class QuizzesController extends Controller
         foreach($quizzes as $unlocker_quiz){
         $unlocker_quiz['name'] = $unlocker_quiz['first_name'] ." " . $unlocker_quiz['surname'] . ": " . $unlocker_quiz['name'];
         }
+
+        //load quiz course
+        $quiz->load("course");
+        
         return view('cp.quizzes.editQuiz', compact('quiz', 'quizzes'));
     }
 
@@ -260,12 +268,13 @@ class QuizzesController extends Controller
                 if(!chosenQuizzesValidity($request->unlocked_by)){
                     return ['error' => "You can't unlock a lesson by a quiz that belongs to neither the site nor to you"];
                 }
-                $quiz->unlocked_by  = json_encode($request->unlocked_by);
+                $quiz->unlocked_by  = $request->unlocked_by;
             }else{
                 $quiz->unlocked_by = [];
             }
             $quiz->name = $request->name;
             $quiz->description = $request->description;
+            $quiz->course_id = $request->course;
             $quiz->show_comments = $request->show_comments;
             $quiz->paginate_questions = $request->paginate_questions;
             $quiz->show_statistics = $request->show_statistics;
@@ -280,8 +289,8 @@ class QuizzesController extends Controller
             $quiz->limited_time = round($request->limited_time,0 , PHP_ROUND_HALF_DOWN) * 60;
             $quiz->save();
             ############################## </inserting_the_quiz_data> ################################
-        }catch(\Exception $ex){
-            //return $ex->getMessage();
+        }catch(\Throwable $th){
+            //throw $th;
             return ['error'=> 'Something went wrong on updating the quiz.'];
         }
         return ['success'=> 'The quiz was updated successfully.'];
@@ -372,16 +381,17 @@ class QuizzesController extends Controller
                     'description'               =>  'required|min:10|max:255',
                     'image'                     =>  'mimes:jpg,bmp,png|max:200',
                     'unlocked_by'               =>  'array',
-                    'limited_time'              =>  'numeric|between:0,240',
-                    'show_comments'             => 'required|in:' . implode(',', $yesOrNo),
-                    'paginate_questions'        => 'required|in:' . implode(',', $yesOrNo),
-                    'allow_retake'              => 'required|in:' . implode(',', $yesOrNo),
-                    'shuffle_questions'         => 'required|in:' . implode(',', $yesOrNo),
-                    'shuffle_answers'           => 'required|in:' . implode(',', $yesOrNo),
-                    'show_statistics'           => 'required|in:' . implode(',', $yesOrNo),
-                    'show_answers'              => 'required|in:' . implode(',', $yesOrNo),
-                    'should_answer_all_right'   => 'required|in:' . implode(',', $yesOrNo),
-                    'native_site_quiz'          => 'required|in:' . implode(',', $yesOrNo),
+                    'limited_time'              =>  'numeric|between:0,43200|multiple_of:60',
+                    'course'                    =>  'required|exists:courses,id',
+                    'show_comments'             =>  'required|in:' . implode(',', $yesOrNo),
+                    'paginate_questions'        =>  'required|in:' . implode(',', $yesOrNo),
+                    'allow_retake'              =>  'required|in:' . implode(',', $yesOrNo),
+                    'shuffle_questions'         =>  'required|in:' . implode(',', $yesOrNo),
+                    'shuffle_answers'           =>  'required|in:' . implode(',', $yesOrNo),
+                    'show_statistics'           =>  'required|in:' . implode(',', $yesOrNo),
+                    'show_answers'              =>  'required|in:' . implode(',', $yesOrNo),
+                    'should_answer_all_right'   =>  'required|in:' . implode(',', $yesOrNo),
+                    'native_site_quiz'          =>  'required|in:' . implode(',', $yesOrNo),
                 ];
                 return $rules;
             break;

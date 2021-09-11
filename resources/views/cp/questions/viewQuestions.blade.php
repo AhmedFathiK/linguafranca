@@ -328,7 +328,7 @@
                                                         
                                                     </select>
                                                     <span id="question_grammar_ruleHelpBlock" class="form-text text-muted">The
-                                                        grammar rule this question tests</span>
+                                                        grammar rules this question tests</span>
                                                 </div>
                                                 <div class="form-group">
                                                     <label for="right_answer_comment">Right answer comment:</label>

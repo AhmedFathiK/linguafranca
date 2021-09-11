@@ -374,10 +374,10 @@
 <script>
     /* {{--<put_AtRisk_sign_to_required_fields>--}} */
         $(document).ready(function () {
-            $("input:required, select:required").closest('.form-group').find('label').addClass('required_field');
+            $("input:required, select:required, textarea:required").closest('.form-group').find('label:first-child').addClass('required_field');
             $('.modal').on('show.bs.modal', function(event) {
                 $(".form-group label").removeClass('required_field');
-                $("input:required, select:required").closest('.form-group').find('label').addClass('required_field');
+                $("input:required, select:required").closest('.form-group').find('label:first-child').addClass('required_field');
             });
             $("input[data-bootstrap-switch]").each(function(){
                 $(this).bootstrapSwitch('state', $(this).prop('checked'));

@@ -63,8 +63,15 @@
                                             <input name="image" class="form-control" type="file" onchange="readURL(this);" accept="image/png, image/jpeg ">
                                         </div>
                                         <div class="form-group">
+                                            <Label for="course">Course:</Label>
+                                            <select id="course" name="course" class="form-control" required>
+                                                <option label="Select A Course"></option>
+                                                
+                                            </select>
+                                        </div>    
+                                        <div class="form-group">
                                             <label>limited time</label>
-                                            <input name="limited_time" id="limited_time" type="number" value="0" min="0" max="240"  class="form-control">
+                                            <input name="limited_time" id="limited_time" type="number" value="0" min="0" max="43200"  class="form-control" required>
                                         </div>
                                         <div class="form-group">
                                             <label>Unlocked by</label>
@@ -197,6 +204,34 @@
 @section('js-codes')
 <script>
     $().ready(function(){
+        //{{--initialize courses select2--}}
+        $("#course").select2({
+            theme: 'bootstrap4',
+            placeholder: "Select A Course",
+            allowClear: true,
+            minimumInputLength: 2,
+            ajax: {
+                url: function (params) {
+                    if(params.term == null){
+                        return '/admincp/courses/ajax/undefined/all';
+                    }else{
+                        var term = params.term.trim();
+                        if(term == ""){
+                            return '/admincp/courses/ajax/undefined/all';
+                        }else{
+                            return '/admincp/courses/ajax/'+ term +'/all';
+                        }
+                    }
+                },
+                type:"get",
+                processResults:function(response){
+                    return {results: response}
+                },
+                delay:250
+            }
+        });
+
+        //{{--quiz submit--}}
         $("#quiz").submit(function(event){
             event.preventDefault();
             $( 'button[type=submit], input[type=submit]' ).prop( 'disabled', true );

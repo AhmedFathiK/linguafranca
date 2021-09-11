@@ -38,9 +38,16 @@ use Spatie\Permission\Models\Permission;
 Route::get('/up', function () {
     Artisan::call('up');
 }); */
-Route::get('/do-migrate', function () {
+Route::get('/migrate', function () {
     Artisan::call('migrate',['--force' => true]);
+    return "All is done";
+});
+Route::get('/seed', function () {
     Artisan::call('db:seed');
+    return "All is done";
+});
+Route::get('/rollback', function () {
+    Artisan::call('migrate:rollback');
     return "All is done";
 });
 

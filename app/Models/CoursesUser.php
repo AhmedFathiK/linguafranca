@@ -38,5 +38,29 @@ class CoursesUser extends Model
     public function voucher(){
         return $this->belongsTo(Voucher::class);
     }
+
+    //handle arrays for lessons field
+    public function getStudiedLessonsAttribute($value)
+    {
+        //load lessons
+        if($value){
+            $lessons_ids = json_decode($value);
+            $fetched_lessons = collect([]);
+            foreach ($lessons_ids as $lesson) {
+                //load the lesson inside a collection with the lesson id as an array key (so I can use the  
+                //array keys to search in using array_key_exists())
+                $fetched_lessons->push(Lesson::find($lesson));
+            }
+            return $fetched_lessons;
+            
+        }else{
+            return collect([]);
+        }
+    }
+
+    public function setStudiedLessonsAttribute($value)
+    {
+        $this->attributes['studied_lessons'] = json_encode($value);
+    }
     
 }

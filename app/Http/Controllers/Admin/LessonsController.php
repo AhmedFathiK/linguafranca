@@ -117,6 +117,9 @@ class LessonsController extends Controller
         if(isset($request->vocab)){
             $lesson->vocab = $request->vocab;
         }
+        if(isset($request->grammar_rules)){
+            $lesson->grammar_rules = $request->grammar_rules;
+        }
         $lesson->state              = $request->state;
         $lesson->pass_all_quizzes   = $request->pass_quizzes;
         $lesson->level_id           = $level->id;
@@ -255,7 +258,16 @@ class LessonsController extends Controller
         }
         if(isset($request->vocab)){
             $lesson->vocab = $request->vocab;
+        }else{
+            $lesson->vocab = [];
         }
+
+        if(isset($request->grammar_rules)){
+            $lesson->grammar_rules = $request->grammar_rules;
+        }else {
+            $lesson->grammar_rules = [];
+        }
+
         $lesson->state              = $request->state;
         $lesson->pass_all_quizzes   = $request->pass_quizzes;
         if($request->quizzes){

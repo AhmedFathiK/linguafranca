@@ -114,11 +114,11 @@
         opacity: 0.6;
     }
     .lesson-number:hover span{
-        /* display: none; Teeeeeeemporary comented*/
+        /* display: none; */
        
     }
     .lesson-number:hover.lesson-number:after{
-        /* content: '✓'; Teeeeeeemporary comented*/
+        /* content: '✓'; */
         font-size: 37px;
     }
     .lesson-locker{
@@ -132,6 +132,22 @@
     }
     .lesson-locker:hover{
         color: rgb(255, 166, 0);
+    }
+    .level-exam{
+        max-width: 726px;
+        margin: 0 auto;
+        background-color: #eab04566;
+        border-radius: 30px;
+    }
+    .level-exam a{
+        width: 100%;
+        height: 100%;
+        display: block;
+        padding: 10px;
+        border-radius: 30px;
+        text-align: center;
+        font-size: 25px;
+        font-weight: bold;
     }
 </style>
 @endsection
@@ -159,16 +175,16 @@
                             <div class="col-12 col-md-5 leaderboard text-center table-wrapper-scroll-y my-custom-scrollbar">
                                 <h3><i class="fas fa-trophy"></i> Leaderboard</h3>
                                 <div class="leaderboard-list custom-scroll">
-                                    <x-site.courses.leaderboard/>
+                                    <x-site.courses.leaderboard course="{{$course->id}}" />
                                 </div>
                                 
                             </div>
                         </div>
-                        @if($user_course->group->id)
-                            @if($user_course->group->instructor)
+                        @if($student_course->group->id)
+                            @if($student_course->group->instructor)
                                 <div class="row teacher-details">
                                     <div class="col-10">
-                                        <h4><b>YOUR TEACHER | </b>{{$user_course->group->instructor->fullName}}</h4>
+                                        <h4><b>YOUR TEACHER | </b>{{$student_course->group->instructor->fullName}}</h4>
                                     </div>
                                     <div class="col-2 text-right">
                                         <a href="#"><i class="fab fa-facebook fa-2x"></i></a>
@@ -185,7 +201,7 @@
                                 </div>
                             @endif
                         @endif
-                        @foreach ($course->levels as $level)
+                        @foreach ($course_levels as $level)
                                 @if ($level->locked)
                                     <div class="row level-details locked" data-level="{{$level->id}}">
                                         <div class="col-11 padding-top-5">
@@ -257,6 +273,14 @@
                                         @endforeach
                                         
                                     </div>
+                                    @if ($level->test)
+                                        <div class="row level-exam" id="level{{$level->id}}_exam">
+                                            <div class="col-12 padding-0">
+                                                <a href="{{route("site.show.quiz", ["course"=> $course->id, "quiz"=> $level->exam])}}">Level Exam</a> 
+                                            </div>
+                                        </div>
+                                    @endif
+                                    
                                 @endif
                             
                             
@@ -277,6 +301,7 @@
             $(".level-details").click(function () {
                 var level_id = $(this).data("level");
                 $("#level" + level_id + "_lessons").toggle();
+                $("#level" + level_id + "_exam").toggle();
             })
         })
     </script>
