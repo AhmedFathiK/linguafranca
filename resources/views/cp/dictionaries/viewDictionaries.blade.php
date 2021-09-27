@@ -65,7 +65,7 @@
                                             <td>{{ $index++ }}</td>
                                             <td>{{ $dictionary->name}}</td>
                                             <td>{{$dictionary->description}}</td>
-                                            <td>{{ $dictionary->vocab->count() }}</td>
+                                            <td>{{ $dictionary->vocab_count }}</td>
                                             <td class="actionsIcons">
                                                 <a href="{{route('show.dictionary', ['dictionary'=> $dictionary->id])}}">
                                                     <i style="color: dodgerblue;" class="fas fa-eye fa-2x"></i>

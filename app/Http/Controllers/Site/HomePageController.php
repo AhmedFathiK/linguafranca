@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Models\CoursesUser;
+use App\Models\Group;
 use App\Models\SiteSetting;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -19,10 +20,12 @@ class HomePageController extends Controller
     {
         $site_settings = SiteSetting::first();
         if (session()->has('user')) {
-            $user = User::find(session()->get("user"));
-            $role = null;     
+            $user = User::find(session()->get("user"));    
             $student_courses = null;
-            if($user->role_id == $site_settings->students_role_id){
+            $role = null;
+            $hasAbility = collect([]);
+            if($user->role_id == $site_settings->students_role_id){// home page of the students
+                $role = "student";
                 $student_courses = CoursesUser::with("course")
                                                 ->with("max_level")
                                                 ->where("user_id", $user->id)
@@ -65,8 +68,34 @@ class HomePageController extends Controller
                 ######################### End Study Progress ############################
 
                 return  view('students.home', compact("site_settings", "student_courses"));
-            }elseif ($user->role_id == $site_settings->instructors_role_id) {
-                return  view('instructors.home', compact("site_settings", "student_courses"));
+            }elseif ($user->role_id == $site_settings->instructors_role_id) {// home page of the instructors
+                $role = "instructor";
+                $todays_groups =   Group::has("todays_session")
+                                        ->with("course")
+                                        ->where("instructor_id", $user->id)
+                                        ->where("state", "active")
+                                        ->get();
+                //get all the active groups of this instructor
+                $all_active_groups = Group::with("course") 
+                ->get();
+                return  view('instructors.home', compact("todays_groups", "role", "all_active_groups"));
+
+            }else{// home page of any other user (so we will check permissions)
+                
+                $role = "other";
+                $hasAbility->view_groups = hasAbility("view_groups");
+                $todays_groups = null;
+                if (hasAbility("view_groups")) {
+                    $todays_groups =   Group::has("todays_session")
+                                            ->with("course")
+                                            ->where("state", "active")
+                                            ->get();
+                    //get all the active groups of all the instructors
+                    $all_active_groups = Group::with("course") 
+                                                ->where("state", "active")
+                                                ->get();
+                }
+                return  view('instructors.home', compact("hasAbility", "todays_groups", "role", "all_active_groups"));
             }
             
             

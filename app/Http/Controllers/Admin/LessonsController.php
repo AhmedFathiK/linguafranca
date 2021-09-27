@@ -123,6 +123,7 @@ class LessonsController extends Controller
         $lesson->state              = $request->state;
         $lesson->pass_all_quizzes   = $request->pass_quizzes;
         $lesson->level_id           = $level->id;
+        $lesson->course_id           = $course->id;
 
         //get the last lesson order to put this new one after it
         $lesson_order               = Lesson::select('lesson_order')->orderBy('lesson_order', 'DESC')->first();
@@ -321,6 +322,7 @@ class LessonsController extends Controller
                     'image'         =>  'mimes:jpg,bmp,png|max:200',
                     'state'         =>  'required',
                     'pass_quizzes'  =>  'required',
+                    'lesson_text'   =>  'required',
                 ];
                 return $rules;
             break;

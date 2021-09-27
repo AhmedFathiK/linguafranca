@@ -63,10 +63,53 @@
                     <div class="card">
                         <div class="card-header">
                             <h3 class="card-title">Vocab</h3>
+                            @if ($hasAbility['edit_dictionaries'] or $hasAbility['extend_dictionaries'])
+                                <button class="btn btn-info rounded-button float-right" data-toggle="modal" data-target="#vocabModal" data-process="new">
+                                    Add a new word
+                                </button>
+                            @endif
                         </div>
                         <!-- /.card-header -->
                         <div class="card-body table-responsive">
-                            <div id="vocab_table"></div>
+                            <table id="vocabTable" class="table table-bordered table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>id</th>
+                                        <th class="searchable">Word</th>
+                                        <th class="searchable">Word Tybe</th>
+                                        <th class="searchable">Definition</th>
+                                        <th class="searchable">Translation</th>
+                                        <th class="searchable">Example</th>
+                                        <th class="searchable">Example Translation</th>
+                                    </tr>
+                                    <tr>
+                                        <form autocomplete="off">
+                                            <th></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Word" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Word Tybe" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Definition" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Translation" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Example" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Example Translation" type="text"></th>
+                                        </form>
+                                    </tr>
+                                    
+                                </thead>
+                                <tbody>
+
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th>id</th>
+                                        <th class="searchable">Word</th>
+                                        <th class="searchable">Word Tybe</th>
+                                        <th class="searchable">Definition</th>
+                                        <th class="searchable">Translation</th>
+                                        <th class="searchable">Example</th>
+                                        <th class="searchable">Example Translation</th>
+                                    </tr>
+                                </tfoot>
+                            </table>
                         </div>
                         <!-- /.card-body -->
                     </div>
@@ -74,88 +117,131 @@
                 </div>
             </div>
             @if($hasAbility['edit_dictionaries'] or $hasAbility['extend_dictionaries'])
-            <!--{{--word add-edit Modal--}}-->
-            <div class="modal fade" id="vocabAction" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="vocabActionLabel" aria-hidden="true">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="vocabActionLabel">Edit word</h5>
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
-                        </div> 
-                        <form action="#" id="vocab" data-action="add" data-word="" enctype="multipart/form-data" method="post">
-                            <div class="modal-body">
-                                @csrf
-                                <input id="method" type="hidden" name="_method" value="post">
-                                <input type="hidden" name="word_edit_id" id="word_edit_id" value="">
-                                <input type="hidden" name="dictionary_id" id="dictionary_id" value="{{$dictionary->id}}">
-                                <div class="form-group">
-                                    <label>Word</label>
-                                    <input name="word" id="word" type="text" class="form-control" placeholder="Enter the word in Word." required="required">
+                <!--{{--word add-edit Modal--}}-->
+                    <div class="modal fade" id="vocabModal" data-backdrop="static" tabindex="-1" role="dialog" aria-hidden="true">
+                        <form  id="vocabForm" action="{{route('store.vocab', ['dictionary'=> $dictionary->id])}}" method="post">
+                            @method('POST')
+                            @csrf
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="VocabModalLabel">Vocab</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="container-fluid">
+                                            <div class="row">
+                                                <div class="col-6 form-group">
+                                                    <Label for="word">Word: </Label> 
+                                                    <audio id="word_audio" class="custom-player"></audio>
+                                                    <input name="word" id="word" type="text" class="form-control" required>
+                                                </div> 
+                                                <div class="col-6 form-group">
+                                                    <Label for="word_type">Type:</Label>
+                                                    <input name="word_type" id="word_type" type="text" class="form-control">
+                                                </div>
+                                                <div class="col-12 form-group">
+                                                    <label for="">Definition:</label>
+                                                    <textarea name="definition" id="word_definition" class="form-control" rows="3"></textarea>
+                                                </div>
+                                                <div class="col-6 form-group">
+                                                    <Label for="word_translation">Translation:</Label>
+                                                    <input name="word_translation" id="word_translation" type="text" class="form-control">
+                                                </div>
+                                                <div class="col-6 form-group">
+                                                    <Label for="word_example">Example:</Label>
+                                                    <audio id="example_audio" class="custom-player"></audio>
+                                                    <input name="word_example" id="word_example" type="text" class="form-control">
+                                                </div>
+                                                <div class="col-6 form-group">
+                                                    <Label for="word_example_translation">Example Translation:</Label>
+                                                    <input name="word_example_translation" id="word_example_translation" type="text" class="form-control">
+                                                </div>
+                                                
+                                                <div class="col-6 form-group" id="state_select">
+                                                    <Label for="state">Add to dictionary:</Label>
+                                                    <select name="state" id="state"  class="form-control selectpicker" required>
+                                                        <option value="1">Yes</option>
+                                                        <option value="0">No</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-6 form-group">
+                                                    <label>Image:</label>
+                                                    <input name="image" id="image_uploader" class="form-control-file" type="file" onchange="readURL(this);" accept="image/png, image/jpeg">
+                                                    <div class="form-check" id="delete_word_image_form_check">
+                                                        <input class="form-check-input" name="delete_word_image" type="checkbox" value="1" id="delete_word_image">
+                                                        <label class="form-check-label" for="delete_word_image">
+                                                            Delete Image
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6 form-group text-center">
+                                                    <img id="image-preview" class="d-block" style="width: 100px;height:100px" src="{{noImage()}}" alt="Word image preview">
+                                                    
+                                                </div>
+                                                
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button id="closeVocabModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                        <button id="vocabSubmitBtn" type="submit" class="btn btn-primary" onclick="">Create</button>
+                                    </div>
                                 </div>
-                                <div class="form-group">
-                                    <label>Type</label>
-                                    <input name="wordtype" id="wordtype" type="text" class="form-control" placeholder="Enter the type of the word." required="required">
-                                </div>
-                                <div class="form-group">
-                                    <label>Definition</label>
-                                    <textarea name="definition" id="definition" class="form-control" placeholder="Enter a definition of the word."></textarea>
-                                </div>
-                                <div class="form-group">
-                                    <label>Translation</label>
-                                    <input name="translation" id="translation" type="text" class="form-control" placeholder="Enter the word equivalent in Translation." required="required">
-                                </div>
-                                @if($hasAbility['edit_dictionaries'])
-                                <div class="form-group" id="native_box">
-                                    <label>Add to the dictionary?</label>
-                                    <select id="native" name="native" class="form-control" required>
-                                        <option value="" disabled>Select an answer</option>
-                                        <option value="0" selected>No</option>
-                                        <option value="1">Yes</option>
-                                    </select>
-                                </div>
-                                <div class="form-group" id="creator_box">
-                                    <label>Created_by</label>
-                                    <div id="creator" class="form-control">Loading...</div>
-                                </div>
-                                @endif
-                            </div>  
-                            <div class="modal-footer">
-                                <button id="submit" type="submit" class="btn btn-success">Add</button>
                             </div>
                         </form>
                     </div>
-                </div>
-            </div>
-            <!--{{--/word add-edit Modal--}}-->
-            <!--{{--word delete Modal--}}-->
-            <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="ModalLabel" aria-hidden="true">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="ModalLabel">Delete</h5>
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
-                        </div>
-                        <div class="modal-body">
-                            Are you sure you want to delete the word "<span id="word_name"></span>"?
-                        </div>
-                        <div class="modal-footer">
-                            <button id="close_modal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                            <form id="delete_word" method="POST" >
-                                @method('DELETE')
-                                @csrf
-                                <input type="hidden" id="word_delete_id" name="word_delete_id">
-                                <input type="hidden" id="word_delete_index" name="word_delete_index">
-                                <button id="confirm_deletion" type="submit" class="btn btn-danger">Delete</button>
-                            </form>
+                <!--{{--/word add-edit Modal--}}-->
+                <!--{{--word delete Modal--}}-->
+                    <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="ModalLabel" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="ModalLabel">Delete</h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <form id="delete_word" method="POST" >
+                                    <div class="modal-body">
+                                        Are you sure you want to delete the word "<span id="word_name"></span> permenantly"?
+                                        <p>To make sure you understand this process please agree to the following</p>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="" id="lessons_word" required>
+                                            <label class="form-check-label" for="lessons_word">
+                                                The word will be deleted from all the lessons.
+                                            </label>
+                                        </div> 
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="" id="questions_word" required>
+                                            <label class="form-check-label" for="questions_word">
+                                                The word will be deleted from all the questions.
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="" id="students_word" required>
+                                            <label class="form-check-label" for="students_word">
+                                                The word will be deleted from all of students learned vocabulary.
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button id="close_delete_modal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                        
+                                            @method('DELETE')
+                                            @csrf
+                                            <input type="hidden" id="word_delete_id" name="word_delete_id">
+                                            <input type="hidden" id="word_delete_index" name="word_delete_index">
+                                            <button id="confirm_deletion" type="submit" class="btn btn-danger">Delete</button>
+                                        
+                                    </div>
+                                </form>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </div>
-            <!--{{--/word delete Modal--}}-->
+                <!--{{--/word delete Modal--}}-->
             @endif
         </div><!-- /.container-fluid -->
     </section>
@@ -165,256 +251,324 @@
     
     <script>  
         $(document).ready(function(){
-            /*{{--############################# Showing words ############################--}}*/
-            var vocabulary={!!$vocab!!};
-            var db = {
-                loadData: function(filter) {
-                    return $.grep(vocabulary, function(vocabulary) {
-                        return (!filter.word     || vocabulary.word.toUpperCase().indexOf(filter.word.toUpperCase()) == 0)
-                            && (!filter.wordtype    || vocabulary.wordtype.toUpperCase().indexOf(filter.wordtype.toUpperCase()) > -1)
-                            && (!filter.definition  || vocabulary.definition.toUpperCase().indexOf(filter.definition.toUpperCase()) > -1)
-                            && (!filter.translation || vocabulary.translation.toUpperCase().indexOf(filter.translation.toUpperCase()) == 0)
-                    });
-                }
-            };
-            $("#vocab_table").jsGrid({
-                width: "100%",
-                filtering: true,
-                sorting: true,
-                paging: true,
-                autoload: false,
-                pageSize: 25,
-                pageButtonCount: 5,
-                deleteConfirm:false,
-                @if($hasAbility['edit_dictionaries'] or $hasAbility['extend_dictionaries'])
-                rowClick:function(args){
-                    var item = args.item;
-                    var $row = this.rowByItem(item);
-                    $row.find('.delete').attr('data-wordIndex',vocabulary.findIndex(x => x.id === item.id));
-                    $row.find('.delete').attr('data-wordId',args.item.id);
-                },
-                rowDoubleClick:function(word){
-                    var edit_dictionaries = "{{$hasAbility['edit_dictionaries']}}";
-                    if(!edit_dictionaries){
-                        if(word.item.native=="0" && word.item.creator_id=={{session()->get('user')}}){
-                            showModal("edit", word.item);
-                        }
-                    }else{
-                        showModal("edit", word.item);
-                    }
-                },
-                @endif
-                controller: db,
-                rowClass: function (item, itemIndex) //item is the data in a row, index is the row number.
-                    {
-                        var edit_dictionaries = "{{$hasAbility['edit_dictionaries']}}";
-                        if(!edit_dictionaries){
-                            if (item.native == "0" && item.creator_id == "{{session()->get('user')}}"){
-                                return "highlight-me";
-                            }
-                        }else{
-                            if (item.native == "0" && item.creator_id == "{{session()->get('user')}}"){
-                                return "highlight-me";
-                            }
-                            if (item.native == "0" && item.creator_id != "{{session()->get('user')}}"){
-                                return "highlight-others";
-                            }
-                        }
-                        
+            //{{--############################# <tables_options> #############################--}}
+                var table = $('#vocabTable').DataTable({
+                    orderCellsTop: true,
+                    "processing": true,
+                    search: {
+                        return: true
                     },
-                data: vocabulary,
-                fields: [
-                    { name: "id", type: "hidden", "visible": false},
-                    { name: "creator_id", type: "hidden", "visible": false},
-                    { name: "native", type: "hidden", "visible": false},
-                    { name: "word", type: "text", width: 150, title: "Word", @if($hasAbility['edit_dictionaries']) css: "pointer-cursor" @endif},
-                    { name: "wordtype", type: "text", width: 150, title: "Type", @if($hasAbility['edit_dictionaries']) css: "pointer-cursor" @endif},
-                    { name: "definition", type: "textarea", width: 200, title: "Definition", @if($hasAbility['edit_dictionaries']) css: "pointer-cursor" @endif},
-                    { name: "translation", type: "text",  width: 150, title: "Translation", @if($hasAbility['edit_dictionaries']) css: "pointer-cursor" @endif},
-                    @if($hasAbility['edit_dictionaries'] or $hasAbility['extend_dictionaries'])
-                    {
-                        type: "control",
-                        width: 70,
-                        modeSwitchButton: false,
-                        editButton: false,
-                        deleteButton:false,
-                        @if($hasAbility['edit_dictionaries'] or $hasAbility['extend_dictionaries'])
-                        headerTemplate: function() {
-                            return $('<button id="add_words" class="btn btn-success" >').attr("type", "button").text("Add")
-                                    .on("click", function () {
-                                        showModal("add", "");
-                                    });
+                    "serverSide": true,
+                    "lengthMenu": [[10,20,50,100], ["10", "20", "50", "100"]],
+                    "order": [[ 0, "asc" ]],
+                    autoWidth: false,
+                    ajax:{
+                        url:"{{route('show.dictionary.vocab.ajax', ['dictionary'=>$dictionary->id])}}",
+                        dataSrc: "data",
+                        type:"post",
+                        data:{
+                            "_token": "{{csrf_token()}}"
+                        }
+                    },
+                    
+                    "columns":[
+                        {
+                            data: 'id',
+                            render: function ( data, type, row ) {
+                                @if (!$hasAbility["edit_dictionaries"])
+                                    var extended_user_word_buttons = "";
+                                    if (row.native == "0" && row.creator_id == "{{session()->get('user')}}"){
+                                        extended_user_word_buttons =  '' +
+                                                    '<a data-wordid="'+data+'" data-process="edit" data-toggle="modal" data-target="#vocabModal" href="javascript:void(0)" title="Edit The Word">'+
+                                                        '<span class="fa-stack" style="vertical-align: top;">'+
+                                                            '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                            '<i  class="fas fa-edit fa-stack-1x"></i>'+
+                                                        '</span>'+
+                                                    '</a> '+
+                                                    '<a href="javascript:void(0)" data-toggle="modal" data-target="#deleteModal" data-wordid="'+data+'" title="Delete The Word">'+
+                                                    '<span class="fa-stack" style="vertical-align: top;">'+
+                                                        '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                        '<i class="fas fa-trash-alt fa-stack-1x"></i>'+
+                                                    '</span>'+
+                                                '</a>';
+                                    } 
+                                @endif
+
+                                var buttons = ''
+                                            @if ($hasAbility["edit_dictionaries"])
+                                                +'<a data-wordid="'+data+'" data-process="edit" data-toggle="modal" data-target="#vocabModal" href="javascript:void(0)" title="Edit The Word">'+
+                                                        '<span class="fa-stack" style="vertical-align: top;">'+
+                                                            '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                            '<i  class="fas fa-edit fa-stack-1x"></i>'+
+                                                        '</span>'+
+                                                    '</a> '+
+                                                    '<a href="javascript:void(0)" data-toggle="modal" data-target="#deleteModal" data-wordid="'+data+'" title="Delete The Word">'+
+                                                    '<span class="fa-stack" style="vertical-align: top;">'+
+                                                        '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                        '<i class="fas fa-trash-alt fa-stack-1x"></i>'+
+                                                    '</span>'+
+                                                '</a>'
+                                            @else
+                                                + extended_user_word_buttons
+                                            @endif;
+                                return buttons;
+                            },
+                            className: "actionsIcons",
+                            title: 'Actions'
                         },
-                        @endif
-                        itemTemplate: function(value, item) {
-                            var edit_dictionaries = "{{$hasAbility['edit_dictionaries']}}";
-                            if(!edit_dictionaries){
-                                if (item.native == "0" && item.creator_id == "{{session()->get('user')}}"){
-                                    return $('<i style="color: red;" class="fas fa-trash-alt fa-2x delete" data-wordIndex="" data-wordID="" data-toggle="modal" data-target="#deleteModal"></i>');
-                                } 
-                            }else{
-                                    return $('<i style="color: red;" class="fas fa-trash-alt fa-2x delete" data-wordIndex="" data-wordID="" data-toggle="modal" data-target="#deleteModal"></i>');
-                            }
+                        {
+                            data: 'word',
+                            title: 'Word'
                         },
-                        @if($hasAbility['edit_dictionaries']) 
-                        css: "pointer-cursor" 
-                        @endif
-                        
+                        {
+                            data: 'wordtype',
+                            title: 'Type'
+                        },
+                        {
+                            data: 'definition',
+                            title: 'Definition'
+                        },
+                        {
+                            data: 'translation',
+                            title: 'Translation'
+                        },
+                        {
+                            data: 'example',
+                            title: 'Example'
+                        },
+                        {
+                            data: 'example_translation',
+                            title: 'Example Translation'
+                        },
+                    ],
+                    "columnDefs": [
+                        {
+                            "targets": [0],
+                            "searchable": false,
+                            "sortable":true,
+                        }
+                    ],
+                    createdRow: function( row, data, dataIndex ) {
+                        // Set the data attributes
+                        $( row ).attr('data-image', data.image);
+                        $( row ).attr('data-audio', data.audio);
+                        $( row ).attr('data-exampleAudio', data.example_audio);
+                        $( row ).attr('data-native', data.native);
                     }
-                    @endif
-                ]
-            });
-            //immediate search
-            $(".jsgrid-grid-header .jsgrid-cell input[type='text']").on("input", function(){
-                $("#vocab_table").jsGrid("search");
-            });
-            /*{{--############################# End Showing words ############################--}}*/
+                });
+                $('#vocabTable thead tr:eq(1) th').each(function(i) {
+                    $(this).css({"text-align":"center", "padding":"12px"});
+
+                    $('input, select', this).on('keyup change', function(e) {
+                        
+                        if(e.keyCode == 13 || this.value == ""){
+                            if (table.column(i).search() !== this.value) {
+                                    table
+                                    .column(i)
+                                    .search(this.value)
+                                    .draw();
+                            }
+                        }
+                    });
+                });
+                $('div.dataTables_filter input', this).on('keyup change search', function(e) {
+                    if(this.value == ""){
+                        if (table.search() !== this.value) {
+                                table
+                                .search(this.value)
+                                .draw();
+                        }
+                    }
+                });
+            //{{--############################# </tables_options> #############################--}}
+            
             @if($hasAbility['edit_dictionaries'] or $hasAbility['extend_dictionaries'])
                 /*{{--############################# Addind and editing words ############################--}}*/
-                $("#vocab").submit(function(event){
-                    event.preventDefault();
-                    var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
-                    submitButton.prop( 'disabled', true );
-                    submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-                    $.ajax({
-                        url: $(this).attr('action'),
-                        type:"post",
-                        data:  new FormData(this),
-                        contentType: false,
-                        processData:false,
-                        success:function(Messages){
-                            for (var key in Messages) {
-                                if (key == "success"){
-                                    toastr.success(Messages[key]);
-                                    if($('#vocab').attr('data-action') == "add"){
-                                        /*{{--Add the result to the array of vocab (source of table data)--}}*/
-                                        vocabulary.push(Messages["added_word"]);
-                                        $("#vocab").trigger('reset');
-                                    }else if($('#vocab').attr('data-action') == "edit"){
-                                        /*{{--update the item in the array of vocab (source of table data)--}}*/
-                                        vocabulary[$('#vocab').attr('data-word')] = Messages["updated_word"];
-                                    }
-                                    /*{{--refresh the table to show the updates--}}*/
-                                    $("#vocab_table").jsGrid("loadData");
-                                }else if(key != "added_word" && key != "updated_word" && key != "success"){
-                                    toastr.error(Messages[key]);
-                                }
+                    // modal of adding and editing a timeline
+                    $(document).on('show.bs.modal','#vocabModal', function (event) {
+                        var button = $(event.relatedTarget); // Button that triggered the modal
+                        var modal = $(this);
+                        $("#image_uploader").val(null);
+                        $("#delete_word_image").prop('checked', false);
+                        if(button.data('process') == "new"){
+                            $("#vocabForm").find('input[name="_method"]').val("Post");
+                            $("#vocabForm").attr('action', "{{route('store.vocab', ['dictionary' => $dictionary->id])}}");
+                            $("#word").val("");
+                            $("#word_definition").val("");
+                            $("#word_translation").val("");
+                            $("#word_example").val(example);
+                            $("#word_example_translation").val("");
+                            $("#image-preview").attr('src', "{{noImage()}}");
+                            $("#delete_word_image_form_check").hide();
+                            $("#word_audio").attr('src', "");
+                            $("#word_audio").closest(".custom-player-container").hide();
+                            $("#example_audio").attr('src', "");
+                            $("#example_audio").closest(".custom-player-container").hide();
+                            $("#state").val(null).trigger("change");
+                            $("#vocabSubmitBtn").html("Add");
+                        }else if (button.data('process') == "edit"){
+                            var word_id             = button.data('wordid'); // Extract info from data-* attributes
+                            var word                = $("#word_"+ word_id + " td:eq(1)").html();
+                            var wordtype            = $("#word_"+ word_id + " td:eq(2)").html();
+                            var definition          = $("#word_"+ word_id + " td:eq(3)").html();
+                            var translation         = $("#word_"+ word_id + " td:eq(4)").html();
+                            var word_image          = $("#word_"+ word_id).data("image");
+                            var example             = $("#word_"+ word_id + " td:eq(5)").html();
+                            var example_translation = $("#word_"+ word_id + " td:eq(6)").html();
+                            var word_state          = $("#word_"+ word_id).data("native");
+                            var word_audio          = $("#word_"+ word_id).data("audio");
+                            var example_audio       = $("#word_"+ word_id).data("exampleaudio");
+                            $("#vocabForm").find('input[name="_method"]').val("Patch");
+                            $("#vocabForm").attr('action', "{{route('update.vocab', ['dictionary' => $dictionary->id])}}/"+ word_id);
+                            $("#word_type").val(wordtype);
+                            $("#word").val(word);
+                            $("#word_definition").val(definition);
+                            $("#word_translation").val(translation);
+                            $("#word_example").val(example);
+                            $("#word_example_translation").val(example_translation);
+                            
+                            if(word_image){
+                                $("#image-preview").attr('src', word_image);
+                                $("#delete_word_image_form_check").show();
+                            }else{
+                                $("#image-preview").attr('src', "{{noImage()}}");
+                                $("#delete_word_image_form_check").hide();
                             }
-
-                            submitButton.prop( 'disabled', false );
-                            if($('#vocab').attr('data-action') == "add"){
-                                submitButton.html("Add" );
-                            }else if($('#vocab').attr('data-action') == "edit"){
-                                submitButton.html("Update" );
+                            if(word_audio){
+                                $("#word_audio").attr('src', word_audio);
+                                $("#word_audio").closest(".custom-player-container").show();
+                            }else{
+                                $("#word_audio").attr('src', "");
+                                $("#word_audio").closest(".custom-player-container").hide();
                             }
-                        },
-                        error: function(XMLHttpRequest, textStatus, errorThrown) {
-                            $( 'button[type=submit], input[type=submit]' ).prop( 'disabled', false );
-                            if($('#vocab').attr('data-action') == "add"){
-                                toastr.error("Failed to add the word.");
-                                $( 'button[type=submit], input[type=submit]' ).html("Add" );
-                            }else if($('#vocab').attr('data-action') == "edit"){
-                                toastr.error("Failed to update the word.");
-                                $( 'button[type=submit], input[type=submit]' ).html("Update" );
+                            if(example_audio){
+                                $("#example_audio").attr('src', example_audio);
+                                $("#example_audio").closest(".custom-player-container").show();
+                            }else{
+                                $("#example_audio").attr('src', "");
+                                $("#example_audio").closest(".custom-player-container").hide();
                             }
-                        } 
-                    })
-                });
-                function showModal(process, item){
-                    $("#creator").html('Loading...');
-                    if(process == "add"){
-                        var form = $('#vocab');
-                        form.attr('data-action', 'add');
-                        form.attr('data-word', "");
-                        form.attr('action', "/admincp/dictionaries/{{$dictionary->id}}/vocab");
-                        $("#method").val('post');
-                        $("#word_edit_id").val('');
-                        $("#word").val('');
-                        $("#translation").val('');
-                        $("#definition").val('');
-                        $("#vocabActionLabel").html('Add a word');
-                        $("#wordtype").val('');
-                        $("#native").val('');
-                        $("#creator_box").hide();
-                        $("#creator").html('');
-                        $('#submit').html('Add');
-                    }else if(process == "edit"){
-                        $.ajax({
-                            url: "/admincp/users/"+ item.creator_id,
-                            type:"post",
-                            data:{"_token":"{{csrf_token()}}"},
-                            success:function($username){
-                                $("#creator").html($username);
-                            }
-                        })
-                        var form = $('#vocab');
-                        form.attr('data-action', 'edit');
-                        form.attr('data-word', vocabulary.findIndex(x => x.id === item.id));
-                        form.attr('action', "/admincp/dictionaries/{{$dictionary->id}}/vocab/"+ item.id);
-                        $("#method").val('patch');
-                        $("#word_edit_id").val(item.id);
-                        $("#word").val(item.word);
-                        $("#translation").val(item.translation);
-                        $("#definition").val(item.definition);
-                        $("#vocabActionLabel").html('Edit a word');
-                        $("#wordtype").val(item.wordtype);
-                        $("#native").val(item.native);
-                        $("#creator_box").show();
-                        $('#submit').html('Update');
-                    }
-                    $('#vocabAction').modal('show');
-                }
-                /*{{--############################# End Addind and editing words ############################--}}*/
-
-                /*{{--############################# Deleting words ############################--}}*/
-                $('#deleteModal').on('show.bs.modal', function (event) {
-                    var button = $(event.relatedTarget); // Button that triggered the modal
-                    var word_id = button.data('wordid'); // Extract info from data-* attributes
-                    var word_index = button.data('wordindex'); // Extract info from data-* attributes
-                    var modal = $(this);
-                    modal.find('#word_name').html(vocabulary[word_index].word);
-                    modal.find('.modal-footer #word_delete_id').val(word_id);
-                    modal.find('.modal-footer #word_delete_index').val(word_index);
-                    modal.find('form').attr('action', "/admincp/dictionaries/{{$dictionary->id}}/vocab/" + $("#word_delete_id").val());
-                })
-                $("#delete_word").submit(function(event){
-                    event.preventDefault();
-                    var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
-                    submitButton.prop( 'disabled', true );
-                    submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-                    $.ajax({
-                        url:"/admincp/dictionaries/{{$dictionary->id}}/vocab/" + $("#word_delete_id").val(),
-                        type: 'post',
-                        data: {
-                            '_token':'{{csrf_token()}}',
-                            '_method': 'DELETE'
-                            },
-                        success: function(Messages){
-                            for (var key in Messages) {
-                                if (key == "success"){
-                                    toastr.success(Messages[key]);
-                                    vocabulary.splice($("#word_delete_index").val(),1);
-                                    $("#vocab_table").jsGrid("loadData");
-                                    $("#deleteModal").modal("hide");
-                                }else {
-                                    toastr.error(Messages[key]);
-                                }
-                            }
-
-                            submitButton.prop( 'disabled', false );
-                            submitButton.html('Delete');
-                        },
-                        error: function(XMLHttpRequest, textStatus, errorThrown){
-                            toastr.error("ailed to delete the word");
-                            submitButton.prop( 'disabled', false );
-                            submitButton.html('Delete' );
+                            $("#state").val(word_state).trigger("change");
+                            $("#vocabSubmitBtn").html("Update");
                         }
                     });
-                });
+
+                    $("#vocabForm").submit(function(event){
+                        event.preventDefault();
+                        var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                        submitButton.prop( 'disabled', true );
+                        var buttonText = submitButton.text();
+                        submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                        $.ajax({
+                            url: $(this).attr('action'),
+                            type: 'post',
+                            data: new FormData(this),
+                            contentType: false,
+                            processData: false,
+                            success:function(Messages){
+                                for (var key in Messages) {
+                                    if (key == "success"){//{{--if there is no error--}}
+                                        toastr.success(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                        $('#vocabTable').DataTable().ajax.reload(null, false);
+                                        $("#closeVocabModal").click();
+                                    }else if (key == "error") {//{{--if there is a handeled error--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }else if(key != "success" && key != "error" && key != "data"){//{{--if there is another validation error or an unhandeled one--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }
+                                }
+                            },
+                            error: function(XMLHttpRequest, textStatus, errorThrown) {
+                                toastr.error("Failed to complete the process.");
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html(buttonText);
+                            } 
+                        })
+                    });
+
+
+                /*{{--############################# End Addind and editing words ############################--}}*/
+                
+                    
+                
+                /*{{--############################# Deleting words ############################--}}*/
+                    $('#deleteModal').on('show.bs.modal', function (event) {
+                        var button = $(event.relatedTarget); // Button that triggered the modal
+                        var word_id = button.data('wordid'); // Extract info from data-* attributes
+                        var word_index = button.data('wordindex'); // Extract info from data-* attributes
+                        var word = $("#word_"+ word_id + " td:eq(1)").html();
+                        var modal = $(this);
+                        
+                        modal.find('#word_name').html(word);
+                        modal.find('.modal-footer #word_delete_id').val(word_id);
+                        modal.find('form').trigger('reset');
+                        modal.find('form').attr('action', "/admincp/dictionaries/{{$dictionary->id}}/vocab/" + word_id);
+                    })
+                    $("#delete_word").submit(function(event){
+                        event.preventDefault();
+                        var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                        submitButton.prop( 'disabled', true );
+                        var buttonText = submitButton.text();
+                        submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                        $.ajax({
+                            url:"/admincp/dictionaries/{{$dictionary->id}}/vocab/" + $("#word_delete_id").val(),
+                            type: 'post',
+                            data: {
+                                '_token':'{{csrf_token()}}',
+                                '_method': 'DELETE'
+                                },
+                            success: function(Messages){
+                                console.log(Messages);
+                                for (var key in Messages) {
+                                    if (key == "success"){//{{--if there is no error--}}
+                                        toastr.success(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                        $('#vocabTable').DataTable().ajax.reload(null, false);
+                                        $("#close_delete_modal").click();
+                                    }else if (key == "error") {//{{--if there is a handeled error--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }else if(key != "success" && key != "error" && key != "data"){//{{--if there is another validation error or an unhandeled one--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }
+                                }
+
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html('Delete');
+                            },
+                            error: function(XMLHttpRequest, textStatus, errorThrown) {
+                                toastr.error("Failed to complete the process.");
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html(buttonText);
+                            } 
+                        });
+                    });
                 /*{{--############################# End Deleting words ############################--}}*/
             @endif
         })
-        
+        @if($hasAbility['edit_dictionaries'] or $hasAbility['extend_dictionaries'])
+            //{{--############################# <show_course_uploaded_image> #############################--}}
+                function readURL(input, previewInput) {
+                    if (input.files && input.files[0]) {
+                        var reader = new FileReader();
+                        reader.onload = function (e) {
+                            $('#image-preview').attr('src', e.target.result);
+                        };
+                        reader.readAsDataURL(input.files[0]);
+                    }
+                }
+            //{{--############################# </show_course_uploaded_image> #############################--}}
+        @endif
     </script>
 
     

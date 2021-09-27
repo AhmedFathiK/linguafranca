@@ -3,11 +3,13 @@ use App\Models\User;
 use App\Models\Role;
 use App\Models\Course;
 use App\Models\CoursesUser;
+use App\Models\Dictionary;
 use App\Models\Level;
 use App\Models\Lesson;
 use App\Models\Quiz;
 use App\Models\SiteSetting;
 use App\Models\Voucher;
+use Illuminate\Support\Facades\Storage;
 use Ramsey\Uuid\Type\Integer;
     $user ="";
     
@@ -416,18 +418,55 @@ use Ramsey\Uuid\Type\Integer;
     function makeFullName($user){
         return $user->first_name . " " . $user->surname;
     }
+
+    /**
+     * Get a no-image notice image.
+     *
+     * @param    $ID
+     * @return array with two elements (name and id)
+     */ 
     function noImage($type = null){
         switch ($type) {
-            case "preview":
-                return "/public/dist/img/no-preview.jpg";
+            case "circle":
+                return "/public/dist/img/no-image-circle.png";
             break;
             
             default:
-                return "/public/dist/img/no-image-circle.png";
+                return "/public/dist/img/no-image.jpg";
             break;
         }
-        
+    }    
+    
+    /**
+     * Get a word audio using a dictionary audio api.
+     *
+     * @param    $ID
+     * @return array with two elements (name and id)
+     */
+
+    function generateDictionaryAudio($dict, $text){
+        if(!$text){
+            return null;
+        }
+        $api = $dict->audio_api;
+        $api_audio_link = str_replace("{{text}}", $text, $api, $count);
+        //if the api doesn't have the marker '{{text}}'
+        if($count < 1){
+            return null;
+        }
+        //replace white spaces to avoid any problems with getting the file
+        $api_audio_link_prepared = str_replace(" ", "+", $api_audio_link);
+        //get the file
+        $contents = file_get_contents($api_audio_link_prepared);
+        $name = "dictionaries/" . $dict->id .  "/vocab/audios/" . time() . ".mp3";
+        $file = Storage::disk('public_uploads')->put($name, $contents);
+        if($file){
+            return "/public/uploads/$name";
+        }
+
+        return null;
     }
+
     /**
      * check if quizzes a user chose to lock something by are really his or the site's.
      *
@@ -486,4 +525,13 @@ use Ramsey\Uuid\Type\Integer;
         //replace the white space after each unit with the delimiter
         $timeText = str_replace(" ", $delimiter, $timeText);
         return $timeText;
+    }
+
+    /**
+     * remove any html tags unsafe thml tags
+     */
+    function safeHtml($text, $allowed = "")
+    {
+        $safe_html = strip_tags($text, '<p><a><abbr><acronym><audio><bdi><b><blockquote><caption><cite><col><colgroup><del><div><em><fieldset><figcaption><figure><font><h1><h2><h3><h4><h5><h6><hr><label><span><summary><sub><tbody><td><tfoot><th><thead><title><u><ul><img>'. $allowed);
+        return $safe_html;
     }

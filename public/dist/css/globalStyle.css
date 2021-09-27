@@ -1,9 +1,50 @@
 
+
+/*################## Images ##################*/
+.avatar {
+	width: 32px;
+	height: 32px;
+	margin-right: 10px;
+	border: 1px solid #ddd;
+	border-radius: 50%;
+}
+
+/*################ End Images ################*/
+
+
 /*################## Alerts ##################*/
 .toast-top-right{
 	margin-top: 50px;
 }
 /*################## End Alerts ##################*/
+
+/*################## lists ##################*/
+.ul-reset{
+	padding: 0;
+	margin: 0;
+	list-style: none;
+}
+
+.widget-list {
+    padding: 0;
+	margin: 0;
+	list-style: none;
+}
+.widget-list li{
+	padding: 10px 0;
+}
+.widget-list li:not(:last-child){
+	border-bottom: 1px solid rgb(218 218 218);
+}
+.widget-list li a{
+	display: block;
+	height: 100%;
+	margin: -10px 0;
+	padding: 10px 0;
+}
+
+/*################## lists ##################*/
+
 
 /*################## Tables ##################*/
 th{
@@ -140,6 +181,10 @@ th.searchable input{
 	
 	.select2 {
 		width:100%!important;
+	}
+
+	.textarea-no-resize {
+		resize: none;
 	}
 /*################## End Inputs ##################*/
 
@@ -446,7 +491,87 @@ th.searchable input{
 
 
 
+/*################# Custom Player ###################*/
+.custom-player{
+	display: none;
+}
+.custom-player-container{
+    color: #116eef;
+    font-size: 25px;
+    cursor: pointer;
+	width: 25px;
+	height: 25px;
+	display: inline-flex;
+}
+.custom-player-container .fa-stack{
+    width: 25px;
+    color: white;
+    margin: 0;
+    height: 25px;
+}
+.custom-player-container .fa-stack .fas.fa-circle{
+    color: #116eef;
+	display: block;
+}
+.custom-player-container .fa-stack .fas.fa-play, 
+.custom-player-container .fa-stack .fas.fa-pause{
+    left: 0px;
+    top: 9px;
+    position: absolute;
+    text-align: center;
+    width: 100%;
+    color: white;
+    font-size: 9px;
+}
+.custom-player-container.rotated .fa-play,
+.custom-player-container.rotated-reverse .fa-pause
+{
+    animation-name: rotate-player-forward;
+    animation-duration: 0.3s;
+}
+.custom-player-container.rotated-reverse .fa-play, 
+.custom-player-container.rotated-reverse .fa-pause
+{
+    animation-name: rotate-player-reverse;
+    animation-duration: 0.3s;
+}
 
+@keyframes rotate-player-forward {
+  from {
+  	-webkit-transform: rotate(0deg);
+    -moz-transform: rotate(0deg);
+    -o-transform: rotate(0deg);
+    -ms-transform: rotate(0deg);
+    transform: rotate(0deg);
+  
+  }
+  to {
+  	-webkit-transform: rotate(-180deg);
+    -moz-transform: rotate(-180deg);
+    -o-transform: rotate(-180deg);
+    -ms-transform: rotate(-180deg);
+    transform: rotate(-180deg);
+  
+  }
+}
+@keyframes rotate-player-reverse {
+    from{
+        -webkit-transform: rotate(-90deg);
+    -moz-transform: rotate(-90deg);
+    -o-transform: rotate(-90deg);
+    -ms-transform: rotate(-90deg);
+        transform: rotate(-90deg);
+    }
+    to {
+  	-webkit-transform: rotate(0deg);
+    -moz-transform: rotate(0deg);
+    -o-transform: rotate(0deg);
+    -ms-transform: rotate(0deg);
+    transform: rotate(0deg);
+  
+  }
+}
+/*############### End Custom Player #################*/
 
 
 

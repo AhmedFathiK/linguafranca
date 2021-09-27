@@ -449,6 +449,7 @@
                         $("#image").val("");
                         $("#image-preview").attr('src', "https://dummyimage.com/600x400/cccccc/000000&text=Preview");
                         $("#level_time").val("1");
+                        $("#state").val(nul).trigger("change");
                         $("#state_select").hide();
                         $("#courseSubmitBtn").html("Create");
                     }else if (button.data('process') == "edit"){
@@ -465,7 +466,7 @@
                         $("#course_description").val(course_description);
                         $("#price").val(course_price);
                         $("#image-preview").attr('src', course_image);
-                        $("#state").val(course_state);
+                        $("#state").val(course_state).trigger("change");
                         $("#state_select").show();
                         $("#courseSubmitBtn").html("Update");
                     }

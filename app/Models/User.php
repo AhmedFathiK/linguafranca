@@ -19,6 +19,8 @@ class User extends Model
         'suspended',
         'availability'
     ];
+    protected $appends = ['FullName'];
+
     public function role(){
         return $this->belongsTo(Role::class);
     }

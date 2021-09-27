@@ -14,7 +14,7 @@ class AddCourseIdToStudentsGrammarRulesTable extends Migration
     public function up()
     {
         Schema::table('students_grammar_rules', function (Blueprint $table) {
-            $table->integer("course_id")->after("favorite")->comment("This is to filter student's learned grammar rules by course");
+            $table->string("courses_learned_from")->default("[]")->after("favorite")->comment("This is to filter student's learned grammar rules by course");
         });
     }
 
@@ -26,7 +26,7 @@ class AddCourseIdToStudentsGrammarRulesTable extends Migration
     public function down()
     {
         Schema::table('students_grammar_rules', function (Blueprint $table) {
-            $table->dropColumn("course_id");
+            $table->dropColumn("courses_learned_from");
         });
     }
 }

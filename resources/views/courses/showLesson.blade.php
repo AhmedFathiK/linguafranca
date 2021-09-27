@@ -75,14 +75,12 @@
         .lesson-nav-btn.active{
             background-color: #f1838c;
         }
-        .lesson-nav-btn-left {
+        .lesson-nav-btn:first-child{
             border-bottom-left-radius: 20px;
         }
-
-        .lesson-nav-btn-right {
+        .lesson-nav-btn:last-child{
             border-bottom-right-radius: 20px;
         }
-
         .lesson-content {
             margin-top: 30px;
             padding: 10px;
@@ -145,7 +143,7 @@
                     
                     <div class="col-12">
                         <div class="row lesson-nav">
-                            <div class="col-3 col-md-3 lesson-nav-btn lesson-nav-btn-left active" data-lessoncontent="lesson">
+                            <div class="col-3 col-md-3 lesson-nav-btn active" data-lessoncontent="lesson">
                                 <i class="fas fa-align-justify"></i><br>
                                 <span class="d-none d-md-inline-block"><b>Lesson</b></span>
                             </div>
@@ -157,7 +155,7 @@
                                 <i class="fab fa-leanpub"></i><br>
                                 <span class="d-none d-md-inline-block"><b>Vocabulary</b></span>
                             </div>
-                            <div class="col-3 col-md-3 lesson-nav-btn lesson-nav-btn-right" data-lessoncontent="quizzes">
+                            <div class="col-3 col-md-3 lesson-nav-btn" data-lessoncontent="quizzes">
                                 <i class="fas fa-file-alt"></i><br>
                                 <span class="d-none d-md-inline-block"><b>Quizzes</b></span>
                             </div>
@@ -167,7 +165,7 @@
                 </div>
                 <div class="row">
                     <div class="col-12 lesson-content" id="lesson_text">
-                        
+                        {{$lesson->text}}
                         {!!strip_tags($lesson->text, '<p><a><abbr><acronym><audio><bdi><b><blockquote><caption><cite><col><colgroup><del><div><em><embed><fieldset><figcaption><figure><font><h1><h2><h3><h4><h5><h6><hr><label><span><summary><sub><tbody><td><tfoot><th><thead><title><u><ul><img>')!!}
                         @if ($lesson->instructor_additions)
                             {!!strip_tags($lesson->instructor_additions->text, '<p><a><abbr><acronym><audio><bdi><b><blockquote><caption><cite><col><colgroup><del><div><em><embed><fieldset><figcaption><figure><font><h1><h2><h3><h4><h5><h6><hr><label><span><summary><sub><tbody><td><tfoot><th><thead><title><u><ul><img>')!!}
@@ -209,7 +207,7 @@
                                                                             <img src="{{$word->image}}" alt="{{$word->word}}">
                                                                             
                                                                         @else
-                                                                            <img src="{{noimage()}}" alt="no image">
+                                                                            <img src="{{noimage("circle")}}" alt="no image">
                                                                         @endif
                                                                     </div>
                                                                     <div class="col-12 col-md-8 col-xl-9 word-details" >
@@ -240,7 +238,7 @@
                                                                                 <img src="{{$word->image}}" alt="{{$word->word}}">
                                                                                 
                                                                             @else
-                                                                                <img src="{{noimage()}}" alt="no image">
+                                                                                <img src="{{noimage("circle")}}" alt="no image">
                                                                             @endif
                                                                         </div>
                                                                         <div class="col-12 col-md-8 col-xl-9 word-details" >
@@ -274,7 +272,7 @@
                                                                         <img src="{{$word->image}}" alt="{{$word->word}}">
                                                                         
                                                                     @else
-                                                                        <img src="{{noimage()}}" alt="no image">
+                                                                        <img src="{{noimage("circle")}}" alt="no image">
                                                                     @endif
                                                                 </div>
                                                                 <div class="col-12 col-md-8 col-xl-9 word-details" >
@@ -304,7 +302,7 @@
                                                                                 <img src="{{$word->image}}" alt="{{$word->word}}">
                                                                                 
                                                                             @else
-                                                                                <img src="{{noimage()}}" alt="no image">
+                                                                                <img src="{{noimage("circle")}}" alt="no image">
                                                                             @endif
                                                                         </div>
                                                                         <div class="col-12 col-md-8 col-xl-9 word-details" >

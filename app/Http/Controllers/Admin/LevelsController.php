@@ -74,7 +74,7 @@ class LevelsController extends Controller
                 if($user->state == "finished"){
                     return ["error" => "The student's finished the course."];
                 }
-                if($user->state != "active"){
+                if($user->state != "active" and $user->state != "waiting_group"){
                     return ["error" => "The student is not active."];
                 }
                 if($user->level_id == $request->level){

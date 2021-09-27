@@ -281,10 +281,10 @@ class StudentsQuizzesController extends Controller
                                 }
                 #################### End Modules Filter ##########################
                 return view("students.review", compact("student_vocabs","dictionary", "filter", "student_grammar_rules", "module"));
-
+                
             } else {
-                        $dictionaries = Dictionary::has("vocab")->get();
-                        return view("students.review", compact("dictionaries", "dictionary"));
+                $dictionaries = Dictionary::has("vocab")->get();
+                return view("students.review", compact("dictionaries", "dictionary"));
             }
                     
             
@@ -702,7 +702,7 @@ class StudentsQuizzesController extends Controller
                                                 $student_new_word->student_id = $user_id;
                                                 $student_new_word->word_id = $word->id;
                                                 $student_new_word->strength = 1;
-                                                $student_new_word->course_id = $quiz->course_id;
+                                                $student_new_word->courses_learned_from = collect(["{$quiz->course_id}"]);
                                                 $student_new_word->save();
                                             }
 
@@ -724,7 +724,7 @@ class StudentsQuizzesController extends Controller
                                                 $student_new_rule->student_id = $user_id;
                                                 $student_new_rule->rule_id = $grammar_rule->id;
                                                 $student_new_rule->strength = 1;
-                                                $student_new_rule->course_id = $quiz->course_id;
+                                                $student_new_rule->courses_learned_from = collect(["{$quiz->course_id}"]);
                                                 $student_new_rule->save();
                                             }
                                         }
@@ -773,6 +773,7 @@ class StudentsQuizzesController extends Controller
                                         $student_new_word->student_id = $user_id;
                                         $student_new_word->word_id = $word->id;
                                         $student_new_word->strength = 0;
+                                        $student_new_word->courses_learned_from = collect(["{$quiz->course_id}"]);
                                         $student_new_word->save();
                                     }
                                 }
@@ -795,6 +796,7 @@ class StudentsQuizzesController extends Controller
                                         $student_new_rule->student_id = $user_id;
                                         $student_new_rule->rule_id = $grammar_rule->id;
                                         $student_new_rule->strength = 0;
+                                        $student_new_rule->courses_learned_from = collect(["{$quiz->course_id}"]);
                                         $student_new_rule->save();
                                     }
                                 }
@@ -857,11 +859,14 @@ class StudentsQuizzesController extends Controller
                     
                     //determine whether the student has passed the half or not
                     if($collected_marks >= $total_marks/2){
-                        
                         $student_quiz->score = $collected_marks * 100 / $total_marks;
+                        //check if (the quiz should have addon marks [addon_marks > 0])  to determine whether 
+                        //to update the total marks and make it equal to the score or wait for the instructor to put the addon marks 
+                        if($quiz->addon_marks == 0 or !$quiz->addon_marks){
+                            $student_quiz->total_marks = $collected_marks * 100 / $total_marks;
+                        }
                         $student_quiz->passed = 1;
                         $student_quiz->save();
-
                         //Add extra points on getting full mark
                         $extra_points = 5;
                         if($collected_marks == $total_marks){
@@ -884,6 +889,11 @@ class StudentsQuizzesController extends Controller
 
                     }else{
                         $student_quiz->score = $collected_marks * 100 / $total_marks;
+                        //check if (the quiz should have addon marks [addon_marks > 0])  to determine whether 
+                        //to update the total marks and make it equal to the score or wait for the instructor to put the addon marks 
+                        if($quiz->addon_marks == 0 or !$quiz->addon_marks){
+                            $student_quiz->total_marks = $collected_marks * 100 / $total_marks;
+                        }
                         $student_quiz->passed = 0;
                         $student_quiz->save();
                     }
@@ -1394,19 +1404,11 @@ class StudentsQuizzesController extends Controller
                                             $student_learned_word = StudentsVocab::where("student_id", "=", $user_id)
                                                                         ->where("word_id", "=", $word->id)
                                                                         ->first();
-                                            if($student_learned_word){//in case the student had learned this word before answering this question>> the word strength will increase +1
-                                                
+                                            //in case the student had learned this word before answering this question>> the word strength will increase +1                            
+                                            if($student_learned_word){
                                                 $student_learned_word->strength +=1;
                                                 $student_learned_word->save();
-                                            }else{//in case the student hadn't learned this word before answering this question>> the word will be added to his vocab with the strength of 1
-                                                
-                                                $student_new_word = new StudentsVocab;
-                                                $student_new_word->student_id = $user_id;
-                                                $student_new_word->word_id = $word->id;
-                                                $student_new_word->strength = 1;
-                                                $student_new_word->save();
                                             }
-
                                         }
                                         
                                     }
@@ -1417,15 +1419,10 @@ class StudentsQuizzesController extends Controller
                                             $student_learned_rule = StudentsGrammarRule::where("student_id", "=", $user_id)
                                                                     ->where("rule_id", "=", $grammar_rule->id)
                                                                     ->first();
-                                            if($student_learned_rule){//in case the student had learned this rule before answering this question>> the rule strength will increase +1
+                                            //in case the student had learned this rule before answering this question>> the rule strength will increase +1                        
+                                            if($student_learned_rule){
                                                 $student_learned_rule->strength +=1;
                                                 $student_learned_rule->save();
-                                            }else{//in case the student hadn't learned this rule before answering this question>> the rule will be added to his grammar rules with the strength of 1
-                                                $student_new_rule = new StudentsGrammarRule;
-                                                $student_new_rule->student_id = $user_id;
-                                                $student_new_rule->rule_id = $grammar_rule->id;
-                                                $student_new_rule->strength = 1;
-                                                $student_new_rule->save();
                                             }
                                         }
                                         
@@ -1462,17 +1459,10 @@ class StudentsQuizzesController extends Controller
                                     $student_learned_word = StudentsVocab::where("student_id", "=", $user_id)
                                                                 ->where("word_id", "=", $word->id)
                                                                 ->first();
-                                    if($student_learned_word){//in case the student had learned this word before answering this question>> the word strength will decrease -1
+                                    //in case the student had learned this word before answering this question>> the word strength will decrease -1
+                                    if($student_learned_word){
                                         $student_learned_word->strength -=1;
                                         $student_learned_word->save();
-                                    }else{
-                                        //in case the student hadn't learned this word before answering
-                                        //this question>> the word will be added to his vocab with the strength of 0 because of his/her wrong answer
-                                        $student_new_word = new StudentsVocab;
-                                        $student_new_word->student_id = $user_id;
-                                        $student_new_word->word_id = $word->id;
-                                        $student_new_word->strength = 0;
-                                        $student_new_word->save();
                                     }
                                 }
                             }
@@ -1483,18 +1473,10 @@ class StudentsQuizzesController extends Controller
                                     $student_learned_rule = StudentsGrammarRule::where("student_id", "=", $user_id)
                                                                                 ->where("rule_id", "=", $grammar_rule->id)
                                                                                 ->first();
+                                    //in case the student had learned this rule before answering this question>> the rule strength will decrease -1
                                     if($student_learned_rule){
-                                        //in case the student had learned this rule before answering this question>> the rule strength will decrease -1
                                         $student_learned_rule->strength -=1;
                                         $student_learned_rule->save();
-                                    }else{
-                                        //in case the student hadn't learned this rule before answering 
-                                        //this question>> the rule will be added to his grammar rules with the strength of 0 because of his/her wrong answer
-                                        $student_new_rule = new StudentsGrammarRule;
-                                        $student_new_rule->student_id = $user_id;
-                                        $student_new_rule->rule_id = $grammar_rule->id;
-                                        $student_new_rule->strength = 0;
-                                        $student_new_rule->save();
                                     }
                                 }
                                 

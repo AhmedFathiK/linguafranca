@@ -6,19 +6,22 @@ use App\Http\Controllers\CpIndex;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserAuth;
 use App\Models\Course;
+use App\Models\Dictionary;
 use App\Models\Lesson;
 use App\Models\Level;
 use App\Models\Question;
 use App\Models\StudentsQuizzesQuestion;
+use App\Models\StudentsVocab;
 use App\Models\Tag;
 use App\Models\Vocab;
 use GuzzleHttp\Middleware;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
-
+use Illuminate\Support\Facades\Storage;
 
 /*
 |--------------------------------------------------------------------------
@@ -134,7 +137,7 @@ Route::get('fill-courses', function () {
 
 
 //test
-Route::get('/test', function () {
+Route::get('/test', function (Request $request) {
     //الملك الكامل $start = 1648551; $end = 1649497;
     //المنصورة ث بنات $start = 1647491; $end = 1648356;
     //جيهات $start = 1649503; $end = 1650008;
@@ -183,12 +186,122 @@ Route::get('/test', function () {
     } */
 
     //print_r($result);
-    return json_decode("[]");
+    /* return json_decode("[]");
     return date("Y-m-d H:i:s", time() - 86400);
     $yesterday = date("Y-m-d H:i:s", strtotime(now()) - 86400);
     $question = StudentsQuizzesQuestion::where("answered_right", null)->orderBy("id", "DESC")->first();
     $question->created_at;
     if($question->created_at < $yesterday){
         echo "yesssss";
-    }
-});
+    } */
+
+
+    /* Showing dictinary vocabs
+        if($request->length > 100){
+            $request->length = 100;
+        }
+
+        switch ($request->order[0]["column"]) {
+            case '1':
+                $order_by_field = "word";
+            break;
+            case '2':
+                $order_by_field = "wordtype";
+            break;
+            case '3':
+                $order_by_field = "definition";
+            break;
+            case '4':
+                $order_by_field = "translation";
+            break;
+            case '5':
+                $order_by_field = "example";
+            break;
+            case '6':
+                $order_by_field = "example_translation";
+            break;
+            default:
+                $order_by_field = "id";
+            break;
+            }   
+        $order_dir = $request->order[0]["dir"];
+        $global_search_value = $request->search["value"];
+        $total_vocab_count = Vocab::count();
+        $vocabs_filtered_count      =  Vocab::select("id")
+                                            ->where(function ($query) use($global_search_value)
+                                            {
+                                                $query->where("word", "like", "%" . $global_search_value . "%")
+                                                    ->orwhere("wordtype", "like", "%" . $global_search_value . "%")
+                                                    ->orwhere("definition", "like", "%" . $global_search_value . "%")
+                                                    ->orwhere("translation", "like", "%" . $global_search_value . "%")
+                                                    ->orwhere("example", "like", "%" . $global_search_value . "%")
+                                                    ->orwhere("example_translation", "like", "%" . $global_search_value . "%");
+                                            })
+                                            ->where("word", "like", "%" . $request->columns[1]["search"]["value"] . "%")
+                                            ->where("wordtype", "like", "%" . $request->columns[2]["search"]["value"] . "%")
+                                            ->where("definition", "like", "%" . $request->columns[3]["search"]["value"] . "%")
+                                            ->where("dictionary_id", $request->dict)
+                                            ->where(function ($query){
+                                                $query->where('native', 1)
+                                                    ->orwhere('native', 0)
+                                                    ->where('creator_id', session()->get('user'));
+                                            })
+                                            ->orderBy("$order_by_field", $order_dir)
+                                            ->count();
+        $vocabs_filtered_limited  =   Vocab::where(function ($query) use($global_search_value)
+                                                {
+                                                    $query->where("word", "like", "%" . $global_search_value . "%")
+                                                        ->orwhere("wordtype", "like", "%" . $global_search_value . "%")
+                                                        ->orwhere("definition", "like", "%" . $global_search_value . "%")
+                                                        ->orwhere("translation", "like", "%" . $global_search_value . "%")
+                                                        ->orwhere("example", "like", "%" . $global_search_value . "%")
+                                                        ->orwhere("example_translation", "like", "%" . $global_search_value . "%");
+                                                })
+                                            ->where("word", "like", "%" . $request->columns[1]["search"]["value"] . "%")
+                                            ->where("wordtype", "like", "%" . $request->columns[2]["search"]["value"] . "%")
+                                            ->where("definition", "like", "%" . $request->columns[3]["search"]["value"] . "%")
+                                            ->where("dictionary_id", $request->dict)
+                                            ->where(function ($query){
+                                                $query->where('native', 1)
+                                                ->orwhere('native', 0)
+                                                ->where('creator_id', session()->get('user'));
+                                            })
+                                            ->skip($request->start)
+                                            ->take($request->length)
+                                            ->orderBy("$order_by_field", $order_dir)
+                                            ->get();
+                                        
+
+        $response_for_datatables = new stdClass;
+        $response_for_datatables->draw = $request->draw;
+        $response_for_datatables->recordsTotal = $total_vocab_count;
+        if($vocabs_filtered_count == $total_vocab_count){
+            $response_for_datatables->recordsFiltered = $total_vocab_count;
+        }elseif ($vocabs_filtered_count < $total_vocab_count) {
+            $response_for_datatables->recordsFiltered = $vocabs_filtered_count;
+        }else{
+            $response_for_datatables->recordsFiltered = $total_vocab_count;
+        }
+
+        foreach ($vocabs_filtered_limited as $word) {
+            if ($word->native == 0 and $word->creator_id == session()->get('user')){
+                $word->DT_RowClass = "bg-success";
+            }elseif ($word->native == 0 and $word->creator_id != session()->get('user')) {
+                $word->DT_RowClass = "bg-danger";
+            }
+            $word->DT_RowId = "word_". $word->id;
+        }
+        $response_for_datatables->data = $vocabs_filtered_limited;
+        return response()->json($response_for_datatables); 
+    */
+
+    /* $text = "AHMED is the king";
+    $url = str_replace(" ", "%2", "https://www.google.com/speech-api/v1/synthesize?text=AHMED+is+the+king&enc=mpeg&lang=en-us&speed=0.4&client=lr-language-tts&use_google_only_voices=1");
+    
+    $contents = file_get_contents($url);
+    $name = "dictionaries/" . "1" .  "/audios/ahmed.mp3";
+    $file = Storage::disk('public_uploads')->put($name, $contents);
+    return basename($file); */
+
+    return $coll = collect([1,2]);
+})->name("test");

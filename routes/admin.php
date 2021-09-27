@@ -77,6 +77,7 @@ Route::group(['middleware' => ['controlPanel']], function () {
         Route::get('/create', [DictionariesController::class, 'create'])->name('create.dictionary');
         Route::post('/', [DictionariesController::class, 'store'])->name('store.dictionary');
         Route::get('/{dictionary}', [DictionariesController::class, 'show'])->name('show.dictionary');
+        Route::post('/{dictionary}', [DictionariesController::class, 'getDictionaryVocabByAjax'])->name('show.dictionary.vocab.ajax');
         Route::get('/{dictionary}/edit', [DictionariesController::class, 'edit'])->name('edit.dictionary');
         Route::patch('/{dictionary}', [DictionariesController::class, 'update'])->name('update.dictionary');
         Route::delete('/{dictionary}', [DictionariesController::class, 'destroy'])->name('delete.dictionary');
@@ -89,8 +90,8 @@ Route::group(['middleware' => ['controlPanel']], function () {
         Route::get('/create', [VocabController::class, 'create'])->name('create.vocab');
         Route::post('/', [VocabController::class, 'store'])->name('store.vocab');
         Route::get('/{vocab}/edit', [VocabController::class, 'edit'])->name('edit.vocab');
-        Route::patch('/{vocab}', [VocabController::class, 'update'])->name('update.vocab');
-        Route::delete('/{vocab}', [VocabController::class, 'destroy'])->name('delete.vocab');
+        Route::patch('/{word?}', [VocabController::class, 'update'])->name('update.vocab');
+        Route::delete('/{word}', [VocabController::class, 'destroy'])->name('delete.vocab');
     });
     ###################################### End Vocab #######################################
 

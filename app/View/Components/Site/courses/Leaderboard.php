@@ -16,7 +16,7 @@ class Leaderboard extends Component
      */
     public function __construct($course)
     {
-        $this->course = $course;
+        $this->course = $course; 
     }
 
     /**

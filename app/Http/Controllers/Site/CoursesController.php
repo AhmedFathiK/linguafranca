@@ -300,6 +300,11 @@ class CoursesController extends Controller
                 $lesson->studied = false;
             }
 
+            //remove any unsafe html from the lesson's text as it won't be excaped from html in the view
+            $lesson->text = safeHtml($lesson->text);
+            if ($lesson->instructor_additions){
+                $lesson->instructor_additions->text = safeHtml($lesson->instructor_additions->text);
+            }
             return view("courses.showLesson", compact("course", "lesson", "user_course"));  
         }catch(\Throwable $th){
             //return ["error"=> $ex->getMessage()];
@@ -394,17 +399,26 @@ class CoursesController extends Controller
             );
             
             ###################### <Add-vocab-to-the-student> #######################
-                //add the lessons vocab to the students vocab
-                $students_vocab = StudentsVocab::where("student_id", $user_id)->get();
+                //add the lessons vocab to the student's vocab
+                $student_vocab = StudentsVocab::where("student_id", $user_id)->get();
                 foreach ($lesson->vocab as $word) {
-                    if(!$students_vocab->contains("word_id", $word->id)){
+                    if(!$student_vocab->contains("word_id", $word->id)){
                         $new_student_word = new StudentsVocab;
                         $new_student_word->student_id = $user_id;
                         $new_student_word->word_id = $word->id;
                         $new_student_word->strength = 0;
                         $new_student_word->favorite = 0;
-                        $new_student_word->course_id = $course->id;
+                        $new_student_word->courses_learned_from = collect(["$course->id"]);
                         $new_student_word->save();
+                    }else{
+                        //if the student has learned this word before check if he learned it from this course
+                        //and if it's not from this course, this course will be added to student's word courses_learned_from
+                        //so that the students word appears when the student's vocab are filtered by any of the courses that he learned the word from
+                        $student_word = $student_vocab->where("word_id", $word->id)->first();
+                        if (!$student_word->courses_learned_from->contains($course->id)) {
+                            $student_word->courses_learned_from->push("$course->id");
+                            $student_word->save();
+                        }
                     }
                 }
                 //add the instructor's extended vocab to the students vocab
@@ -414,14 +428,23 @@ class CoursesController extends Controller
                                                                         ->first();
                 if($instructor_additions){
                     foreach ($instructor_additions->vocab as $word) {
-                        if(!$students_vocab->contains("word_id", $word->id)){
+                        if(!$student_vocab->contains("word_id", $word->id)){
                             $new_student_word = new StudentsVocab;
                             $new_student_word->student_id = $user_id;
                             $new_student_word->word_id = $word->id;
                             $new_student_word->strength = 0;
                             $new_student_word->favorite = 0;
-                            $new_student_word->course_id = $course->id;
+                            $new_student_word->courses_learned_from = collect(["$course->id"]);
                             $new_student_word->save();
+                        }else{
+                            //if the student has learned this word before check if he learned it from this course
+                            //and if it's not from this course, this course will be added to student's word courses_learned_from
+                            //so that the students word appears when the student's vocab are filtered by any of the courses that he learned the word from
+                            $student_word = $student_vocab->where("word_id", $word->id)->first();
+                            if (!$student_word->courses_learned_from->contains($course->id)) {
+                                $student_word->courses_learned_from->push("$course->id");
+                                $student_word->save();
+                            }
                         }
                     }
                 }
@@ -429,23 +452,34 @@ class CoursesController extends Controller
             ###################### </Add-vocab-to-the-student> ####################### 
             
             ###################### <Add-grammar-rules-to-the-student> #######################
-                //add the lessons grammar-rules to the students grammar rules
-                $students_grammar_rules = StudentsGrammarRule::where("student_id", $user_id)->get();
+                //add the lessons grammar-rules to the student's grammar rules
+                $student_grammar_rules = StudentsGrammarRule::where("student_id", $user_id)->get();
                 foreach ($lesson->grammar_rules as $rule) {
-                    if(!$students_grammar_rules->contains("rule_id", $rule->id)){
+                    if(!$student_grammar_rules->contains("rule_id", $rule->id)){
                         $new_student_grammar_rule = new StudentsGrammarRule;
                         $new_student_grammar_rule->student_id = $user_id;
                         $new_student_grammar_rule->rule_id = $rule->id;
                         $new_student_grammar_rule->strength = 0;
                         $new_student_grammar_rule->favorite = 0;
-                        $new_student_grammar_rule->course_id = $course->id;
+                        $new_student_grammar_rule->courses_learned_from = collect(["$course->id"]);
                         $new_student_grammar_rule->save();
+                    }else{
+                        //if the student has learned this grammar_rule before check if he learned it from this course
+                        //and if it's not from this course, this course will be added to student's grammar_rule courses_learned_from
+                        //so that the students grammar_rule appears when the student's grammar_rules are filtered by any of the courses that he learned the grammar_rule from
+                        $student_grammar_rule = $student_grammar_rules->where("rule_id", $rule->id)->first();
+                        if (!$student_grammar_rule->courses_learned_from->contains($course->id)) {
+                            $student_grammar_rule->courses_learned_from->push("$course->id");
+                            $student_grammar_rule->save();
+                        }
+                        
                     }
                 }
+                
             ###################### </Add-grammar-rules-to-the-student> #######################
             //set lesson as studied
             if(!$user_studied_lessons->contains($lesson->id)){
-                $user_studied_lessons->push($lesson->id);
+                $user_studied_lessons->push("$lesson->id");
                 $user_course->studied_lessons = $user_studied_lessons;
                 $user_course->save();
                 return ["success" => "Saved successfully."];

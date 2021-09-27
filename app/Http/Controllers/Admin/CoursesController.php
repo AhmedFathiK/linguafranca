@@ -554,7 +554,7 @@ class CoursesController extends Controller
      * @param  \App\Models\course  $course
      * @return \Illuminate\Http\Response
      */
-    public function postponeUserCourse(Request $request, $type = "paid", CoursesUser $user )
+    public function postponeUserCourse(Request $request, CoursesUser $user, $type = "paid" )
     {
         //check if the logged user has the ability to postpone students courses
         if (!hasAbility(['postpone_student_course'])){
