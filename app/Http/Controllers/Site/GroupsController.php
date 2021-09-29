@@ -136,33 +136,33 @@ class GroupsController extends Controller
     }
 
     /**
-     * Show the page of users who have taken tests/quizzes.
+     * Show the page of users who have taken quizzes.
      *
      * @return \Illuminate\Http\Response
      */
-    public function showGroupTakenTests(Group $group, Quiz $quiz = null)
+    public function showGroupTakenQuizzes(Group $group, Quiz $quiz = null)
     {
         try {
             if ($quiz) {
                 if ($quiz->course_id == $group->course_id) {
-                    $data_ajax_link = route('site.group.tests.ajax', ['group' => $group->id, 'quiz' => $quiz->id]);
-                    return view("groups.tests", compact("group","quiz", "data_ajax_link"));
+                    $data_ajax_link = route('site.group.quizzes.ajax', ['group' => $group->id, 'quiz' => $quiz->id]);
+                    return view("groups.quizzes", compact("group","quiz", "data_ajax_link"));
                 }
                 abort(404);
             }
-            $data_ajax_link = route('site.group.tests.ajax', ['group' => $group->id]);
-            return view("groups.tests", compact("group","quiz", "data_ajax_link"));
+            $data_ajax_link = route('site.group.quizzes.ajax', ['group' => $group->id]);
+            return view("groups.quizzes", compact("group","quiz", "data_ajax_link"));
         } catch (\Throwable $th) {
             throw $th;
         }
     }
 
     /**
-     * Show the data of users who have taken tests/quizzes such as their marks and stats.
+     * Show the data of users who have taken quizzes such as their marks and stats.
      *
      * @return \Illuminate\Http\Response
      */
-    public function showGroupTakenTestsByAjax(Group $group, Quiz $quiz = null)
+    public function showGroupTakenQuizzesByAjax(Group $group, Quiz $quiz = null)
     {
         try {
             //get only active and not suspended group user
@@ -177,38 +177,45 @@ class GroupsController extends Controller
             //get only this quizzes 
             if ($quiz) {
                 if ($quiz->course_id == $group->course_id) {
-                    $students_tests = StudentsQuiz::select('id', 'student_id', 'quiz_id', 'score', 'addon_marks', 'total_marks')
+                    $students_quizzes = StudentsQuiz::select('id', 'student_id', 'quiz_id', 'score', 'addon_marks', 'total_marks')
                         ->whereIn('student_id', $group_students_ids)
                         ->where('quiz_id', $quiz->id)
                         ->orderBy('id', 'ASC')
                         ->with("student:id,first_name,surname,avatar,suspended")
-                        ->with("quiz:id,name,image")
+                        ->with("quiz:id,name,image,addon_marks")
                         ->get();
-                    return $students_tests;
+                    foreach ($students_quizzes as $student_quiz) {
+                        $student_quiz->quiz_percentage = round(($student_quiz->total_marks - $student_quiz->addon_marks) * 100 / $student_quiz->score, 2);
+                        $student_quiz->edit_student_addon_marks_link = route("site.update.studnet.quiz.addon.marks", ["group"=> $group->id, "student_quiz" => $student_quiz->id]);
+                    }
+                    return $students_quizzes;
                 }
 
                 //abort if the quiz is not of this group's course
                 abort(405);
             }
 
-            //get the course quizzes that are published
-            $course_quizzes_ids = Quiz::select('id', 'course_id', 'published')
+            //get all the course quizzes
+            $course_quizzes_ids = Quiz::select('id', 'course_id')
                 ->where('course_id', $group->course_id)
-                ->where('published', 1)
                 ->get()
                 ->pluck('id');
 
             //get all the taken quizzes by this group's members
-            $students_tests = StudentsQuiz::select('id', 'student_id', 'quiz_id', 'score', 'addon_marks', 'total_marks')
+            $students_quizzes = StudentsQuiz::select('id', 'student_id', 'quiz_id', 'score', 'addon_marks', 'total_marks')
                 ->whereIn('student_id', $group_students_ids)
                 ->whereIn('quiz_id', $course_quizzes_ids)
                 ->orderBy('quiz_id', 'ASC')
                 ->orderBy('student_id', 'ASC')
                 ->orderBy('id', 'ASC')
                 ->with("student:id,first_name,surname,avatar,suspended")
-                ->with("quiz:id,name,image")
+                ->with("quiz:id,name,image,addon_marks")
                 ->get();
-            return $students_tests;
+            foreach ($students_quizzes as $student_quiz) {
+                $student_quiz->quiz_percentage = round(($student_quiz->total_marks - $student_quiz->addon_marks) * 100 / $student_quiz->score, 2);
+                $student_quiz->edit_student_addon_marks_link = route("site.update.studnet.quiz.addon.marks", ["group"=> $group->id, "student_quiz" => $student_quiz->id]);
+            }
+            return $students_quizzes;
         } catch (\Throwable $th) {
             throw $th;
         }

@@ -93,72 +93,30 @@
                             Test 1
                         </div>
                         <div class="card-body">
-                            @if($quiz)
-                            <h3>Test Info:</h3>
-                            <ul class="widget-list padding-left-30">
-                                <li><b>Test:</b> Level 1 Test</li>
-                                <li><b>Marks</b>: 50</li>
-                                <li><b>Additional Marks:</b> 50</li>
-                                <li><b>Average Students Score:</b> 70%</li>
-                            </ul>
+                            @if ($quiz)
+                                <h3>Test Info:</h3>
+                                <ul class="widget-list padding-left-30">
+                                    <li><b>Test:</b> Level 1 Test</li>
+                                    <li><b>Marks</b>: 50</li>
+                                    <li><b>Additional Marks:</b> 50</li>
+                                    <li><b>Average Students Score:</b> 70%</li>
+                                </ul>
                             @endif
                             <h3>Students:</h3>
-                            <table id="tests" class="table" style="width:100%">
+                            <table id="quizzes" class="table text-center">
                                 <thead>
                                     <tr>
                                         <th></th>
                                         <th>Name</th>
-                                        <th>Quiz</th>
-                                        <th style="width: 15%">Student Score</th>
-                                        <th style="width: 15%">Addon Marks</th>
-                                        <th style="width: 15%">Total (%)</th>
+                                        <th width="20%">Quiz</th>
+                                        <th>Student Score</th>
+                                        <th>Addon Marks</th>
+                                        <th>Total (%)</th>
                                         <th>Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                        <td></td>
-                                        <td class="text-left">
-                                            <img class="avatar"
-                                                src="http://linguafranca.local:443/public/dist/img/avatar.png" alt="avatar">
-                                            <a href="javascript:void(0)">Ahmed Fathi Kotb Abdel Majeed</a>
-                                        </td>
-                                        <td>
-                                            41
-                                        </td>
-                                        <td>
-                                            19
-                                        </td>
-                                        <td>
-                                            60 (60%)
-                                        </td>
-                                        <td><a href="javascript:void(0)" data-toggle="modal" data-target=".addon-marks-modal">Edit Addon Marks</a></td>
-                                    </tr>
-                                    <tr>
-                                        <td></td>
-                                        <td class="text-left">
-                                            <img class="avatar"
-                                                src="https://topnotch.matrixlms.com/images/avatars/adults/female-adult-glasses-39.png?1632260273"
-                                                alt="avatar">
-                                            <a href="javascript:void(0)">Sara Ali Mohamed</a>
-                                        </td>
-                                        <td>41</td>
-                                        <td>19</td>
-                                        <td>60 (60%)</td>
-                                        <td><a href="javascript:void(0)" data-toggle="modal" data-target=".addon-marks-modal">Edit Addon Marks</a></td>
-                                    </tr>
-                                    <tr>
-                                        <td></td>
-                                        <td class="text-left">
-                                            <img class="avatar"
-                                                src="http://linguafranca.local:443/public/dist/img/avatar.png" alt="avatar">
-                                            <a href="javascript:void(0)">Ahmed Fathi Kotb Abdel Majeed</a>
-                                        </td>
-                                        <td>41</td>
-                                        <td>19</td>
-                                        <td>60 (60%)</td>
-                                        <td><a href="javascript:void(0)" data-toggle="modal" data-target=".addon-marks-modal">Edit Addon Marks</a></td>
-                                    </tr>
+                                    
                                 </tbody>
                                 <tfoot>
                                     <tr>
@@ -166,13 +124,13 @@
                                         <th></th>
                                         <th></th>
                                         <th>
-                                            <span><abbr title="Group's Students Average Score">GSAS</abbr>: 60 (60%)</span>
+                                            
                                         </th>
                                         <th>
-                                            <span><abbr title="Average Addon Marks">AAM</abbr>: 60 (60%)</span>
+                                            <span>Average Mark: </span>
                                         </th>
                                         <th>
-                                            <span>Total Average: </span>
+                                            <span id="average_mark"></span>
                                         </th>
                                         <th></th>
                                     </tr>
@@ -184,13 +142,20 @@
             </div>
 
             <!-- Small modal -->
-            <div class="modal fade addon-marks-modal" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel"
-                aria-hidden="true">
+            <div id="addon_marks_modal" class="modal fade addon-marks-modal" tabindex="-1" role="dialog" aria-hidden="true">
                 <div class="modal-dialog modal-sm">
-                    <div class="modal-content padding-5 text-right">
-                        <form action="#">
-                            <input type="text" name="addon_mark" placeholder="Write the mark" class="form-control">
-                            <button type="submit" class="btn btn-primary margin-top-5">Save</button>
+                    <div class="modal-content padding-5">
+                        <form id="addon_marks_form" action="#">
+                            @method("PATCH")
+                            @csrf
+                            <div class="form-group">
+                                <label class="label" for="addon_mark_input">Addon Mark (max: <span id="max_quiz_addon_marks"></span>)</label>
+                                <input type="number" id="addon_mark_input" name="addon_marks" min="0"
+                                    placeholder="Write the mark" class="form-control">
+                            </div>
+                            <div class="text-right">
+                                <button type="submit" class="btn btn-primary margin-top-5">Save</button>
+                            </div>
                         </form>
                     </div>
                 </div>
@@ -204,7 +169,7 @@
     <script>
         $(document).ready(function() {
 
-            $('#tests').DataTable({
+            $('#quizzes').DataTable({
                 orderCellsTop: true,
                 "processing": true,
                 "lengthMenu": [
@@ -218,7 +183,7 @@
                 ],
                 autoWidth: false,
                 ajax: {
-                    url: "{{$data_ajax_link}}",
+                    url: "{{ $data_ajax_link }}",
                     dataSrc: "",
                     data: {
                         "_token": '{{ @csrf_token() }}'
@@ -226,7 +191,7 @@
                     type: "post"
                 },
                 "createdRow": function(row, data, dataIndex) {
-                    
+                    $(row).attr("data-edit-addon-marks-link", data.edit_student_addon_marks_link);
                 },
                 "columns": [{
                         data: 'id',
@@ -237,28 +202,33 @@
                     {
                         data: 'student',
                         title: 'Name',
-                        className: 'text-left',
+                        className: 'text-left text-nowrap',
                         render: function(data, type, row) {
                             var html = '' +
-                            '<img class="avatar" src="' + data.avatar + '" alt="avatar">'+
-                            '<a href="/profile/' + row.student.id + '">' + data.FullName + '</a>';
+                                '<img class="avatar" src="' + data.avatar + '" alt="avatar">' +
+                                '<a href="/profile/' + row.student.id + '">' + data.FullName +
+                                '</a>';
                             return html;
                         }
-                    }, 
+                    },
                     {
                         data: 'quiz',
                         title: 'Quiz',
                         className: 'text-left',
                         render: function(data, type, row) {
                             var html = '' +
-                            '<img class="avatar" src="' + data.image + '" alt="Quiz Image">'+
-                            '<a href="tests/' + data.id + '">' + data.name + '</a>';
+                                '<img class="avatar" src="' + data.image + '" alt="Quiz Image">' +
+                                '<a href="tests/' + data.id + '">' + data.name + '</a>';
                             return html;
                         }
                     },
                     {
                         data: 'score',
-                        title: 'Student Score'
+                        title: 'Quiz Score (%)',
+                        render: function(data, type, row) {
+
+                            return (row.total_marks - row.addon_marks) + "/" + row.quiz_percentage +" (" + data + '%)';
+                        }
                     },
                     {
                         data: 'addon_marks',
@@ -266,16 +236,17 @@
                     },
                     {
                         data: 'total_marks',
-                        title: 'Total (%)',
-                        render: function (data, type, row) {
-                            return data + '(' + data + '%)';
+                        title: 'Total',
+                        render: function(data, type, row) {
+                            return data + '%';
                         }
                     },
                     {
                         data: 'id',
                         title: 'Action',
-                        render: function (data, type, row) {
-                            var html = '<a href="javascript:void(0)" href="javascript:void(0)" data-toggle="modal" data-target=".addon-marks-modal">Edit Addon Marks</a>';
+                        render: function(data, type, row) {
+                            var html =
+                                '<a href="javascript:void(0)" data-max-addon-marks="' + row.quiz.addon_marks + '" data-edit-addon-marks-link="' +  row.edit_student_addon_marks_link + '" href="javascript:void(0)" data-toggle="modal" data-target=".addon-marks-modal">Edit Addon Marks</a>';
                             return html;
                         }
                     }
@@ -287,7 +258,9 @@
                     targets: 0
                 }],
                 drawCallback: function () {
-                    
+                    var api = this.api();
+                    //average students total mark;
+                    $("#average_mark").html(api.column(5).data().sum() + '%');
                 },
                 responsive: {
                     details: {
@@ -295,8 +268,59 @@
                     }
                 }
             });
+            
+            $(document).on('show.bs.modal','#addon_marks_modal', function (event) {
+                var button = $(event.relatedTarget); // Button that triggered the modal
+                var group_id = button.data('groupid'); // Extract info from data-* attributes
+                var modal = $(this);
+                $('#addon_marks_form').trigger("reset");
+                $('#addon_marks_form').attr('action', button.data("edit-addon-marks-link"));
+                $('#addon_mark_input').attr('max', button.data("max-addon-marks"));
+                $('#max_quiz_addon_marks').html(button.data("max-addon-marks"));
+            });
 
-        })
+            //{{--############################# <Addon_Marks_Form_Submit> #############################--}}
+                $("#addon_marks_form").submit(function(event){
+                    event.preventDefault();
+                    var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                    submitButton.prop( 'disabled', true );
+                    var buttonHtml = submitButton.html();
+                    submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                    $.ajax({
+                        url: $(this).attr("action"),
+                        type: 'post',
+                        data: new FormData(this),
+                        contentType: false,
+                        processData: false,
+                        success: function (Messages) {
+                            for (var key in Messages) {
+                                if (key == "success"){
+                                    toastr.success(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonHtml);
+                                    $("#quizzes").DataTable().ajax.reload(null, false);
+                                    $("#addon_marks_modal").modal("hide");
+                                }else if (key == "error") {
+                                    toastr.error(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonHtml);
+                                }else {
+                                    toastr.error(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonHtml);
+                                }
+                            }
+                        },
+                        error: function () {
+                            submitButton.prop( 'disabled', false );
+                            submitButton.html(buttonHtml);
+                            toastr.error("Failed to complete the process.");
+                        }
+
+                    });
+                })
+            //{{--############################# </Addon_Marks_Form_Submit> #############################--}}
+
+        });
     </script>
-
 @endsection

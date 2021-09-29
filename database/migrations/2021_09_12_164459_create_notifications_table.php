@@ -15,7 +15,8 @@ class CreateNotificationsTable extends Migration
     {
         Schema::create('notifications', function (Blueprint $table) {
             $table->id();
-            $table->integer("user_id");
+            $table->integer("sender_id");
+            $table->integer("receiver_id");
             $table->tinyInteger("unread");
             $table->tinyInteger("viewed");
             $table->string("type");

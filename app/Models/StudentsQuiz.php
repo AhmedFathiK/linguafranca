@@ -28,7 +28,7 @@ class StudentsQuiz extends Model
      */
     public function quiz()
     {
-        return $this->hasOne(Quiz::class, 'id', 'quiz_id');
+        return $this->belongsTo(Quiz::class);
     }
 
     /**
@@ -36,6 +36,14 @@ class StudentsQuiz extends Model
      */
     public function student()
     {
-        return $this->hasOne(User::class, 'id', 'student_id');
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * get the student who took the quiz
+     */
+    public function course_user()
+    {
+        return $this->belongsTo(CoursesUser::class);
     }
 }

@@ -362,7 +362,7 @@
 
             //initiate tooltip
             $('body').tooltip({
-                selector: '[title]'
+                selector: '.progress, abbr[title], .has-title'
             });
         })
     </script>

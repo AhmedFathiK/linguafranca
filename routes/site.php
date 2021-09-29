@@ -79,8 +79,9 @@ Route::get('/', [HomePageController::class, 'index'])->name('main');
         Route::get('/{group}/members', [GroupsController::class, 'showMembers'])->name('site.group.members');
         Route::post('/{group}/members', [GroupsController::class, 'showMembersByAjax'])->name('site.get.group.members.ajax');
         Route::post('/{group}/statistics/{user?}', [GroupsController::class, 'showGroupStatistics'])->name('site.get.group.statistics');
-        Route::get('/{group}/tests/{quiz?}', [GroupsController::class, 'showGroupTakenTests'])->name('site.group.tests');
-        Route::post('/{group}/tests/{quiz?}', [GroupsController::class, 'showGroupTakenTestsByAjax'])->name('site.group.tests.ajax');
+        Route::get('/{group}/quizzes/{quiz?}', [GroupsController::class, 'showGroupTakenQuizzes'])->name('site.group.quizzes');
+        Route::post('/{group}/quizzes/{quiz?}', [GroupsController::class, 'showGroupTakenQuizzesByAjax'])->name('site.group.quizzes.ajax');
+        Route::patch('/{group}/quizzes/{student_quiz?}/addon-marks', [StudentsQuizzesController::class, 'updateStudentQuizAddonMarks'])->name('site.update.studnet.quiz.addon.marks');
         Route::get('/{group}/stats/', [GroupsController::class, 'showstats'])->name('site.group.stats');
     });
     ##################################### End Gropups #####################################
@@ -92,8 +93,6 @@ Route::get('/', [HomePageController::class, 'index'])->name('main');
         Route::post('/{dictionary}/revision/{revision_quiz}', [StudentsQuizzesController::class, 'reviewQuizNextQuestion'])->name('site.review.student.quiz.next.question');
         Route::post('/{dictionary}/revision/{revision_quiz}/question/{question}/check', [StudentsQuizzesController::class, 'checkReviewQuizQuestion'])->name('site.student.quiz.question.check');
         route::get("/{dictionary?}/{module?}/{filter?}", [StudentsQuizzesController::class, "review"])->name("site.student.review");
-
-        /* Route::get('/{dictionary}/vocab/{filter?}', [StudentsController::class, 'vocab'])->name('site.student.vocab'); */
     });
     Route::post('vocab/add-favorite/{student_word?}', [StudentsController::class, 'toggleStudentFavoriteWord'])->name('site.Add.student.favorite.word');
     Route::post('grammar/add-favorite/{student_rule?}', [StudentsController::class, 'toggleStudentFavoriteGrammarRule'])->name('site.Add.student.favorite.grammar.rule');

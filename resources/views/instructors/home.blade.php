@@ -254,7 +254,7 @@
                                                                     </a>
                                                                 </div>
                                                                 <div>
-                                                                    <a href="{{ route('site.group.tests', ['group' => $group->id]) }}"
+                                                                    <a href="{{ route('site.group.quizzes', ['group' => $group->id]) }}"
                                                                         title="Assesments">
                                                                         <i class="fas fa-file-alt"></i>
                                                                     </a>

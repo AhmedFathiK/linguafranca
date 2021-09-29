@@ -473,7 +473,13 @@ class CoursesController extends Controller
             $course_user->absence_times = 0;
             $course_user->state = "waiting_group";
             $course_user->level_id = $course->first_level->id;
-            $course_user->max_user_level = $request->max_user_level;
+            //setting the default value of max_user_level if there wasn't any chosen level
+            if($course_user->max_user_level = $request->max_user_level){
+                $course_user->max_user_level = $request->max_user_level;
+            }else{
+                $course_user->max_user_level = 0;
+            }
+
             $course_user->creator_id = session()->get("user");
             $course_user->updated_by = session()->get("user");
             $course_user->save();

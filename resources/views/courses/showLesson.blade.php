@@ -165,10 +165,9 @@
                 </div>
                 <div class="row">
                     <div class="col-12 lesson-content" id="lesson_text">
-                        {{$lesson->text}}
-                        {!!strip_tags($lesson->text, '<p><a><abbr><acronym><audio><bdi><b><blockquote><caption><cite><col><colgroup><del><div><em><embed><fieldset><figcaption><figure><font><h1><h2><h3><h4><h5><h6><hr><label><span><summary><sub><tbody><td><tfoot><th><thead><title><u><ul><img>')!!}
+                        {!!$lesson->text!!}
                         @if ($lesson->instructor_additions)
-                            {!!strip_tags($lesson->instructor_additions->text, '<p><a><abbr><acronym><audio><bdi><b><blockquote><caption><cite><col><colgroup><del><div><em><embed><fieldset><figcaption><figure><font><h1><h2><h3><h4><h5><h6><hr><label><span><summary><sub><tbody><td><tfoot><th><thead><title><u><ul><img>')!!}
+                            {!!$lesson->instructor_additions->text!!}
                         @endif
                         <div class="text-center">
                             @if ($lesson->studied)

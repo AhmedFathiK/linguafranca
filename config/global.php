@@ -79,6 +79,7 @@ return [
         'edit_quizzes'                  => 'Edit Quizzes',
         'extend_quizzes'                => 'Extend Quizzes',
         'delete_quizzes'                => 'Delete Quizzes',
+        'edit_students_marks'            => 'Edit Students Marks',
     ],
 
     'parts_of_speech' => [

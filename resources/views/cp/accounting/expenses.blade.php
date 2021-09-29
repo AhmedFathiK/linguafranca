@@ -260,7 +260,7 @@
 
 
             //{{--############################# <Expenses> #############################--}}
-                //{{--show the model for edit or adding processes--}}
+                //{{--show the modal for edit or adding processes--}}
                 @if($hasAbility['add_expenses'] or $hasAbility['edit_expenses'])
                     // modal of adding and editing an expense
                     $(document).on('show.bs.modal','#expenseModal', function (event) {
@@ -328,7 +328,7 @@
                         error: function () {
                             submitButton.prop( 'disabled', false );
                             submitButton.html("Create" );
-                            toastr.error("Failed to create the session.");
+                            toastr.error("Failed to complete the process.");
                         }
 
                     });
@@ -535,7 +535,7 @@
                     error: function () {
                         submitButton.prop( 'disabled', false );
                         submitButton.html("Create" );
-                        toastr.error("Failed to create the session.");
+                        toastr.error("Failed to complete the process.");
                     }
 
                 });
