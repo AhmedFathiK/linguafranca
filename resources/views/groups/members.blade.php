@@ -14,59 +14,7 @@
             border: 1px solid #ddd;
             border-radius: 50%;
         }
-
-        .center_dot {
-            top: -2px;
-            padding: 2px;
-        }
-
-        .popup-menu {
-            position: absolute;
-            background-color: #eee;
-            border: 1px solid #ddd;
-            min-width: 80px;
-            border-radius: 10px;
-            z-index: 1;
-            box-shadow: 0 0 3px 1px #dcdcdc;
-            display: none;
-        }
-
-        .popup-menu::after {
-            content: '';
-            position: absolute;
-            border: 9px solid transparent;
-            border-top-color: #ddd;
-        }
-
-        .popup-menu li a {
-            padding: 7px;
-            display: block;
-            border-bottom: 1px solid #ddd;
-            white-space: nowrap;
-            transition: 0.3s;
-            color: #363636;
-        }
-
-        .popup-menu li:first-child a {
-            border-radius: 8px 8px 0 0;
-        }
-
-        .popup-menu li:last-child a {
-            border-radius: 0 0 8px 8px;
-            border-bottom: 0;
-        }
-
-        .popup-menu li a:hover {
-            background-color: #ddd;
-            padding-left: 12px;
-            padding-right: 2px;
-        }
-
         /* End global css */
-        main {
-            max-width: 1600px;
-        }
-
     </style>
 @endsection
 
@@ -80,7 +28,7 @@
                 </div><!-- /.col -->
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
+                        <li class="breadcrumb-item"><a href="/">Home</a></li>
                         <li class="breadcrumb-item active">Groups</li>
                     </ol>
                 </div><!-- /.col -->
@@ -184,7 +132,7 @@
                 autoWidth: false,
                 ajax: {
                     url: "{{ route('site.get.group.members.ajax', ['group' => $group->id]) }}",
-                    dataSrc: "users",
+                    dataSrc: "",
                     data: {
                         "_token": '{{ @csrf_token() }}'
                     },

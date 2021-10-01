@@ -1,4 +1,4 @@
-@extends('layouts.master')
+@extends('cp.layouts.adminMaster')
 @section('head')
     <!-- Owl Carousel -->
     <link rel="stylesheet" href="{{ url('/') }}/public/plugins/owlcarousel/assets/owl.carousel.min.css">
@@ -117,7 +117,6 @@
             <div class="col-12 col-lg-8 col-xl-9">
                 <div class="widgets container-fluid">
                     <div class="row">
-
                         <div class="col-12">
                             <div class="card widget">
                                 <div class="card-header">
@@ -125,17 +124,15 @@
                                         <div class="h4 margin-bottom-0">Welcome</div>
                                         <a href="#"><i class="fas fa-ellipsis-v"></i></a>
                                     </div>
-
                                 </div>
                                 <div class="card-body">
                                     <div class="owl-carousel owl-theme widget-carousel">
-
                                         <div class="item">
                                             <div class="row">
-                                                <div class="col-6 item-content">
-                                                    edfs
+                                                <div class="col-12 col-md-6 item-content">
+                                                    slide 1
                                                 </div>
-                                                <div class="col-6 item-img">
+                                                <div class="col-12 col-md-6 item-img">
                                                     <img src="https://dummyimage.com/400x300/a8a5a8/fff">
                                                 </div>
                                             </div>
@@ -143,7 +140,7 @@
                                         <div class="item">
                                             <div class="row">
                                                 <div class="col-12 item-content">
-                                                    edfs
+                                                    slide 2
                                                 </div>
                                             </div>
                                         </div>
@@ -207,7 +204,7 @@
                                                                         </a>
                                                                     </div>
                                                                     <div>
-                                                                        <a href="{{ route('site.group.tests', ['group' => $group->id]) }}"
+                                                                        <a href="{{ route('site.group.quizzes', ['group' => $group->id]) }}"
                                                                             title="Assesments">
                                                                             <i class="fas fa-file-alt"></i>
                                                                         </a>

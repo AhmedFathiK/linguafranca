@@ -48,7 +48,7 @@
                     </a>
                     
                 </li>
-                @if (hasAbility('view_users') or hasAbility('suspend_users'))
+                @if ($hasAbility['view_users'] or $hasAbility['suspend_users'])
                 <li class="nav-header">Members</li>
                 <li class="nav-item">
                     <a href="javascript:void(0)" class="nav-link">
@@ -59,7 +59,7 @@
                         </p>
                     </a>
                     <ul class="nav nav-treeview">
-                        @if (hasAbility('view_users'))
+                        @if ($hasAbility['view_users'])
                         <li class="nav-item">
                             <a href="{{route('view.users')}}" class="nav-link">
                                 <i class="far fa-list-alt nav-icon"></i>
@@ -67,7 +67,7 @@
                             </a>
                         </li>
                         @endif
-                        @if (hasAbility('suspend_users') and hasAbility('view_users'))
+                        @if ($hasAbility['suspend_users'] and $hasAbility['view_users'])
                         <li class="nav-item">
                             <a href="{{route('view.users',['type'=>'suspended'])}}" class="nav-link">
                                 <i class="fas fa-users-slash nav-icon"></i>
@@ -132,7 +132,7 @@
                 </li>
                 @endif
                 
-                @if (hasAbility('view_roles'))
+                @if ($hasAbility['view_roles'])
                 <li class="nav-item">
                     <a href="javascript:void(0)" class="nav-link">
                         <i class="fas fa-user-tag nav-icon"></i>
@@ -151,9 +151,9 @@
                     </ul>
                 </li>
                 @endif
-                @if (hasAbility('view_all_invoices') or hasAbility('view_daily_finantial_report') or hasAbility('view_all_receipts') or hasAbility('view_receipts_user_created'))
+                @if ($hasAbility['view_all_invoices'] or $hasAbility['view_daily_finantial_report'] or $hasAbility['view_all_receipts'] or $hasAbility['view_receipts_user_created'])
                     <li title="Accounting" class="nav-header">ACCT</li>
-                    @if (hasAbility('view_daily_finantial_report'))
+                    @if ($hasAbility['view_daily_finantial_report'])
                         <li class="nav-item">
                             <a href="javascript:void(0)" class="nav-link">
                                 <i class="fas fa-layer-group nav-icon"></i>
@@ -163,7 +163,7 @@
                                 </p>
                             </a>
                             <ul class="nav nav-treeview">
-                                @if (hasAbility('view_daily_finantial_report'))
+                                @if ($hasAbility['view_daily_finantial_report'])
                                 <li class="nav-item" >
                                     <a href="{{route('daily.financial.report')}}" class="nav-link">
                                         <i class="far fa-list-alt nav-icon"></i>
@@ -171,7 +171,7 @@
                                     </a>
                                 </li> 
                                 @endif
-                                @if (hasAbility('view_vouchers'))
+                                @if ($hasAbility['view_vouchers'])
                                 <li class="nav-item" >
                                     <a href="{{route('view.vouchers')}}" class="nav-link">
                                         <i class="far fa-list-alt nav-icon"></i>
@@ -184,7 +184,7 @@
                     @endif
                 @endif
                 <li class="nav-header">Education</li>
-                @if (hasAbility('view_courses') or hasAbility('add_courses'))
+                @if ($hasAbility['view_courses'])
                     <li class="nav-item">
                         <a href="javascript:void(0)" class="nav-link">
                             <i class="fas fa-layer-group nav-icon"></i>
@@ -194,7 +194,7 @@
                             </p>
                         </a>
                         <ul class="nav nav-treeview">
-                            @if (hasAbility('view_courses'))
+                            @if ($hasAbility['view_courses'])
                             <li class="nav-item" >
                                 <a href="{{route('view.courses')}}" class="nav-link">
                                     <i class="far fa-list-alt nav-icon"></i>
@@ -205,7 +205,7 @@
                         </ul>
                     </li>
                 @endif
-                @if (hasAbility('view_groups') or hasAbility('view_groups_attendance'))
+                @if ($hasAbility['view_groups'] or $hasAbility['view_groups_attendance'])
                     <li class="nav-item">
                         <a href="javascript:void(0)" class="nav-link">
                             <i class="fas fa-users nav-icon"></i>
@@ -215,7 +215,7 @@
                             </p>
                         </a>
                         <ul class="nav nav-treeview">
-                            @if (hasAbility('view_groups'))
+                            @if ($hasAbility['view_groups'])
                             <li class="nav-item" >
                                 <a href="{{route('view.groups')}}" class="nav-link">
                                     <i class="far fa-list-alt nav-icon"></i>
@@ -223,7 +223,7 @@
                                 </a>
                             </li> 
                             @endif 
-                            @if (hasAbility('view_groups_attendance'))
+                            @if ($hasAbility['view_groups_attendance'])
                             <li class="nav-item" >
                                 <a href="{{route('show.groups.attendance')}}" class="nav-link">
                                     <i class="fas fa-tasks nav-icon"></i>
@@ -234,7 +234,7 @@
                         </ul>
                     </li>
                 @endif
-                @if (hasAbility('view_dictionaries'))
+                @if ($hasAbility['view_dictionaries'])
                 <li class="nav-item">
                     <a href="{{route('view.dictionaries')}}" class="nav-link">
                         <i class="fas fa-book-open nav-icon"></i>
@@ -245,7 +245,7 @@
                     </a>
                 </li>
                 @endif
-                @if (hasAbility('view_questions'))
+                @if ($hasAbility['view_questions'])
                 <li class="nav-item">
                     <a href="{{route('view.questions')}}" class="nav-link">
                         <i class="fas fa-university nav-icon"></i>
@@ -256,7 +256,7 @@
                     </a>
                 </li>
                 @endif
-                @if (hasAbility('view_quizzes'))
+                @if ($hasAbility['view_quizzes'])
                 <li class="nav-item">
                     <a href="{{route('view.quizzes')}}" class="nav-link">
                         <i class="nav-icon far fa-file-alt"></i>
@@ -268,7 +268,7 @@
                 </li>
                 @endif
                 
-                @if (hasAbility('view_books'))
+                @if ($hasAbility['view_books'])
                 <li class="nav-item">
                     <a href="{{route('view.books')}}" class="nav-link">
                         <i class="nav-icon fas fa-book-reader"></i>
@@ -279,7 +279,7 @@
                     </a>
                 </li>
                 @endif
-                @if (hasAbility('update_site_settings'))
+                @if ($hasAbility['update_site_settings'])
                 <li class="nav-header">Settings</li>
                 <li class="nav-item">
                     <a href="{{route('view.settings')}}" class="nav-link">

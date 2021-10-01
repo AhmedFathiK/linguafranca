@@ -19,16 +19,20 @@ use Ramsey\Uuid\Type\Integer;
      * Check the current user's ability to access specific things.
      *
      * @param    $askedPermissions
-     * @return array with two elements (name and id)
+     * @param    $mode is used to determine what to do if the $askedPermissions is an array.
+     *           - check_all => user has to have all these permissions
+     *           - get_all => get all the requested permissions in an array so that they can be used separately to avoid many queries
+     * @return Boolean if only one permission is needed or many permissions with $mode = "check_all"
+     * @return Array If many permissions are needed with $mode = "get all_all"
      */
-    function hasAbility($askedPermissions){
+    function hasAbility($askedPermissions, $mode = "check_all"){
         if(!session()->has("user")){
             return false;
         }
         //get the current user's role permisions 
         $user = User::leftJoin('roles', function($join){
             $join->on('users.role_id', '=', 'roles.id');
-        })->findOrFail(session()->get('user'));
+        })->findOrFail(session()->get('user')); 
         $role_permissions= json_decode($user->permissions);
         //activate this to ignore checking permissions if the user is the SuperAdmin
         /* if($user->authority==1){
@@ -36,12 +40,24 @@ use Ramsey\Uuid\Type\Integer;
         } */
         //if the asked permissions are in array(more than one)
         if(is_array($askedPermissions)){
-            for($i=0; $i<count($askedPermissions);$i++){
-                if(in_array($askedPermissions[$i], $role_permissions)== ""){
+            switch ($mode) {
+                case 'check_all':
+                    if(count(array_diff($askedPermissions, $role_permissions)) === 0){
+                        return true;
+                    }
                     return false;
-                }
+                break;
+                case 'get_all':
+                    $permissions = [];
+                    foreach ($askedPermissions as $permission) {
+                        $permissions[$permission] = in_array($permission, $role_permissions);
+                    }
+                    return $permissions;
+                break;
+                default:
+                    return false;
+                break;
             }
-            return true;
         }else if(is_string($askedPermissions)){ //if the assked permission is only one(not array)
             if(in_array($askedPermissions, $role_permissions)){
                 return true;

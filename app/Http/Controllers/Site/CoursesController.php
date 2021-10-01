@@ -206,7 +206,6 @@ class CoursesController extends Controller
         $course->load("levels"); // load course's levels
 
         try{
-
             switch ($lesson->level->unlocked_by) {
                 case 0:
                     //do nothing
@@ -227,7 +226,6 @@ class CoursesController extends Controller
                     
                 break;
             }
-            
             
             if($lesson->unlocked_by){//check if the lesson is locked by a quiz or more
                 if($lesson->pass_all_quizzes == 1){//check if the student has to pass all the quizzes locking the lessons

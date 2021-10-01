@@ -15,12 +15,12 @@ class CreateNotificationsTable extends Migration
     {
         Schema::create('notifications', function (Blueprint $table) {
             $table->id();
-            $table->integer("sender_id");
-            $table->integer("receiver_id");
-            $table->tinyInteger("unread");
-            $table->tinyInteger("viewed");
-            $table->string("type");
-            $table->string("data", 1000);
+            $table->integer('sender_id');
+            $table->integer('receiver_id');
+            $table->tinyInteger('unread')->default(1);
+            $table->tinyInteger('viewed')->default(0);
+            $table->string('type')->default('link');
+            $table->string('data', 1000);
             $table->timestamps();
         });
     }

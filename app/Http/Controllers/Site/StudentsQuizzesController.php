@@ -861,7 +861,7 @@ class StudentsQuizzesController extends Controller
                         //to update the total marks and make it equal to the score or wait for the instructor to put the addon marks 
                         if ($quiz->addon_marks == 0 or !$quiz->addon_marks) {
                             $student_quiz->total_marks = $collected_marks * 100 / $total_marks;
-                        }else{
+                        } else {
                             //set the total marks to the adjusted student score as a resut of the existence of some percentages for the addon marks
                             //get the remaining percentage that will be for the quiz itself after removing the part of addon marks
                             $quiz_percentage = 100 - $quiz->addon_marks;
@@ -899,7 +899,7 @@ class StudentsQuizzesController extends Controller
                         //to update the total marks and make it equal to the score or wait for the instructor to put the addon marks 
                         if ($quiz->addon_marks == 0 or !$quiz->addon_marks) {
                             $student_quiz->total_marks = $collected_marks * 100 / $total_marks;
-                        }else{
+                        } else {
                             //set the total marks to the adjusted student score as a resut of the existence of some percentages for the addon marks
                             //get the remaining percentage that will be for the quiz itself after removing the part of addon marks
                             $quiz_percentage = 100 - $quiz->addon_marks;
@@ -1500,56 +1500,56 @@ class StudentsQuizzesController extends Controller
      */
     public function updateStudentQuizAddonMarks(Request $request, Group $group, StudentsQuiz $student_quiz)
     {
+        ############################### <Check_permissions> ############################
+        //check if the current user is either the group's instructor or any other user with a permission to edit marks 
+        if (!hasAbility("edit_students_marks")) {
+            //check if the student has a group, if not, so there is no instuctor, hence the current user is not allowed to edit marks
+            if (!$student_quiz->course_user->group_id) {
+                return ["error" => "You are Not allowd to perform this action."];
+            }
+            //check if this group is of the student
+            if ($student_quiz->course_user->group_id != $group->id) {
+                abort(404);
+            }
+
+            //check if the current user is the group's instructor
+            if ($group->instructor_id != session()->get("user")) {
+                return ["error" => "You are Not allowd to perform this action."];
+            }
+        }
+        ############################### </Check_permissions> ############################
+
+        ############################### <validation_of_the_form_fields> ############################
+        $rules = $this->getRules('updateStudentQuizAddonMarks', ["quiz_max_addon_marks" => $student_quiz->quiz->addon_marks]);
+        $messages = $this->getMessages('updateStudentQuizAddonMarks');
+        $validator = Validator::make($request->all(), $rules, $messages);
+        if ($validator->fails()) {
+            return $validator->errors();
+        }
+
+        if ($student_quiz->passed == -1) {
+            return ["error" => "The student hasn't finished this quiz yet."];
+        }
+        ##############################</validation_of_the_form_fields>############################
+        //check if it's the first time to put the addon mark (for specifying the notification message)
+        $first_time_mark_added = false;
+        if ($student_quiz->addon_marks === null) {
+            $first_time_mark_added = true;
+        }
+
+        //get addon marks percentage of the total mark
+        $addon_mark_percentage = $student_quiz->quiz->addon_marks;
+        //get the remaining percentage that will be for the quiz itself
+        $quiz_percentage = 100 - $addon_mark_percentage;
+        if ($quiz_percentage < 0) {
+            return ["error" => "Addon marks are greater than 100. Change quiz settings."];
+        }
+        //adjust student score in the quiz to the new $quiz_percentage
+        $student_adjusted_score = $student_quiz->score / 100 * $quiz_percentage;
+        $total_marks = $student_adjusted_score + $request->addon_marks;
+
+        //update the student's quiz data
         try {
-            ############################### <Check_permissions> ############################
-            //check if the current user is either the group's instructor or any other user with a permission to edit marks 
-            if (!hasAbility("edit_students_marks")) {
-                //check if the student has a group, if not, so there is no instuctor, hence the current user is not allowed to edit marks
-                if (!$student_quiz->course_user->group_id) {
-                    return ["error" => "You are Not allowd to perform this action."];
-                }
-                //check if this group is of the student
-                if ($student_quiz->course_user->group_id != $group->id) {
-                    abort(404);
-                }
-
-                //check if the current user is the group's instructor
-                if ($group->instructor_id != session()->get("user")) {
-                    return ["error" => "You are Not allowd to perform this action."];
-                }
-            }
-            ############################### </Check_permissions> ############################
-
-            ############################### <validation_of_the_form_fields> ############################
-            $rules = $this->getRules('updateStudentQuizAddonMarks', ["quiz_max_addon_marks" => $student_quiz->quiz->addon_marks]);
-            $messages = $this->getMessages('updateStudentQuizAddonMarks');
-            $validator = Validator::make($request->all(), $rules, $messages);
-            if ($validator->fails()) {
-                return $validator->errors();
-            }
-
-            if ($student_quiz->passed == -1) {
-                return ["error" => "The student hasn't finished this quiz yet."];
-            }
-            ##############################</validation_of_the_form_fields>############################
-            //check if it's the first time to put the addon mark (for specifying the notification message)
-            $first_time_mark_added = false;
-            if( $student_quiz->addon_marks === null){
-                $first_time_mark_added = true;
-            }
-
-            //get addon marks percentage of the total mark
-            $addon_mark_percentage = $student_quiz->quiz->addon_marks;
-            //get the remaining percentage that will be for the quiz itself
-            $quiz_percentage = 100 - $addon_mark_percentage;
-            if ($quiz_percentage < 0) {
-                return ["error" => "Addon marks are greater than 100. Change quiz settings."];
-            }
-            //adjust student score in the quiz to the new $quiz_percentage
-            $student_adjusted_score = $student_quiz->score / 100 * $quiz_percentage;
-            $total_marks = $student_adjusted_score + $request->addon_marks;
-
-            //update the student's quiz data
             $student_quiz->total_marks = $total_marks;
             $student_quiz->addon_marks = $request->addon_marks;
             if ($total_marks >= 50) {
@@ -1559,27 +1559,29 @@ class StudentsQuizzesController extends Controller
             }
             $student_quiz->updated_by = session()->get("user");
             $student_quiz->save();
-            
-            //send a notification to the student with the change
-            $noti = new Notification;
-            $noti->sender_id        =   $group->instructor_id;
-            $noti->receiver_id      =   $student_quiz->student_id;
-            $noti->unread           =   1;
-            $noti->viewed           =   0;
-            $noti->type             =   "link";
-            $noti_data["link"]      =   route("site.show.quiz", ["course" => $student_quiz->quiz->course_id, "quiz" => $student_quiz->quiz->id]);
-            if ($first_time_mark_added) {
-                $noti_data["msg"] = "Your final result of {$student_quiz->quiz->name} quiz is ready.";
-            }else{
-                $noti_data["msg"] = "Your mark of {$student_quiz->quiz->name} quiz has been modified.";
-            }
-            $noti->data     = json_encode($noti_data);
-            $noti->save();
-
-            return ["success" => "The marks have been saved successfully"];
-        } catch (\Throwable $th) {
-            throw $th;
+        } catch (\Exception $ex) {
+            return ["error" => "Something went wrong on adding the marks."];
         }
+
+
+        //send a notification to the student with the change
+        try {
+            $notification = new Notification;
+            $notification->sender_id        =   $group->instructor_id;
+            $notification->receiver_id      =   $student_quiz->student_id;
+            $notification_data["link"]      =   route("site.show.quiz", ["course" => $student_quiz->quiz->course_id, "quiz" => $student_quiz->quiz->id]);
+            if ($first_time_mark_added) {
+                $notification_data["msg"] = "Your final result of {$student_quiz->quiz->name} quiz is ready.";
+            } else {
+                $notification_data["msg"] = "Your mark of {$student_quiz->quiz->name} quiz has been modified.";
+            }
+            $notification->data     = json_encode($notification_data);
+            $notification->save();
+        } catch (\Exception $ex) {
+            return ["error" => "Something went wrong on notifying the student."];
+        }
+
+        return ["success" => "The marks have been saved successfully"];
     }
 
     /**

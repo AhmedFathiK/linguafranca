@@ -25,6 +25,7 @@ return [
         'delete_groups'                 => 'Delete Groups',
         'view_groups'                   => 'View Groups',
         'view_groups_students'          => 'View Groups Students',
+        'view_groups_stats'             => 'View Groups Stats',
         'append_group_users'            => 'Append Group Users',
         'remove_group_users'            => 'Remove Group Users',
         'edit_group_timeline'           => 'Edit Group Timeline',
@@ -79,7 +80,8 @@ return [
         'edit_quizzes'                  => 'Edit Quizzes',
         'extend_quizzes'                => 'Extend Quizzes',
         'delete_quizzes'                => 'Delete Quizzes',
-        'edit_students_marks'            => 'Edit Students Marks',
+        'edit_students_marks'           => 'Edit Students Marks',
+        'view_students_taken_quizzes'   => 'View Students Taken Quizzes',
     ],
 
     'parts_of_speech' => [

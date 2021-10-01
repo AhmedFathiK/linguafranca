@@ -73,7 +73,7 @@
                 </div><!-- /.col -->
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
+                        <li class="breadcrumb-item"><a href="/">Home</a></li>
                         <li class="breadcrumb-item active">Groups</li>
                     </ol>
                 </div><!-- /.col -->
@@ -116,7 +116,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    
+
                                 </tbody>
                                 <tfoot>
                                     <tr>
@@ -124,7 +124,7 @@
                                         <th></th>
                                         <th></th>
                                         <th>
-                                            
+
                                         </th>
                                         <th>
                                             <span>Average Mark: </span>
@@ -149,7 +149,8 @@
                             @method("PATCH")
                             @csrf
                             <div class="form-group">
-                                <label class="label" for="addon_mark_input">Addon Mark (max: <span id="max_quiz_addon_marks"></span>)</label>
+                                <label class="label" for="addon_mark_input">Addon Mark (max: <span
+                                        id="max_quiz_addon_marks"></span>)</label>
                                 <input type="number" id="addon_mark_input" name="addon_marks" min="0"
                                     placeholder="Write the mark" class="form-control">
                             </div>
@@ -191,7 +192,9 @@
                     type: "post"
                 },
                 "createdRow": function(row, data, dataIndex) {
-                    $(row).attr("data-edit-addon-marks-link", data.edit_student_addon_marks_link);
+                    @if ($hasAbility['edit_students_marks'])
+                        $(row).attr("data-edit-addon-marks-link", data.edit_student_addon_marks_link);
+                    @endif
                 },
                 "columns": [{
                         data: 'id',
@@ -227,7 +230,8 @@
                         title: 'Quiz Score (%)',
                         render: function(data, type, row) {
 
-                            return (row.total_marks - row.addon_marks) + "/" + row.quiz_percentage +" (" + data + '%)';
+                            return (row.total_marks - row.addon_marks) + "/" + row.quiz_percentage +
+                                " (" + data + '%)';
                         }
                     },
                     {
@@ -245,8 +249,12 @@
                         data: 'id',
                         title: 'Action',
                         render: function(data, type, row) {
-                            var html =
-                                '<a href="javascript:void(0)" data-max-addon-marks="' + row.quiz.addon_marks + '" data-edit-addon-marks-link="' +  row.edit_student_addon_marks_link + '" href="javascript:void(0)" data-toggle="modal" data-target=".addon-marks-modal">Edit Addon Marks</a>';
+                            var html = '' +
+                            @if ($hasAbility['edit_students_marks'])
+                                '<a href="javascript:void(0)" data-max-addon-marks="' + row.quiz.addon_marks + 
+                                '" data-edit-addon-marks-link="' + row.edit_student_addon_marks_link +'" href="javascript:void(0)" data-toggle="modal" data-target=".addon-marks-modal">Edit Addon Marks</a>'+
+                            @endif
+                            '';
                             return html;
                         }
                     }
@@ -257,7 +265,7 @@
                     orderable: false,
                     targets: 0
                 }],
-                drawCallback: function () {
+                drawCallback: function() {
                     var api = this.api();
                     //average students total mark;
                     $("#average_mark").html(api.column(5).data().sum() + '%');
@@ -268,8 +276,8 @@
                     }
                 }
             });
-            
-            $(document).on('show.bs.modal','#addon_marks_modal', function (event) {
+
+            $(document).on('show.bs.modal', '#addon_marks_modal', function(event) {
                 var button = $(event.relatedTarget); // Button that triggered the modal
                 var group_id = button.data('groupid'); // Extract info from data-* attributes
                 var modal = $(this);
@@ -279,47 +287,49 @@
                 $('#max_quiz_addon_marks').html(button.data("max-addon-marks"));
             });
 
-            //{{--############################# <Addon_Marks_Form_Submit> #############################--}}
-                $("#addon_marks_form").submit(function(event){
-                    event.preventDefault();
-                    var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
-                    submitButton.prop( 'disabled', true );
-                    var buttonHtml = submitButton.html();
-                    submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-                    $.ajax({
-                        url: $(this).attr("action"),
-                        type: 'post',
-                        data: new FormData(this),
-                        contentType: false,
-                        processData: false,
-                        success: function (Messages) {
-                            for (var key in Messages) {
-                                if (key == "success"){
-                                    toastr.success(Messages[key]);
-                                    submitButton.prop( 'disabled', false );
-                                    submitButton.html(buttonHtml);
-                                    $("#quizzes").DataTable().ajax.reload(null, false);
-                                    $("#addon_marks_modal").modal("hide");
-                                }else if (key == "error") {
-                                    toastr.error(Messages[key]);
-                                    submitButton.prop( 'disabled', false );
-                                    submitButton.html(buttonHtml);
-                                }else {
-                                    toastr.error(Messages[key]);
-                                    submitButton.prop( 'disabled', false );
-                                    submitButton.html(buttonHtml);
-                                }
+            //{{-- ############################# <Addon_Marks_Form_Submit> ############################# --}}
+            $("#addon_marks_form").submit(function(event) {
+                event.preventDefault();
+                var submitButton = $(this).find('button[type=submit], input[type=submit]');
+                submitButton.prop('disabled', true);
+                var buttonHtml = submitButton.html();
+                submitButton.html(
+                    '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>'
+                    );
+                $.ajax({
+                    url: $(this).attr("action"),
+                    type: 'post',
+                    data: new FormData(this),
+                    contentType: false,
+                    processData: false,
+                    success: function(Messages) {
+                        for (var key in Messages) {
+                            if (key == "success") {
+                                toastr.success(Messages[key]);
+                                submitButton.prop('disabled', false);
+                                submitButton.html(buttonHtml);
+                                $("#quizzes").DataTable().ajax.reload(null, false);
+                                $("#addon_marks_modal").modal("hide");
+                            } else if (key == "error") {
+                                toastr.error(Messages[key]);
+                                submitButton.prop('disabled', false);
+                                submitButton.html(buttonHtml);
+                            } else {
+                                toastr.error(Messages[key]);
+                                submitButton.prop('disabled', false);
+                                submitButton.html(buttonHtml);
                             }
-                        },
-                        error: function () {
-                            submitButton.prop( 'disabled', false );
-                            submitButton.html(buttonHtml);
-                            toastr.error("Failed to complete the process.");
                         }
+                    },
+                    error: function() {
+                        submitButton.prop('disabled', false);
+                        submitButton.html(buttonHtml);
+                        toastr.error("Failed to complete the process.");
+                    }
 
-                    });
-                })
-            //{{--############################# </Addon_Marks_Form_Submit> #############################--}}
+                });
+            })
+            //{{-- ############################# </Addon_Marks_Form_Submit> ############################# --}}
 
         });
     </script>

@@ -82,7 +82,7 @@ Route::get('/', [HomePageController::class, 'index'])->name('main');
         Route::get('/{group}/quizzes/{quiz?}', [GroupsController::class, 'showGroupTakenQuizzes'])->name('site.group.quizzes');
         Route::post('/{group}/quizzes/{quiz?}', [GroupsController::class, 'showGroupTakenQuizzesByAjax'])->name('site.group.quizzes.ajax');
         Route::patch('/{group}/quizzes/{student_quiz?}/addon-marks', [StudentsQuizzesController::class, 'updateStudentQuizAddonMarks'])->name('site.update.studnet.quiz.addon.marks');
-        Route::get('/{group}/stats/', [GroupsController::class, 'showstats'])->name('site.group.stats');
+        Route::get('/{group}/stats/{user?}', [GroupsController::class, 'showGroupStats'])->name('site.group.stats');
     });
     ##################################### End Gropups #####################################
 
