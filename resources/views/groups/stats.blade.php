@@ -36,21 +36,24 @@
                     <div class="card-footer bg-transparent">
                         <div class="row">
                             <div class="col-4 text-center">
-                                <input type="text" class="knob" data-readonly="true" data-step=".01" value="{{$group->students_vocab_strength}}" data-width="60"
-                                    data-height="60" data-fgColor="#39CCCC" style="outline:none;">
+                                <input type="text" class="knob" data-readonly="true" data-step=".01"
+                                    value="{{ $group->students_vocab_strength }}" data-width="60" data-height="60"
+                                    data-fgColor="#39CCCC" style="outline:none;">
 
                                 <div class="text-white">Vocab</div>
                             </div>
                             <!-- ./col -->
                             <div class="col-4 text-center">
-                                <input type="text" class="knob"  data-readonly="true" data-step=".01" value="{{$group->students_grammar_strength}}" data-width="60"
-                                    data-height="60" data-fgColor="#39CCCC" style="outline:none;">
+                                <input type="text" class="knob" data-readonly="true" data-step=".01"
+                                    value="{{ $group->students_grammar_strength }}" data-width="60" data-height="60"
+                                    data-fgColor="#39CCCC" style="outline:none;">
 
                                 <div class="text-white">Grammar</div>
                             </div>
                             <!-- ./col -->
                             <div class="col-4 text-center">
-                                <input type="text" class="knob" data-readonly="true" data-step=".01" value="{{$group->students_overall_vocab_and_grammar_strength}}" data-width="60"
+                                <input type="text" class="knob" data-readonly="true" data-step=".01"
+                                    value="{{ $group->students_overall_vocab_and_grammar_strength }}" data-width="60"
                                     data-height="60" data-fgColor="#39CCCC" style="outline:none;">
 
                                 <div class="text-white">Total</div>
@@ -69,13 +72,15 @@
                                 <li class="nav-item">
                                     <a class="nav-link active" href="#weak_vocab" data-toggle="tab">
                                         Weakest Vocab
-                                        <span class="badge badge-warning">5</span>
+                                        <span
+                                            class="badge badge-warning">{{ $group->weakest_studets_vocab->count() }}</span>
                                     </a>
                                 </li>
                                 <li class="nav-item">
                                     <a class="nav-link" href="#weak_gramar" data-toggle="tab">
                                         Weakest Grammar
-                                        <span class="badge badge-warning">9</span>
+                                        <span
+                                            class="badge badge-warning">{{ $group->weakest_studets_grammar->count() }}</span>
                                     </a>
                                 </li>
                             </ul>
@@ -93,13 +98,18 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <td class="text-left">
-                                            <img class="avatar"
-                                                src="http://linguafranca.local:443/public/dist/img/avatar.png" alt="avatar">
-                                            <a class="has-title" href="javascript:void(0)"
-                                                title="a small domesticated carnivorous mammal with soft fur, a short snout, and retractable claws. It is widely kept as a pet or for catching mice, and many breeds have been developed.">Cat</a>
-                                        </td>
-                                        <td>15</td>
+                                        @foreach ($group->weakest_studets_vocab as $word)
+                                            <tr>
+                                                <td class="text-left">
+                                                    <img class="avatar" src="{{ $word->image ?? noImage() }}"
+                                                        alt="avatar">
+                                                    <a class="has-title" href="javascript:void(0)"
+                                                        title="{{ $word->definition }}">{{ $word->word }}
+                                                        ({{ $word->wordtype }})</a>
+                                                </td>
+                                                <td>{{ $word->students_have_it_weak }}</td>
+                                            </tr>
+                                        @endforeach
                                     </tbody>
                                     <tfoot></tfoot>
                                 </table>
@@ -113,10 +123,14 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <td class="text-left text-bold">
-                                            Present Simple
-                                        </td>
-                                        <td>15</td>
+                                        @foreach ($group->weakest_studets_grammar as $rule)
+                                            <tr>
+                                                <td class="text-left text-bold">
+                                                    {{$rule->name}}
+                                                </td>
+                                                <td>{{$rule->students_have_it_weak}}</td>
+                                            </tr>
+                                        @endforeach
                                     </tbody>
                                     <tfoot></tfoot>
                                 </table>
@@ -141,14 +155,14 @@
                         </div>
                     </div>
                     <div class="card-body custom-scroll" style="height: 403px; overflow:auto;">
-                        <x-site.courses.leaderboard course="{{ $group->course_id }}" />
+                        <x-site.courses.leaderboard course="{{ $group->course_id }}" group="{{ $group->id }}" />
                     </div>
                 </div>
 
             </div>
         </div>
 
-        
+
     </main>
 @endsection
 
@@ -160,7 +174,7 @@
         // $('#revenue-chart').get(0).getContext('2d');
 
         var studentsProgressGraphChartData = {
-            labels: {!!$students_progress->chart_lables->toJson()!!},
+            labels: {!! $students_progress->chart_lables->toJson() !!},
             datasets: [{
                 label: 'Students Progress',
                 fill: false,
@@ -172,7 +186,7 @@
                 pointHoverRadius: 7,
                 pointColor: '#efefef',
                 pointBackgroundColor: '#efefef',
-                data: {!!$students_progress->chart_lables_values->toJson()!!}
+                data: {!! $students_progress->chart_lables_values->toJson() !!}
             }]
         }
 

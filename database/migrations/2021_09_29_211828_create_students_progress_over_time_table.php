@@ -20,7 +20,7 @@ class CreateStudentsProgressOverTimeTable extends Migration
             $table->integer("course_user_id");
             $table->integer("vocab_points")->default("0")->comment("These points are the result of all learned vocab * their strength");
             $table->integer("grammar_points")->default("0")->comment("These points are the result of all learned grammar * their strength");
-            $table->integer("course_points")->default("0")->comment();
+            $table->integer("course_points")->default("0");
             $table->integer("total")->default("0")->comment("The total points that reflect student progress at this date.");
             $table->timestamps();
         });

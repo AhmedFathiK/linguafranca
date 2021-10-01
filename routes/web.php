@@ -6,15 +6,19 @@ use App\Http\Controllers\CpIndex;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserAuth;
 use App\Models\Course;
+use App\Models\CoursesUser;
 use App\Models\Dictionary;
 use App\Models\Lesson;
 use App\Models\Level;
 use App\Models\Notification;
 use App\Models\Question;
+use App\Models\SiteSetting;
+use App\Models\StudentsGrammarRule;
 use App\Models\StudentsProgress;
 use App\Models\StudentsQuizzesQuestion;
 use App\Models\StudentsVocab;
 use App\Models\Tag;
+use App\Models\User;
 use App\Models\Vocab;
 use GuzzleHttp\Middleware;
 use Illuminate\Support\Facades\App;
@@ -285,12 +289,28 @@ Route::get('/test', function (Request $request) {
     $name = "dictionaries/" . "1" .  "/audios/ahmed.mp3";
     $file = Storage::disk('public_uploads')->put($name, $contents);
     return basename($file); */
+    $site_settings = SiteSetting::first();
+        $not_suspended_students_ids = User::select("id", "role_id", "suspended")
+                                    ->where("role_id", $site_settings->students_role_id)
+                                    ->where('suspended', 0)
+                                    ->get()
+                                    ->pluck("id");
+        $students_courses = CoursesUser::whereIn("user_id", $not_suspended_students_ids)
+                                        ->where("state", "!=", "finished")
+                                        ->get();
+        $students_vocab = StudentsVocab::all("id","student_id", "courses_learned_from", "strength");
+        $students_grammar = StudentsGrammarRule::all("student_id", "courses_learned_from", "strength");
 
-    $arr = ["ahmed", "omar"];
-$permissions = ["mohamed", "ahned", "ahmed", "omar"];
-    if(count(array_diff($arr, $permissions)) === 0){
-        return "yes";
-    }else{
-        return array_diff($arr, $permissions);
-    }
+        //start recording learning progress details for each student course
+        foreach ($students_courses as $student_course) {
+            
+            $student_vocab = $students_vocab->where("student_id", $student_course->user_id)
+            ->filter(function ($item) use($student_course)
+            {
+                return $item->courses_learned_from->contains($student_course->course_id);
+            });
+            $student_vocab_strength[] = $student_vocab->count() * $student_vocab->sum("strength");
+            
+        }
+        return $student_vocab_strength;
 })->name("test");

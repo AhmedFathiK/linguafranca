@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Models\CoursesUser;
+use App\Models\GrammarRule;
 use App\Models\Group;
 use App\Models\Quiz;
 use App\Models\SiteSetting;
@@ -255,7 +256,6 @@ class GroupsController extends Controller
     {
         //get the current user
         $user_id = session()->get("user");
-
         $hasAbility['view_groups_stats'] = hasAbility("view_groups_stats");
         //check if the current user is the instructor of this group 
         //or a user with the ability to view groups studens
@@ -271,10 +271,10 @@ class GroupsController extends Controller
             }
         })
         ->filter();
-
         $group_students_ids = $group->users->pluck('user_id');
         #################### <Get_data_For_Progress_Chart_And_Jquery_Knob> ####################
-        //get students progress f
+        #Chart data
+
         $students_progress = StudentsProgress::select("*", DB::raw("(DATE_FORMAT(created_at, '%b %Y')) as month_year"))
         ->whereIn("student_id", $group_students_ids)
         ->orderBy('created_at')
@@ -287,6 +287,8 @@ class GroupsController extends Controller
             $students_progress->chart_lables->push( $date);
             $students_progress->chart_lables_values->push( $progress_record->sum('total'));
         }
+
+        #Knob data
 
         //get all the group students vocab and grammar
         $group->students_course_vocab = StudentsVocab::whereIn("student_id", $group_students_ids)
@@ -360,10 +362,38 @@ class GroupsController extends Controller
         $group->students_overall_vocab_and_grammar_strength = round(($group->students_vocab_strength + $group->students_grammar_strength) / 2, 2);
         ###################</Get_data_For_Progress_Chart_And_Jquery_Knob> ###################
 
-        ###################</Get_data_For_Progress_Chart> ###################
-
-        ###################</Get_data_For_Progress_Chart> ###################
-
+        ###################<Get_Data_for_weakest_vocab> ###################
+        $students_vocab_grouped = $group->students_course_vocab->groupBy("word_id");
+        $weakest_students_vocab = collect([]);
+        //get the average strength of each word
+        foreach ($students_vocab_grouped as $word_concurences) {
+            $word_concurences->first()->average_strength = $word_concurences->sum("strength") / $word_concurences->count();
+            $weakest_students_vocab->push($word_concurences->first());
+        }
+        $weakest_students_vocab_ids = $weakest_students_vocab->where("average_strength", "<", "3")->sortBy("average_strength")->values()->take(10)->pluck("word_id");
+        $group->weakest_studets_vocab = Vocab::whereIn("id", $weakest_students_vocab_ids)->get();
+        foreach ($group->weakest_studets_vocab as $word) {
+            $word->students_have_it_weak = $group->students_course_vocab->where("word_id", $word->id)->where("strength", "<", 3)->count();
+        }
+        $group->weakest_studets_vocab = $group->weakest_studets_vocab->sortByDesc("students_have_it_weak");
+        ###################</Get_Data_for_weakest_vocab> ###################
+        
+        ###################<Get_Data_for_weakest_grammar> ###################
+        $students_grammar_grouped = $group->students_course_grammar->groupBy("rule_id");
+        $weakest_students_grammar = collect([]);
+        //get the average strength of each rule
+        foreach ($students_grammar_grouped as $rule_concurences) {
+            $rule_concurences->first()->average_strength = $rule_concurences->sum("strength") / $rule_concurences->count();
+            $weakest_students_grammar->push($rule_concurences->first());
+        }
+        $weakest_students_grammar_ids = $weakest_students_grammar->where("average_strength", "<", "3")->sortBy("average_strength")->values()->take(10)->pluck("rule_id");
+        $group->weakest_studets_grammar = GrammarRule::whereIn("id", $weakest_students_grammar_ids)->get();
+        foreach ($group->weakest_studets_grammar as $rule) {
+            $rule->students_have_it_weak = $group->students_course_grammar->where("rule_id", $rule->id)->where("strength", "<", 3)->count();
+        }
+        $group->weakest_studets_grammar = $group->weakest_studets_grammar->sortByDesc("students_have_it_weak");
+        ###################</Get_Data_for_weakest_grammar> ###################
+        
 
         return view("groups.stats", compact("group", "student", "students_progress"));
     }

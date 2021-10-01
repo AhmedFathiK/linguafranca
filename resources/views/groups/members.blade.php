@@ -263,6 +263,10 @@
                     } else if (students_vocab_overall > 85) {
                         bgColor = "bg-success";
                     }
+                    //avoid NaN when there's no data
+                    if (isNaN(students_vocab_overall)) {
+                        students_vocab_overall = 0;
+                    }
                     $("#students_vocab_overall").html(
                         '<span>Grammar: </span>'+
                         '<div class="progress rounded-button has-title" style="height: 20px;" data-toggle="tooltip" title="' + students_vocab_overall + '%">'+
@@ -282,6 +286,10 @@
                     } else if (students_grammar_overall > 85) {
                         bgColor = "bg-success";
                     }
+                    //avoid NaN when there's no data
+                    if (isNaN(students_grammar_overall)) {
+                        students_grammar_overall = 0;
+                    }
                     $("#students_grammar_overall").html(
                         '<span>Grammar: </span>'+
                         '<div class="progress rounded-button has-title" style="height: 20px;" data-toggle="tooltip" title="' + students_grammar_overall + '%">'+
@@ -300,6 +308,10 @@
                         bgColor = "bg-warning";
                     } else if (students_learning_overall > 85) {
                         bgColor = "bg-success";
+                    }
+                    //avoid NaN when there's no data
+                    if (isNaN(students_learning_overall)) {
+                        students_learning_overall = 0;
                     }
                     $("#students_learning_overall").html(
                         '<span>Learning Progress: </span>'+

@@ -30,7 +30,7 @@
     }
     .leaderboard-list{
         height: 200px;
-        overflow-y: scroll;
+        overflow-y: auto;
     }
     .teacher-details{
         background-color: #f0f0f0;

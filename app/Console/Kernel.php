@@ -4,6 +4,7 @@ namespace App\Console;
 
 use App\Console\Commands\ClearUnansweredStudentRevisionQuestions;
 use App\Console\Commands\WeakenStudentsVocabAndGrammar;
+use App\Console\Commands\CalcAndRecordStudentsProgress;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
@@ -17,6 +18,7 @@ class Kernel extends ConsoleKernel
     protected $commands = [
         ClearUnansweredStudentRevisionQuestions::class,
         WeakenStudentsVocabAndGrammar::class,
+        CalcAndRecordStudentsProgress::class,
     ];
 
     /**
@@ -30,6 +32,7 @@ class Kernel extends ConsoleKernel
         // $schedule->command('inspire')->hourly();
         $schedule->command('StudentsRevision:ClearUnansweredQuestions')->everyTwoHours();
         $schedule->command('Students:WeakenVocabAndGrammar')->daily();
+        $schedule->command('Students:CalcAndRecordProgress')->lastDayOfMonth("23:30");
     }
 
     /**
