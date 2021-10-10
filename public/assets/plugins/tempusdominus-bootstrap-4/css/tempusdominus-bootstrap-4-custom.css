@@ -1,0 +1,8 @@
+/* Fix theme tables padding confilct with the datapicker table */
+.bootstrap-datetimepicker-widget .table thead th, .bootstrap-datetimepicker-widget .table thead td {
+    padding: .46rem;
+}
+/* Fix theme list-unstyled css confilct with the datapicker list-unstyled */
+.bootstrap-datetimepicker-widget .list-unstyled li {
+    margin-bottom: 0;
+}

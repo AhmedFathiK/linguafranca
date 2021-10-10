@@ -537,6 +537,128 @@ class GroupsTimelineController extends Controller
         }
     }
 
+
+
+    /**
+     * remove a timeline session.
+     *
+     * @param  \App\Models\Group  $group
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function deleteGroupTimelineSession(Group $group, GroupsTimeline $session, Request $request)
+    {
+        //check if the user has the ability to edit the groups timeline
+        if (!hasAbility(['edit_group_timeline'])) {
+            abort(403);
+        }
+        if ($session->group->id != $group->id) {
+            abort(404);
+        }
+        try {
+            $session->delete_all();
+            //update group's level and session
+            $group->update_level_and_session;
+            return [
+                'success' => 'The session was removed successfully.',
+            ];
+        } catch (\Exception $ex) {
+            //return $ex->getMessage();
+            return ['error' => 'Something went wrong.'];
+        }
+    }
+
+    /**
+     * Display instructors sessions
+     *
+     * @return an array of instructor's timeline sessions (ajax or view)
+     */
+    public function showInstructorsSessions($from = null, $to = null)
+    {
+        //check permissions
+        if (!hasAbility(['view_instructors_sessions'])) {
+            abort(403);
+        }
+        try {
+            $site_settings  =   SiteSetting::first();
+            //get all the instructors (depending on the role selected in the site settings)
+            $instructors    =   User::select("id", "role_id", "first_name", "surname")
+                ->where('role_id', '=', $site_settings->instructors_role_id)
+                ->get();
+            //get only the instructors who have sessions (depending on the role selected in the site settings)
+            $instructors_with_sessions    =   User::select("id", "role_id", "first_name", "surname")
+                ->where('role_id', '=', $site_settings->instructors_role_id)
+                ->has("sessions")
+                ->get();
+            //get only the instructors who have sessions (depending on the role selected in the site settings)
+            $updated_by_users    =   GroupsTimeline::select("updated_by")
+                ->distinct()
+                ->with("updated_user:id,first_name,surname")
+                ->get();
+            //get all the groups that have at least one session
+            $groups = Group::has('timeline')->get();
+            //put the abilities in an array in order not to use the function "hasAbility" a lot 
+            //and reduce queries especially in loops
+            $hasAbility['edit_instructors_sessions']       = hasAbility('edit_instructors_sessions');
+            return view("cp.users.viewInstructorsSessions", compact('instructors', 'instructors_with_sessions', 'updated_by_users', 'groups', 'hasAbility'));
+            
+        } catch (\Exception $ex) {
+            //return $ex->getMessage();
+            return ['error' => 'Something went wrong.'];
+        }
+    }    
+    
+    /**
+     * Display instructors sessions
+     *
+     * @return an array of instructor's timeline sessions (ajax or view)
+     */
+    public function showInstructorsSessionsAjax($from = null, $to = null)
+    {
+        //check permissions
+        if (!hasAbility(['view_instructors_sessions'])) {
+            abort(403);
+        }
+        try {
+            //get sessions info for ajax
+            if ($from and $to) { //if the link has a time filter
+                $sessions  =    GroupsTimeline::select("id", "updated_by", "instructor_id", "hours", "deducted_minutes", "net_hours", "group_id", "group_day_id", "day", "notes")
+                    ->whereDate('day', '>=', $from)
+                    ->whereDate('day', '<=', $to)
+                    ->with('updated_user:id,first_name,surname')
+                    ->with('instructor:id,first_name,surname')
+                    ->with('groupday')
+                    ->with('level')
+                    ->with('group:id,name')
+                    ->get();
+            } else { //if the link doesn't have a time filter
+                $sessions  =    GroupsTimeline::select("id", "updated_by", "instructor_id", "hours", "deducted_minutes", "net_hours", "group_id", "group_day_id", "day", "notes")
+                    ->with('updated_user:id,first_name,surname,suspended')
+                    ->with('instructor:id,first_name,surname,suspended')
+                    ->with('groupday')
+                    ->with('level')
+                    ->with('group:id,name')
+                    ->get();
+            }
+
+            if (count($sessions) > 0) {
+                for ($i = 0; $i < count($sessions); $i++) {
+                    $sessions[$i]->date = strtotime($sessions[$i]->day);
+                    $sessions[$i]->updated_user->fullname = makeFullName($sessions[$i]->updated_user);
+                    $sessions[$i]->instructor->fullname = makeFullName($sessions[$i]->instructor);
+                    $sessions[$i]->updated_user->suspended_class =  suspendedClass($sessions[$i]->updated_user);
+                    $sessions[$i]->instructor->suspended_class =  suspendedClass($sessions[$i]->instructor);
+                }
+            }
+
+            return $sessions;
+            
+        } catch (\Exception $ex) {
+            //return $ex->getMessage();
+            return ['error' => 'Something went wrong.'];
+        }
+    }
+
     /**
      * Update a session of a group's timeline (in instructors session page).
      *
@@ -581,109 +703,6 @@ class GroupsTimelineController extends Controller
             return ['error' => 'Something went wrong.'];
         }
     }
-
-    /**
-     * remove a timeline session.
-     *
-     * @param  \App\Models\Group  $group
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function deleteGroupTimelineSession(Group $group, GroupsTimeline $session, Request $request)
-    {
-        //check if the user has the ability to edit the groups timeline
-        if (!hasAbility(['edit_group_timeline'])) {
-            abort(403);
-        }
-        if ($session->group->id != $group->id) {
-            abort(404);
-        }
-        try {
-            $session->delete_all();
-            //update group's level and session
-            $group->update_level_and_session;
-            return [
-                'success' => 'The session was removed successfully.',
-            ];
-        } catch (\Exception $ex) {
-            //return $ex->getMessage();
-            return ['error' => 'Something went wrong.'];
-        }
-    }
-
-    /**
-     * Display instructors sessions via ajax
-     *
-     * @return an array of instructor's timeline sessions (ajax or view)
-     */
-    public function instructorsSessions($ajax = null, $from = null, $to = null)
-    {
-        //check permissions
-        if (!hasAbility(['view_instructors_sessions'])) {
-            abort(403);
-        }
-        try {
-            //check if the link is for ajax or the view
-            if ($ajax != "ajax") { //show the view
-                $site_settings  =   SiteSetting::first();
-                //get all the instructors (depending on the role selected in the site settings)
-                $instructors    =   User::select("id", "role_id", "first_name", "surname")
-                    ->where('role_id', '=', $site_settings->instructors_role_id)
-                    ->get();
-                //get only the instructors who have sessions (depending on the role selected in the site settings)
-                $instructors_with_sessions    =   User::select("id", "role_id", "first_name", "surname")
-                    ->where('role_id', '=', $site_settings->instructors_role_id)
-                    ->has("sessions")
-                    ->get();
-                //get only the instructors who have sessions (depending on the role selected in the site settings)
-                $updated_by_users    =   GroupsTimeline::select("updated_by")
-                    ->distinct()
-                    ->with("updated_user:id,first_name,surname")
-                    ->get();
-                //get all the groups that have at least one session
-                $groups = Group::has('timeline')->get();
-                //put the abilities in an array in order not to use the function "hasAbility" a lot 
-                //and reduce queries especially in loops
-                $hasAbility['edit_instructors_sessions']       = hasAbility('edit_instructors_sessions');
-                return view("cp.users.viewInstructorsSessions", compact('instructors', 'instructors_with_sessions', 'updated_by_users', 'groups', 'hasAbility'));
-            } else { //get sessions info for ajax
-                if ($from and $to) { //if the link has a time filter
-                    $sessions  =    GroupsTimeline::select("id", "updated_by", "instructor_id", "hours", "deducted_minutes", "net_hours", "group_id", "group_day_id", "day", "notes")
-                        ->whereDate('day', '>=', $from)
-                        ->whereDate('day', '<=', $to)
-                        ->with('updated_user:id,first_name,surname')
-                        ->with('instructor:id,first_name,surname')
-                        ->with('groupday')
-                        ->with('level')
-                        ->with('group:id,name')
-                        ->get();
-                } else { //if the link doesn't have a time filter
-                    $sessions  =    GroupsTimeline::select("id", "updated_by", "instructor_id", "hours", "deducted_minutes", "net_hours", "group_id", "group_day_id", "day", "notes")
-                        ->with('updated_user:id,first_name,surname,suspended')
-                        ->with('instructor:id,first_name,surname,suspended')
-                        ->with('groupday')
-                        ->with('level')
-                        ->with('group:id,name')
-                        ->get();
-                }
-                if (count($sessions) > 0) {
-                    for ($i = 0; $i < count($sessions); $i++) {
-                        $sessions[$i]->date = strtotime($sessions[$i]->day);
-                        $sessions[$i]->updated_user->fullname = makeFullName($sessions[$i]->updated_user);
-                        $sessions[$i]->instructor->fullname = makeFullName($sessions[$i]->instructor);
-                        $sessions[$i]->updated_user->suspended_class =  suspendedClass($sessions[$i]->updated_user);
-                        $sessions[$i]->instructor->suspended_class =  suspendedClass($sessions[$i]->instructor);
-                    }
-                }
-
-                return $sessions;
-            }
-        } catch (\Exception $ex) {
-            //return $ex->getMessage();
-            return ['error' => 'Something went wrong.'];
-        }
-    }
-
         /**
      * Get the forms validation rules by method name.
      *

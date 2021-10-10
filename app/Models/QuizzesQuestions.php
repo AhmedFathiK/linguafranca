@@ -9,4 +9,8 @@ class QuizzesQuestions extends Model
 {
     use HasFactory;
     protected $table = "quizzes_questions";
+    public function question()
+    {
+        return $this->belongsTo(Question::class);
+    }
 }

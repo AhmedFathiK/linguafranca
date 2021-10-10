@@ -17,6 +17,8 @@ use App\Models\Vocab;
 use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\QuizzesQuestions;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
 
 /*
 |--------------------------------------------------------------------------
@@ -31,38 +33,40 @@ use App\Models\QuizzesQuestions;
 //login
 Route::post('/session', [UserAuth::class, 'userLogin'])->name("check.login");
 
-Route::get('login/', function () {
+/* Route::get('login/', function () {
     App::setlocale('en');
     if (session()->has('user')) {
         return redirect(route('main'));
     } else {
         return view('login');
     }
-})->name('login');
+})->name('login'); */
 
 //logout page
 Route::get('/logout', function () {
-    if (session()->has('user')) {
-        session()->pull('user');
-    }
+    Session::flush();
+    Auth::logout();
     header("Cache-Control: no-cache, no-store, must-revalidate"); // HTTP 1.1.
     header("Pragma: no-cache"); // HTTP 1.0.
     header("Expires: 0"); // Proxies.
     return redirect(route('login'))->header('Cache-Control', 'no-store, no-cache, must-revalidate, post-check=0, pre-check=0, max-age=0');
 })->name("logout");
 
-//main page (landing pages for logged in users and for visitors)
-Route::get('/', [HomePageController::class, 'index'])->name('main');
+    //main page (landing pages for logged in users and for visitors)
+    Route::get('/', [HomePageController::class, 'index'])->name('main');
 
+Route::group(['middleware' => ['auth']], function ()
+{
+    
     ####################################### Users ########################################
-    Route::group(['prefix' => 'profile'], function () {
-        Route::get('/{user}', [UsersController::class, 'index'])->name('site.user.profile');
-    });
+    Route::get('profile/{user}', [UsersController::class, 'profile'])->name('site.user.profile');
+    Route::get('change-locale/{locale}', [UsersController::class, 'changeLocale'])->name('site.user.change.locale');
     ##################################### End Users #####################################
 
     ################################### Courses Pages ####################################
     Route::group(['prefix' => 'courses'], function () {
         Route::get('/{course?}', [CoursesController::class, 'index'])->name('site.browse.courses');
+        Route::get('/{course}/instructor-additions', [CoursesController::class, 'instructorAdditions'])->name('site.course.instructor.additions');
         Route::get('/{course?}/quiz/{quiz}', [StudentsQuizzesController::class, 'showQuiz'])->name('site.show.quiz');
         Route::post('/{course?}/quiz/{quiz}/take', [StudentsQuizzesController::class, 'takeQuiz'])->name('site.take.quiz');
         Route::post('/{course?}/quiz/{quiz}/results', [StudentsQuizzesController::class, 'showResults'])->name('site.show.quiz.results');
@@ -97,4 +101,4 @@ Route::get('/', [HomePageController::class, 'index'])->name('main');
     Route::post('vocab/add-favorite/{student_word?}', [StudentsController::class, 'toggleStudentFavoriteWord'])->name('site.Add.student.favorite.word');
     Route::post('grammar/add-favorite/{student_rule?}', [StudentsController::class, 'toggleStudentFavoriteGrammarRule'])->name('site.Add.student.favorite.grammar.rule');
     ###################################### End Review #######################################
-
+});

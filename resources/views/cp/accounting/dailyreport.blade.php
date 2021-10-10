@@ -1,5 +1,5 @@
-@extends('cp.layouts.adminMaster')
-@section('head')
+@extends('layouts.admin-master', ['datatable' => true])
+@section('css')
     <style>
         .actionsIcons{
             width: 70px !important;
@@ -28,138 +28,124 @@
         
     </style>
 @endsection
+
+@section('page-header')
+<div class="breadcrumb-header justify-content-between">
+    <div class="my-auto">
+        <div class="d-flex">
+            <h4 class="content-title mb-0 my-auto">Accounting</h4> <span class="text-muted mt-1 tx-13 mx-2 mb-0"> / Reports / Daily Financial Report</span>
+        </div>
+    </div>
+    <div class="d-flex my-xl-auto right-content"></div>
+</div>
+@endsection
+
 @section('content')
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">Daily Report</h1>
-                </div><!-- /.col -->
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-                        <li class="breadcrumb-item">Accounting</li>
-                        <li class="breadcrumb-item active">Daily Report</li>
-                    </ol>
-                </div><!-- /.col -->
-
-            </div><!-- /.row -->
-        </div><!-- /.container-fluid -->
-
-    </section>
-    <!-- /.content-header -->
-
     <!-- Main content -->
-    <section class="content">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">Report</h3>
-                        </div>
-                        <!-- /.card-header -->
-                        <div class="card-body table-responsive">
-                            <h3>Report Information</h3>
-                            <div class="row">
-                                <div class="col-12 col-sm-4">
-                                    <div class="form-group">
-                                        <label>Income</label>
-                                        <input class="form-control" value="{{$page_data['income']}} EGP" readonly disabled>
-                                    </div>
-                                </div>
-                                <div class="col-12 col-sm-4">
-                                    <div class="form-group">
-                                        <label>Expenses</label>
-                                        <input class="form-control" value="{{$page_data['expenses']}} EGP" readonly disabled>
-                                    </div>
-                                </div>
-                                <div class="col-12"><h3>Details</h3></div>
-                                <div class="col-12 col-sm-4">
-                                    <div class="form-group">
-                                        <label>New Enrollments</label>
-                                        <input class="form-control" value="{{$page_data['enrollments']}} EGP" readonly disabled>
-                                    </div>
-                                </div>
-                                <div class="col-12 col-sm-4">
-                                    <div class="form-group">
-                                        <label>Manual Transactions</label>
-                                        <input class="form-control" value="{{$page_data['manual_transactions']}} EGP" readonly disabled>
-                                    </div>
-                                </div>
-                                <div class="col-12 col-sm-4">
-                                    <div class="form-group">
-                                        <label>Vouchers</label>
-                                        <input class="form-control" value="{{$page_data['vouchers']}} EGP" readonly disabled>
-                                    </div>
-                                </div>
-                                <div class="col-12 col-sm-3">
-                                    <div class="form-group">
-                                        <label>Exams</label>
-                                        <input class="form-control" value="{{$page_data['exams']}} EGP" readonly disabled>
-                                    </div>
-                                </div>
-                                <div class="col-12 col-sm-3">
-                                    <div class="form-group">
-                                        <label>Books</label>
-                                        <input class="form-control" value="{{$page_data['books']}} EGP" readonly disabled>
-                                    </div>
-                                </div>
-                                <div class="col-12 col-sm-3">
-                                    <div class="form-group">
-                                        <label>Students' Processes</label>
-                                        <input class="form-control" value="{{$page_data['processes']}} EGP" readonly disabled>
-                                    </div>
-                                </div>
-                                <div class="col-12 col-sm-3">
-                                    <div class="form-group">
-                                        <label>Installments</label>
-                                        <input class="form-control" value="{{$page_data['installments']}} EGP" readonly disabled>
-                                    </div>
+    <div class="content-container">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Report</h3>
+                    </div>
+                    <!-- /.card-header -->
+                    <div class="card-body table-responsive">
+                        <h3>Report Information</h3>
+                        <div class="row">
+                            <div class="col-12 col-sm-4">
+                                <div class="form-group">
+                                    <label>Income</label>
+                                    <input class="form-control" value="{{$page_data['income']}} EGP" readonly disabled>
                                 </div>
                             </div>
-                            <table id="users" class="table table-bordered table-striped">
-                                <thead>
-                                    <tr>
-                                        <th></th>
-                                        <th class="searchable"></th>
-                                        <th class="searchable"></th>
-                                        <th class="searchable"></th>
-                                        <th class="searchable"></th>
-                                    </tr>
-                                    <tr>
-                                        <form autocomplete="off">
-                                            <th><input class="form-control" type="reset"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Description" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search In/Out" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Phone Number" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Email" type="text" ></th>
-                                        </form>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    
-                                </tbody>
-                                
-                            </table>
+                            <div class="col-12 col-sm-4">
+                                <div class="form-group">
+                                    <label>Expenses</label>
+                                    <input class="form-control" value="{{$page_data['expenses']}} EGP" readonly disabled>
+                                </div>
+                            </div>
+                            <div class="col-12"><h3>Details</h3></div>
+                            <div class="col-12 col-sm-4">
+                                <div class="form-group">
+                                    <label>New Enrollments</label>
+                                    <input class="form-control" value="{{$page_data['enrollments']}} EGP" readonly disabled>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-4">
+                                <div class="form-group">
+                                    <label>Manual Transactions</label>
+                                    <input class="form-control" value="{{$page_data['manual_transactions']}} EGP" readonly disabled>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-4">
+                                <div class="form-group">
+                                    <label>Vouchers</label>
+                                    <input class="form-control" value="{{$page_data['vouchers']}} EGP" readonly disabled>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-3">
+                                <div class="form-group">
+                                    <label>Exams</label>
+                                    <input class="form-control" value="{{$page_data['exams']}} EGP" readonly disabled>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-3">
+                                <div class="form-group">
+                                    <label>Books</label>
+                                    <input class="form-control" value="{{$page_data['books']}} EGP" readonly disabled>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-3">
+                                <div class="form-group">
+                                    <label>Students' Processes</label>
+                                    <input class="form-control" value="{{$page_data['processes']}} EGP" readonly disabled>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-3">
+                                <div class="form-group">
+                                    <label>Installments</label>
+                                    <input class="form-control" value="{{$page_data['installments']}} EGP" readonly disabled>
+                                </div>
+                            </div>
                         </div>
-                        <!-- /.card-body -->
+                        <table id="users" class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th class="searchable"></th>
+                                    <th class="searchable"></th>
+                                    <th class="searchable"></th>
+                                    <th class="searchable"></th>
+                                </tr>
+                                <tr>
+                                    <form autocomplete="off">
+                                        <th><input class="form-control" type="reset"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Description" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search In/Out" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Phone Number" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Email" type="text" ></th>
+                                    </form>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                
+                            </tbody>
+                            
+                        </table>
                     </div>
-                    <!-- /.card -->
+                    <!-- /.card-body -->
                 </div>
+                <!-- /.card -->
             </div>
-        </div><!-- /.container-fluid -->
-    </section>
+        </div>
+    </div><!-- /.container-fluid -->
     <!-- /.content -->
 @endsection
-@section('js-codes')
+
+@section('js')
         <script>
             $(document).ready(function () {
-                //{{--############################# <initialize_the_select2> #############################--}}
-                    
-                //{{--############################# </initialize_the_select2> #############################--}}
-
                 //{{--############################# <tables_options> #############################--}}
                     var table = $('#users').DataTable({
                         orderCellsTop: true,

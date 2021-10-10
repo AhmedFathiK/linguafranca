@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\DB;
 
 class UsersController extends Controller
 {
@@ -14,7 +16,7 @@ class UsersController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index(User $user)
+    public function profile(User $user)
     {
         try {
             $site_settings = SiteSetting::first();
@@ -27,5 +29,22 @@ class UsersController extends Controller
             //throw $th;
             return abort(405);
         }
+    }
+
+    /**
+     * change Locale depending on user's settings
+     */
+    public function changeLocale($locale)
+    {
+        $validLocale = in_array($locale, ['en', 'ar']);
+        if ($validLocale) {
+            app()->setLocale($locale);
+            session()->put('locale', $locale);
+            DB::table('users')
+            ->where('id', session()->get("user"))
+            ->update(['locale' => $locale]);
+            return redirect()->back();
+        }
+        return back();
     }
 }

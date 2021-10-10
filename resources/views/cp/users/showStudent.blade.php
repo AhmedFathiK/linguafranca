@@ -1,5 +1,5 @@
-@extends('cp.layouts.adminMaster')
-@section('head')
+@extends('layouts.admin-master',['datatable' => true, 'datepicker'=> true])
+@section('css')
     <style>
         .row.options-row {
             box-shadow: -4px 4px 10px 6px #ccc;
@@ -35,764 +35,754 @@
         }
     </style>
 @endsection
-@section('content')
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">Students</h1>
-                </div><!-- /.col -->
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{ url('/') }}/admincp">Home</a></li>
-                        <li class="breadcrumb-item"><a href="{{route('view.users')}}">Users</a></li>
-                        <li class="breadcrumb-item"><a href="{{route('view.users', ['type'=>'students'])}}">Students</a></li>
-                    </ol>
-                </div><!-- /.col -->
-
-            </div><!-- /.row -->
-        </div><!-- /.container-fluid -->
-
-    </section>
-    <!-- /.content-header -->
-
-    <!-- Main content -->
-    <section class="content">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">Students Options</h3>
-                            <div style="float:right;">
-                                @if($hasAbility["add_users"] and $hasAbility["assign_roles"])
-                                    <button data-toggle="modal" data-target="#add_student_modal" class="btn rounded-button btn-info"><i class="fas fa-plus"></i> Add a Student</button>
-                                @endif
-                                <button id="print_last_receipt" class="btn rounded-button btn-warning"><i class="fas fa-print"></i> Print the last Receipt</button>
-                            </div>
-                        </div>
-                        <!-- /.card-header -->
-                        <div class="card-body table-responsive">
-                            <h3>Students</h3>
-                            <div class="row">
-                                <div class="col-6">
-                                    <div class="form-group">
-                                        <label>Search by student's name or phone number</label>
-                                        <select id="students_search" class="form-control">
-                                            @if ($user and !isLead($user))
-                                                <option value="{{$user->id}}">{{$user->fullName}}</option>
-                                            @endif
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="col-6"></div>
-                                <div class="col-4">
-                                    <div class="form-group">
-                                        <label>Student Name</label>
-                                        @if ($user)
-                                            <input id="student_name" class="form-control" value="{{$user->fullName}}" readonly>
-                                        @else
-                                            <input id="student_name" class="form-control" value="" readonly>
-                                        @endif
-                                    </div>
-                                </div>
-                                <div class="col-4">
-                                    <div class="form-group">
-                                        <label>Application ID</label>
-                                        {{--Not to Print user _id if he is a lead, just to make him noticable to the employees--}}
-                                        @if ($user  and !isLead($user))
-                                            <input id="student_id" class="form-control" value="{{$user->id}}" readonly>
-                                        @else
-                                            <input id="student_id" class="form-control" value="" readonly>
-                                        @endif
-                                    </div>
-                                </div>
-                                <div class="col-4">
-                                    <div class="form-group">
-                                        <label>Student Phone Number</label>
-                                        @if ($user)
-                                            <input id="student_phone" class="form-control" value="{{$user->phone1}}" readonly>
-                                        @else
-                                            <input id="student_phone" class="form-control" value="" readonly> 
-                                        @endif
-                                    </div>
-                                </div>
-                                <div class="col-12 col-lg-6 main-col-options-row">
-                                    <div class="row options-row"> 
-                                        <div class="col-3 text-left options-row-title">
-                                            Courses
-                                        </div>
-                                        <div class="col-9" dir="rtl">
-                                            @if($hasAbility["change_student_course_level"])
-                                                <button class="btn option-button" data-toggle="modal" data-target="#change_level_modal">Change Level <i class="fas fa-exchange-alt"></i></button>
-                                            @endif
-                                            @if($hasAbility["edit_reciepts"])
-                                                <button class="btn option-button" data-toggle="modal" data-target="#installment_modal">Installment <i class="fas fa-money-check"></i></button>
-                                            @endif
-                                            @if($hasAbility["enroll_courses_students"])
-                                                <button class="btn option-button" data-toggle="modal" data-target="#new_course_modal">New Course <i class="fas fa-plus"></i></button>
-                                            @endif
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-12 col-lg-6 main-col-options-row">
-                                    <div class="row options-row "> 
-                                        <div class="col-3 col-sm-4 text-left options-row-title">
-                                            Items
-                                        </div>
-                                        <div class="col-9 col-sm-8" dir="rtl">
-                                            <button class="btn option-button disabled">Exams <i class="fas fa-file-alt"></i></button>
-                                            <button class="btn option-button disabled">Certificates <i class="fas fa-graduation-cap"></i></button>
-                                            @if($hasAbility['issue_books'])
-                                                <button class="btn option-button" data-toggle="modal" data-target="#books_modal">Books <i class="fas fa-book"></i></button>
-                                            @endif
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-12 col-lg-6 main-col-options-row">
-                                    <div class="row options-row "> 
-                                        <div class="col-3 col-sm-4 text-left options-row-title">
-                                            Changes
-                                        </div>
-                                        <div class="col-9 col-sm-8" dir="rtl">
-                                            @if($hasAbility['rejoin_student_course'])
-                                                <button class="btn option-button" data-toggle="modal" data-target="#rejoin_student_course">Re-Join <i class="fas fa-reply"></i></button>
-                                            @endif
-
-                                            @if($hasAbility['postpone_student_course'])
-                                                <button class="btn option-button" data-toggle="modal" data-target="#postpone_student_course">Postpone <i class="fas fa-user-clock"></i></button>
-                                            @endif
-
-                                            @if($hasAbility['change_student_course_group'])
-                                                <button class="btn option-button" data-toggle="modal" data-target="#change_group">Change Group <i class="fas fa-exchange-alt"></i></button>
-                                            @endif
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-12 col-lg-6 main-col-options-row">
-                                    <div class="row options-row"> 
-                                        <div class="col-3 col-sm-4 text-left options-row-title">
-                                            Free Stuff
-                                        </div>
-                                        <div class="col-9 col-sm-8" dir="rtl">
-                                            <button class="btn option-button disabled">Exchange Points <i class="fas fa-cash-register"></i></button>
-                                            @if($hasAbility['postpone_student_course'])
-                                                <button class="btn option-button" data-toggle="modal" data-target="#free_postpone_student_course">Postpone <i class="fas fa-user-clock"></i></button>
-                                            @endif
-                                            @if($hasAbility['change_student_course_group'])
-                                                <button class="btn option-button" data-toggle="modal" data-target="#free_change_group">Change/Join Group <i class="fas fa-exchange-alt"></i></button>
-                                            @endif
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- /.card-body -->
-                    </div>
-                    <!-- /.card -->
-                </div>
+@section('page-header')
+<div class="breadcrumb-header justify-content-between">
+    <div class="my-auto">
+        <div class="d-flex">
+            <h4 class="content-title mb-0 my-auto">Students</h4><span class="text-muted mt-1 tx-13 mr-2 mb-0">/ Options</span>
+        </div>
+    </div>
+    <div class="d-flex my-xl-auto right-content">
+        
+        <div class="pr-1 mb-3 mb-xl-0">
+            <button id="print_last_receipt" class="btn btn-warning"><i class="fas fa-print"></i> Print the last Receipt</button>
+        </div>
+        @if($hasAbility["add_users"] and $hasAbility["assign_roles"])
+            <div class="mb-3 mb-xl-0">
+                <button data-toggle="modal" data-target="#add_student_modal" class="btn btn-info"><i class="fas fa-plus"></i> Add a Student</button>
             </div>
-            @if($hasAbility["add_users"] and $hasAbility["assign_roles"])
-                <div class="modal fade" id="add_student_modal" tabindex="-1" role="dialog" aria-hidden="true">
-                    <form  id="add_student" action="@if($user) {{route('add.student', ['lead' => $user])}} @else {{route('add.student')}} @endif" method="post">
-                        @method('POST')
-                        @csrf
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="AddStudentModalLabel">Add a new student</h5>
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
+        @endif
+        
+                        
+    </div>
+</div>
+@endsection
+@section('content')
+    <!-- Main content -->
+    <div class="content-container">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <!-- /.card-header -->
+                    <div class="card-body table-responsive">
+                        <h3>Get Student</h3>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="form-group">
+                                    <label>Search by student's name or phone number</label>
+                                    <select id="students_search" class="form-control">
+                                        @if ($user and !isLead($user))
+                                            <option value="{{$user->id}}">{{$user->fullName}}</option>
+                                        @endif
+                                    </select>
                                 </div>
-                                <div class="modal-body">
-                                    <div class="container-fluid">
-                                        <div class="row">
-                                            <div class="col-6 form-group">
-                                                <Label for="first_name">First Name: </Label>
-                                                @if ($user and isLead($user))
-                                                    <input name="first_name" id="first_name" type="text" value="{{$user->first_name}}" class="form-control" placeholder="Enter the first name." required="required">
-                                                @else
-                                                    <input name="first_name" id="first_name" type="text" class="form-control" placeholder="Enter the first name." required="required">
-                                                @endif
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <label for="surname">Surname: </label>
-                                                @if ($user and isLead($user))
-                                                    <input name="surname" id="surname" type="text" value="{{$user->surname}}" class="form-control" placeholder="Enter the surname." required="required">
-                                                @else
-                                                    <input name="surname" id="surname" type="text" class="form-control" placeholder="Enter the surname." required="required">
-                                                @endif
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <label for="address">Address:</label>
-                                                @if ($user and isLead($user))
-                                                    <input name="address" id="address" type="text" value="{{$user->address}}" class="form-control" placeholder="Enter the student's address.">
-                                                @else
-                                                    <input name="address" id="address" type="text" class="form-control" placeholder="Enter the student's address.">
-                                                @endif
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <label for="email">Email Address: </label>
-                                                @if ($user and isLead($user))
-                                                    <input name="email" id="email" type="email" value="{{$user->email}}" class="form-control" placeholder="Enter the email address." required="required">
-                                                @else
-                                                    <input name="email" id="email" type="email" class="form-control" placeholder="Enter the email address." required="required">
-                                                @endif
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                @if ($user)
-                                                    <label for="password">Password:</label>
-                                                    <input name="password" id="password" type="password" class="form-control" placeholder="Enter the password.">
-                                                @else
-                                                    <label for="password">Password: </label>
-                                                    <input name="password" id="password" type="password" class="form-control" placeholder="Enter the password." required="required">
-                                                @endif
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                @if ($user)
-                                                    <label for="password_confirmation">Confirm Password:</label>
-                                                    <input name="password_confirmation" id="password_confirmation" type="password" class="form-control" placeholder="Repeat the password.">
-                                                @else
-                                                    <label for="password_confirmation">Confirm Password:</label>
-                                                    <input name="password_confirmation" id="password_confirmation" type="password" class="form-control" placeholder="Repeat the password." required="required">
-                                                @endif
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <label for="phone1">Phone Number: </label>
-                                                @if ($user and isLead($user))
-                                                    <input name="phone1" id="phone1" type="text" value="{{$user->phone1}}" class="form-control" placeholder="Enter the main phone number." required="required">
-                                                @else
-                                                    <input name="phone1" id="phone1" type="text" class="form-control" placeholder="Enter the main phone number." required="required">
-                                                @endif
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <label for="phone2">Alternative Phone Number:</label>
-                                                @if ($user and isLead($user))
-                                                    <input name="phone2" id="phone2" type="text" value="{{$user->phone2}}" class="form-control" placeholder="Enter an alternative phone number.">
-                                                @else
-                                                    <input name="phone2" id="phone2" type="text" class="form-control" placeholder="Enter an alternative phone number.">
-                                                @endif
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <label for="university">University:</label>
-                                                @if ($user and isLead($user))
-                                                    <input name="university" id="university" type="text" value="{{$user->university}}" class="form-control" placeholder="Enter the student's university.">
-                                                @else
-                                                    <input name="university" id="university" type="text" class="form-control" placeholder="Enter the student's university.">
-                                                @endif
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <label for="faculty">Faculty:</label>
-                                                @if ($user and isLead($user))
-                                                    <input name="faculty" id="faculty" type="text" value="{{$user->faculty}}" class="form-control" placeholder="Enter the student's faculty name.">
-                                                @else
-                                                    <input name="faculty" id="faculty" type="text" class="form-control" placeholder="Enter the student's faculty name.">
-                                                @endif
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <label for="national_id">Student's National ID:</label>
-                                                @if ($user and isLead($user))
-                                                    <input name="national_id" id="national_id" type="text" value="{{$user->national_id}}" class="form-control" placeholder="Enter the student's national ID.">
-                                                @else
-                                                    <input name="national_id" id="national_id" type="text" class="form-control" placeholder="Enter the student's national ID.">
-                                                @endif
-                                            </div>
-                                        </div>
+                            </div>
+                            <div class="col-6"></div>
+                            <div class="col-4">
+                                <div class="form-group">
+                                    <label>Student Name</label>
+                                    @if ($user)
+                                        <input id="student_name" class="form-control" value="{{$user->fullName}}" readonly>
+                                    @else
+                                        <input id="student_name" class="form-control" value="" readonly>
+                                    @endif
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="form-group">
+                                    <label>Application ID</label>
+                                    {{--Not to Print user _id if he is a lead, just to make him noticable to the employees--}}
+                                    @if ($user  and !isLead($user))
+                                        <input id="student_id" class="form-control" value="{{$user->id}}" readonly>
+                                    @else
+                                        <input id="student_id" class="form-control" value="" readonly>
+                                    @endif
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="form-group">
+                                    <label>Student Phone Number</label>
+                                    @if ($user)
+                                        <input id="student_phone" class="form-control" value="{{$user->phone1}}" readonly>
+                                    @else
+                                        <input id="student_phone" class="form-control" value="" readonly> 
+                                    @endif
+                                </div>
+                            </div>
+                            <div class="col-12 col-lg-6 main-col-options-row">
+                                <div class="row options-row"> 
+                                    <div class="col-3 text-left options-row-title">
+                                        Courses
+                                    </div>
+                                    <div class="col-9" dir="rtl">
+                                        @if($hasAbility["change_student_course_level"])
+                                            <button class="btn option-button" data-toggle="modal" data-target="#change_level_modal">Change Level <i class="fas fa-exchange-alt"></i></button>
+                                        @endif
+                                        @if($hasAbility["edit_reciepts"])
+                                            <button class="btn option-button" data-toggle="modal" data-target="#installment_modal">Installment <i class="fas fa-money-check"></i></button>
+                                        @endif
+                                        @if($hasAbility["enroll_courses_students"])
+                                            <button class="btn option-button" data-toggle="modal" data-target="#new_course_modal">New Course <i class="fas fa-plus"></i></button>
+                                        @endif
                                     </div>
                                 </div>
-                                <div class="modal-footer">
-                                    <button id="closeAddStudentModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                    <button id="AddStudentSubmitBtn" type="submit" class="btn btn-primary" onclick="">Create</button>
+                            </div>
+                            <div class="col-12 col-lg-6 main-col-options-row">
+                                <div class="row options-row "> 
+                                    <div class="col-3 col-sm-4 text-left options-row-title">
+                                        Items
+                                    </div>
+                                    <div class="col-9 col-sm-8" dir="rtl">
+                                        <button class="btn option-button disabled">Exams <i class="fas fa-file-alt"></i></button>
+                                        <button class="btn option-button disabled">Certificates <i class="fas fa-graduation-cap"></i></button>
+                                        @if($hasAbility['issue_books'])
+                                            <button class="btn option-button" data-toggle="modal" data-target="#books_modal">Books <i class="fas fa-book"></i></button>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-lg-6 main-col-options-row">
+                                <div class="row options-row "> 
+                                    <div class="col-3 col-sm-4 text-left options-row-title">
+                                        Changes
+                                    </div>
+                                    <div class="col-9 col-sm-8" dir="rtl">
+                                        @if($hasAbility['rejoin_student_course'])
+                                            <button class="btn option-button" data-toggle="modal" data-target="#rejoin_student_course">Re-Join <i class="fas fa-reply"></i></button>
+                                        @endif
+
+                                        @if($hasAbility['postpone_student_course'])
+                                            <button class="btn option-button" data-toggle="modal" data-target="#postpone_student_course">Postpone <i class="fas fa-user-clock"></i></button>
+                                        @endif
+
+                                        @if($hasAbility['change_student_course_group'])
+                                            <button class="btn option-button" data-toggle="modal" data-target="#change_group">Change Group <i class="fas fa-exchange-alt"></i></button>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-lg-6 main-col-options-row">
+                                <div class="row options-row"> 
+                                    <div class="col-3 col-sm-4 text-left options-row-title">
+                                        Free Stuff
+                                    </div>
+                                    <div class="col-9 col-sm-8" dir="rtl">
+                                        <button class="btn option-button disabled">Exchange Points <i class="fas fa-cash-register"></i></button>
+                                        @if($hasAbility['postpone_student_course'])
+                                            <button class="btn option-button" data-toggle="modal" data-target="#free_postpone_student_course">Postpone <i class="fas fa-user-clock"></i></button>
+                                        @endif
+                                        @if($hasAbility['change_student_course_group'])
+                                            <button class="btn option-button" data-toggle="modal" data-target="#free_change_group">Change/Join Group <i class="fas fa-exchange-alt"></i></button>
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </form>
+                    </div>
+                    <!-- /.card-body -->
                 </div>
-            @endif
-            @if($hasAbility["enroll_courses_students"])
-                <div class="modal fade" id="new_course_modal" tabindex="-1" role="dialog" aria-hidden="true">
-                    <form  id="new_course" action="#" method="post">
-                        @method('POST')
-                        @csrf
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="NewCourseModalLabel">New Course Enrolment</h5>
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="container-fluid">
-                                        <div class="row">
-                                            <div class="col-6 form-group">
-                                                <Label for="new_courses">Course:</Label>
-                                                <select id="new_courses" name="course" class="form-control" required>
-                                                    <option label="Select A Course"></option>
-                                                    
-                                                </select>
-                                            </div>                                            
-                                            <div class="col-6 form-group">
-                                                <Label for="max_user_level">Max Level:</Label>
-                                                <select id="max_user_level" name="max_user_level" class="form-control">
-                                                    <option label="Select A Level"></option>
-                                                    
-                                                </select>
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <Label for="course_price_course_modal">Price:</Label>
-                                                <input id="course_price_course_modal" type="text" class="form-control" readonly>
-                                            </div>
-                                            <div class="col-6 form-group new-course-details">
-                                                <Label for="paid_money_course_modal">Paid:</Label>
-                                                <input name="paid_money" id="paid_money_course_modal" value="0" min="0" type="number" class="form-control" required>
-                                            </div>
-                                            <div class="col-6 form-group new-course-details">
-                                                <Label for="discount_money_course_modal">Discount:</Label>
-                                                <input id="discount_money_course_modal" value="0" type="text" class="form-control" readonly>
-                                            </div>
-                                            <div class="col-12 form-group new-course-details">
-                                                <Label for="remaining_money_course_modal">Remaining:</Label>
-                                                <input name="remaining_money" id="remaining_money_course_modal" type="text" class="form-control" readonly>
-                                            </div>
-                                            <div class="col-6 form-group new-course-details">
-                                                <Label for="use_voucher_course_modal">Use A Voucher:</Label>
-                                                <input name="voucher" id="use_voucher_course_modal" type="text" class="form-control">
-                                            </div>
-                                            <div class="col-6 form-group new-course-details">
-                                                <button type="button" id="apply_voucher" class="btn btn-primary margin-top-30">Apply Voucher</button>
-                                            </div>
+                <!-- /.card -->
+            </div>
+        </div>
+        @if($hasAbility["add_users"] and $hasAbility["assign_roles"])
+            <div class="modal fade" id="add_student_modal" tabindex="-1" role="dialog" aria-hidden="true">
+                <form  id="add_student" action="@if($user) {{route('add.student', ['lead' => $user])}} @else {{route('add.student')}} @endif" method="post">
+                    @method('POST')
+                    @csrf
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="AddStudentModalLabel">Add a new student</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="container-fluid">
+                                    <div class="row">
+                                        <div class="col-6 form-group">
+                                            <Label for="first_name">First Name: </Label>
+                                            @if ($user and isLead($user))
+                                                <input name="first_name" id="first_name" type="text" value="{{$user->first_name}}" class="form-control" placeholder="Enter the first name." required="required">
+                                            @else
+                                                <input name="first_name" id="first_name" type="text" class="form-control" placeholder="Enter the first name." required="required">
+                                            @endif
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <label for="surname">Surname: </label>
+                                            @if ($user and isLead($user))
+                                                <input name="surname" id="surname" type="text" value="{{$user->surname}}" class="form-control" placeholder="Enter the surname." required="required">
+                                            @else
+                                                <input name="surname" id="surname" type="text" class="form-control" placeholder="Enter the surname." required="required">
+                                            @endif
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <label for="address">Address:</label>
+                                            @if ($user and isLead($user))
+                                                <input name="address" id="address" type="text" value="{{$user->address}}" class="form-control" placeholder="Enter the student's address.">
+                                            @else
+                                                <input name="address" id="address" type="text" class="form-control" placeholder="Enter the student's address.">
+                                            @endif
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <label for="email">Email Address: </label>
+                                            @if ($user and isLead($user))
+                                                <input name="email" id="email" type="email" value="{{$user->email}}" class="form-control" placeholder="Enter the email address." required="required">
+                                            @else
+                                                <input name="email" id="email" type="email" class="form-control" placeholder="Enter the email address." required="required">
+                                            @endif
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            @if ($user)
+                                                <label for="password">Password:</label>
+                                                <input name="password" id="password" type="password" class="form-control" placeholder="Enter the password.">
+                                            @else
+                                                <label for="password">Password: </label>
+                                                <input name="password" id="password" type="password" class="form-control" placeholder="Enter the password." required="required">
+                                            @endif
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            @if ($user)
+                                                <label for="password_confirmation">Confirm Password:</label>
+                                                <input name="password_confirmation" id="password_confirmation" type="password" class="form-control" placeholder="Repeat the password.">
+                                            @else
+                                                <label for="password_confirmation">Confirm Password:</label>
+                                                <input name="password_confirmation" id="password_confirmation" type="password" class="form-control" placeholder="Repeat the password." required="required">
+                                            @endif
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <label for="phone1">Phone Number: </label>
+                                            @if ($user and isLead($user))
+                                                <input name="phone1" id="phone1" type="text" value="{{$user->phone1}}" class="form-control" placeholder="Enter the main phone number." required="required">
+                                            @else
+                                                <input name="phone1" id="phone1" type="text" class="form-control" placeholder="Enter the main phone number." required="required">
+                                            @endif
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <label for="phone2">Alternative Phone Number:</label>
+                                            @if ($user and isLead($user))
+                                                <input name="phone2" id="phone2" type="text" value="{{$user->phone2}}" class="form-control" placeholder="Enter an alternative phone number.">
+                                            @else
+                                                <input name="phone2" id="phone2" type="text" class="form-control" placeholder="Enter an alternative phone number.">
+                                            @endif
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <label for="university">University:</label>
+                                            @if ($user and isLead($user))
+                                                <input name="university" id="university" type="text" value="{{$user->university}}" class="form-control" placeholder="Enter the student's university.">
+                                            @else
+                                                <input name="university" id="university" type="text" class="form-control" placeholder="Enter the student's university.">
+                                            @endif
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <label for="faculty">Faculty:</label>
+                                            @if ($user and isLead($user))
+                                                <input name="faculty" id="faculty" type="text" value="{{$user->faculty}}" class="form-control" placeholder="Enter the student's faculty name.">
+                                            @else
+                                                <input name="faculty" id="faculty" type="text" class="form-control" placeholder="Enter the student's faculty name.">
+                                            @endif
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <label for="national_id">Student's National ID:</label>
+                                            @if ($user and isLead($user))
+                                                <input name="national_id" id="national_id" type="text" value="{{$user->national_id}}" class="form-control" placeholder="Enter the student's national ID.">
+                                            @else
+                                                <input name="national_id" id="national_id" type="text" class="form-control" placeholder="Enter the student's national ID.">
+                                            @endif
                                         </div>
                                     </div>
                                 </div>
-                                <div class="modal-footer">
-                                    <button id="closeNewCourseModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                    <button id="newCourseSubmitBtn" type="submit" class="btn btn-primary new-course-details" onclick="">Enroll</button>
-                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="closeAddStudentModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button id="AddStudentSubmitBtn" type="submit" class="btn btn-primary" onclick="">Create</button>
                             </div>
                         </div>
-                    </form>
-                </div>
-            @endif
-            @if($hasAbility["edit_reciepts"])
-                <div class="modal fade" id="installment_modal" tabindex="-1" role="dialog" aria-hidden="true">
-                    <form  id="installment" action="#" method="post">
-                        @method('PATCH')
-                        @csrf
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="InstallmentModalLabel">Student's Installments</h5>
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="container-fluid">
-                                        <div class="row">
-                                            <div class="col-12 form-group">
-                                                <Label for="installments">Installment:</Label>
-                                                <select id="installments" name="installment" class="form-control" required>
-                                                    <option label="Select An Installment"></option>
-                                                    
-                                                </select>
-                                            </div>
-                                            <div class="col-6 form-group installment-details">
-                                                <Label for="total_installment_modal">Total:</Label>
-                                                <input id="total_installment_modal" type="text" class="form-control" readonly>
-                                            </div>
-                                            <div class="col-6 form-group installment-details">
-                                                <Label for="discount_installment_modal">Discount:</Label>
-                                                <input id="discount_installment_modal" value="0" type="text" class="form-control" readonly>
-                                            </div>
-                                            <div class="col-6 form-group installment-details">
-                                                <Label for="pre_paid_money_installment_modal">Previosly Paid:</Label>
-                                                <input id="pre_paid_money_installment_modal" value="0" type="text" class="form-control" readonly>
-                                            </div>
-                                            <div class="col-6 form-group installment-details">
-                                                <Label for="paid_money_installment_modal">Paid:</Label>
-                                                <input name="paid_money" id="paid_money_installment_modal" value="0" min="0" type="number" class="form-control" required>
-                                            </div>
-                                            <div class="col-6 form-group installment-details">
-                                                <Label for="remaining_money_installment_modal">Remaining:</Label>
-                                                <input name="remaining_money" id="remaining_money_installment_modal" type="text" class="form-control" readonly>
-                                            </div>
-                                            
+                    </div>
+                </form>
+            </div>
+        @endif
+        @if($hasAbility["enroll_courses_students"])
+            <div class="modal fade" id="new_course_modal" tabindex="-1" role="dialog" aria-hidden="true">
+                <form  id="new_course" action="#" method="post">
+                    @method('POST')
+                    @csrf
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="NewCourseModalLabel">New Course Enrolment</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="container-fluid">
+                                    <div class="row">
+                                        <div class="col-6 form-group">
+                                            <Label for="new_courses">Course:</Label>
+                                            <select id="new_courses" name="course" class="form-control" required>
+                                                <option label="Select A Course"></option>
+                                                
+                                            </select>
+                                        </div>                                            
+                                        <div class="col-6 form-group">
+                                            <Label for="max_user_level">Max Level:</Label>
+                                            <select id="max_user_level" name="max_user_level" class="form-control">
+                                                <option label="Select A Level"></option>
+                                                
+                                            </select>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <Label for="course_price_course_modal">Price:</Label>
+                                            <input id="course_price_course_modal" type="text" class="form-control" readonly>
+                                        </div>
+                                        <div class="col-6 form-group new-course-details">
+                                            <Label for="paid_money_course_modal">Paid:</Label>
+                                            <input name="paid_money" id="paid_money_course_modal" value="0" min="0" type="number" class="form-control" required>
+                                        </div>
+                                        <div class="col-6 form-group new-course-details">
+                                            <Label for="discount_money_course_modal">Discount:</Label>
+                                            <input id="discount_money_course_modal" value="0" type="text" class="form-control" readonly>
+                                        </div>
+                                        <div class="col-12 form-group new-course-details">
+                                            <Label for="remaining_money_course_modal">Remaining:</Label>
+                                            <input name="remaining_money" id="remaining_money_course_modal" type="text" class="form-control" readonly>
+                                        </div>
+                                        <div class="col-6 form-group new-course-details">
+                                            <Label for="use_voucher_course_modal">Use A Voucher:</Label>
+                                            <input name="voucher" id="use_voucher_course_modal" type="text" class="form-control">
+                                        </div>
+                                        <div class="col-6 form-group new-course-details">
+                                            <button type="button" id="apply_voucher" class="btn btn-primary margin-top-30">Apply Voucher</button>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="modal-footer">
-                                    <button id="closeInstallmentModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                    <button id="installmentSubmitBtn" type="submit" class="btn btn-primary installment-details" onclick="">Update</button>
-                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="closeNewCourseModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button id="newCourseSubmitBtn" type="submit" class="btn btn-primary new-course-details" onclick="">Enroll</button>
                             </div>
                         </div>
-                    </form>
-                </div>
-            @endif
-            @if($hasAbility['change_student_course_level'])
-                <div class="modal fade" id="change_level_modal" tabindex="-1" role="dialog" aria-hidden="true">
-                    <form  id="level" action="#" method="post">
-                        @method('PATCH')
-                        @csrf
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="ChangeLevelModalLabel">Student's Levels</h5>
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
+                    </div>
+                </form>
+            </div>
+        @endif
+        @if($hasAbility["edit_reciepts"])
+            <div class="modal fade" id="installment_modal" tabindex="-1" role="dialog" aria-hidden="true">
+                <form  id="installment" action="#" method="post">
+                    @method('PATCH')
+                    @csrf
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="InstallmentModalLabel">Student's Installments</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="container-fluid">
+                                    <div class="row">
+                                        <div class="col-12 form-group">
+                                            <Label for="installments">Installment:</Label>
+                                            <select id="installments" name="installment" class="form-control" required>
+                                                <option label="Select An Installment"></option>
+                                                
+                                            </select>
+                                        </div>
+                                        <div class="col-6 form-group installment-details">
+                                            <Label for="total_installment_modal">Total:</Label>
+                                            <input id="total_installment_modal" type="text" class="form-control" readonly>
+                                        </div>
+                                        <div class="col-6 form-group installment-details">
+                                            <Label for="discount_installment_modal">Discount:</Label>
+                                            <input id="discount_installment_modal" value="0" type="text" class="form-control" readonly>
+                                        </div>
+                                        <div class="col-6 form-group installment-details">
+                                            <Label for="pre_paid_money_installment_modal">Previosly Paid:</Label>
+                                            <input id="pre_paid_money_installment_modal" value="0" type="text" class="form-control" readonly>
+                                        </div>
+                                        <div class="col-6 form-group installment-details">
+                                            <Label for="paid_money_installment_modal">Paid:</Label>
+                                            <input name="paid_money" id="paid_money_installment_modal" value="0" min="0" type="number" class="form-control" required>
+                                        </div>
+                                        <div class="col-6 form-group installment-details">
+                                            <Label for="remaining_money_installment_modal">Remaining:</Label>
+                                            <input name="remaining_money" id="remaining_money_installment_modal" type="text" class="form-control" readonly>
+                                        </div>
+                                        
+                                    </div>
                                 </div>
-                                <div class="modal-body">
-                                    <div class="container-fluid">
-                                        <div class="row">
-                                            <div class="col-12 form-group">
-                                                <Label for="course_level_modal">Course:</Label>
-                                                <select id="course_level_modal" name="course" class="form-control" required>
-                                                    <option label="Select A Course"></option>
-                                                    
-                                                </select>
-                                            </div>
-                                            <div class="col-12 form-group">
-                                                <Label for="level_level_modal">Level:</Label>
-                                                <select id="level_level_modal" name="level" class="form-control" required>
-                                                    <option label="Select A Level"></option>
-                                                    
-                                                </select>
-                                            </div>
-                                            <div class="col-6 form-group level-details">
-                                                <Label for="cost_change_level_modal">Process Cost:</Label>
-                                                <input id="cost_change_level_modal" value="{{$site_settings->change_level_price}}" type="text" class="form-control" readonly>
-                                            </div>
-                                            <div class="col-6 form-group level-details">
-                                                <Label for="paid_money_change_level_modal">Paid:</Label>
-                                                <input name="paid_money" id="paid_money_change_level_modal" value="0" min="0" type="number" class="form-control" required>
-                                            </div>
-                                            <div class="col-12 form-group level-details">
-                                                <Label for="remaining_money_change_level_modal">Remaining:</Label>
-                                                <input name="remaining_money" id="remaining_money_change_level_modal" value="{{$site_settings->change_level_price}}" type="text" class="form-control" readonly>
-                                            </div>
-                                            
+                            </div>
+                            <div class="modal-footer">
+                                <button id="closeInstallmentModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button id="installmentSubmitBtn" type="submit" class="btn btn-primary installment-details" onclick="">Update</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        @endif
+        @if($hasAbility['change_student_course_level'])
+            <div class="modal fade" id="change_level_modal" tabindex="-1" role="dialog" aria-hidden="true">
+                <form  id="level" action="#" method="post">
+                    @method('PATCH')
+                    @csrf
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="ChangeLevelModalLabel">Student's Levels</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="container-fluid">
+                                    <div class="row">
+                                        <div class="col-12 form-group">
+                                            <Label for="course_level_modal">Course:</Label>
+                                            <select id="course_level_modal" name="course" class="form-control" required>
+                                                <option label="Select A Course"></option>
+                                                
+                                            </select>
+                                        </div>
+                                        <div class="col-12 form-group">
+                                            <Label for="level_level_modal">Level:</Label>
+                                            <select id="level_level_modal" name="level" class="form-control" required>
+                                                <option label="Select A Level"></option>
+                                                
+                                            </select>
+                                        </div>
+                                        <div class="col-6 form-group level-details">
+                                            <Label for="cost_change_level_modal">Process Cost:</Label>
+                                            <input id="cost_change_level_modal" value="{{$site_settings->change_level_price}}" type="text" class="form-control" readonly>
+                                        </div>
+                                        <div class="col-6 form-group level-details">
+                                            <Label for="paid_money_change_level_modal">Paid:</Label>
+                                            <input name="paid_money" id="paid_money_change_level_modal" value="0" min="0" type="number" class="form-control" required>
+                                        </div>
+                                        <div class="col-12 form-group level-details">
+                                            <Label for="remaining_money_change_level_modal">Remaining:</Label>
+                                            <input name="remaining_money" id="remaining_money_change_level_modal" value="{{$site_settings->change_level_price}}" type="text" class="form-control" readonly>
+                                        </div>
+                                        
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="closeChangeLevelModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button id="levelsubmitBtn" type="submit" class="btn btn-primary level-details" onclick="">Update</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        @endif
+        @if($hasAbility['change_student_course_group'])
+            {{--change group free of charge--}}
+            <div class="modal fade" id="free_change_group" tabindex="-1" role="dialog" aria-hidden="true">
+                <form  id="free_group_change_form" action="#" method="post">
+                    @method('PATCH')
+                    @csrf
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="FreeChangeGroupModalLabel">Change student's groups for free</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="container-fluid">
+                                    <div class="row">
+                                        <div class="col-12 form-group">
+                                            <Label for="course_free_change_group_modal">Course:</Label>
+                                            <select id="course_free_change_group_modal" name="course" class="form-control" required>
+                                                <option label="Select A Course"></option>
+                                                
+                                            </select>
+                                        </div>
+                                        <div class="col-12 form-group">
+                                            <Label for="group_free_change_group_modal">group:</Label>
+                                            <select id="group_free_change_group_modal" name="group" class="form-control" required>
+                                                <option label="Select A Group"></option>
+                                                
+                                            </select>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="modal-footer">
-                                    <button id="closeChangeLevelModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                    <button id="levelsubmitBtn" type="submit" class="btn btn-primary level-details" onclick="">Update</button>
-                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="closeFreeChangeGroupModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button id="FreeChangeGroupSubmitBtn" type="submit" class="btn btn-primary" onclick="">Update</button>
                             </div>
                         </div>
-                    </form>
-                </div>
-            @endif
-            @if($hasAbility['change_student_course_group'])
-                {{--change group free of charge--}}
-                <div class="modal fade" id="free_change_group" tabindex="-1" role="dialog" aria-hidden="true">
-                    <form  id="free_group_change_form" action="#" method="post">
-                        @method('PATCH')
-                        @csrf
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="FreeChangeGroupModalLabel">Change student's groups for free</h5>
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="container-fluid">
-                                        <div class="row">
-                                            <div class="col-12 form-group">
-                                                <Label for="course_free_change_group_modal">Course:</Label>
-                                                <select id="course_free_change_group_modal" name="course" class="form-control" required>
-                                                    <option label="Select A Course"></option>
-                                                    
-                                                </select>
-                                            </div>
-                                            <div class="col-12 form-group">
-                                                <Label for="group_free_change_group_modal">group:</Label>
-                                                <select id="group_free_change_group_modal" name="group" class="form-control" required>
-                                                    <option label="Select A Group"></option>
-                                                    
-                                                </select>
-                                            </div>
+                    </div>
+                </form>
+            </div>
+            {{--change group with money--}}
+            <div class="modal fade" id="change_group" tabindex="-1" role="dialog" aria-hidden="true">
+                <form  id="group_change_form" action="#" method="post">
+                    @method('PATCH')
+                    @csrf
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="ChangeGroupModalLabel">Change student's groups</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="container-fluid">
+                                    <div class="row">
+                                        <div class="col-12 form-group">
+                                            <Label for="course_change_group_modal">Course:</Label>
+                                            <select id="course_change_group_modal" name="course" class="form-control" required>
+                                                <option label="Select A Course"></option>
+                                                
+                                            </select>
+                                        </div>
+                                        <div class="col-12 form-group">
+                                            <Label for="group_change_group_modal">group:</Label>
+                                            <select id="group_change_group_modal" name="group" class="form-control" required>
+                                                <option label="Select A Group"></option>
+                                                
+                                            </select>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <Label for="cost_change_group_modal">Process Cost:</Label>
+                                            <input id="cost_change_group_modal" value="{{$site_settings->change_group_price}}" type="text" class="form-control" readonly>
+                                        </div> 
+                                        <div class="col-6 form-group">
+                                            <Label for="paid_money_change_group_modal">Paid:</Label>
+                                            <input name="paid_money" id="paid_money_change_group_modal" value="0" min="0" type="number" class="form-control">
+                                        </div>
+                                        <div class="col-12 form-group">
+                                            <Label for="remaining_money_change_group_modal">Remaining:</Label>
+                                            <input name="remaining_money" id="remaining_money_change_group_modal" value="{{$site_settings->change_group_price}}" type="text" class="form-control" readonly>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="modal-footer">
-                                    <button id="closeFreeChangeGroupModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                    <button id="FreeChangeGroupSubmitBtn" type="submit" class="btn btn-primary" onclick="">Update</button>
-                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="closeChangeGroupModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button id="ChangeGroupSubmitBtn" type="submit" class="btn btn-primary" onclick="">Update</button>
                             </div>
                         </div>
-                    </form>
-                </div>
-                {{--change group with money--}}
-                <div class="modal fade" id="change_group" tabindex="-1" role="dialog" aria-hidden="true">
-                    <form  id="group_change_form" action="#" method="post">
-                        @method('PATCH')
-                        @csrf
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="ChangeGroupModalLabel">Change student's groups</h5>
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="container-fluid">
-                                        <div class="row">
-                                            <div class="col-12 form-group">
-                                                <Label for="course_change_group_modal">Course:</Label>
-                                                <select id="course_change_group_modal" name="course" class="form-control" required>
-                                                    <option label="Select A Course"></option>
-                                                    
-                                                </select>
-                                            </div>
-                                            <div class="col-12 form-group">
-                                                <Label for="group_change_group_modal">group:</Label>
-                                                <select id="group_change_group_modal" name="group" class="form-control" required>
-                                                    <option label="Select A Group"></option>
-                                                    
-                                                </select>
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <Label for="cost_change_group_modal">Process Cost:</Label>
-                                                <input id="cost_change_group_modal" value="{{$site_settings->change_group_price}}" type="text" class="form-control" readonly>
-                                            </div> 
-                                            <div class="col-6 form-group">
-                                                <Label for="paid_money_change_group_modal">Paid:</Label>
-                                                <input name="paid_money" id="paid_money_change_group_modal" value="0" min="0" type="number" class="form-control">
-                                            </div>
-                                            <div class="col-12 form-group">
-                                                <Label for="remaining_money_change_group_modal">Remaining:</Label>
-                                                <input name="remaining_money" id="remaining_money_change_group_modal" value="{{$site_settings->change_group_price}}" type="text" class="form-control" readonly>
-                                            </div>
+                    </div>
+                </form>
+            </div>
+        @endif 
+        @if($hasAbility['postpone_student_course'])
+            <div class="modal fade" id="postpone_student_course" tabindex="-1" role="dialog" aria-hidden="true">
+                <form  id="postpone_student_course_form" action="#" method="post">
+                    @csrf
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="PostponeStudentCourseModalLabel">Postpone Student's Course</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="container-fluid">
+                                    <div class="row">
+                                        <div class="col-6 form-group">
+                                            <Label for="course_postpone_student_course">Course:</Label>
+                                            <select id="course_postpone_student_course" name="course" class="form-control" required>
+                                                <option label="Select A Course"></option>
+                                                
+                                            </select>
                                         </div>
-                                    </div>
-                                </div>
-                                <div class="modal-footer">
-                                    <button id="closeChangeGroupModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                    <button id="ChangeGroupSubmitBtn" type="submit" class="btn btn-primary" onclick="">Update</button>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            @endif 
-            @if($hasAbility['postpone_student_course'])
-                <div class="modal fade" id="postpone_student_course" tabindex="-1" role="dialog" aria-hidden="true">
-                    <form  id="postpone_student_course_form" action="#" method="post">
-                        @csrf
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="PostponeStudentCourseModalLabel">Postpone Student's Course</h5>
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="container-fluid">
-                                        <div class="row">
-                                            <div class="col-6 form-group">
-                                                <Label for="course_postpone_student_course">Course:</Label>
-                                                <select id="course_postpone_student_course" name="course" class="form-control" required>
-                                                    <option label="Select A Course"></option>
-                                                    
-                                                </select>
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <label for="input_postpone_date">Postpone Date: </label>
-                                                <div class="input-group date" id="postpone_date" data-target-input="nearest">
-                                                    <input id="input_postpone_date" name="postpone_date" type="text" class="form-control datetimepicker-input" data-target="#postpone_date"  data-toggle="datetimepicker" required/>
-                                                    <div class="input-group-append" data-target="#postpone_date" data-toggle="datetimepicker">
-                                                        <div class="input-group-text"><i class="fa fa-clock"></i></div>
-                                                    </div>
+                                        <div class="col-6 form-group">
+                                            <label for="input_postpone_date">Postpone Date: </label>
+                                            <div class="input-group date" id="postpone_date" data-target-input="nearest">
+                                                <input id="input_postpone_date" name="postpone_date" type="text" class="form-control datetimepicker-input" data-target="#postpone_date"  data-toggle="datetimepicker" required/>
+                                                <div class="input-group-append" data-target="#postpone_date" data-toggle="datetimepicker">
+                                                    <div class="input-group-text"><i class="fa fa-clock"></i></div>
                                                 </div>
                                             </div>
-                                            <div class="col-5 form-group">
-                                                <Label for="cost_postpone_student_course_modal">Process Cost per day:</Label>
-                                                <input id="cost_postpone_student_course_modal" value="{{$site_settings->day_postpone_price}}" min="0" type="text" class="form-control" readonly>
-                                            </div> 
-                                            <div class="col-3 form-group">
-                                                <Label for="days_postpone_student_course_modal">Days:</Label>
-                                                <input id="days_postpone_student_course_modal" value="0" min="0" type="text" class="form-control" readonly>
-                                            </div> 
-                                            <div class="col-4 form-group">
-                                                <Label for="paid_money_postpone_student_course_modal">Paid:</Label>
-                                                <input name="paid_money" id="paid_money_postpone_student_course_modal" value="0" min="0" type="number" class="form-control" required>
-                                            </div>
-                                            <div class="col-12 form-group">
-                                                <Label for="remaining_money_postpone_student_course_modal">Remaining:</Label>
-                                                <input name="remaining_money" id="remaining_money_postpone_student_course_modal" value="{{$site_settings->postpone_price}}" type="text" class="form-control" readonly>
-                                            </div>
+                                        </div>
+                                        <div class="col-5 form-group">
+                                            <Label for="cost_postpone_student_course_modal">Process Cost per day:</Label>
+                                            <input id="cost_postpone_student_course_modal" value="{{$site_settings->day_postpone_price}}" min="0" type="text" class="form-control" readonly>
+                                        </div> 
+                                        <div class="col-3 form-group">
+                                            <Label for="days_postpone_student_course_modal">Days:</Label>
+                                            <input id="days_postpone_student_course_modal" value="0" min="0" type="text" class="form-control" readonly>
+                                        </div> 
+                                        <div class="col-4 form-group">
+                                            <Label for="paid_money_postpone_student_course_modal">Paid:</Label>
+                                            <input name="paid_money" id="paid_money_postpone_student_course_modal" value="0" min="0" type="number" class="form-control" required>
+                                        </div>
+                                        <div class="col-12 form-group">
+                                            <Label for="remaining_money_postpone_student_course_modal">Remaining:</Label>
+                                            <input name="remaining_money" id="remaining_money_postpone_student_course_modal" value="{{$site_settings->postpone_price}}" type="text" class="form-control" readonly>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="modal-footer">
-                                    <button id="closePostponeStudentCourseModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                    <button id="FreePostponeStudentCourseSubmitBtn" type="submit" class="btn btn-primary" onclick="">Postpone</button>
-                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="closePostponeStudentCourseModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button id="FreePostponeStudentCourseSubmitBtn" type="submit" class="btn btn-primary" onclick="">Postpone</button>
                             </div>
                         </div>
-                    </form>
-                </div>
-            @endif
-            @if($hasAbility['postpone_student_course'])
-                <div class="modal fade" id="free_postpone_student_course" tabindex="-1" role="dialog" aria-hidden="true">
-                    <form  id="free_postpone_student_course_form" action="#" method="post">
-                        @csrf
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="FreePostponeStudentCourseModalLabel">Free Postponement Of A Student's Course</h5>
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="container-fluid">
-                                        <div class="row">
-                                            <div class="col-6 form-group">
-                                                <Label for="free_course_postpone_student_course">Course:</Label>
-                                                <select id="free_course_postpone_student_course" name="course" class="form-control" required>
-                                                    <option label="Select A Course"></option>
-                                                    
-                                                </select>
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <label for="free_input_postpone_date">Postpone Date: </label>
-                                                <div class="input-group date" id="free_postpone_date" data-target-input="nearest">
-                                                    <input id="free_input_postpone_date" name="postpone_date" type="text" class="form-control datetimepicker-input" data-target="#free_postpone_date"  data-toggle="datetimepicker" required/>
-                                                    <div class="input-group-append" data-target="#free_postpone_date" data-toggle="datetimepicker">
-                                                        <div class="input-group-text"><i class="fa fa-clock"></i></div>
-                                                    </div>
+                    </div>
+                </form>
+            </div>
+        @endif
+        @if($hasAbility['postpone_student_course'])
+            <div class="modal fade" id="free_postpone_student_course" tabindex="-1" role="dialog" aria-hidden="true">
+                <form  id="free_postpone_student_course_form" action="#" method="post">
+                    @csrf
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="FreePostponeStudentCourseModalLabel">Free Postponement Of A Student's Course</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="container-fluid">
+                                    <div class="row">
+                                        <div class="col-6 form-group">
+                                            <Label for="free_course_postpone_student_course">Course:</Label>
+                                            <select id="free_course_postpone_student_course" name="course" class="form-control" required>
+                                                <option label="Select A Course"></option>
+                                                
+                                            </select>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <label for="free_input_postpone_date">Postpone Date: </label>
+                                            <div class="input-group date" id="free_postpone_date" data-target-input="nearest">
+                                                <input id="free_input_postpone_date" name="postpone_date" type="text" class="form-control datetimepicker-input" data-target="#free_postpone_date"  data-toggle="datetimepicker" required/>
+                                                <div class="input-group-append" data-target="#free_postpone_date" data-toggle="datetimepicker">
+                                                    <div class="input-group-text"><i class="fa fa-clock"></i></div>
                                                 </div>
                                             </div>
-                                            
+                                        </div>
+                                        
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="freeClosePostponeStudentCourseModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button id="freePostponeStudentCourseSubmitBtn" type="submit" class="btn btn-primary" onclick="">Postpone</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        @endif
+        @if($hasAbility['rejoin_student_course'])
+            <div class="modal fade" id="rejoin_student_course" tabindex="-1" role="dialog" aria-hidden="true">
+                <form  id="rejoin_student_course_form" action="#" method="post">
+                    @method("PATCH")
+                    @csrf
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="RejoinStudentCourseModalLabel">Rejoin A Student To A Course</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="container-fluid">
+                                    <div class="row">
+                                        <div class="col-6 form-group">
+                                            <Label for="course_rejoin_student_course">Course:</Label>
+                                            <select id="course_rejoin_student_course" name="course" class="form-control" required>
+                                                <option label="Select A Course"></option>
+                                                
+                                            </select>
+                                        </div>
+                                        <div class="col-6 form-group rejoin-details">
+                                            <Label for="cost_rejoin_student_course_modal">Process Cost:</Label>
+                                            <input id="cost_rejoin_student_course_modal" value="{{$site_settings->rejoin_course_price}}" min="0" type="text" class="form-control" readonly>
+                                        </div>
+                                        <div class="col-6 form-group rejoin-details">
+                                            <Label for="paid_money_rejoin_student_course_modal">Paid:</Label>
+                                            <input name="paid_money" id="paid_money_rejoin_student_course_modal" value="0" min="0" type="number" class="form-control" required>
+                                        </div>
+                                        <div class="col-6 form-group rejoin-details">
+                                            <Label for="remaining_money_rejoin_student_course_modal">Remaining:</Label>
+                                            <input name="remaining_money" id="remaining_money_rejoin_student_course_modal" value="{{$site_settings->rejoin_course_price}}" type="text" class="form-control" readonly>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="modal-footer">
-                                    <button id="freeClosePostponeStudentCourseModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                    <button id="freePostponeStudentCourseSubmitBtn" type="submit" class="btn btn-primary" onclick="">Postpone</button>
-                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="closeRejoinStudentCourseModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button id="FreeRejoinStudentCourseSubmitBtn" type="submit" class="btn btn-primary rejoin-details" onclick="">Rejoin</button>
                             </div>
                         </div>
-                    </form>
-                </div>
-            @endif
-            @if($hasAbility['rejoin_student_course'])
-                <div class="modal fade" id="rejoin_student_course" tabindex="-1" role="dialog" aria-hidden="true">
-                    <form  id="rejoin_student_course_form" action="#" method="post">
-                        @method("PATCH")
-                        @csrf
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="RejoinStudentCourseModalLabel">Rejoin A Student To A Course</h5>
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="container-fluid">
-                                        <div class="row">
-                                            <div class="col-6 form-group">
-                                                <Label for="course_rejoin_student_course">Course:</Label>
-                                                <select id="course_rejoin_student_course" name="course" class="form-control" required>
-                                                    <option label="Select A Course"></option>
-                                                    
-                                                </select>
-                                            </div>
-                                            <div class="col-6 form-group rejoin-details">
-                                                <Label for="cost_rejoin_student_course_modal">Process Cost:</Label>
-                                                <input id="cost_rejoin_student_course_modal" value="{{$site_settings->rejoin_course_price}}" min="0" type="text" class="form-control" readonly>
-                                            </div>
-                                            <div class="col-6 form-group rejoin-details">
-                                                <Label for="paid_money_rejoin_student_course_modal">Paid:</Label>
-                                                <input name="paid_money" id="paid_money_rejoin_student_course_modal" value="0" min="0" type="number" class="form-control" required>
-                                            </div>
-                                            <div class="col-6 form-group rejoin-details">
-                                                <Label for="remaining_money_rejoin_student_course_modal">Remaining:</Label>
-                                                <input name="remaining_money" id="remaining_money_rejoin_student_course_modal" value="{{$site_settings->rejoin_course_price}}" type="text" class="form-control" readonly>
-                                            </div>
+                    </div>
+                </form>
+            </div>
+        @endif
+        @if($hasAbility['issue_books'])
+            <div class="modal fade" id="books_modal" tabindex="-1" role="dialog" aria-hidden="true">
+                <form  id="books_form" action="#" method="post">
+                    @csrf
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="BooksModalLabel">Books</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="container-fluid">
+                                    <div class="row">
+                                        <div class="col-12 form-group">
+                                            <Label for="course_books_modal">Course:</Label>
+                                            <select id="course_books_modal" name="course" class="form-control" required>
+                                                <option label="Select A Course"></option>
+                                                
+                                            </select>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <Label for="book_books_modal">Book:</Label>
+                                            <select id="book_books_modal" name="book" class="form-control" required>
+                                                <option label="Select A Book"></option>
+                                                
+                                            </select>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <Label for="cost_books_modal">Book Price:</Label>
+                                            <input id="cost_books_modal" value="0" min="0" type="text" class="form-control" readonly>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <Label for="paid_money_books_modal">Paid:</Label>
+                                            <input name="paid_money" id="paid_money_books_modal" value="0" min="0" type="number" class="form-control" required>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <Label for="remaining_money_books_modal">Remaining:</Label>
+                                            <input name="remaining_money" id="remaining_money_books_modal" value="0" type="text" class="form-control" readonly>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="modal-footer">
-                                    <button id="closeRejoinStudentCourseModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                    <button id="FreeRejoinStudentCourseSubmitBtn" type="submit" class="btn btn-primary rejoin-details" onclick="">Rejoin</button>
-                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="closeBookModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button id="BooksSubmitBtn" type="submit" class="btn btn-primary" onclick="">Sell</button>
                             </div>
                         </div>
-                    </form>
-                </div>
-            @endif
-            @if($hasAbility['issue_books'])
-                <div class="modal fade" id="books_modal" tabindex="-1" role="dialog" aria-hidden="true">
-                    <form  id="books_form" action="#" method="post">
-                        @csrf
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="BooksModalLabel">Books</h5>
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="container-fluid">
-                                        <div class="row">
-                                            <div class="col-12 form-group">
-                                                <Label for="course_books_modal">Course:</Label>
-                                                <select id="course_books_modal" name="course" class="form-control" required>
-                                                    <option label="Select A Course"></option>
-                                                    
-                                                </select>
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <Label for="book_books_modal">Book:</Label>
-                                                <select id="book_books_modal" name="book" class="form-control" required>
-                                                    <option label="Select A Book"></option>
-                                                    
-                                                </select>
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <Label for="cost_books_modal">Book Price:</Label>
-                                                <input id="cost_books_modal" value="0" min="0" type="text" class="form-control" readonly>
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <Label for="paid_money_books_modal">Paid:</Label>
-                                                <input name="paid_money" id="paid_money_books_modal" value="0" min="0" type="number" class="form-control" required>
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <Label for="remaining_money_books_modal">Remaining:</Label>
-                                                <input name="remaining_money" id="remaining_money_books_modal" value="0" type="text" class="form-control" readonly>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="modal-footer">
-                                    <button id="closeBookModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                    <button id="BooksSubmitBtn" type="submit" class="btn btn-primary" onclick="">Sell</button>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            @endif
-            
-        </div><!-- /.container-fluid -->
-        <iframe id="print_receipt" src="#" class="d-none"></iframe>
-    </section>
+                    </div>
+                </form>
+            </div>
+        @endif
+        
+    </div><!-- /.container-fluid -->
+    <iframe id="print_receipt" src="#" class="d-none"></iframe>
     <!-- /.content -->
 @endsection
-@section('js-codes')
+@section('js')
         <script>
             
             $(document).ready(function(){

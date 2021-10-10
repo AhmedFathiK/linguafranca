@@ -1,119 +1,87 @@
-@extends('cp.layouts.adminMaster')
-@section('head')
-    <!-- DataTables -->
-    <link rel="stylesheet" href="{{ url('/') }}/public/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css">
-    <link rel="stylesheet"
-        href="{{ url('/') }}/public/plugins/datatables-responsive/css/responsive.bootstrap4.min.css">
-    <link rel="stylesheet" href="{{ url('/') }}/public/plugins/datatables-buttons/css/buttons.bootstrap4.min.css">
-    <style>
-        /* Start global css */
-        .avatar {
-            width: 32px;
-            height: 32px;
-            margin-right: 10px;
-            border: 1px solid #ddd;
-            border-radius: 50%;
-        }
-        /* End global css */
-    </style>
+@extends('layouts.admin-master',['datatable' => true])
+@section('css')
+    
 @endsection
-
+@section('page-header')
+<div class="breadcrumb-header justify-content-between">
+    <div class="my-auto">
+        <div class="d-flex">
+            <h4 class="content-title mb-0 my-auto">Groups</h4><span class="text-muted mt-1 tx-13 mx-2 mb-0"> / {{$group->name}} / Members</span>
+        </div>
+    </div>
+    <div class="d-flex my-xl-auto right-content"></div>
+</div>
+@endsection
 @section('content')
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">Groups</h1>
-                </div><!-- /.col -->
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="/">Home</a></li>
-                        <li class="breadcrumb-item active">Groups</li>
-                    </ol>
-                </div><!-- /.col -->
-
-            </div><!-- /.row -->
-        </div><!-- /.container-fluid -->
-    </section>
-    <!-- /.content-header -->
-
     <!-- Main content -->
-    <section class="content">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-header">
-                            Members
-                        </div>
-                        <div class="card-body">
-                            <table id="members" class="table" style="width:100%">
-                                <thead>
-                                    <tr>
-                                        <th></th>
-                                        <th>Name</th>
-                                        <th style="width: 15%">Vocab</th>
-                                        <th style="width: 15%">Grammar</th>
-                                        <th style="width: 15%">Overall</th>
-                                        <th>Course Points</th>
-                                        <th>Details</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="text-center">
-                                    
-                                </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <th></th>
-                                        <th>Total Group Progress</th>
-                                        <th id="students_vocab_overall">
-                                            <span>Vocab: </span>
-                                            <div class="progress rounded-button" style="height: 20px;" data-toggle="tooltip"
-                                                title="60%">
-                                                <div class="progress-bar  bg-danger" role="progressbar" aria-valuenow="60"
-                                                    aria-valuemin="0" aria-valuemax="100" style="width: 60%;">
-                                                    60%
-                                                </div>
+    <div class="content-container">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <table id="members" class="table" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th>Name</th>
+                                    <th style="width: 15%">Vocab</th>
+                                    <th style="width: 15%">Grammar</th>
+                                    <th style="width: 15%">Overall</th>
+                                    <th>Course Points</th>
+                                    <th>Details</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-center">
+                                
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th></th>
+                                    <th>Total Group Progress</th>
+                                    <th id="students_vocab_overall">
+                                        <span>Vocab: </span>
+                                        <div class="progress rounded-button" style="height: 20px;" data-toggle="tooltip"
+                                            title="60%">
+                                            <div class="progress-bar unselectable  bg-danger" role="progressbar" aria-valuenow="60"
+                                                aria-valuemin="0" aria-valuemax="100" style="width: 60%;">
+                                                60%
                                             </div>
-                                        </th>
-                                        <th id="students_grammar_overall">
-                                            <span>Grammar: </span>
-                                            <div class="progress rounded-button" style="height: 20px;" data-toggle="tooltip"
-                                                title="60%">
-                                                <div class="progress-bar  bg-danger" role="progressbar" aria-valuenow="60"
-                                                    aria-valuemin="0" aria-valuemax="100" style="width: 60%;">
-                                                    60%
-                                                </div>
+                                        </div>
+                                    </th>
+                                    <th id="students_grammar_overall">
+                                        <span>Grammar: </span>
+                                        <div class="progress rounded-button" style="height: 20px;" data-toggle="tooltip"
+                                            title="60%">
+                                            <div class="progress-bar unselectable  bg-danger" role="progressbar" aria-valuenow="60"
+                                                aria-valuemin="0" aria-valuemax="100" style="width: 60%;">
+                                                60%
                                             </div>
-                                        </th>
-                                        <th id="students_learning_overall">
-                                            <span>Learning: </span>
-                                            <div class="progress rounded-button" style="height: 20px;" data-toggle="tooltip"
-                                                title="60%">
-                                                <div class="progress-bar  bg-danger" role="progressbar" aria-valuenow="60"
-                                                    aria-valuemin="0" aria-valuemax="100" style="width: 60%;">
-                                                    60%
-                                                </div>
+                                        </div>
+                                    </th>
+                                    <th id="students_learning_overall">
+                                        <span>Learning: </span>
+                                        <div class="progress rounded-button" style="height: 20px;" data-toggle="tooltip"
+                                            title="60%">
+                                            <div class="progress-bar unselectable bg-danger" role="progressbar" aria-valuenow="60"
+                                                aria-valuemin="0" aria-valuemax="100" style="width: 60%;">
+                                                60%
                                             </div>
-                                        </th>
-                                        <th></th>
-                                        <th></th>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
+                                        </div>
+                                    </th>
+                                    <th></th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
+                        </table>
                     </div>
                 </div>
             </div>
-
-
         </div>
-    </section>
+    </div>
     <!-- /.content -->
 @endsection
 
-@section('js-codes')
+@section('js')
     <script>
         $(document).ready(function() {
 
@@ -152,9 +120,13 @@
                         title: 'Name',
                         className: 'text-left',
                         render: function(data, type, row) {
-                            var html = '' +
-                            '<img class="avatar" src="' + data.avatar + '" alt="avatar">'+
-                            '<a href="/profile/' + row.student.id + '">' + data.FullName + '</a>';
+                            var html = 
+                            '<a href="/profile/' + row.student.id + '">'+
+                                '<div class="avatar-sm d-inline-block mx-2">' +
+                                        '<img class="rounded-circle" src="' + data.avatar + '" alt="avatar">'+
+                                '</div>'+ 
+                                data.FullName + 
+                            '</a>';
                             return html;
                         }
                     },
@@ -313,7 +285,7 @@
                     if (isNaN(students_learning_overall)) {
                         students_learning_overall = 0;
                     }
-                    $("#students_learning_overall").html(
+                    $("#students_learning_overall").html (
                         '<span>Learning Progress: </span>'+
                         '<div class="progress rounded-button has-title" style="height: 20px;" data-toggle="tooltip" title="' + students_learning_overall + '%">'+
                             '<div class="progress-bar  ' + bgColor + '" role="progressbar" aria-valuenow="' + students_learning_overall + '" aria-valuemin="0" aria-valuemax="100" style="width: ' + students_learning_overall + '%;">'+

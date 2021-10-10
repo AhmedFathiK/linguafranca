@@ -1,5 +1,5 @@
-@extends('cp.layouts.adminMaster')
-@section('head')
+@extends('layouts.admin-master')
+@section('css')
     <style>
         #image-preview{
             display: block;
@@ -14,35 +14,23 @@
     }
     </style>
 @endsection
+@section('page-header')
+<div class="breadcrumb-header justify-content-between">
+    <div class="my-auto">
+        <div class="d-flex">
+            <h4 class="content-title mb-0 my-auto">Quizzes</h4><span class="text-muted mt-1 tx-13 mx-2 mb-0">/ Create A New Quiz</span>
+        </div>
+    </div>
+    <div class="d-flex my-xl-auto right-content"></div>
+</div>
+@endsection
 @section('content')
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">Create a new quiz</h1>
-                </div><!-- /.col -->
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{route('dashboard')}}/">Home</a></li>
-                        <li class="breadcrumb-item"><a href="{{route('view.quizzes')}}">Quizzes</a></li>
-                        <li class="breadcrumb-item active">Create</li>
-                    </ol>
-                </div><!-- /.col -->
-            </div><!-- /.row -->
-        </div><!-- /.container-fluid -->
-    </section>
-    <!-- /.content-header -->
-
     <!-- Main content -->
     <section class="content">
-        <div class="container-fluid">
+        <div class="content-container">
             <div class="row">
                 <div class="col-12">
                     <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">Quiz details</h3>
-                        </div>
                         <!-- /.card-header -->
                         <div class="card-body table-responsive">
                             <form action="{{route('store.quiz')}}" id="quiz" enctype="multipart/form-data" method="post">
@@ -172,7 +160,7 @@
                                                 <label for="should_answer_all_right_0" class="custom-control-label">No</label>
                                             </div>
                                         </div>
-                                        @if (hasAbility('edit_quizzes'))
+                                        @if ($hasAbility['add_quizzes'])
                                             <div class="form-group">
                                                 <label>Native site quiz?</label>
                                                 <div class="custom-control custom-radio custom-control">
@@ -195,13 +183,13 @@
                     </div>
                 </div>
             </div>
-        </div><!-- /.container-fluid -->
+        </div><!-- /.content-container -->
     </section>
     <!-- /.content -->
 
 @endsection
 
-@section('js-codes')
+@section('js')
 <script>
     $().ready(function(){
         //{{--initialize courses select2--}}

@@ -1,6 +1,5 @@
 @extends('layouts.master')
 @section('head')
-
     <style>
         /* Start global css */
         .center_dot {

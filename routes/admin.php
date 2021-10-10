@@ -37,7 +37,7 @@ use Illuminate\Support\Facades\Artisan;
 |
 */
 //AdminCP Routes
-Route::group(['middleware' => ['controlPanel']], function () {
+Route::group(['middleware' => ['controlPanel', 'auth']], function () {
 
     //dashboard
     Route::get('/admincp', [DashboardController::class, 'getStatistics'])->name('dashboard');
@@ -191,7 +191,8 @@ Route::group(['middleware' => ['controlPanel']], function () {
         Route::get('/options/student/{user?}', [UsersController::class, 'showStudent'])->name('show.student');
         Route::get('/report/student/{user?}', [StudentsReportsController::class, 'index'])->name('show.student.report');
         Route::post('/report/{report}/student/{user}', [StudentsReportsController::class, 'report'])->name('show.student.report.ajax');
-        Route::get('/instructors/sessions/{ajax?}/{from?}/{to?}', [GroupsTimelineController::class, 'instructorsSessions'])->name('view.instructors.sessions');
+        Route::get('/instructors/sessions', [GroupsTimelineController::class, 'showInstructorsSessions'])->name('view.instructors.sessions');
+        Route::post('/instructors/sessions/{from?}/{to?}', [GroupsTimelineController::class, 'showInstructorsSessionsAjax'])->name('view.instructors.sessions.ajax');
         Route::patch('/instructors/sessions/group/{group}/session/{session}', [GroupsTimelineController::class, 'updateInstructorsession'])->name('update.instructor.session');
         Route::get('/create', [UsersController::class, 'create'])->name('create.user');
         Route::post('/suspended/{user}', [UsersController::class, 'unsuspend'])->name('unsuspend.user');

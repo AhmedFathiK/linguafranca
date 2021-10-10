@@ -1,5 +1,5 @@
-@extends('cp.layouts.adminMaster')
-@section('head')
+@extends('layouts.admin-master',['datatable' => true])
+@section('css')
 <style>
     .actionsIcons{
         width: 70px !important;
@@ -27,39 +27,26 @@
     }
 </style>
 @endsection
+
+@section('page-header')
+<div class="breadcrumb-header justify-content-between">
+    <div class="my-auto">
+        <div class="d-flex">
+            <h4 class="content-title mb-0 my-auto">Groups</h4><span class="text-muted mt-1 tx-13 mx-2 mb-0">/ {{$group->name}} / Info</span>
+        </div>
+    </div>
+    <div class="d-flex my-xl-auto right-content"></div>
+</div>
+@endsection
+
 @section('content')
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">Timeline</h1>
-                </div><!-- /.col -->
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{ url('/') }}/admincp">Home</a></li>
-                        <li class="breadcrumb-item"><a href="{{route('view.groups')}}">Groups</a></li>
-                        <li class="breadcrumb-item">{{ $group->name }}</li>
-                    </ol>
-                </div><!-- /.col -->
-
-            </div><!-- /.row -->
-        </div><!-- /.container-fluid -->
-
-    </section>
-    <!-- /.content-header -->
-
     <!-- Main content -->
-    <section class="content">
-        <div class="container-fluid">
+        <div class="content-container">
             <div class="row">
                 <div class="col-12">
                     <div class="card">
                         <div class="card-header">
-                            <h3 class="card-title">
-                                <i  class="fas fa-list"></i>
-                                Group Timeline
-                            </h3>
+                            <div class="table-buttons"></div>
                         </div>
                         <!-- /.card-header -->
                         <div class="card-body table-responsive">
@@ -122,6 +109,7 @@
                                         <table id="students" class="table table-bordered table-striped">
                                             <thead>
                                                 <tr>
+                                                    <th>More</th>
                                                     <th>Student ID</th>
                                                     <th>Name</th>
                                                     <th>Options</th>
@@ -129,6 +117,7 @@
                                                     <th>Max Level</th>
                                                 </tr>
                                                 <tr>
+                                                    <th></th>
                                                     <th><button id="reset_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
                                                     <th><input type="text" placeholder = "Search Name" class="form-control padding-5"/></th>
                                                     <th></th>
@@ -141,6 +130,7 @@
                                             </tbody>
                                             <tfoot>
                                                 <tr>
+                                                    <th></th>
                                                     <th>Student ID</th>
                                                     <th>Name</th>
                                                     <th>Options</th>
@@ -159,12 +149,11 @@
                     <!-- /.card -->
                 </div>
             </div>
-        </div><!-- /.container-fluid -->
-    </section>
+        </div><!-- /.content-container -->
     <!-- /.content -->
 @endsection
 
-@section('js-codes')
+@section('js')
         <script>
  
             $(document).ready(function(){
@@ -186,10 +175,23 @@
                                 "_token": "{{csrf_token()}}"
                             }
                         },
-                        "columns":[{
+                        responsive: {
+                            details: {
+                                type: 'column'
+                            }
+                        },
+                        "columns":[
+                            {
+                                data: 'user_id',
+                                render: function(data, type, row) {
+                                    return "";
+                                }
+                            },
+                            {
                                 data: 'user_id',
                                 title: 'Student ID',
-                            },{
+                            },
+                            {
                                 data: 'student',
                                 title: 'Name',
                                 render: function (data, type, row) {
@@ -212,7 +214,25 @@
                                 title: 'Max Level',
                             },
                             
-                        ]
+                        ],
+                        "columnDefs": [
+                                        {
+                                className: 'dtr-control',
+                                orderable: false,
+                                targets: 0
+                            }
+                        ],
+                        buttons: ['excel', 'pdf', 'colvis' ],
+                        "initComplete": function() {
+                            $(".table-buttons").append(table.buttons().container());
+                        },
+                        drawCallback: function () {
+                            
+                            $("#students thead tr:eq(1) th").each(function( index ){
+                                $(this).attr("style",$("#students thead tr:eq(0)").find("th:eq("+index+")").attr("style"));
+                            })
+                            
+                        }
                     });
                     $('#students thead tr:eq(1) th').each(function(i) {
                         $(this).css({"text-align":"center", "padding":"12px"});
@@ -225,6 +245,24 @@
                                     .draw();
                             }
                         });
+                    });
+                    //hide search header row columns on resize
+                    table.on( 'responsive-resize', function ( e, datatable, columns ) {
+                        var count = columns.reduce( function (a, b, index) {
+                        $("#students thead tr:eq(1) th:eq("+index+")").attr("style",$("#students thead tr:eq(1)").prev().find("th:eq("+index+")").attr("style"));
+                        return b === false ? a+1 : a;
+                        }, 0 );
+                    } );
+                    $(document).on("click", "#refresh_table", function () {
+                        $('.dataTable thead select').val(null).trigger("change");
+                        $('.searchable input').val(null).trigger("change");
+                        table.search('').draw();
+                        table.columns('').search('').ajax.reload();
+                    })
+                    //reset table thead search inputs
+                    $("#reset_table_search").click(function(){
+                        $('.dataTable thead select2').val(null).trigger("change");
+                        $('.searchable input').val(null).trigger("change");
                     });
                 //{{--############################# </tables_options> #############################--}}
             });

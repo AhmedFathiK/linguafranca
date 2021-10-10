@@ -1,5 +1,7 @@
-@extends('cp.layouts.adminMaster')
-@section('head')
+@extends('layouts.admin-master',['datatable' => true])
+
+
+@section('css')
     <style>
         .actionsIcons{
             max-width: 77.500px;
@@ -26,45 +28,41 @@
         }
     </style>
 @endsection
+@section('page-header')
+<div class="breadcrumb-header justify-content-between">
+    <div class="my-auto">
+        <div class="d-flex">
+            <h4 class="content-title mb-0 my-auto">Groups</h4><span class="text-muted mt-1 tx-13 mx-2 mb-0">/ Listing</span>
+        </div>
+    </div>
+    <div class="d-flex my-xl-auto right-content">
+        
+        <div class="pr-1 mb-3 mb-xl-0">
+            <button type="button" id="refresh_table" class="btn btn-warning  btn-icon mr-2"><i class="mdi mdi-refresh"></i></button>
+        </div>
+        @if ($hasAbility['add_groups'])
+            <div class="mb-3 mb-xl-0">
+                <button data-toggle="modal" data-target="#groupModal" data-process="new" class="btn btn-info"><i class="fas fa-plus"></i> Create a new Group</button>
+            </div>
+        @endif
+    </div>
+</div>
+@endsection
 @section('content')
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">Groups</h1>
-                </div><!-- /.col -->
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{route('dashboard')}}">Home</a></li>
-                        <li class="breadcrumb-item active">Groups</li>
-                    </ol>
-                </div><!-- /.col -->
-                
-            </div><!-- /.row -->
-        </div><!-- /.container-fluid -->
-    </section>
-    <!-- /.content-header -->
-    
     <!-- Main content -->
-    <section class="content">
-        <div class="container-fluid">
+        <div class="content-container">
             <div class="row">
                 <div class="col-12">
                     <div class="card">
                         <div class="card-header">
-                            <h3 class="card-title">Coruses table</h3>
-                            @if ($hasAbility['add_groups'])
-                            <a class="btn btn-success float-right" data-process="new" data-toggle="modal" data-target="#groupModal" href="javascript:void(0)">
-                                Create a new group
-                            </a>
-                            @endif
+                            <div class="table-buttons"></div>
                         </div>
                         <!-- /.card-header -->
                         <div class="card-body table-responsive">
                             <table id="groups" class="table table-bordered table-striped">
                                 <thead>
                                     <tr>
+                                        <th style="width: 35px;">More</th>
                                         <th class="actionsIcons">Actions</th>
                                         <th>Group ID</th>
                                         <th>Name</th>
@@ -81,6 +79,7 @@
                                     </tr>
                                     <tr>
                                         <form>
+                                            <th></th>
                                             <th><input id="reset_table_search" type="button" class="form-control" value="Reset"></th>
                                             <th class="searchable"><input class="form-control" placeholder="Search Group ID" type="text"></th>
                                             <th class="searchable"><input class="form-control" placeholder="Search Name" type="text"></th>
@@ -110,6 +109,7 @@
                                             id="group_{{$group->id}}"
                                             data-time="{{$group->time}}"
                                             data-shift="{{$group->shift}}">
+                                            <td></td>
                                             <td class="actionsIcons">
                                                 @if ($hasAbility['view_groups_attendance'])
                                                     <a href="{{route('show.group.attendance', ['group'=> $group->id])}}" title="Group Attendance">
@@ -171,6 +171,7 @@
                                 </tbody>
                                 <tfoot>
                                     <tr>
+                                        <th></th>
                                         <th>Actions</th>
                                         <th>Group ID</th>
                                         <th class="searchable">Name</th>
@@ -293,11 +294,10 @@
                     </form>
                 </div>
             @endif
-        </div><!-- /.container-fluid -->
-    </section>
+        </div><!-- /.content-container -->
     <!-- /.content -->
 @endsection
-@section('js-codes')
+@section('js')
     <script>
         $(document).ready(function(){
             function fillInCourseLevels() {
@@ -311,6 +311,72 @@
                     $('#group_level').html('<option label="Select A Level"></option>');
                 }
             }
+            //{{--############################# <table_obtions> #############################--}}
+            var table = $('#groups').DataTable({
+                orderCellsTop: true,
+                fixedHeader: true,
+                "order": [[ 1, "asc" ]],
+                autoWidth: false,
+                responsive: {
+                    details: {
+                        type: 'column'
+                    }
+                },
+                "columnDefs": [
+                    {
+                        "targets": [1],
+                        "searchable": false,
+                        "sortable":true,
+                    },
+                    {
+                        "targets": [2,4,9,10,12,13],
+                        "visible": false,
+                    },
+                    {
+                        className: 'dtr-control',
+                        orderable: false,
+                        targets: 0
+                    },
+                ],
+                buttons: ['excel', 'pdf', 'colvis' ],
+                drawCallback: function () {
+                    $("#groups thead tr:eq(1) th").each(function( index ){
+                        $(this).attr("style",$("#groups thead tr:eq(0)").find("th:eq("+index+")").attr("style"));
+                    })
+                }
+            });
+            table.buttons().container().appendTo('.table-buttons');
+            $('table thead tr:eq(1) th').each(function(i) {
+                $(this).css({"text-align":"center", "padding":"12px"});
+
+                $('input, select', this).on('keyup change', function() {
+                    if (table.column(i).search() !== this.value) {
+                        table
+                            .column(i)
+                            .search(this.value)
+                            .draw();
+                    }
+                });
+            });
+            //hide search header row columns on resize
+            table.on( 'responsive-resize', function ( e, datatable, columns ) {
+                var count = columns.reduce( function (a, b, index) {
+                $("#groups thead tr:eq(1) th:eq("+index+")").attr("style",$("#groups thead tr:eq(1)").prev().find("th:eq("+index+")").attr("style"));
+                return b === false ? a+1 : a;
+                }, 0 );
+            } );
+            $(".selectpicker").select2({
+                theme: 'bootstrap4',
+                placeholder: "Select a state",
+                allowClear: true
+            });
+            $("#reset_table_search").click(function(){
+                $('#search_state').val(null).trigger("change");
+                $('.searchable input').val(null);
+                $('.searchable input').trigger("change");
+            });
+            //{{--############################# </table_obtions> #############################--}}
+
             @if ($hasAbility['delete_groups'])
             // modal of deleting a group
             $(document).on('show.bs.modal','#deleteModal', function (event) {
@@ -347,6 +413,8 @@
             // modal of adding and editing a group
             $(document).on('show.bs.modal','#groupModal', function (event) {
                 var button = $(event.relatedTarget); // Button that triggered the modal
+                var row =   table.row( button.closest("tr") );
+                var row_data =   row.data();
                 var group_id = button.data('groupid'); // Extract info from data-* attributes
                 var modal = $(this);
                 modal.find('.modal-footer #group_id').val(group_id);
@@ -362,31 +430,21 @@
                     $("#group_instructor").val("");
                     $("#group_course").val("");
                     $("#group_level").val("");
-                    $("#group_session").val("");
-                    $("#group_hours").val("");
                     $("#group_state").val("");
-                    $("#group_days").val("");
-                    $("#group_time").val("");
-                    $("#group_shift").val("");
                 }else if (button.data('process') == "edit"){
                     $("#group_submit").html("Update");
                     $("#groupModalLabel").html("Edit a group");
                     $("#group").attr("action", "/admincp/groups/"+group_id);
                     $("#group").find('input[name="_method"]').val("patch");
                     $("#group").find('input[name="_method"]').val("patch");
-                    $("#group_name").val($("#group_"+ group_id + " td:eq(2)").html());
-                    $("#group_description").val($("#group_"+ group_id + " td:eq(3)").html());
-                    $("#group_capacity").val($("#group_"+ group_id + " td:eq(5)").html());
-                    $("#group_instructor").val($("#group_"+ group_id + " td:eq(4)").data('id'));
-                    $("#group_course").val($("#group_"+ group_id + " td:eq(7)").data('id'));
+                    $("#group_name").val(row_data[3]);
+                    $("#group_description").val(row_data[4]);
+                    $("#group_capacity").val(row_data[6]);
+                    $("#group_instructor").val($(table.cell(row,5).node()).data("id"));
+                    $("#group_course").val($(table.cell(row,8).node()).data("id"));
                     fillInCourseLevels();
-                    $("#group_level").val($("#group_"+ group_id + " td:eq(8)").data('id'));
-                    $("#group_session").val($("#group_"+ group_id + " td:eq(9)").html());
-                    $("#group_hours").val($("#group_"+ group_id).data('hours'));
-                    $("#group_state").val($("#group_"+ group_id + " td:eq(10)").html());
-                    $("#group_days").val($("#group_"+ group_id).data('days'));
-                    $("#group_time").val($("#group_"+ group_id).data('time'));
-                    $("#group_shift").val($("#group_"+ group_id).data('shift'));
+                    $("#group_level").val($(table.cell(row,9).node()).data("id"));
+                    $("#group_state").val(row_data[11]);
                 }
             })
             @endif
@@ -469,22 +527,22 @@
                                     $("#group").trigger('reset');
                                     $("#closeCreateModal").click();
                                 }else if(buttonText == "Update"){ //edit a group row when updating a group
-                                    $("#group_"+ groupID + " td:eq(2)").html(Messages['data']['name']);
+                                    $(table.cell(row,3).node()).html(Messages['data']['name']);
                                     $("#group_"+ groupID).attr("data-search",Messages['data']['name']);
-                                    $("#group_"+ groupID + " td:eq(3)").html(Messages['data']['description']);
-                                    $("#group_"+ groupID + " td:eq(4)").attr('data-id',Messages['data']['instructor']['id']);
-                                    $("#group_"+ groupID + " td:eq(4)").data('id',Messages['data']['instructor']['id']);
-                                    $("#group_"+ groupID + " td:eq(4)").html('<a href="/admincp/users/' + Messages['data']['instructor']['id'] +'">' + instructor_fullName + '</a>');
-                                    $("#group_"+ groupID + " td:eq(5)").html(Messages['data']['capacity']);
-                                    $("#group_"+ groupID + " td:eq(6)").html(Messages['data']['remaining']);
+                                    $(table.cell(row,4).node()).html(Messages['data']['description']);
+                                    $(table.cell(row,5).node()).attr('data-id',Messages['data']['instructor']['id']);
+                                    $(table.cell(row,5).node()).data('id',Messages['data']['instructor']['id']);
+                                    $(table.cell(row,5).node()).html('<a href="/admincp/users/' + Messages['data']['instructor']['id'] +'">' + instructor_fullName + '</a>');
+                                    $(table.cell(row,6).node()).html(Messages['data']['capacity']);
+                                    $(table.cell(row,7).node()).html(Messages['data']['remaining']);
                                     $("#group_"+ groupID + " td:eq(7)").attr('data-id',Messages['data']['course']['id']);
                                     $("#group_"+ groupID + " td:eq(7)").data('id',Messages['data']['course']['id']);
                                     $("#group_"+ groupID + " td:eq(7)").html(Messages['data']['course']['name']);
                                     $("#group_"+ groupID + " td:eq(8)").attr('data-id',Messages['data']['level']['id']);
                                     $("#group_"+ groupID + " td:eq(8)").data('id',Messages['data']['level']['id']);
                                     $("#group_"+ groupID + " td:eq(8)").html(Messages['data']['level']['name']);
-                                    $("#group_"+ groupID + " td:eq(9)").html(Messages['data']['session']);
-                                    $("#group_"+ groupID + " td:eq(10)").html(Messages['data']['state']);
+                                    $(table.cell(row,10).node()).html(Messages['data']['session']);
+                                    $(table.cell(row,11).node()).html(Messages['data']['state']);
                                     $("#groups").row( $("#group_"+ groupID) ).invalidate().draw();
 
 
@@ -510,41 +568,6 @@
                 });
             })
 
-            var table = $('#groups').DataTable({
-                orderCellsTop: true,
-                fixedHeader: true,
-                "order": [[ 1, "asc" ]],
-                autoWidth: false,
-                "columnDefs": [{
-                "targets": [0],
-                "searchable": false,
-                "sortable":false
-                }],
-                buttons: ["pdf", "print", "colvis"]
-            });
-            table.buttons().container().appendTo('.dataTables_wrapper .col-md-6:eq(0)');
-            $('table thead tr:eq(1) th').each(function(i) {
-                $(this).css({"text-align":"center", "padding":"12px"});
-
-                $('input, select', this).on('keyup change', function() {
-                    if (table.column(i).search() !== this.value) {
-                        table
-                            .column(i)
-                            .search(this.value)
-                            .draw();
-                    }
-                });
-            });
-            $(".selectpicker").select2({
-                theme: 'bootstrap4',
-                placeholder: "Select a state",
-                allowClear: true
-            });
-            $("#reset_table_search").click(function(){
-                $('#search_state').val(null).trigger("change");
-                $('.searchable input').val(null);
-                $('.searchable input').trigger("change");
-            });
 
         });
     </script>

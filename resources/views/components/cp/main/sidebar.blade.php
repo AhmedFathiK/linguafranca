@@ -1,303 +1,245 @@
-<aside class="main-sidebar sidebar-dark-primary elevation-4">
-    <!-- Brand Logo -->
-    <a href="{{url('/')}}" target="_blank" class="brand-link">
-        <img src="/public/dist/img/logo.png" alt="{{$site_settings->name}}" class="brand-image img-circle elevation-3"
-            style="opacity: .8">
-        <span class="brand-text font-weight-light">{{$site_settings->name}}</span>
-    </a>
-
-    <!-- Sidebar -->
-    <div class="sidebar">
-        <!-- Sidebar user panel (optional) -->
-        <div class="user-panel mt-3 pb-3 mb-3 d-flex">
-            <div class="image">
-                <img src="{{url('/')}}/public/dist/img/user2-160x160.jpg" class="img-circle elevation-2" alt="User Image">
-            </div>
-            <div class="info">
-                <a href="javascript:void(0)" class="d-block">{{userDetails('logged','name&id')['name']}}</a>
-                <span style="color: whitesmoke; font-size:smaller;">{{userDetails('logged','details')['role']['name']}}</span>
-            </div>
-        </div>
-
-        <!-- SidebarSearch Form -->
-        <div class="form-inline">
-            <div class="input-group" data-widget="sidebar-search">
-                <input class="form-control form-control-sidebar" type="search" placeholder="Search"
-                    aria-label="Search">
-                <div class="input-group-append">
-                    <button class="btn btn-sidebar">
-                        <i class="fas fa-search fa-fw"></i>
-                    </button>
+<!-- main-sidebar -->
+<div class="app-sidebar__overlay" data-toggle="sidebar"></div>
+<aside class="app-sidebar sidebar-scroll">
+    <div class="main-sidebar-header active">
+        <a class="desktop-logo logo-light active" href="{{ route('dashboard') }}"><img
+                src="{{ URL::asset('public/assets/img/brand/logo.png') }}" class="main-logo" alt="logo"></a>
+        <a class="desktop-logo logo-dark active" href="{{ route('dashboard') }}"><img
+                src="{{ URL::asset('public/assets/img/brand/logo-white.png') }}" class="main-logo dark-theme"
+                alt="logo"></a>
+        <a class="logo-icon mobile-logo icon-light active" href="{{ route('dashboard') }}"><img
+                src="{{ URL::asset('public/assets/img/brand/logo-light-mobile.png') }}" class="logo-icon"
+                alt="logo"></a>
+        <a class="logo-icon mobile-logo icon-dark active" href="{{ route('dashboard') }}"><img
+                src="{{ URL::asset('public/assets/img/brand/favicon-white.png') }}" class="logo-icon dark-theme"
+                alt="logo"></a>
+    </div>
+    <div class="main-sidemenu">
+        <div class="app-sidebar__user clearfix">
+            <div class="dropdown user-pro-body">
+                <div class="">
+                    <img alt=" user-img" class="avatar avatar-xl brround"
+                    src="{{$logged_user->avatar}}"><span
+                        class="avatar-status profile-status bg-green"></span>
+                </div>
+                <div class="user-info">
+                    <h4 class="font-weight-semibold mt-3 mb-0">{{$logged_user->fullName}}</h4>
+                    <span class="mb-0 text-muted">{{$logged_user->role->name}}</span>
                 </div>
             </div>
         </div>
+        <ul class="side-menu">
+            <li class="side-item side-item-category">Main</li>
+            <li class="slide">
+                <a class="side-menu__item" href="{{ route('dashboard') }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" viewBox="0 0 24 24">
+                        <path d="M0 0h24v24H0V0z" fill="none" />
+                        <path d="M5 5h4v6H5zm10 8h4v6h-4zM5 17h4v2H5zM15 5h4v2h-4z" opacity=".3" />
+                        <path
+                            d="M3 13h8V3H3v10zm2-8h4v6H5V5zm8 16h8V11h-8v10zm2-8h4v6h-4v-6zM13 3v6h8V3h-8zm6 4h-4V5h4v2zM3 21h8v-6H3v6zm2-4h4v2H5v-2z" />
+                    </svg>
+                    <span class="side-menu__label">Dashboard</span>
+                </a>
+            </li>
+            @if ($hasAbility['view_users'] or $hasAbility['suspend_users'])
+                <li class="side-item side-item-category">Members</li>
+                <li class="slide">
+                    <a class="side-menu__item" data-toggle="slide" href="javascript:void(0)">
+                        <svg class="side-menu__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path d="M 12 5 C 10.35499 5 9 6.3549904 9 8 C 9 9.6450096 10.35499 11 12 11 C 13.64501 11 15 9.6450096 15 8 C 15 6.3549904 13.64501 5 12 5 z M 5 7 A 2 2 0 0 0 3 9 A 2 2 0 0 0 5 11 A 2 2 0 0 0 7 9 A 2 2 0 0 0 5 7 z M 19 7 A 2 2 0 0 0 17 9 A 2 2 0 0 0 19 11 A 2 2 0 0 0 21 9 A 2 2 0 0 0 19 7 z M 5 13 C 2.815 13 1 13.908797 1 15.216797 L 1 17 L 4 17 L 4 16.216797 C 4 14.961797 4.5269844 13.877438 5.4589844 13.023438 C 5.3069844 13.014438 5.157 13 5 13 z M 12 13 C 8.468 13 6 14.322797 6 16.216797 L 6 19 L 18 19 L 18 16.216797 C 18 14.322797 15.532 13 12 13 z M 19 13 C 18.843 13 18.693016 13.014437 18.541016 13.023438 C 19.473016 13.877438 20 14.962797 20 16.216797 L 20 17 L 23 17 L 23 15.216797 C 23 13.908797 21.185 13 19 13 z"></path>
+                        </svg>
+                        <span class="side-menu__label">Users</span>
+                        <i class="angle fe fe-chevron-down"></i>
+                    </a>
+                    <ul class="slide-menu">
+                        @if($hasAbility['view_users'])
+                            <li><a href="{{ route('view.users') }}" class="slide-item">Users Listing</a></li>
+                        @endif
+                        @if($hasAbility['suspend_users'])
+                            <li>
+                                <a href="{{ route('view.users', ['type' => 'suspended']) }}" class="slide-item">
+                                    Suspended Users Listing
+                                </a>
+                            </li>
+                        @endif
+                    </ul>
+                </li>
+                <li class="slide">
+                    <a class="side-menu__item" data-toggle="slide" href="javascript:void(0)">
+                        <svg class="side-menu__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M 4 2 A 2 2 0 0 0 4 6 A 2 2 0 0 0 4 2 z M 8 3 L 8 5 L 18 5 L 18 14 L 16 14 L 16 12 L 12 12 L 12 14 L 9 14 L 9 16 L 21 16 L 21 14 L 20 14 L 20 4.5 C 20 3.67 19.33 3 18.5 3 L 8 3 z M 3 7 C 1.89 7 1 7.89 1 9 L 1 16 L 1 22 L 3 22 L 3 16 L 5 16 L 5 22 L 7 22 L 7 16 L 7 9 L 13 9 L 13 7 L 3 7 z"></path></svg>
+                        <span class="side-menu__label">Instructors</span>
+                        <i class="angle fe fe-chevron-down"></i>
+                    </a>
+                    <ul class="slide-menu">
+                        <li><a href="{{ route('view.users', ['type' => 'instructors']) }}"
+                                class="slide-item">Instructors Listing</a></li>
+                        <li><a href="{{ route('view.instructors.sessions') }}" class="slide-item">Instructors
+                                Sessions</a></li>
+                    </ul>
+                </li>
+                <li class="slide">
+                    <a class="side-menu__item" data-toggle="slide" href="javascript:void(0)">
+                        <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="user-graduate"
+                            class="side-menu__icon" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path d="M 12 0 L 0 5 L 4 6.6660156 L 4 11 L 4 11.902344 C 3.426291 12.449411 3 13.153146 3 14 C 3 15.241968 3.8575508 16.162904 4.9433594 16.613281 C 6.2443933 19.723094 8.8502365 22 12 22 C 15.149764 22 17.755607 19.723094 19.056641 16.613281 C 20.142449 16.162904 21 15.241968 21 14 C 21 13.153146 20.573709 12.449411 20 11.902344 L 20 11 L 20 6.6660156 L 22 5.8320312 L 22 11 L 24 11 L 24 5 L 12 0 z M 7 10 L 17 10 C 17.552 10 18 10.448 18 11 L 18 12.851562 L 18.501953 13.138672 C 18.805591 13.312973 19 13.615008 19 14 C 19 14.515121 18.631169 14.912712 18.138672 14.980469 L 17.552734 15.0625 L 17.339844 15.613281 C 16.309043 18.299503 14.258448 20 12 20 C 9.7415517 20 7.6909574 18.299502 6.6601562 15.613281 L 6.4472656 15.0625 L 5.8613281 14.980469 C 5.3688308 14.912712 5 14.515121 5 14 C 5 13.615008 5.1944088 13.312973 5.4980469 13.138672 L 6 12.851562 L 6 12 L 6 11 C 6 10.448 6.448 10 7 10 z"></path>
+                        </svg>
+                        <span class="side-menu__label">Students</span>
+                        <i class="angle fe fe-chevron-down"></i>
+                    </a>
+                    <ul class="slide-menu">
+                        <li><a href="{{ route('view.users', ['type' => 'students']) }}"
+                                class="slide-item">Students
+                                Listing</a></li>
+                        <li><a href="{{ route('show.student') }}" class="slide-item">Students Options</a></li>
+                        
+                        <li>
+                            <a href="{{ route('show.student.report') }}" class="slide-item">Students Reports</a>
+                        </li>
+                    </ul>
+                </li>
+            @endif
+            @if ($hasAbility['view_roles'])
+                <li class="slide">
+                    <a class="side-menu__item" href="{{ route('view.roles') }}">
 
-        <!-- Sidebar Menu -->
-        <nav class="mt-2">
-            <ul class="nav nav-pills nav-sidebar flex-column @yield('sidebar-classes') nav-legacy nav-flat" data-widget="treeview" role="menu"
-                data-accordion="false">
-                <!-- Add icons to the links using the .nav-icon class
-                with font-awesome or any other icon font library -->
-                <li class="nav-header">General</li>
-                <li class="nav-item">
-                    <a href="{{route('dashboard')}}" class="nav-link @yield('Sidebar-Dashboard-active')">
-                        <i class="fas fa-house-user nav-icon"></i>
-                        <p>
-                            Dashboard
-                        </p>
+                        <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="users-cog"
+                            class="side-menu__icon" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path d="M 12 3 A 4 4 0 0 0 8 7 A 4 4 0 0 0 12 11 A 4 4 0 0 0 16 7 A 4 4 0 0 0 12 3 z M 12 14 C 8.859 14 3 15.545 3 18.5 L 3 21 L 12.294922 21 C 12.197922 20.676 12.123219 20.342 12.074219 20 L 12.080078 20 C 12.033078 19.673 12 19.34 12 19 C 12 17.923 12.2515 16.907094 12.6875 15.996094 C 13.0115 15.316094 13.436125 14.69325 13.953125 14.15625 C 13.245125 14.05225 12.577 14 12 14 z M 18.064453 14 C 17.935453 14 17.8275 14.096609 17.8125 14.224609 L 17.695312 15.236328 C 17.211312 15.404328 16.774531 15.659281 16.394531 15.988281 L 15.457031 15.582031 C 15.339031 15.531031 15.202672 15.577453 15.138672 15.689453 L 14.201172 17.310547 C 14.137172 17.422547 14.166531 17.564625 14.269531 17.640625 L 15.076172 18.238281 C 15.029172 18.486281 15 18.74 15 19 C 15 19.26 15.028172 19.512766 15.076172 19.759766 L 14.271484 20.359375 C 14.168484 20.436375 14.138125 20.578453 14.203125 20.689453 L 15.138672 22.310547 C 15.202672 22.422547 15.340984 22.467016 15.458984 22.416016 L 16.394531 22.011719 C 16.773531 22.339719 17.211313 22.595672 17.695312 22.763672 L 17.8125 23.775391 C 17.8265 23.904391 17.935453 24 18.064453 24 L 19.935547 24 C 20.064547 24 20.1725 23.903391 20.1875 23.775391 L 20.304688 22.763672 C 20.788688 22.595672 21.225469 22.340719 21.605469 22.011719 L 22.542969 22.417969 C 22.660969 22.468969 22.797328 22.421547 22.861328 22.310547 L 23.798828 20.689453 C 23.862828 20.577453 23.833469 20.435375 23.730469 20.359375 L 22.923828 19.759766 C 22.971828 19.512766 23 19.26 23 19 C 23 18.74 22.971828 18.487234 22.923828 18.240234 L 23.728516 17.640625 C 23.831516 17.563625 23.861875 17.421547 23.796875 17.310547 L 22.861328 15.689453 C 22.797328 15.577453 22.659016 15.532984 22.541016 15.583984 L 21.605469 15.988281 C 21.226469 15.660281 20.788688 15.404328 20.304688 15.236328 L 20.1875 14.224609 C 20.1735 14.095609 20.064547 14 19.935547 14 L 18.064453 14 z M 19 17.25 C 19.966 17.25 20.75 18.033 20.75 19 C 20.75 19.966 19.966 20.75 19 20.75 C 18.034 20.75 17.25 19.966 17.25 19 C 17.25 18.033 18.034 17.25 19 17.25 z"></path>
+                        </svg>
+                        <span class="side-menu__label">Roles</span>
                     </a>
-                    
                 </li>
-                @if ($hasAbility['view_users'] or $hasAbility['suspend_users'])
-                <li class="nav-header">Members</li>
-                <li class="nav-item">
-                    <a href="javascript:void(0)" class="nav-link">
-                        <i class="nav-icon fas fa-users"></i>
-                        <p>
-                            Users
-                            <i class="right fas fa-angle-left"></i>
-                        </p>
-                    </a>
-                    <ul class="nav nav-treeview">
-                        @if ($hasAbility['view_users'])
-                        <li class="nav-item">
-                            <a href="{{route('view.users')}}" class="nav-link">
-                                <i class="far fa-list-alt nav-icon"></i>
-                                <p>Users Listing</p>
-                            </a>
-                        </li>
-                        @endif
-                        @if ($hasAbility['suspend_users'] and $hasAbility['view_users'])
-                        <li class="nav-item">
-                            <a href="{{route('view.users',['type'=>'suspended'])}}" class="nav-link">
-                                <i class="fas fa-users-slash nav-icon"></i>
-                                <p>Suspended Users Listing</p>
-                            </a>
-                        </li>
-                        @endif
-                    </ul>
-                </li>
-                
-                <li class="nav-item">
-                    <a href="javascript:void(0)" class="nav-link">
-                        <i class="nav-icon fas fa-users"></i>
-                        <p>
-                            Instructors
-                            <i class="right fas fa-angle-left"></i>
-                        </p>
-                    </a>
-                    <ul class="nav nav-treeview">
-                        <li class="nav-item">
-                            <a href="{{route('view.users',['type'=>'instructors'])}}" class="nav-link">
-                                <i class="far fa-list-alt nav-icon"></i>
-                                <p>Instructors Listing</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="{{route('view.instructors.sessions')}}" class="nav-link">
-                                <i class="fas fa-chalkboard nav-icon"></i>
-                                <p>Instructors Sessions</p>
-                            </a>
-                        </li>
-                    </ul>
-                </li>
-                <li class="nav-item">
-                    <a href="javascript:void(0)" class="nav-link">
-                        <i class="nav-icon fas fa-users"></i>
-                        <p>
-                            Students
-                            <i class="right fas fa-angle-left"></i>
-                        </p>
-                    </a>
-                    <ul class="nav nav-treeview">
-                        <li class="nav-item">
-                            <a href="{{route('view.users',['type'=>'students'])}}" class="nav-link">
-                                <i class="far fa-list-alt nav-icon"></i>
-                                <p>Students Listing</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="{{route('show.student')}}" class="nav-link">
-                                <i class="fas fa-clipboard-list nav-icon"></i>
-                                <p>Student Options</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="{{route('show.student.report')}}" class="nav-link">
-                                <i class="fas fa-file-alt nav-icon"></i>
-                                <p>Students Report</p>
-                            </a>
-                        </li>
-                    </ul>
-                </li>
-                @endif
-                
-                @if ($hasAbility['view_roles'])
-                <li class="nav-item">
-                    <a href="javascript:void(0)" class="nav-link">
-                        <i class="fas fa-user-tag nav-icon"></i>
-                        <p>
-                            Roles
-                            <i class="right fas fa-angle-left"></i>
-                        </p>
-                    </a>
-                    <ul class="nav nav-treeview">
-                        <li class="nav-item">
-                            <a href="{{route('view.roles')}}" class="nav-link">
-                                <i class="far fa-list-alt nav-icon"></i>
-                                <p>Roles Listing</p>
-                            </a>
-                        </li>
-                    </ul>
-                </li>
-                @endif
-                @if ($hasAbility['view_all_invoices'] or $hasAbility['view_daily_finantial_report'] or $hasAbility['view_all_receipts'] or $hasAbility['view_receipts_user_created'])
-                    <li title="Accounting" class="nav-header">ACCT</li>
-                    @if ($hasAbility['view_daily_finantial_report'])
-                        <li class="nav-item">
-                            <a href="javascript:void(0)" class="nav-link">
-                                <i class="fas fa-layer-group nav-icon"></i>
-                                <p>
-                                    Reports
-                                    <i class="right fas fa-angle-left"></i>
-                                </p>
-                            </a>
-                            <ul class="nav nav-treeview">
-                                @if ($hasAbility['view_daily_finantial_report'])
-                                <li class="nav-item" >
-                                    <a href="{{route('daily.financial.report')}}" class="nav-link">
-                                        <i class="far fa-list-alt nav-icon"></i>
-                                        <p>Daily Financial Report</p>
-                                    </a>
-                                </li> 
-                                @endif
-                                @if ($hasAbility['view_vouchers'])
-                                <li class="nav-item" >
-                                    <a href="{{route('view.vouchers')}}" class="nav-link">
-                                        <i class="far fa-list-alt nav-icon"></i>
-                                        <p>Vouchers</p>
-                                    </a>
-                                </li> 
-                                @endif
-                            </ul>
-                        </li>
-                    @endif
-                @endif
-                <li class="nav-header">Education</li>
-                @if ($hasAbility['view_courses'])
-                    <li class="nav-item">
-                        <a href="javascript:void(0)" class="nav-link">
-                            <i class="fas fa-layer-group nav-icon"></i>
-                            <p>
-                                Courses
-                                <i class="right fas fa-angle-left"></i>
-                            </p>
+            @endif
+            @if ($hasAbility['view_vouchers'] or $hasAbility['view_daily_financial_report'])
+                <li class="side-item side-item-category">Accounting</li>
+                @if ($hasAbility['view_daily_financial_report'])
+                    <li class="slide">
+                        <a class="side-menu__item" data-toggle="slide" href="javascript:void(0)">
+
+                            <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="file-invoice"
+                                class="side-menu__icon" role="img" xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 24 24">
+                                <path d="M14,2H6C4.9,2,4,2.9,4,4v16c0,1.1,0.9,2,2,2h12c1.1,0,2-0.9,2-2V8L14,2z M11.989,16.84c0,1.873-1.684,2.126-1.982,2.16H10v1 H9v-1h0.124C8.849,18.965,7,18.78,7,16.453h1.665c0,1.374,0.776,1.317,0.894,1.317c0.13,0,0.765-0.022,0.765-0.92 c0-1.794-3.047-0.998-3.047-3.686c0-1.545,1.168-1.992,1.723-2.118V10h1v1.019l0.135,0.003C10.418,11.072,12,11.401,12,13.515 h-1.665c0-1.105-0.514-1.279-0.729-1.279c-0.118,0-0.665,0.028-0.665,0.935C8.942,14.755,11.989,14.261,11.989,16.84z M13,9V3.5 L18.5,9H13z"></path>
+                            </svg>
+                            <span class="side-menu__label">Reports</span>
+                            <i class="angle fe fe-chevron-down"></i>
                         </a>
-                        <ul class="nav nav-treeview">
-                            @if ($hasAbility['view_courses'])
-                            <li class="nav-item" >
-                                <a href="{{route('view.courses')}}" class="nav-link">
-                                    <i class="far fa-list-alt nav-icon"></i>
-                                    <p>Courses Listing</p>
+                        <ul class="slide-menu">
+                            <li>
+                                <a class="slide-item" href="{{ route('daily.financial.report') }}">
+                                    Daily Financial Report
                                 </a>
-                            </li> 
-                            @endif
+                            </li>
                         </ul>
                     </li>
                 @endif
-                @if ($hasAbility['view_groups'] or $hasAbility['view_groups_attendance'])
-                    <li class="nav-item">
-                        <a href="javascript:void(0)" class="nav-link">
-                            <i class="fas fa-users nav-icon"></i>
-                            <p>
-                                Groups
-                                <i class="right fas fa-angle-left"></i>
-                            </p>
+                @if ($hasAbility['view_expenses'])
+                    <li class="slide">
+                        <a class="side-menu__item" href="{{ route('view.expenses') }}">
+                            <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="money-check-alt"
+                                class="side-menu__icon" role="img" xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 50 50">
+                                <path d="M49,8H1C0.448,8,0,8.448,0,9v32c0,0.552,0.448,1,1,1h48c0.552,0,1-0.448,1-1V9C50,8.448,49.552,8,49,8z M35,18h7v4h-7V18z M23.382,23.603c0.608,0.608,1.577,0.615,1.618,0.615c1.866,0,2.145-0.979,2.145-1.562c0-0.972-0.817-1.203-2.263-1.527 c-1.611-0.36-3.615-0.808-3.615-3.284c0-0.283,0.082-2.695,2.829-3.095V13h1.821v1.752c0.768,0.126,1.433,0.479,1.937,1.03 c0.597,0.654,0.933,1.573,0.877,2.397l-0.031,0.439h-1.815l-0.007-0.464c-0.012-0.829-0.342-1.818-1.849-1.818 c-1.301,0-1.907,0.51-1.907,1.605c0,0.915,0.817,1.148,2.263,1.48c1.61,0.37,3.615,0.83,3.614,3.221c0,0.46-0.153,2.708-3.083,3.139 V27h-1.821v-1.242c-2.013-0.347-3.022-1.558-3.083-3.694L21,21.58h1.88l-0.012,0.483C22.85,22.726,23.023,23.244,23.382,23.603z M8,18h7v4H8V18z M2,40v-4c2.007,0.409,3.591,1.993,4,4H2z M2,14V9.99L6,10C5.591,12.007,4.007,13.591,2,14z M37,37H13v-2h24V37z M43,32H7v-2h36V32z M48,40h-4c0.409-2.007,1.993-3.591,4-4V40z M48,14c-2.007-0.409-3.591-1.993-4-4h4V14z"></path>                            </svg>
+                            <span class="side-menu__label">Expenses</span>
                         </a>
-                        <ul class="nav nav-treeview">
-                            @if ($hasAbility['view_groups'])
-                            <li class="nav-item" >
-                                <a href="{{route('view.groups')}}" class="nav-link">
-                                    <i class="far fa-list-alt nav-icon"></i>
-                                    <p>Groups Listing</p>
-                                </a>
-                            </li> 
-                            @endif 
-                            @if ($hasAbility['view_groups_attendance'])
-                            <li class="nav-item" >
-                                <a href="{{route('show.groups.attendance')}}" class="nav-link">
-                                    <i class="fas fa-tasks nav-icon"></i>
-                                    <p>Groups Attendance</p>
-                                </a>
-                            </li> 
-                            @endif
-                        </ul>
                     </li>
                 @endif
-                @if ($hasAbility['view_dictionaries'])
-                <li class="nav-item">
-                    <a href="{{route('view.dictionaries')}}" class="nav-link">
-                        <i class="fas fa-book-open nav-icon"></i>
-                        <p>
-                            Dictionaries
-                            <span class="badge badge-info right">2</span>
-                        </p>
-                    </a>
-                </li>
+                @if ($hasAbility['view_vouchers'])
+                    <li class="slide">
+                        <a class="side-menu__item" href="{{ route('view.vouchers') }}">
+                            <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="money-check-alt"
+                                class="side-menu__icon" role="img" xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 50 50">
+                                <path d="M 33 0.09375 C 32.261719 0.09375 31.527344 0.378906 31 0.90625 L 25.625 6.21875 L 27 7.59375 C 27.390625 7.984375 27.390625 8.609375 27 9 C 26.804688 9.195313 26.570313 9.3125 26.3125 9.3125 C 26.054688 9.3125 25.789063 9.195313 25.59375 9 L 24.21875 7.625 L 0.78125 30.90625 C 0.253906 31.433594 -0.03125 32.136719 -0.03125 32.90625 C -0.03125 33.675781 0.253906 34.375 0.78125 34.90625 L 3.90625 38 C 4.265625 38.359375 4.820313 38.414063 5.21875 38.09375 C 6.167969 37.328125 7.28125 36.90625 8.3125 36.90625 C 10.90625 36.90625 13 39 13 41.59375 C 13 42.730469 12.582031 43.808594 11.84375 44.625 C 11.488281 45.019531 11.53125 45.625 11.90625 46 L 15 49.09375 C 15.527344 49.617188 16.234375 49.9375 17 49.9375 C 17.765625 49.9375 18.472656 49.617188 19 49.09375 L 28.0625 40.03125 C 28.585938 45.613281 33.285156 50 39 50 C 45.0625 50 50 45.0625 50 39 C 50 33.285156 45.613281 28.585938 40.03125 28.0625 L 42.34375 25.75 L 41 24.40625 C 40.609375 24.015625 40.609375 23.390625 41 23 C 41.390625 22.609375 42.015625 22.609375 42.40625 23 L 43.75 24.34375 L 49.0625 19.0625 C 49.613281 18.621094 49.949219 17.96875 50 17.25 C 50.058594 16.453125 49.78125 15.65625 49.21875 15.09375 L 46.09375 12 C 45.734375 11.636719 45.175781 11.589844 44.78125 11.90625 C 43.886719 12.625 42.890625 13 41.8125 13 C 39.21875 13 37.09375 10.90625 37.09375 8.3125 C 37.09375 7.234375 37.46875 6.207031 38.1875 5.3125 C 38.503906 4.914063 38.453125 4.359375 38.09375 4 L 35 0.90625 C 34.472656 0.378906 33.738281 0.09375 33 0.09375 Z M 29.09375 10.09375 C 29.347656 10.09375 29.617188 10.210938 29.8125 10.40625 L 31.21875 11.8125 C 31.609375 12.203125 31.609375 12.828125 31.21875 13.21875 C 31.023438 13.414063 30.757813 13.5 30.5 13.5 C 30.242188 13.5 30.007813 13.414063 29.8125 13.21875 L 28.40625 11.8125 C 28.015625 11.421875 28.015625 10.796875 28.40625 10.40625 C 28.601563 10.210938 28.839844 10.09375 29.09375 10.09375 Z M 33.3125 14.3125 C 33.566406 14.3125 33.835938 14.398438 34.03125 14.59375 L 35.4375 16 C 35.828125 16.390625 35.828125 17.046875 35.4375 17.4375 C 35.242188 17.632813 34.976563 17.71875 34.71875 17.71875 C 34.460938 17.71875 34.195313 17.632813 34 17.4375 L 32.59375 16.03125 C 32.203125 15.640625 32.203125 14.984375 32.59375 14.59375 C 32.789063 14.398438 33.058594 14.3125 33.3125 14.3125 Z M 37.53125 18.53125 C 37.785156 18.53125 38.023438 18.617188 38.21875 18.8125 L 39.625 20.21875 C 40.015625 20.609375 40.015625 21.234375 39.625 21.625 C 39.429688 21.820313 39.195313 21.9375 38.9375 21.9375 C 38.679688 21.9375 38.414063 21.820313 38.21875 21.625 L 36.8125 20.21875 C 36.421875 19.828125 36.421875 19.203125 36.8125 18.8125 C 37.007813 18.617188 37.277344 18.53125 37.53125 18.53125 Z M 39 30 C 43.980469 30 48 34.019531 48 39 C 48 43.980469 43.980469 48 39 48 C 34.019531 48 30 43.980469 30 39 C 30 34.019531 34.019531 30 39 30 Z M 38.90625 32.96875 C 38.863281 32.976563 38.820313 32.988281 38.78125 33 C 38.316406 33.105469 37.988281 33.523438 38 34 L 38 38 L 34 38 C 33.96875 38 33.9375 38 33.90625 38 C 33.355469 38.027344 32.925781 38.496094 32.953125 39.046875 C 32.980469 39.597656 33.449219 40.027344 34 40 L 38 40 L 38 44 C 37.996094 44.359375 38.183594 44.695313 38.496094 44.878906 C 38.808594 45.058594 39.191406 45.058594 39.503906 44.878906 C 39.816406 44.695313 40.003906 44.359375 40 44 L 40 40 L 44 40 C 44.359375 40.003906 44.695313 39.816406 44.878906 39.503906 C 45.058594 39.191406 45.058594 38.808594 44.878906 38.496094 C 44.695313 38.183594 44.359375 37.996094 44 38 L 40 38 L 40 34 C 40.011719 33.710938 39.894531 33.433594 39.6875 33.238281 C 39.476563 33.039063 39.191406 32.941406 38.90625 32.96875 Z"></path>                            
+                            </svg>
+                            <span class="side-menu__label">Vouchers</span>
+                        </a>
+                    </li>
                 @endif
-                @if ($hasAbility['view_questions'])
-                <li class="nav-item">
-                    <a href="{{route('view.questions')}}" class="nav-link">
-                        <i class="fas fa-university nav-icon"></i>
-                        <p>
-                            Questions Bank
-                            <span class="badge badge-info right">2</span>
-                        </p>
+            @endif
+            <li class="side-item side-item-category">Education</li>
+            @if ($hasAbility['view_courses'])
+                <li class="slide">
+                    <a class="side-menu__item" href="{{ route('view.courses') }}">
+                        <svg class="side-menu__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50">
+                            <path d="M 5.101563 3 C 3.941406 3 3 3.941406 3 5.101563 L 3 44.902344 C 3 46.058594 3.941406 47 5.101563 47 L 15 47 C 16.105469 47 17 46.105469 17 45 L 17 5.101563 C 17 3.941406 16.058594 3 14.902344 3 Z M 35.097656 3 C 33.941406 3 33 3.941406 33 5.101563 L 33 45 C 33 46.105469 33.894531 47 35 47 L 45 47 C 46.105469 47 47 46.105469 47 45 L 47 5.101563 C 47 3.941406 46.058594 3 44.902344 3 Z M 6 11 L 14 11 C 14.554688 11 15 11.449219 15 12 C 15 12.550781 14.554688 13 14 13 L 6 13 C 5.445313 13 5 12.550781 5 12 C 5 11.449219 5.445313 11 6 11 Z M 36 11 L 44 11 C 44.554688 11 45 11.449219 45 12 C 45 12.550781 44.554688 13 44 13 L 36 13 C 35.445313 13 35 12.550781 35 12 C 35 11.449219 35.445313 11 36 11 Z M 20 12 C 18.894531 12 18 12.894531 18 14 L 18 45 C 18 46.105469 18.894531 47 20 47 L 30 47 C 31.105469 47 32 46.105469 32 45 L 32 14 C 32 12.894531 31.105469 12 30 12 Z M 21 20 L 29 20 C 29.554688 20 30 20.449219 30 21 C 30 21.550781 29.554688 22 29 22 L 21 22 C 20.445313 22 20 21.550781 20 21 C 20 20.449219 20.445313 20 21 20 Z M 6 34 L 14 34 C 14.554688 34 15 34.449219 15 35 C 15 35.550781 14.554688 36 14 36 L 6 36 C 5.445313 36 5 35.550781 5 35 C 5 34.449219 5.445313 34 6 34 Z M 36 34 L 44 34 C 44.554688 34 45 34.449219 45 35 C 45 35.550781 44.554688 36 44 36 L 36 36 C 35.445313 36 35 35.550781 35 35 C 35 34.449219 35.445313 34 36 34 Z M 6 38 L 14 38 C 14.554688 38 15 38.449219 15 39 C 15 39.550781 14.554688 40 14 40 L 6 40 C 5.445313 40 5 39.550781 5 39 C 5 38.449219 5.445313 38 6 38 Z M 36 38 L 44 38 C 44.554688 38 45 38.449219 45 39 C 45 39.550781 44.554688 40 44 40 L 36 40 C 35.445313 40 35 39.550781 35 39 C 35 38.449219 35.445313 38 36 38 Z M 21 39 L 29 39 C 29.554688 39 30 39.449219 30 40 C 30 40.550781 29.554688 41 29 41 L 21 41 C 20.445313 41 20 40.550781 20 40 C 20 39.449219 20.445313 39 21 39 Z"></path>
+                        </svg>
+                        <span class="side-menu__label">Courses</span>
                     </a>
                 </li>
-                @endif
-                @if ($hasAbility['view_quizzes'])
-                <li class="nav-item">
-                    <a href="{{route('view.quizzes')}}" class="nav-link">
-                        <i class="nav-icon far fa-file-alt"></i>
-                        <p>
-                            Quizzes
-                            <span class="badge badge-info right">2</span>
-                        </p>
+            @endif
+            @if ($hasAbility['view_groups'] or $hasAbility['view_groups_attendance'])
+                <li class="slide">
+                    <a class="side-menu__item" data-toggle="slide" href="javascript:void(0)">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50" class="side-menu__icon">
+                            <path
+                                d="M 17 2 C 14.238281 2 12 4.238281 12 7 C 12 9.761719 14.238281 12 17 12 C 19.761719 12 22 9.761719 22 7 C 22 4.238281 19.761719 2 17 2 Z M 32.8125 2 C 30.050781 2 27.8125 4.238281 27.8125 7 C 27.8125 9.761719 30.050781 12 32.8125 12 C 35.574219 12 37.8125 9.761719 37.8125 7 C 37.8125 4.238281 35.574219 2 32.8125 2 Z M 17 13 C 15.886719 13 14.855469 13.257813 13.9375 13.71875 C 15.8125 15.183594 17.03125 17.472656 17.03125 20.03125 C 17.03125 22.535156 15.871094 24.78125 14.0625 26.25 C 15.519531 27.007813 16.792969 28.058594 17.78125 29.375 C 17.304688 28.351563 17.03125 27.230469 17.03125 26.03125 C 17.03125 22.058594 19.949219 18.742188 23.75 18.125 C 22.945313 15.148438 20.253906 13 17 13 Z M 32.8125 13 C 29.574219 13 26.878906 15.132813 26.0625 18.09375 C 29.980469 18.609375 33.03125 21.972656 33.03125 26.03125 C 33.03125 27.152344 32.792969 28.21875 32.375 29.1875 C 33.351563 27.953125 34.574219 26.9375 35.96875 26.21875 C 34.171875 24.75 33.03125 22.527344 33.03125 20.03125 C 33.03125 17.519531 34.183594 15.28125 36 13.8125 C 35.042969 13.300781 33.984375 13 32.8125 13 Z M 9.03125 14.03125 C 5.71875 14.03125 3.03125 16.71875 3.03125 20.03125 C 3.03125 23.34375 5.71875 26.03125 9.03125 26.03125 C 12.34375 26.03125 15.03125 23.34375 15.03125 20.03125 C 15.03125 16.71875 12.34375 14.03125 9.03125 14.03125 Z M 41.03125 14.03125 C 37.71875 14.03125 35.03125 16.71875 35.03125 20.03125 C 35.03125 23.34375 37.71875 26.03125 41.03125 26.03125 C 44.34375 26.03125 47.03125 23.34375 47.03125 20.03125 C 47.03125 16.71875 44.34375 14.03125 41.03125 14.03125 Z M 25.03125 20.03125 C 21.71875 20.03125 19.03125 22.71875 19.03125 26.03125 C 19.03125 29.34375 21.71875 32.03125 25.03125 32.03125 C 28.34375 32.03125 31.03125 29.34375 31.03125 26.03125 C 31.03125 22.71875 28.34375 20.03125 25.03125 20.03125 Z M 9 27 C 4.039063 27 0 31.035156 0 36 L 0 39.5 C 0 39.8125 0.152344 40.125 0.40625 40.3125 C 0.636719 40.488281 2.84375 42 9 42 C 11.132813 42 12.792969 41.808594 14.0625 41.5625 C 14.191406 38.488281 15.566406 35.734375 17.71875 33.8125 C 16.742188 29.898438 13.210938 27 9 27 Z M 41 27 C 36.804688 27 33.273438 29.886719 32.28125 33.78125 C 34.464844 35.707031 35.875 38.492188 36 41.59375 C 37.261719 41.835938 38.898438 42 41 42 C 47.15625 42 49.363281 40.488281 49.59375 40.3125 C 49.847656 40.125 50 39.816406 50 39.5 L 50 36 C 50 31.035156 45.964844 27 41 27 Z M 25.03125 33.03125 C 20.070313 33.03125 16.03125 37.066406 16.03125 42.03125 L 16.03125 45.53125 C 16.03125 45.847656 16.183594 46.125 16.4375 46.3125 C 16.667969 46.488281 18.875 48.03125 25.03125 48.03125 C 31.1875 48.03125 33.394531 46.488281 33.625 46.3125 C 33.878906 46.125 34.03125 45.84375 34.03125 45.53125 L 34.03125 42.03125 C 34.03125 37.066406 29.996094 33.03125 25.03125 33.03125 Z">
+                            </path>
+                        </svg>
+                        <span class="side-menu__label">Groups</span><i class="angle fe fe-chevron-down"></i></a>
+                    <ul class="slide-menu">
+                        @if ($hasAbility['view_groups'])
+                            <li><a class="slide-item" href="{{route('view.groups')}}">Groups Listing</a></li>
+                        @endif
+                        @if ($hasAbility['view_groups_attendance'])
+                            <li><a class="slide-item" href="{{route('show.groups.attendance')}}">Groups Attendance</a></li>
+                        @endif
+                    </ul>
+                </li>
+            @endif
+            @if ($hasAbility['view_dictionaries'])
+                <li class="slide">
+                    <a class="side-menu__item" href="{{route('view.dictionaries')}}">
+                        <svg class="side-menu__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M 8.5 4 C 6.5788117 4 5 5.5788117 5 7.5 C 5 8.0380102 5.1349937 8.5428438 5.3554688 9 L 5 9 L 4.5 9 C 2.5788117 9 1 10.578812 1 12.5 C 1 14.374377 2.505898 15.911981 4.3632812 15.986328 C 4.1384898 16.447097 4 16.956401 4 17.5 C 4 19.421188 5.5788117 21 7.5 21 L 8 21 L 20 21 L 20 19 L 8 19 L 7.5 19 C 6.6591883 19 6 18.340812 6 17.5 C 6 16.659188 6.6591883 16 7.5 16 L 10 16 L 10 18 L 13 16.5 L 16 18 L 16 16 L 20 16 L 20 14 L 16 14 L 16 11 L 18 11 L 20 11 L 20 9 L 18 9 L 16 9 L 10 9 L 8.5 9 C 7.6591883 9 7 8.3408117 7 7.5 C 7 6.6591883 7.6591883 6 8.5 6 L 9 6 L 20 6 L 20 4 L 9 4 L 8.5 4 z M 4.5 11 L 5 11 L 10 11 L 10 14 L 4.5 14 C 3.6591883 14 3 13.340812 3 12.5 C 3 11.659188 3.6591883 11 4.5 11 z M 12 11 L 14 11 L 14 14.763672 L 13.894531 14.710938 L 13 14.263672 L 12.105469 14.710938 L 12 14.763672 L 12 11 z"></path></svg>
+                        <span class="side-menu__label">Dictionaries</span>
                     </a>
                 </li>
-                @endif
-                
-                @if ($hasAbility['view_books'])
-                <li class="nav-item">
-                    <a href="{{route('view.books')}}" class="nav-link">
-                        <i class="nav-icon fas fa-book-reader"></i>
-                        <p>
-                            Books
-                            <span class="badge badge-info right">2</span>
-                        </p>
+            @endif
+            @if ($hasAbility['view_questions'])
+                <li class="slide">
+                    <a class="side-menu__item" href="{{route('view.questions')}}">
+                        <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="money-check-alt"
+                            class="side-menu__icon" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50">
+                            <path d="M 6 0 C 5.449219 0 5 0.449219 5 1 L 5 45 C 5 45.554688 5.449219 46 6 46 L 40 46 C 40.554688 46 41 45.554688 41 45 L 41 1 C 41 0.449219 40.554688 0 40 0 Z M 43 4 L 43 45 C 43 46.652344 41.652344 48 40 48 L 9 48 L 9 49 C 9 49.554688 9.449219 50 10 50 L 44 50 C 44.554688 50 45 49.554688 45 49 L 45 5 C 45 4.449219 44.554688 4 44 4 Z M 23.1875 10.5 C 27.085938 10.5 29.6875 12.992188 29.6875 16.59375 C 29.6875 18.292969 29.105469 19.613281 27.90625 21.3125 L 25.5 24.59375 C 24.800781 25.59375 24.59375 26.113281 24.59375 27.3125 L 24.59375 28.40625 C 24.59375 28.605469 24.488281 28.8125 24.1875 28.8125 L 21.8125 28.8125 C 21.710938 28.8125 21.5 28.605469 21.5 28.40625 L 21.5 26.90625 C 21.5 25.507813 21.792969 24.6875 22.59375 23.6875 L 25 20.40625 C 26.300781 18.707031 26.6875 17.894531 26.6875 16.59375 C 26.6875 14.59375 25.289063 13.3125 23.1875 13.3125 C 21.1875 13.3125 19.898438 14.488281 19.5 16.6875 C 19.5 16.886719 19.292969 17 19.09375 17 L 16.8125 16.59375 C 16.613281 16.59375 16.5 16.386719 16.5 16.1875 C 17 12.789063 19.488281 10.5 23.1875 10.5 Z M 21.8125 31.5 L 24.5 31.5 C 24.699219 31.5 24.90625 31.605469 24.90625 31.90625 L 24.90625 35 C 24.90625 35.199219 24.800781 35.40625 24.5 35.40625 L 21.8125 35.40625 C 21.613281 35.40625 21.40625 35.300781 21.40625 35 L 21.40625 31.90625 C 21.40625 31.707031 21.511719 31.5 21.8125 31.5 Z"></path>
+                        </svg>
+                        <span class="side-menu__label">Questions Bank</span>
                     </a>
                 </li>
-                @endif
-                @if ($hasAbility['update_site_settings'])
-                <li class="nav-header">Settings</li>
-                <li class="nav-item">
-                    <a href="{{route('view.settings')}}" class="nav-link">
-                        <i class="fas fa-sliders-h  nav-icon"></i>
-                        <p>Site Settings</p>
+            @endif
+            @if ($hasAbility['view_quizzes'])
+                <li class="slide">
+                    <a class="side-menu__item" href="{{route('view.quizzes')}}">
+                        <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="money-check-alt"
+                            class="side-menu__icon" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path d="M9.74,12.27l-0.88,2.49h1.75L9.74,12.27z M9.74,12.27l-0.88,2.49h1.75L9.74,12.27z M14,2H6C4.9,2,4,2.9,4,4v16 c0,1.1,0.9,2,2,2h12c1.1,0,2-0.9,2-2V8L14,2z M11.39,17l-0.49-1.4H8.57L8.08,17H7l2.27-6h0.94l2.27,6H11.39z M17,14.5h-1.5V16h-1 v-1.5H13v-1h1.5V12h1v1.5H17V14.5z M13,9V3.5L18.5,9H13z M8.86,14.76h1.75l-0.87-2.49L8.86,14.76z"></path>
+                        </svg>
+                        <span class="side-menu__label">Quizzes</span>
                     </a>
                 </li>
-                @endif
-                <li class="nav-item">
-                    <a href="/logout" class="nav-link">
-                        <i class="fas fa-sign-out-alt nav-icon"></i>
-                        <p>Logout</p>
+            @endif
+            @if ($hasAbility['view_books'])
+                <li class="slide">
+                    <a class="side-menu__item" href="{{route('view.books')}}">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" viewBox="0 0 50 50">
+                            <path d="M 6 2 C 5.449219 2 5 2.449219 5 3 L 5 39 C 5 39.554688 5.449219 40 6 40 C 18.058594 40 22.824219 42.683594 24 43.5 L 24 6.65625 C 21.53125 4.746094 16.21875 2 6 2 Z M 44 2 C 33.78125 2 28.46875 4.746094 26 6.65625 L 26 43.5 C 27.175781 42.683594 31.945313 40 44 40 C 44.554688 40 45 39.554688 45 39 L 45 3 C 45 2.449219 44.554688 2 44 2 Z M 2.84375 8 C 1.273438 8 0 9.273438 0 10.84375 L 0 44.15625 C 0 45.726563 1.273438 47 2.84375 47 L 19.46875 47 C 20.179688 47.980469 21.996094 50 25 50 C 28.003906 50 29.820313 47.980469 30.53125 47 L 47.15625 47 C 48.726563 47 50 45.730469 50 44.15625 L 50 10.84375 C 50 9.273438 48.726563 8 47.15625 8 L 47 8 L 47 39 C 47 40.652344 45.652344 42 44 42 C 32.25 42 27.878906 44.601563 27.125 45.125 L 27 45.25 C 26.304688 45.800781 25.984375 46.6875 25.03125 46.6875 C 24.078125 46.6875 23.917969 45.886719 23.09375 45.3125 L 22.875 45.125 C 22.121094 44.601563 17.757813 42 6 42 C 4.347656 42 3 40.652344 3 39 L 3 8 Z"></path>
+                        </svg>
+                        <span class="side-menu__label">Books</span>
                     </a>
                 </li>
-                
-            </ul>
-        </nav>
-        <!-- /.sidebar-menu -->
+            @endif
+
+            @if ($hasAbility['update_site_settings'])
+                <li class="slide">
+                    <a class="side-menu__item" href="{{route('view.settings')}}">
+                        <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="money-check-alt"
+                            class="side-menu__icon" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50">
+                            <path d="M47.16,21.221l-5.91-0.966c-0.346-1.186-0.819-2.326-1.411-3.405l3.45-4.917c0.279-0.397,0.231-0.938-0.112-1.282 l-3.889-3.887c-0.347-0.346-0.893-0.391-1.291-0.104l-4.843,3.481c-1.089-0.602-2.239-1.08-3.432-1.427l-1.031-5.886 C28.607,2.35,28.192,2,27.706,2h-5.5c-0.49,0-0.908,0.355-0.987,0.839l-0.956,5.854c-1.2,0.345-2.352,0.818-3.437,1.412l-4.83-3.45 c-0.399-0.285-0.942-0.239-1.289,0.106L6.82,10.648c-0.343,0.343-0.391,0.883-0.112,1.28l3.399,4.863 c-0.605,1.095-1.087,2.254-1.438,3.46l-5.831,0.971c-0.482,0.08-0.836,0.498-0.836,0.986v5.5c0,0.485,0.348,0.9,0.825,0.985 l5.831,1.034c0.349,1.203,0.831,2.362,1.438,3.46l-3.441,4.813c-0.284,0.397-0.239,0.942,0.106,1.289l3.888,3.891 c0.343,0.343,0.884,0.391,1.281,0.112l4.87-3.411c1.093,0.601,2.248,1.078,3.445,1.424l0.976,5.861C21.3,47.647,21.717,48,22.206,48 h5.5c0.485,0,0.9-0.348,0.984-0.825l1.045-5.89c1.199-0.353,2.348-0.833,3.43-1.435l4.905,3.441 c0.398,0.281,0.938,0.232,1.282-0.111l3.888-3.891c0.346-0.347,0.391-0.894,0.104-1.292l-3.498-4.857 c0.593-1.08,1.064-2.222,1.407-3.408l5.918-1.039c0.479-0.084,0.827-0.5,0.827-0.985v-5.5C47.999,21.718,47.644,21.3,47.16,21.221z M25,32c-3.866,0-7-3.134-7-7c0-3.866,3.134-7,7-7s7,3.134,7,7C32,28.866,28.866,32,25,32z"></path>
+                        </svg>
+                        <span class="side-menu__label">Settings</span>
+                    </a>
+                </li>
+            @endif
+        </ul>
     </div>
-    <!-- /.sidebar -->
 </aside>
+<!-- main-sidebar -->

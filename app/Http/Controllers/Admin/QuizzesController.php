@@ -23,11 +23,8 @@ class QuizzesController extends Controller
         if(!hasAbility(['view_quizzes'])){
             abort(403);
         }
-        //put the abilities in an array in order not to use the function "hasAbility" a lot 
-        //and reduce queries especially in loops
-        $hasAbility['edit_quizzes']     = hasAbility('edit_quizzes');
-        $hasAbility['add_quizzes']      = hasAbility('add_quizzes');
-        $hasAbility['delete_quizzes']   = hasAbility('delete_quizzes');
+        //Get needed permissions checks
+        $hasAbility     = hasAbility(['edit_quizzes', 'add_quizzes', 'delete_quizzes', 'extend_quizzes'], 'get_all');
         $index=1;
         //View all the quizzes if the user has the ability to view them
         if($hasAbility['edit_quizzes']){
@@ -48,7 +45,9 @@ class QuizzesController extends Controller
     public function create()
     {
         //check permissions
-        if(!hasAbility(['add_quizzes'])){
+        $hasAbility = hasAbility(['add_quizzes', 'extend_quizzes'], 'get_all');
+
+        if(!$hasAbility['add_quizzes'] and !$hasAbility['extend_quizzes']){
             abort(403);
         }
         //get the quizzes ordered so that the quizzes of the current user come first then the quizzes of the others
@@ -66,7 +65,7 @@ class QuizzesController extends Controller
         foreach($quizzes as $quiz){
         $quiz['name'] = $quiz['first_name'] ." " . $quiz['surname'] . ": " . $quiz['name'];
         }
-        return view('cp.quizzes.createQuiz', compact('quizzes'));
+        return view('cp.quizzes.createQuiz', compact('quizzes', 'hasAbility'));
     }
 
     /**
@@ -78,7 +77,9 @@ class QuizzesController extends Controller
     public function store(Request $request)
     {
         //check permissions
-        if(!hasAbility(['add_quizzes'])){
+        $hasAbility = hasAbility(['add_quizzes', 'extend_quizzes'], 'get_all');
+
+        if(!$hasAbility['add_quizzes'] and !$hasAbility['add_quizzes']){
             abort(403);
         }
         
@@ -132,7 +133,7 @@ class QuizzesController extends Controller
             $quiz->allow_retake = $request->allow_retake;
             $quiz->shuffle_questions = $request->shuffle_questions;
             $quiz->shuffle_answers = $request->shuffle_answers;
-            if (hasAbility('edit_quizzes')){
+            if ($hasAbility['add_quizzes']){
                 $quiz->native = $request->native_site_quiz;
             }
             $quiz->limited_time = round($request->limited_time,0 , PHP_ROUND_HALF_DOWN) * 60;
@@ -156,12 +157,13 @@ class QuizzesController extends Controller
     public function show(Quiz $quiz)
     {
         //check permissions
-        if(!hasAbility(['edit_quizzes']) and !hasAbility(['extend_quizzes'])){
+        $hasAbility = hasAbility(['edit_quizzes', 'extend_quizzes'], 'get_all');
+
+        if(!$hasAbility['edit_quizzes'] and !$hasAbility['extend_quizzes']){
             abort(403);
         }
+
         $questions= Question::select('questions.*', 'quizzes_questions.question_id')
-        ->where('creator_id', '=', session()->get('user'))
-        ->orWhere('native', '=', '1')
         ->leftJoin('quizzes_questions' ,function($join) use ($quiz){
             $join->on('questions.id', '=', 'quizzes_questions.question_id')
             ->where('quizzes_questions.quiz_id', '=', $quiz->id);
@@ -284,13 +286,19 @@ class QuizzesController extends Controller
             $quiz->shuffle_questions = $request->shuffle_questions;
             $quiz->shuffle_answers = $request->shuffle_answers;
             if (hasAbility('edit_quizzes')){
+                //if the quiz changed into native, all its questions shoud be turned into native
+                if($quiz->native != $request->native_site_quiz and $request->native_site_quiz == 1){
+                    $quiz_questions_ids = $quiz->questions->pluck("question_id");
+                    Question::whereIn("id", $quiz_questions_ids)->update(['native' => 1]);
+                };
                 $quiz->native = $request->native_site_quiz;
+                
             }
             $quiz->limited_time = round($request->limited_time,0 , PHP_ROUND_HALF_DOWN) * 60;
             $quiz->save();
             ############################## </inserting_the_quiz_data> ################################
         }catch(\Throwable $th){
-            //throw $th;
+            throw $th;
             return ['error'=> 'Something went wrong on updating the quiz.'];
         }
         return ['success'=> 'The quiz was updated successfully.'];
@@ -325,21 +333,26 @@ class QuizzesController extends Controller
     public function questions(Quiz $quiz, Question $question)
     {
         //check if the user isn't allowed to edit quizzes
-        if(!hasAbility(['edit_quizzes']) ){
+        //check permissions
+        $hasAbility = hasAbility(['edit_quizzes', 'extend_quizzes'], 'get_all');
+        if(!$hasAbility['edit_quizzes']){
             //then check if the user at least is allowed to extend quizzes so that he can edit his own quizzes
-            if(!hasAbility(['extend_quizzes'])){
+            if(!$hasAbility['extend_quizzes']){
                 abort(403);
-            }else{
-                //if the user is allowed to edit his quizzes, check if the quiz is his
-                if($quiz->creator_id != session()->get('user')){
-                    abort(403);
-                }else{
-                    //if the quiz is the user's, check if the question is his or a native site question
-                    if($question->creator_id != session()->get('user') and $question->native != "1"){
-                        abort(403);
-                    }
-                }
             }
+
+            //if the user is allowed to edit his quizzes, check if the quiz is his
+            if($quiz->creator_id != session()->get('user')) {
+                return ['error'=> 'You don\'t have enough permissions to edit other\'s quizzes.'];
+            }
+
+            //if the quiz is the user's, check if the question is his or a native site question
+            if($question->creator_id != session()->get('user') and $question->native != "1") {
+                return ['error' => 'This question is neither native nor yours.'];
+            }
+        }
+        if($quiz->native == 1 and $question->native != 1){
+            return ["error" => 'You can\'t add a non-native question to a native quiz'];
         }
         ######################## <insert_question_into_quiz> ########################
         try {
@@ -381,7 +394,7 @@ class QuizzesController extends Controller
                     'description'               =>  'required|min:10|max:255',
                     'image'                     =>  'mimes:jpg,bmp,png|max:200',
                     'unlocked_by'               =>  'array',
-                    'limited_time'              =>  'numeric|between:0,43200|multiple_of:60',
+                    'limited_time'              =>  'numeric|between:0,43200',
                     'course'                    =>  'required|exists:courses,id',
                     'show_comments'             =>  'required|in:' . implode(',', $yesOrNo),
                     'paginate_questions'        =>  'required|in:' . implode(',', $yesOrNo),

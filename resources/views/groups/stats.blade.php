@@ -1,62 +1,71 @@
-@extends('cp.layouts.adminMaster')
-@section('head')
+@extends('layouts.admin-master', ['chart_js' => true, 'knob_chart' => true])
+@section('css')
     <style>
-        .main-container {
-            padding: 15px;
+        .content-container {
             max-width: 1600px;
-            margin: 0 auto
         }
-
+        .knob_container{
+            background-color: #00000040;
+            border-radius: 10px;
+            padding-top: 5px;
+        }
     </style>
 @endsection
-
+@section('page-header')
+<div class="breadcrumb-header justify-content-between">
+    <div class="my-auto">
+        <div class="d-flex">
+            <h4 class="content-title mb-0 my-auto">Groups</h4><span class="text-muted mt-1 tx-13 mx-2 mb-0"> / {{$group->name}} / Stats</span>
+        </div>
+    </div>
+    <div class="d-flex my-xl-auto right-content"></div>
+</div>
+@endsection
 @section('content')
-    <main class="content-container container-fuid main-container">
+    <div class="content-container">
         <div class="row">
             <div class="col-12 col-lg-6">
                 <!-- solid Students' Progress -->
-                <div class="card bg-gradient-info">
-                    <div class="card-header border-0">
+                <div class="card bg-info-gradient">
+                    <div class="card-header border-0 bg-transparent">
                         <h3 class="card-title">
                             <i class="fas fa-th mr-1"></i>
                             Students' Progress
                         </h3>
-
-                        <div class="card-tools">
-                            <button type="button" class="btn bg-info btn-sm" data-card-widget="collapse">
-                                <i class="fas fa-minus"></i>
-                            </button>
-                        </div>
                     </div>
                     <div class="card-body">
                         <canvas class="chart" id="line-chart"
                             style="min-height: 250px; height: 250px; max-height: 250px; max-width: 100%;"></canvas>
                     </div>
                     <!-- /.card-body -->
-                    <div class="card-footer bg-transparent">
+                    <div class="card-footer bg-transparent border-top-0">
                         <div class="row">
                             <div class="col-4 text-center">
-                                <input type="text" class="knob" data-readonly="true" data-step=".01"
-                                    value="{{ $group->students_vocab_strength }}" data-width="60" data-height="60"
-                                    data-fgColor="#39CCCC" style="outline:none;">
-
-                                <div class="text-white">Vocab</div>
+                                <div class="knob_container">
+                                    <input type="text" class="knob" data-readonly="true" data-step=".01"
+                                        value="{{ $group->students_vocab_strength }}" data-width="60" data-height="60"
+                                        data-fgColor="#00b9ff" style="outline:none;">
+                                    <div class="text-white">Vocab</div>
+                                </div>
                             </div>
                             <!-- ./col -->
                             <div class="col-4 text-center">
-                                <input type="text" class="knob" data-readonly="true" data-step=".01"
-                                    value="{{ $group->students_grammar_strength }}" data-width="60" data-height="60"
-                                    data-fgColor="#39CCCC" style="outline:none;">
-
-                                <div class="text-white">Grammar</div>
+                                <div class="knob_container">
+                                    
+                                    <input type="text" class="knob" data-readonly="true" data-step=".01"
+                                        value="{{ $group->students_grammar_strength }}" data-width="60" data-height="60"
+                                        data-fgColor="#00b9ff" style="outline:none;">
+                                    <div class="text-white">Grammar</div>
+                                </div>
                             </div>
                             <!-- ./col -->
                             <div class="col-4 text-center">
-                                <input type="text" class="knob" data-readonly="true" data-step=".01"
-                                    value="{{ $group->students_overall_vocab_and_grammar_strength }}" data-width="60"
-                                    data-height="60" data-fgColor="#39CCCC" style="outline:none;">
-
-                                <div class="text-white">Total</div>
+                                <div class="knob_container">
+                                    <input type="text" class="knob" data-readonly="true" data-step=".01"
+                                        value="{{ $group->students_overall_vocab_and_grammar_strength }}" data-width="60"
+                                        data-height="60" data-fgColor="#00b9ff" style="outline:none;">
+                                    <div class="text-white">Total</div>
+                                </div>
                             </div>
                             <!-- ./col -->
                         </div>
@@ -67,29 +76,25 @@
                 <!-- /.card -->
                 <div class="card widget groups-widget">
                     <div class="card-header">
-                        <div class="header-items">
-                            <ul class="nav nav-pills card-header-pills">
-                                <li class="nav-item">
-                                    <a class="nav-link active" href="#weak_vocab" data-toggle="tab">
-                                        Weakest Vocab
-                                        <span
-                                            class="badge badge-warning">{{ $group->weakest_studets_vocab->count() }}</span>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" href="#weak_gramar" data-toggle="tab">
-                                        Weakest Grammar
-                                        <span
-                                            class="badge badge-warning">{{ $group->weakest_studets_grammar->count() }}</span>
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-
+                        <ul class="nav nav-pills card-header-pills">
+                            <li class="nav-item">
+                                <a class="nav-link active" href="#weak_vocab" data-toggle="tab">
+                                    Weakest Vocab
+                                    <span class="badge badge-warning">{{ $group->weakest_studets_vocab->count() }}</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#weak_gramar" data-toggle="tab">
+                                    Weakest Grammar
+                                    <span
+                                        class="badge badge-warning">{{ $group->weakest_studets_grammar->count() }}</span>
+                                </a>
+                            </li>
+                        </ul>
                     </div>
                     <div class="card-body">
                         <div class="tab-content">
-                            <div class="row tab-pane active" id="weak_vocab">
+                            <div class="tab-pane active" id="weak_vocab">
                                 <table class="table table-striped margin-bottom-0 text-center">
                                     <thead>
                                         <tr>
@@ -100,9 +105,10 @@
                                     <tbody>
                                         @foreach ($group->weakest_studets_vocab as $word)
                                             <tr>
-                                                <td class="text-left">
-                                                    <img class="avatar" src="{{ $word->image ?? noImage() }}"
-                                                        alt="avatar">
+                                                <td class="d-flex justify-content-start align-items-center">
+                                                    <div class="avatar-sm d-inline-block mx-2">
+                                                        <img class="rounded-circle avatar-img" src="{{ $word->image ?? noImage() }}" alt="avatar">
+                                                    </div>
                                                     <a class="has-title" href="javascript:void(0)"
                                                         title="{{ $word->definition }}">{{ $word->word }}
                                                         ({{ $word->wordtype }})</a>
@@ -114,7 +120,7 @@
                                     <tfoot></tfoot>
                                 </table>
                             </div>
-                            <div class="row tab-pane" id="weak_gramar">
+                            <div class="tab-pane" id="weak_gramar">
                                 <table class="table table-striped margin-bottom-0 text-center">
                                     <thead>
                                         <tr>
@@ -125,10 +131,10 @@
                                     <tbody>
                                         @foreach ($group->weakest_studets_grammar as $rule)
                                             <tr>
-                                                <td class="text-left text-bold">
-                                                    {{$rule->name}}
+                                                <td class="d-flex justify-content-start align-items-center text-bold">
+                                                    {{ $rule->name }}
                                                 </td>
-                                                <td>{{$rule->students_have_it_weak}}</td>
+                                                <td>{{ $rule->students_have_it_weak }}</td>
                                             </tr>
                                         @endforeach
                                     </tbody>
@@ -141,32 +147,24 @@
                 </div>
             </div>
             <div class="col-12 col-lg-6">
-                <div class="card bg-gradient-teal">
-                    <div class="card-header">
+                <div class="card bg-teal-gradient">
+                    <div class="card-header bg-transparent">
                         <h3 class="card-title">
                             <i class="fas fa-trophy"></i>
                             Leaderboard
                         </h3>
-
-                        <div class="card-tools">
-                            <button type="button" class="btn bg-teal btn-sm" data-card-widget="collapse">
-                                <i class="fas fa-minus"></i>
-                            </button>
-                        </div>
                     </div>
-                    <div class="card-body custom-scroll" style="height: 403px; overflow:auto;">
+                    <div class="card-body custom-scroll" style="height: 414px; overflow:auto;">
                         <x-site.courses.leaderboard course="{{ $group->course_id }}" group="{{ $group->id }}" />
                     </div>
                 </div>
 
             </div>
         </div>
-
-
-    </main>
+    </div>
 @endsection
 
-@section('js-codes')
+@section('js')
 
     <script>
         // Students Progress graph chart

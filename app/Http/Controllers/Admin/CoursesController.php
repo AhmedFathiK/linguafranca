@@ -701,7 +701,7 @@ class CoursesController extends Controller
                 }
                 //check if the user is expelled
                 if(!in_array($user->state, ["postponed", "expelled"])){
-                    return ["error" => "The student is neither postponed nor active."];
+                    return ["error" => "The student is neither postponed nor expelled."];
                 }
 
                 //check the minus remaining

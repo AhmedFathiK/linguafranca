@@ -1,5 +1,5 @@
-@extends('cp.layouts.adminMaster')
-@section('head')
+@extends('layouts.admin-master',['datatable' => true])
+@section('css')
     <style>    
         .actionsIcons{
             width: 70px !important;
@@ -36,221 +36,221 @@
         }
     </style>
 @endsection
-@section('content')
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">Courses</h1>
-                </div><!-- /.col -->
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{route('dashboard')}}">Home</a></li>
-                        <li class="breadcrumb-item active">Courses</li>
-                    </ol>
-                </div><!-- /.col -->
-                
-            </div><!-- /.row -->
-        </div><!-- /.container-fluid -->
-    </section>
-    <!-- /.content-header -->
-    
-    <!-- Main content -->
-    <section class="content">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">Courses table</h3>
-                            <div style="float:right;">
-                                @if ($hasAbility['add_courses'])
-                                    <button data-toggle="modal" data-target="#courseModal" data-process="new" class="btn rounded-button btn-info"><i class="fas fa-plus"></i> Create a new course</button>
-                                @endif
-                            </div>
-                        </div>
-                        <!-- /.card-header -->
-                        <div class="card-body table-responsive">
-                            <table id="courses" class="table table-bordered table-striped">
-                                <thead>
-                                    <tr>
-                                        <th>Actions</th>
-                                        <th class="searchable">Name</th>
-                                        <th class="searchable">Description</th>
-                                        <th class="searchable">State</th>
-                                        <th class="searchable">Levels</th>
-                                        <th class="searchable"><abbr title="Max Absence Times">MaxAbTimes</abbr></th>
-                                        <th class="searchable"><abbr title="Max Absence In A Row">MAbIR</abbr></th>
-                                        <th class="searchable"><abbr title="Max Apologies Times">MaxApTimes</abbr></th>
-                                        <th class="searchable"><abbr title="Max Apologies In A Row">MApIR</abbr></th>
-                                        <th class="searchable">Level Time</th>
-                                        <th class="searchable">Price</th>
-                                        <th class="searchable">Students</th>
-                                        <th class="searchable">Created By</th>
-                                        <th class="searchable">Updated By</th>
-                                    </tr>
-                                    <tr>
-                                        <form autocomplete="off">
-                                            <th><button id="reset_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Name" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Description" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search State" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Levels" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Max Absence Times" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Max Absence In A Row" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Max Apologies Times" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Max Apologies In A Row" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Level Time" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Price" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Students" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Created By" type="text"></th>
-                                            <th class="searchable">
-                                                <input class="form-control"  type="text" placeholder="Search Created By">
-                                            </th>
-                                        </form>
-                                    </tr>
-                                    
-                                </thead>
-                                <tbody>
 
-                                </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <th>Actions</th>
-                                        <th class="searchable">Name</th>
-                                        <th class="searchable">Description</th>
-                                        <th class="searchable">State</th>
-                                        <th class="searchable">Levels</th>
-                                        <th class="searchable"><abbr title="Max Absence Times">MaxAbTimes</abbr></th>
-                                        <th class="searchable"><abbr title="Max Absence In A Row">MAbIR</abbr></th>
-                                        <th class="searchable"><abbr title="Max Apologies Times">MaxApTimes</abbr></th>
-                                        <th class="searchable"><abbr title="Max Apologies In A Row">MApIR</abbr></th>
-                                        <th class="searchable">Level Time</th>
-                                        <th class="searchable">Price</th>
-                                        <th class="searchable">Students</th>
-                                        <th class="searchable">Created By</th>
-                                        <th class="searchable">Updated By</th>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-                        <!-- /.card-body -->
-                    </div>
-                    <!-- /.card -->
-                </div>
+@section('page-header')
+<div class="breadcrumb-header justify-content-between">
+    <div class="my-auto">
+        <div class="d-flex">
+            <h4 class="content-title mb-0 my-auto">{{isset($type) ? ucfirst($type) : 'Users'}}</h4><span class="text-muted mt-1 tx-13 mr-2 mb-0">/ Listing</span>
+        </div>
+    </div>
+    <div class="d-flex my-xl-auto right-content">
+        
+        <div class="pr-1 mb-3 mb-xl-0">
+            <button type="button" id="refresh_table" class="btn btn-warning  btn-icon mr-2"><i class="mdi mdi-refresh"></i></button>
+        </div>
+        @if ($hasAbility['add_courses'])
+            <div class="mb-3 mb-xl-0">
+                <button data-toggle="modal" data-target="#courseModal" data-process="new" class="btn btn-info"><i class="fas fa-plus"></i> Create a new Course</button>
             </div>
-            @if ($hasAbility['delete_courses'])
-                <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                    <form method="POST" action="">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="exampleModalLabel">Delete</h5>
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div>
-                                <div class="modal-body">
-                                    <span style="font-size: 25px;">Are you sure you want to delete the course?</span><br>
-                                    <small class="text-danger">All related levels, lessons, transactions, attendance, receipts and enrollments will be permenantly deleted</small><br>
-                                    <div class="form-group">
-                                        <Label for="password">Confirm your password:</Label>
-                                        <input name="password" id="password" type="password" class="form-control"/>
-                                    </div> 
-                                </div>
-                                <div class="modal-footer">
-                                    <button id="closeDeleteModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                    @method('DELETE')
-                                    @csrf
-                                    <input type="hidden" id="course_id" name="course_id">
-                                    <button id="confirm_deletion" type="button" class="btn btn-danger" onclick="delete_course()">Delete</button>
-                                </div>
+        @endif
+    </div>
+</div>
+@endsection
+
+@section('content')
+    <!-- Main content -->
+    <div class="content-container">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="table-buttons"></div>
+                    </div>
+                    <!-- /.card-header -->
+                    <div class="card-body table-responsive">
+                        <table id="courses" class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th style="width: 35px;">More</th>
+                                    <th style="width: 70px;">Actions</th>
+                                    <th class="searchable">Name</th>
+                                    <th class="searchable">Description</th>
+                                    <th class="searchable">State</th>
+                                    <th class="searchable">Levels</th>
+                                    <th class="searchable"><abbr title="Max Absence Times">MaxAbTimes</abbr></th>
+                                    <th class="searchable"><abbr title="Max Absence In A Row">MAbIR</abbr></th>
+                                    <th class="searchable"><abbr title="Max Apologies Times">MaxApTimes</abbr></th>
+                                    <th class="searchable"><abbr title="Max Apologies In A Row">MApIR</abbr></th>
+                                    <th class="searchable">Level Time</th>
+                                    <th class="searchable">Price</th>
+                                    <th class="searchable">Students</th>
+                                    <th class="searchable">Created By</th>
+                                    <th class="searchable">Updated By</th>
+                                </tr>
+                                <tr>
+                                    <th></th>
+                                    <form autocomplete="off">
+                                        <th><button id="reset_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Name" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Description" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search State" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Levels" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Max Absence Times" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Max Absence In A Row" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Max Apologies Times" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Max Apologies In A Row" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Level Time" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Price" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Students" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Created By" type="text"></th>
+                                        <th class="searchable">
+                                            <input class="form-control"  type="text" placeholder="Search Created By">
+                                        </th>
+                                    </form>
+                                </tr>
+                                
+                            </thead>
+                            <tbody>
+
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th></th>
+                                    <th>Actions</th>
+                                    <th class="searchable">Name</th>
+                                    <th class="searchable">Description</th>
+                                    <th class="searchable">State</th>
+                                    <th class="searchable">Levels</th>
+                                    <th class="searchable"><abbr title="Max Absence Times">MaxAbTimes</abbr></th>
+                                    <th class="searchable"><abbr title="Max Absence In A Row">MAbIR</abbr></th>
+                                    <th class="searchable"><abbr title="Max Apologies Times">MaxApTimes</abbr></th>
+                                    <th class="searchable"><abbr title="Max Apologies In A Row">MApIR</abbr></th>
+                                    <th class="searchable">Level Time</th>
+                                    <th class="searchable">Price</th>
+                                    <th class="searchable">Students</th>
+                                    <th class="searchable">Created By</th>
+                                    <th class="searchable">Updated By</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <!-- /.card-body -->
+                </div>
+                <!-- /.card -->
+            </div>
+        </div>
+        @if ($hasAbility['delete_courses'])
+            <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <form method="POST" action="">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="exampleModalLabel">Delete</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <span style="font-size: 25px;">Are you sure you want to delete the course?</span><br>
+                                <small class="text-danger">All related levels, lessons, transactions, attendance, receipts and enrollments will be permenantly deleted</small><br>
+                                <div class="form-group">
+                                    <Label for="password">Confirm your password:</Label>
+                                    <input name="password" id="password" type="password" class="form-control"/>
+                                </div> 
+                            </div>
+                            <div class="modal-footer">
+                                <button id="closeDeleteModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                @method('DELETE')
+                                @csrf
+                                <input type="hidden" id="course_id" name="course_id">
+                                <button id="confirm_deletion" type="button" class="btn btn-danger" onclick="delete_course()">Delete</button>
                             </div>
                         </div>
-                    </form>
-                </div>
-            @endif
-            @if($hasAbility["add_courses"])
-                <div class="modal fade" id="courseModal" tabindex="-1" role="dialog" aria-hidden="true">
-                    <form  id="course" action="{{route('store.course')}}" method="post">
-                        @method('POST')
-                        @csrf
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="CourseModalLabel">Course</h5>
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="container-fluid">
-                                        <div class="row">
-                                            <div class="col-6 form-group">
-                                                <Label for="course_name">Name:</Label>
-                                                <input name="course_name" id="course_name" type="text" class="form-control" required>
-                                            </div> 
-                                            <div class="col-6 form-group">
-                                                <Label for="price">Price:</Label>
-                                                <input name="price" id="price" value="0" min="0" type="number" class="form-control" required>
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <label>Image:<span style="font-size: smaller">it's preferred to be round-shaped.</span></label>
-                                                <input name="image" class="form-control-file" type="file" onchange="readURL(this);" accept="image/png, image/jpeg">
-                                            </div>
-                                            <div class="col-6 form-group text-center">
-                                                <img id="image-preview" src="https://dummyimage.com/600x400/cccccc/000000&text=Preview" alt="Course image preview">
-                                            </div>
-                                            <div class="col-12 form-group">
-                                                <label for="">Description:</label>
-                                                <textarea name="description" id="course_description" class="form-control" rows="3" placeholder="Enter a description that helps students understand what the content of this course is about."></textarea>
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <Label for="max_absence_times">Max Absence Times:</Label>
-                                                <input name="max_absence_times" id="max_absence_times" value="0" min="0" type="number" class="form-control" required>
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <Label for="max_absence_in_a_row">Max Absence In A Row:</Label>
-                                                <input name="max_absence_in_a_row" id="max_absence_in_a_row" value="0" min="0" type="number" class="form-control" required>
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <Label for="max_apology_times">Max Apology Times:</Label>
-                                                <input name="max_apology_times" id="max_apology_times" value="0" min="0" type="number" class="form-control" required>
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <Label for="max_apology_in_a_row">Max Apology In A Row:</Label>
-                                                <input name="max_apology_in_a_row" id="max_apology_in_a_row" value="0" min="0" type="number" class="form-control" required>
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <Label for="level_time">Level Hours:</Label>
-                                                <input name="level_time" id="level_time" value="1" min="1" type="number" class="form-control" required>
-                                            </div>
-                                            <div class="col-6 form-group" id="state_select">
-                                                <Label for="state">State:</Label>
-                                                <select name="state" id="state"  class="form-control selectpicker" required>
-                                                    <option value="In Progress">In Progress</option>
-                                                    <option value="Completed">Completed</option>
-                                                </select>
-                                            </div>
-                                            
+                    </div>
+                </form>
+            </div>
+        @endif
+        @if($hasAbility["add_courses"] or $hasAbility["add_courses"])
+            <div class="modal fade" id="courseModal" tabindex="-1" role="dialog" aria-hidden="true">
+                <form  id="course" action="{{route('store.course')}}" method="post">
+                    @method('POST')
+                    @csrf
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="CourseModalLabel">Course</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="container-fluid">
+                                    <div class="row">
+                                        <div class="col-6 form-group">
+                                            <Label for="course_name">Name:</Label>
+                                            <input name="course_name" id="course_name" type="text" class="form-control" required>
+                                        </div> 
+                                        <div class="col-6 form-group">
+                                            <Label for="price">Price:</Label>
+                                            <input name="price" id="price" value="0" min="0" type="number" class="form-control" required>
                                         </div>
+                                        <div class="col-6 form-group">
+                                            <label>Image:<span style="font-size: smaller">it's preferred to be round-shaped.</span></label>
+                                            <input name="image" class="form-control-file" type="file" onchange="readURL(this);" accept="image/png, image/jpeg">
+                                        </div>
+                                        <div class="col-6 form-group text-center">
+                                            <img id="image-preview" src="https://dummyimage.com/600x400/cccccc/000000&text=Preview" alt="Course image preview">
+                                        </div>
+                                        <div class="col-12 form-group">
+                                            <label for="">Description:</label>
+                                            <textarea name="description" id="course_description" class="form-control" rows="3" placeholder="Enter a description that helps students understand what the content of this course is about."></textarea>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <Label for="max_absence_times">Max Absence Times:</Label>
+                                            <input name="max_absence_times" id="max_absence_times" value="0" min="0" type="number" class="form-control" required>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <Label for="max_absence_in_a_row">Max Absence In A Row:</Label>
+                                            <input name="max_absence_in_a_row" id="max_absence_in_a_row" value="0" min="0" type="number" class="form-control" required>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <Label for="max_apology_times">Max Apology Times:</Label>
+                                            <input name="max_apology_times" id="max_apology_times" value="0" min="0" type="number" class="form-control" required>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <Label for="max_apology_in_a_row">Max Apology In A Row:</Label>
+                                            <input name="max_apology_in_a_row" id="max_apology_in_a_row" value="0" min="0" type="number" class="form-control" required>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <Label for="level_time">Level Hours:</Label>
+                                            <input name="level_time" id="level_time" value="1" min="1" type="number" class="form-control" required>
+                                        </div>
+                                        <div class="col-6 form-group" id="state_select">
+                                            <Label for="state">State:</Label>
+                                            <select name="state" id="state"  class="form-control selectpicker" required>
+                                                <option value="In Progress">In Progress</option>
+                                                <option value="Completed">Completed</option>
+                                            </select>
+                                        </div>
+                                        
                                     </div>
                                 </div>
-                                <div class="modal-footer">
-                                    <button id="closeCourseModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                    <button id="courseSubmitBtn" type="submit" class="btn btn-primary" onclick="">Create</button>
-                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="closeCourseModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button id="courseSubmitBtn" type="submit" class="btn btn-primary" onclick="">Create</button>
                             </div>
                         </div>
-                    </form>
-                </div>
-            @endif
-        </div><!-- /.container-fluid -->
-    </section>
+                    </div>
+                </form>
+            </div>
+        @endif
+    </div><!-- /.container-fluid -->
     <!-- /.content -->
 @endsection
-@section('js-codes')
+
+@section('js')
     <script>
         @if ($hasAbility['delete_courses'])
         $('#deleteModal').on('show.bs.modal', function (event) {
@@ -323,11 +323,22 @@
                         dataSrc: "",
                         type:"GET"
                     },
+                    responsive: {
+                        details: {
+                            type: 'column'
+                        }
+                    },
                     "createdRow": function( row, data, dataIndex ) {
                         $(row).attr( 'id', "course_" + data['id'] );
                         $(row).attr( 'data-image', data['image'] );
                     },
                     "columns":[{
+                                data: 'id',
+                                render: function(data, type, row) {
+                                    return "";
+                                }
+                            },
+                            {
                             data: 'id',
                             render: function ( data, type, row ) {
                                 var buttons = ''
@@ -415,11 +426,29 @@
                     ],
                     "columnDefs": [
                         {
-                            "targets": [0],
+                                className: 'dtr-control',
+                                orderable: false,
+                                targets: 0
+                        },
+                        {
+                            "targets": [1],
                             "searchable": false,
-                            "sortable":false,
+                            "sortable":true,
+                        },
+                        {
+                            "targets": [3,4,6,7,8,9,13,14],
+                            "visible": false,
                         }
-                    ]
+                    ],
+                    buttons: ['excel', 'pdf', 'colvis' ],
+                    "initComplete": function() {
+                        $(".table-buttons").append(table.buttons().container());
+                    },
+                    drawCallback: function () {
+                        $("#courses thead tr:eq(1) th").each(function( index ){
+                            $(this).attr("style",$("#courses thead tr:eq(0)").find("th:eq("+index+")").attr("style"));
+                        })
+                    }
                 });
                 $('#courses thead tr:eq(1) th').each(function(i) {
                     $(this).css({"text-align":"center", "padding":"12px"});
@@ -432,6 +461,26 @@
                                 .draw();
                         }
                     });
+                });
+                //hide search header row columns on resize
+                table.on( 'responsive-resize', function ( e, datatable, columns ) {
+                    var count = columns.reduce( function (a, b, index) {
+                    $("#users thead tr:eq(1) th:eq("+index+")").attr("style",$("#users thead tr:eq(1)").prev().find("th:eq("+index+")").attr("style"));
+                    return b === false ? a+1 : a;
+                    }, 0 );
+                });
+
+                //refresh ajax and reset table filters
+                $(document).on("click", "#refresh_table", function () {
+                    $('.dataTable thead select').val(null).trigger("change");
+                    $('.searchable input').val(null).trigger("change");
+                    table.search('').draw();
+                    table.columns('').search('').ajax.reload();
+                })
+                //reset table thead search inputs
+                $("#reset_table_search").click(function(){
+                    $('.dataTable thead select2').val(null).trigger("change");
+                    $('.searchable input').val(null).trigger("change");
                 });
             //{{--############################# </tables_options> #############################--}}
 

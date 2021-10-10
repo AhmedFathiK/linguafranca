@@ -71,7 +71,7 @@ class GroupsController extends Controller
     public function info(Group $group)
     {
         //check if the user has the ability to view the groups' users
-        if (!hasAbility(['view_group_users'])) {
+        if (!hasAbility(['view_groups_students'])) {
             abort(403);
         }
         return view('cp.groups.showGroupInfo', compact("group"));
@@ -85,7 +85,7 @@ class GroupsController extends Controller
     public function getGroupStudentsAjax(Group $group)
     {
         //check if the user has the ability to view the groups' users
-        if (!hasAbility(['view_group_users'])) {
+        if (!hasAbility(['view_groups_students'])) {
             abort(403);
         }
         try {

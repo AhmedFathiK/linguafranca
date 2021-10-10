@@ -21,10 +21,10 @@
   <!-- /.login-logo -->
   <div class="card card-outline card-primary">
     <div class="card-header text-center">
-      <a href="{{route('main')}}" class="h1"><b>Lingua</b>Franca</a>
+      <a href="{{route('main')}}#" class="h1"><b>Lingua</b>Franca 2</a>
     </div>
     <div class="card-body">
-      <p class="login-box-msg">{{__('login.header')}}</p>
+      <p class="login-box-msg">{{__('login.sign_in_to_carry_on_your_learning_journey')}}</p>
 
       <form action="session" method="POST">
         @csrf
@@ -32,7 +32,7 @@
         
         <small class="form-text text-danger"></small>
         <div class="input-group mb-3">
-          <input id="email" name="email" type="email" class="form-control" placeholder="{{__('login.emailPlaceholder')}}" autofocus>
+          <input id="email" name="email" type="email" class="form-control" placeholder="{{__('login.email')}}" autofocus>
           <div class="input-group-append">
             <div class="input-group-text">
               <span class="fas fa-envelope"></span>
@@ -41,7 +41,7 @@
         </div>
         
         <div class="input-group mb-3">
-          <input id="password" name="password" type="password" class="form-control" placeholder="{{__('login.passwordPlaceholder')}}">
+          <input id="password" name="password" type="password" class="form-control" placeholder="{{__('login.password')}}">
           <div class="input-group-append">
             <div class="input-group-text">
               <span class="fas fa-lock"></span>
@@ -53,7 +53,7 @@
             <div class="icheck-primary">
               <input name="remember" type="checkbox" id="remember">
               <label for="remember">
-                {{__('login.rememberMe')}}
+                {{__('login.remember_me')}}
               </label>
             </div>
           </div>
@@ -62,7 +62,7 @@
         <div class="row">
           <!-- /.col -->
           <div class="col-12">
-            <button type="submit" class="btn btn-primary btn-block">{{__('login.signIn')}}</button>
+            <button type="submit" class="btn btn-primary btn-block">{{__('login.sign_in')}}</button>
           </div>
           <!-- /.col -->
         </div>

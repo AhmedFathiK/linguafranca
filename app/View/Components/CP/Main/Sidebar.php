@@ -3,11 +3,13 @@
 namespace App\View\Components\CP\Main;
 
 use App\Models\SiteSetting;
+use App\Models\User;
 use Illuminate\View\Component;
 
 class Sidebar extends Component
 {
     public $site_settings;
+    public $logged_user;
     /**
      * Create a new component instance.
      *
@@ -15,7 +17,13 @@ class Sidebar extends Component
      */
     public function __construct()
     {
-        $this->site_settings = SiteSetting::first();
+        $this->site_settings    = SiteSetting::first();
+        $this->logged_user      = User::with("role:id,name")->find(session()->get("user"));
+        if($this->logged_user){
+            if($this->logged_user->suspended == 1){
+                redirect(route("logout"));
+            }
+        }
     }
 
     /**
@@ -31,7 +39,8 @@ class Sidebar extends Component
             "suspend_users",
             "view_roles",
             "view_all_invoices",
-            "view_daily_finantial_report",
+            "view_daily_financial_report",
+            "view_expenses",
             "view_all_receipts",
             "view_receipts_user_created",
             "view_vouchers",

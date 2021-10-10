@@ -1,6 +1,6 @@
-@extends('cp.layouts.adminMaster')
+@extends('layouts.admin-master')
 
-@section('head')
+@section('css')
 <style>
     .course-header{
         position: relative;
@@ -48,106 +48,83 @@
 @endsection
 
 @section('content')
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">View a course</h1>
-                </div><!-- /.col -->
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{route('dashboard')}}">Home</a></li>
-                        <li class="breadcrumb-item"><a href="{{route('view.courses')}}">Courses</a></li>
-                        <li class="breadcrumb-item active">{{$course['name']}}</li>
-                    </ol>
-                </div><!-- /.col -->
-                
-            </div><!-- /.row -->
-        </div><!-- /.container-fluid -->
-        
-    </section>
-    <!-- /.content-header -->
-    
     <!-- Main content -->
-    <section class="content">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-12 course-header">
-                    @if ($hasAbility['edit_courses'])
-                        <a id="add-level" href="#" class="btn btn-success add-level" title="Add Level" data-toggle="modal" data-target="#levelAction">Add a new level</a>
-                    @endif
-                    <img class="img-thumbnail rounded-circle course-image" src="{{$course['image']}}" alt="">
-                    
-                </div>
+    <div class="content-container">
+        <div class="row">
+            <div class="col-12 course-header">
+                @if ($hasAbility['edit_courses'])
+                    <a id="add-level" href="#" class="btn btn-success add-level" title="Add Level" data-toggle="modal" data-target="#levelAction">Add a new level</a>
+                @endif
+                <img class="img-thumbnail rounded-circle course-image" src="{{$course['image']}}" alt="">
+                
             </div>
-            <div class="row">
-                <div class="col-12">
-                    <!-- we are adding the accordion ID so Bootstrap's collapse plugin detects it -->
-                    <div id="accordion">
-                        @foreach ($course->levels as $level)
-                            <div class="card card-light" id="level_{{$level->id}}">
-                                <div class="card-header">
-                                    <div class="row">
-                                        <div class="col-9 col-md-10">
-                                            <h4 dir="{{textFormatter($level->name)['dir']}}" class="card-title w-100">
-                                                <a id="level{{$level->id}}_name" class="d-block w-100" data-toggle="collapse" href="#level{{$level->id}}" aria-expanded="true">{{$level->name}}</a>
-                                                <span class="d-none" id="level{{$level->id}}_unlocked_by">{{$level->unlocked_by}}</span>
-                                                <span class="d-none" id="level{{$level->id}}_exam">{{$level->exam}}</span>
-                                            </h4>
-                                        </div>
-                                        <div class="col-3 col-md-2">
-                                            @if ($hasAbility['edit_courses'])
-                                                <a style="margin: 5px;" href="javascript:void(0)" data-toggle="modal" data-target="#levelDeleteModal" data-levelid="{{$level->id}}" class="float-right">
-                                                    <i style="color: red;" class="fas fa-trash-alt fa-2x"></i>
-                                                </a>
-                                                <a style="margin: 5px;" href="javascript:void(0)" data-toggle="modal" data-target="#levelAction" data-levelid="{{$level->id}}" class="float-right edit-level">
-                                                    <i style="color: orange; " class="fas fa-edit fa-2x"></i>
-                                                </a>
-                                                <a style="margin: 5px;" href="{{route('create.lesson', ['course'=>$course->id, 'level'=> $level->id])}}" class="float-right">
-                                                    <i style="color:green;" class="far fa-plus-square fa-2x"></i>
-                                                </a>
-                                            @endif
-                                        </div>
+        </div>
+        <div class="row">
+            <div class="col-12">
+                <!-- we are adding the accordion ID so Bootstrap's collapse plugin detects it -->
+                <div id="accordion">
+                    @foreach ($course->levels as $level)
+                        <div class="card card-light" id="level_{{$level->id}}">
+                            <div class="card-header">
+                                <div class="row">
+                                    <div class="col-9 col-md-10">
+                                        <h4 dir="{{textFormatter($level->name)['dir']}}" class="card-title w-100">
+                                            <a id="level{{$level->id}}_name" class="d-block w-100" data-toggle="collapse" href="#level{{$level->id}}" aria-expanded="true">{{$level->name}}</a>
+                                            <span class="d-none" id="level{{$level->id}}_unlocked_by">{{$level->unlocked_by}}</span>
+                                            <span class="d-none" id="level{{$level->id}}_exam">{{$level->exam}}</span>
+                                        </h4>
                                     </div>
-                                </div>
-                                <div id="level{{$level['id']}}" class="collapse" data-parent="#accordion">
-                                    <div class="card-body">
-                                        @foreach ($level->lessons as $lesson)
-                                            <div class="row lesson" id="lesson_{{$lesson->id}}">
-                                                <div class="d-none d-md-block col-md-1 lesson-image">
-                                                    <img src="{{$lesson->image}}" alt="lesson image">
-                                                </div>
-                                                <div class="col-10 col-md-10 lesson-details">
-                                                    <h6 dir="{{textFormatter($lesson->title)['dir']}}" class="lesson-title ellipsis">{{$lesson->title}}</h6>
-                                                    <p  dir="{{textFormatter($lesson->description)['dir']}}" class="lesson-description ellipsis">{{textFormatter($lesson->description, 120)['text']}}</p>
-                                                </div>
-                                                <div class="col-2 col-md-1 lesson-actions">
-                                                @if ($hasAbility['edit_courses'])
-                                                    <div class="row">
-                                                        <div class="col-12">
-                                                            <a style="display:block; margin: 5px auto; width:36.016px;" href="{{route('edit.lesson',['course'=>$course->id,'level'=>$level->id, 'lesson'=> $lesson->id])}}">
-                                                                <i style="color:orange;" class="fas fa-edit fa-2x"></i>
-                                                            </a>
-                                                        </div>
-                                                        <div class="col-12">
-                                                            <a style="display:block; margin: 5px auto; width:36.016px;" href="javascript:void(0)" data-toggle="modal" data-target="#lessonDeleteModal" data-levelid="{{$level->id}}" data-lessonid="{{$lesson->id}}">
-                                                                <i style="color: red;" class="fas fa-trash-alt fa-2x"></i>
-                                                            </a>
-                                                        </div>
-                                                    </div>
-                                                @endif
-                                                </div>
-                                            </div>
-                                        @endforeach
+                                    <div class="col-3 col-md-2">
+                                        @if ($hasAbility['edit_courses'])
+                                            <a style="margin: 5px;" href="javascript:void(0)" data-toggle="modal" data-target="#levelDeleteModal" data-levelid="{{$level->id}}" class="float-right">
+                                                <i style="color: red;" class="fas fa-trash-alt fa-2x"></i>
+                                            </a>
+                                            <a style="margin: 5px;" href="javascript:void(0)" data-toggle="modal" data-target="#levelAction" data-levelid="{{$level->id}}" class="float-right edit-level">
+                                                <i style="color: orange; " class="fas fa-edit fa-2x"></i>
+                                            </a>
+                                            <a style="margin: 5px;" href="{{route('create.lesson', ['course'=>$course->id, 'level'=> $level->id])}}" class="float-right">
+                                                <i style="color:green;" class="far fa-plus-square fa-2x"></i>
+                                            </a>
+                                        @endif
                                     </div>
                                 </div>
                             </div>
-                        @endforeach
-                    </div>
+                            <div id="level{{$level['id']}}" class="collapse" data-parent="#accordion">
+                                <div class="card-body">
+                                    @foreach ($level->lessons as $lesson)
+                                        <div class="row lesson" id="lesson_{{$lesson->id}}">
+                                            <div class="d-none d-md-block col-md-1 lesson-image">
+                                                <img src="{{$lesson->image}}" alt="lesson image">
+                                            </div>
+                                            <div class="col-10 col-md-10 lesson-details">
+                                                <h6 dir="{{textFormatter($lesson->title)['dir']}}" class="lesson-title ellipsis">{{$lesson->title}}</h6>
+                                                <p  dir="{{textFormatter($lesson->description)['dir']}}" class="lesson-description ellipsis">{{textFormatter($lesson->description, 120)['text']}}</p>
+                                            </div>
+                                            <div class="col-2 col-md-1 lesson-actions">
+                                            @if ($hasAbility['edit_courses'])
+                                                <div class="row">
+                                                    <div class="col-12">
+                                                        <a style="display:block; margin: 5px auto; width:36.016px;" href="{{route('edit.lesson',['course'=>$course->id,'level'=>$level->id, 'lesson'=> $lesson->id])}}">
+                                                            <i style="color:orange;" class="fas fa-edit fa-2x"></i>
+                                                        </a>
+                                                    </div>
+                                                    <div class="col-12">
+                                                        <a style="display:block; margin: 5px auto; width:36.016px;" href="javascript:void(0)" data-toggle="modal" data-target="#lessonDeleteModal" data-levelid="{{$level->id}}" data-lessonid="{{$lesson->id}}">
+                                                            <i style="color: red;" class="fas fa-trash-alt fa-2x"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            @endif
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
             </div>
-        </div><!-- /.container-fluid -->
+        </div>
         @if ($hasAbility['edit_courses'])
             <!-- level add-edit Modal -->
             <div class="modal fade" id="levelAction" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="levelActionLabel" aria-hidden="true">
@@ -245,11 +222,11 @@
                 </div>
             </div>
         @endif
-            </section>
-            <!-- /.content -->
+    </div><!-- /.content-container -->
+    <!-- /.content -->
 @endsection
 
-@section('js-codes')
+@section('js')
     @if ($hasAbility['edit_courses'])
         <script>
             /*{{--Add and Edit levels--}}*/

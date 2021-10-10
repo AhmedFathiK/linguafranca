@@ -1,18 +1,11 @@
-@extends('cp.layouts.adminMaster')
-@section('head')
-    <!-- DataTables -->
-    <link rel="stylesheet" href="{{ url('/') }}/public/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css">
-    <link rel="stylesheet"
-        href="{{ url('/') }}/public/plugins/datatables-responsive/css/responsive.bootstrap4.min.css">
-    <link rel="stylesheet" href="{{ url('/') }}/public/plugins/datatables-buttons/css/buttons.bootstrap4.min.css">
+@extends('layouts.admin-master',['datatable' => true])
+@section('css')
     <style>
         /* Start global css */
-
         .center_dot {
             top: -2px;
             padding: 2px;
         }
-
         .popup-menu {
             position: absolute;
             background-color: #eee;
@@ -62,36 +55,22 @@
 
     </style>
 @endsection
-
+@section('page-header')
+<div class="breadcrumb-header justify-content-between">
+    <div class="my-auto">
+        <div class="d-flex">
+            <h4 class="content-title mb-0 my-auto">Groups</h4><span class="text-muted mt-1 tx-13 mx-2 mb-0"> / {{$group->name}} / Quizzes</span>
+        </div>
+    </div>
+    <div class="d-flex my-xl-auto right-content"></div>
+</div>
+@endsection
 @section('content')
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">Tests</h1>
-                </div><!-- /.col -->
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="/">Home</a></li>
-                        <li class="breadcrumb-item active">Groups</li>
-                    </ol>
-                </div><!-- /.col -->
-
-            </div><!-- /.row -->
-        </div><!-- /.container-fluid -->
-    </section>
-    <!-- /.content-header -->
-
     <!-- Main content -->
-    <section class="content">
-        <div class="container-fluid">
+        <div class="content-container">
             <div class="row">
                 <div class="col-12">
                     <div class="card">
-                        <div class="card-header">
-                            Test 1
-                        </div>
                         <div class="card-body">
                             @if ($quiz)
                                 <h3>Test Info:</h3>
@@ -162,11 +141,10 @@
                 </div>
             </div>
         </div>
-    </section>
     <!-- /.content -->
 @endsection
 
-@section('js-codes')
+@section('js')
     <script>
         $(document).ready(function() {
 
@@ -207,10 +185,13 @@
                         title: 'Name',
                         className: 'text-left text-nowrap',
                         render: function(data, type, row) {
-                            var html = '' +
-                                '<img class="avatar" src="' + data.avatar + '" alt="avatar">' +
-                                '<a href="/profile/' + row.student.id + '">' + data.FullName +
-                                '</a>';
+                            var html = 
+                            '<a href="/profile/' + row.student.id + '">'+
+                                '<div class="avatar-sm d-inline-block mx-2">' +
+                                        '<img class="rounded-circle" src="' + data.avatar + '" alt="avatar">'+
+                                '</div>'+ 
+                                data.FullName + 
+                            '</a>';
                             return html;
                         }
                     },
@@ -219,9 +200,13 @@
                         title: 'Quiz',
                         className: 'text-left',
                         render: function(data, type, row) {
-                            var html = '' +
-                                '<img class="avatar" src="' + data.image + '" alt="Quiz Image">' +
-                                '<a href="tests/' + data.id + '">' + data.name + '</a>';
+                            var html = 
+                            '<a href="tests/' + data.id + '">'+
+                                '<div class="avatar-sm d-inline-block mx-2">' +
+                                        '<img class="rounded-circle" src="' + data.image + '" alt="avatar">'+
+                                '</div>'+ 
+                                data.name + 
+                            '</a>';
                             return html;
                         }
                     },

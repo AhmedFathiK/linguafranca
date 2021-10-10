@@ -61,8 +61,9 @@ class RoleController extends Controller
      */
     public function index()
     {
+        $hasAbility = hasAbility(['view_roles', 'edit_roles', 'add_roles', 'delete_roles'], "get_all");
         //check permissions
-        if(!hasAbility(['view_roles'])){
+        if(!$hasAbility['view_roles']){
             abort(403);
         }
         //allow only the super Admin to edit his own role but the other are not allowed to do so
@@ -74,11 +75,7 @@ class RoleController extends Controller
             ->where('authority', '>', userDetails('logged','role')['authority'])
             ->get();
         }
-        $index   =  1;
-        $hasAbility['edit_roles']       = hasAbility('edit_roles');
-        $hasAbility['add_roles']        = hasAbility('add_roles');
-        $hasAbility['delete_roles']     = hasAbility('delete_roles');
-        return view("cp.roles.viewRoles", compact('roles','index','hasAbility'));
+        return view("cp.roles.viewRoles", compact('roles','hasAbility'));
     }
 
     /**
@@ -94,13 +91,17 @@ class RoleController extends Controller
         }
         //get only the permissions that the current loogedin user have
         //to prevent him from granting high permissions to other roles 
-        $loggedUserPermissions = userDetails('logged','role')['permissions'];
+        $loggedUserPermissions = collect(userDetails('logged','role')['permissions']);
         //permissions to be shown to the user
-        $permissions=[];
-        foreach(Config('global.permissions') as $permission => $name){
-            if(in_array($permission, $loggedUserPermissions)){
-                $permissions[$permission] = $name;
+        $permissions = collect([]);
+        foreach(Config('global.permissions') as $category => $cat_permissions){
+            $permissions->put($category, collect());
+            foreach ($cat_permissions as $key => $permission) {
+                if($loggedUserPermissions->contains($key)){
+                    $permissions[$category]->put($key, $permission);
+                }
             }
+            
         }
         return view('cp.roles.createRole', compact('permissions'));
     }
@@ -175,19 +176,33 @@ class RoleController extends Controller
             $permissions=[];
             //if the user is the superAdmin, all the permissions will be shown
             if($loggedUserAuthority == 1){
-                $permissions=config('global.permissions');
-            }else{
-                //if the user is not the superAdmin, only the permissions he has will be shown
-                //to prevent him from granting high permissions to other roles  
-                foreach(Config('global.permissions') as $permission => $name){
-                    if(in_array($permission, $loggedUserPermissions)){
-                        $permissions[$permission] = $name;
-                    }
+                $permissions = config('global.permissions');
+                return view('cp.roles.editRole' , compact('role','permissions'));
+            }
+
+            //if the user is not the superAdmin, only the permissions he has will be shown
+            //to prevent him from granting high permissions that he doesn't have to other roles  
+            foreach(Config('global.permissions') as $permission => $name){
+                if(in_array($permission, $loggedUserPermissions)){
+                    $permissions[$permission] = $name;
                 }
             }
+
+            $permissions = collect([]);
+            foreach(Config('global.permissions') as $category => $cat_permissions){
+                $permissions->put($category, collect());
+                foreach ($cat_permissions as $key => $permission) {
+                    if($loggedUserPermissions->contains($key)){
+                        $permissions[$category]->put($key, $permission);
+                    }
+                }
+                
+            }
+            
             return view('cp.roles.editRole' , compact('role','permissions'));
+
         } catch(\Exception $ex){
-            $real_exception_message= $ex->getMessage();
+            throw $ex;
             return ["error"=>"Something went wrong."];
             //return ["error"=>$real_exception_message];
         }
@@ -259,7 +274,7 @@ class RoleController extends Controller
         if(userDetails('logged','role')['authority'] != 1){
             abort(403);
         }
-        $roles   =  Role::orderBy('authority', 'ASC')->get();
+        $roles   =  Role::where('authority', '!=', 1)->orderBy('authority', 'ASC')->get();
         return view("cp.roles.rolesAuthority", compact('roles'));
     }
 
@@ -279,7 +294,8 @@ class RoleController extends Controller
         
         for($i=0; $i<count($roles_order);$i++){
             $role= Role::findOrFail($roles_order[$i]);
-            $role->authority = $i+1;
+            //start authority from 2 to avoid any role from being a superAdmin
+            $role->authority = $i+2;
             $role->save();
         }
         return ["Roles order was updated successfully."];

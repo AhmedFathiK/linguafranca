@@ -493,4 +493,12 @@ class CoursesController extends Controller
         }
         
     }
+
+    /**
+     * Display the page in which instructors can add plans and extra info to the course
+     */
+    public function instructorAdditions(Course $course)
+    {
+        return view("courses.instructorsAditions", compact("course"));
+    }
 }

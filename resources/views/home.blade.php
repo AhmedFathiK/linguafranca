@@ -1,4 +1,4 @@
-@extends('layouts.master')
+@extends('layouts.master1')
 @section('head')
     <style>
         header {
@@ -175,7 +175,7 @@
                     <div class="col-12 offset-md-6 col-md-6 content-container">
                         <img class="home-banner" alt="Header banner" src="/public/dist/img/logo.svg"/>
                         <div class="header-content">
-                            <h1>{{$site_settings->name}}</h1>
+                            <h1>{{$site_settings->name}} 2</h1>
                             <span id="header-title-accent" class="header-title-accent has-cursor"></span> 
                             <p>Push your language skills to the next level, through expert teachers, comprehensive curricula, fun games and so much more.</p>
                             <a href="{{route("site.browse.courses")}}" class="btn-link">Browse Courses</a>

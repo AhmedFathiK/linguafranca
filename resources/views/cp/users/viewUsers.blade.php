@@ -1,74 +1,53 @@
-@extends('cp.layouts.adminMaster')
-@section('head')
+@extends('layouts.admin-master',['datatable' => true])
+@section('css')
     <style>
-        .actionsIcons{
+        .actionsIcons {
             width: 70px !important;
             max-width: 70px !important;
             padding: 5px !important;
         }
-        .fa-stack{
-            margin: 2px -3px;
-            
-        }
-        .fa-stack .fas.fa-stack-1x{
-            color: #363636;
-        }
-        .fa-stack .fas.fa-circle{
-            color: rgb(148, 165, 182);
-        }
-        .fa-stack:hover .fas.fa-circle{
-            color: lightslategray;
-        }
-        .fa-stack:hover .fas.fa-stack-1x{
-            color: white;
-        }
-        td{
-            text-align: center; 
-        }
-        
     </style>
 @endsection
+@section('page-header')
+<div class="breadcrumb-header justify-content-between">
+    <div class="my-auto">
+        <div class="d-flex">
+            <h4 class="content-title mb-0 my-auto">{{isset($type) ? ucfirst($type) : 'Users'}}</h4><span class="text-muted mt-1 tx-13 mx-2 mb-0">/ Listing</span>
+        </div>
+    </div>
+    <div class="d-flex my-xl-auto right-content">
+        
+        <div class="pr-1 mb-3 mb-xl-0">
+            <button type="button" id="refresh_table" class="btn btn-warning  btn-icon mr-2"><i class="mdi mdi-refresh"></i></button>
+        </div>
+        @if ($hasAbility['add_users'])
+            <div class="mb-3 mb-xl-0">
+                <button data-toggle="modal" data-target="#addAndEditModal" data-process="new" class="btn btn-info"><i class="fas fa-plus"></i> Create a new user</button>
+            </div>
+        @endif
+        
+    </div>
+</div>
+@endsection
 @section('content')
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">{{isset($type) ? ucfirst($type) : 'Users'}}</h1>
-                </div><!-- /.col -->
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-                        <li class="breadcrumb-item active">{{isset($type) ? ucfirst($type) : 'Users'}}</li>
-                    </ol>
-                </div><!-- /.col -->
-
-            </div><!-- /.row -->
-        </div><!-- /.container-fluid -->
-
-    </section>
-    <!-- /.content-header -->
-
     <!-- Main content -->
-    <section class="content">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">{{isset($type) ? ucfirst($type) : 'Users'}} Table</h3>
-                            <div style="float:right;">
-                                @if ($hasAbility['add_users'])
-                                    <button data-toggle="modal" data-target="#addAndEditModal" data-process="new" class="btn rounded-button btn-info"><i class="fas fa-plus"></i> Create a new user</button>
-                                @endif
-                            </div>
-                        </div>
-                        <!-- /.card-header -->
-                        <div class="card-body table-responsive">
-                            <table id="users" class="table table-bordered table-striped">
+    <div class="content-container">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="table-buttons"></div>
+                    </div>
+                    <!-- /.card-header -->
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table id="users" class="table table-bordered table-striped text-center" style="width:100%">
                                 <thead>
                                     <tr>
-                                        <th style="min-width: 70px;">Actions</th>
+                                        <th style="width: 35px;">More</th>
+                                        @if($hasAbility["edit_users"] or $hasAbility["suspend_users"])
+                                            <th style="width: 70px;">Actions</th>
+                                        @endif
                                         <th class="searchable" style="width: 20%">Name</th>
                                         <th class="searchable" style="width: 15%">Role</th>
                                         <th class="searchable">Phone number</th>
@@ -80,19 +59,22 @@
                                     </tr>
                                     <tr>
                                         <form autocomplete="off">
-                                            <th><button id="reset_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Name" type="text"></th>
-                                            <th class="searchable">
+                                            <th></th>
+                                            @if($hasAbility["edit_users"] or $hasAbility["suspend_users"])
+                                            <th  class="padding-10"><button id="reset_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
+                                            @endif
+                                            <th class="searchable padding-10"><input class="form-control" placeholder="Search Name" type="text"></th>
+                                            <th class="searchable padding-10">
                                                 <select id="filter_by_role" class="form-control">
                                                     <option label="Select A Role"></option>
                                                 </select>
                                             </th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Phone Number" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Email" type="text" ></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search National ID" type="text" ></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search University" type="text" ></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Faculty" type="text" ></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Address" type="text" ></th>
+                                            <th class="searchable padding-10"><input class="form-control" placeholder="Search Phone Number" type="text"></th>
+                                            <th class="searchable padding-10"><input class="form-control" placeholder="Search Email" type="text" ></th>
+                                            <th class="searchable padding-10"><input class="form-control" placeholder="Search National ID" type="text" ></th>
+                                            <th class="searchable padding-10"><input class="form-control" placeholder="Search University" type="text" ></th>
+                                            <th class="searchable padding-10"><input class="form-control" placeholder="Search Faculty" type="text" ></th>
+                                            <th class="searchable padding-10"><input class="form-control" placeholder="Search Address" type="text" ></th>
                                         </form>
                                     </tr>
                                 </thead>
@@ -101,7 +83,10 @@
                                 </tbody>
                                 <tfoot>
                                     <tr>
-                                        <th>Actions</th>
+                                        <th></th>
+                                        @if($hasAbility["edit_users"] or $hasAbility["suspend_users"])
+                                            <th>Actions</th>
+                                        @endif
                                         <th class="searchable">Name</th>
                                         <th class="searchable">Role</th>
                                         <th class="searchable">Phone number</th>
@@ -114,126 +99,127 @@
                                 </tfoot>
                             </table>
                         </div>
-                        <!-- /.card-body -->
                     </div>
-                    <!-- /.card -->
+                    <!-- /.card-body -->
+                </div>
+                <!-- /.card -->
+            </div>
+        </div>
+
+        @if ($hasAbility['suspend_users'])
+            <div class="modal fade" id="suspendUserModal" tabindex="-1" role="dialog"
+                aria-labelledby="suspendUserModalLabel" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="suspendUserModalLabel">Delete</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            Are you sure you want to suspend the user?
+                        </div>
+                        <div class="modal-footer">
+                            <button id="close_modal" type="button" class="btn btn-secondary"
+                                data-dismiss="modal">Cancel</button>
+
+                            <form method="POST">
+                                @method('DELETE')
+                                @csrf
+                                <input type="hidden" id="user_id" name="user_id">
+                                <button id="confirm_deletion" type="button" class="btn btn-danger" onclick="suspend_user()">Suspend</button>
+                            </form>
+                        </div>
+                    </div>
                 </div>
             </div>
-
-            @if ($hasAbility['suspend_users'])
-                <div class="modal fade" id="suspendUserModal" tabindex="-1" role="dialog"
-                    aria-labelledby="suspendUserModalLabel" aria-hidden="true">
+        @endif
+        @if($hasAbility["add_users"] and $hasAbility["edit_users"])
+            <div class="modal fade" id="addAndEditModal" tabindex="-1" role="dialog" aria-hidden="true">
+                <form  id="addAndEditUserForm" action="{{route('store.user')}}" method="post">
+                    @method('POST')
+                    @csrf
                     <div class="modal-dialog">
                         <div class="modal-content">
                             <div class="modal-header">
-                                <h5 class="modal-title" id="suspendUserModalLabel">Delete</h5>
+                                <h5 class="modal-title" id="AddAndEditModalLabel">Add a new user</h5>
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                     <span aria-hidden="true">&times;</span>
                                 </button>
                             </div>
                             <div class="modal-body">
-                                Are you sure you want to suspend the user?
-                            </div>
-                            <div class="modal-footer">
-                                <button id="close_modal" type="button" class="btn btn-secondary"
-                                    data-dismiss="modal">Cancel</button>
-
-                                <form method="POST">
-                                    @method('DELETE')
-                                    @csrf
-                                    <input type="hidden" id="user_id" name="user_id">
-                                    <button id="confirm_deletion" type="button" class="btn btn-danger" onclick="suspend_user()">Suspend</button>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @endif
-            @if($hasAbility["add_users"] and $hasAbility["edit_users"])
-                <div class="modal fade" id="addAndEditModal" tabindex="-1" role="dialog" aria-hidden="true">
-                    <form  id="addAndEditUserForm" action="{{route('store.user')}}" method="post">
-                        @method('POST')
-                        @csrf
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="AddAndEditModalLabel">Add a new user</h5>
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="container-fluid">
-                                        <div class="row">
+                                <div class="container-fluid">
+                                    <div class="row">
+                                        <div class="col-6 form-group">
+                                            <Label for="first_name">First Name:</Label>
+                                            <input name="first_name" id="first_name" type="text" value="" class="form-control" placeholder="Enter the first name." required field="required field">
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <label for="surname">Surname:</label>
+                                            <input name="surname" id="surname" type="text" value="" class="form-control" placeholder="Enter the surname." required field="required field">
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <label for="email">Email Address:</label>
+                                            <input name="email" id="email" type="email" value="" class="form-control" placeholder="Enter the email address." required field="required field">
+                                        </div>
+                                        @if (hasAbility('assign_roles'))
                                             <div class="col-6 form-group">
-                                                <Label for="first_name">First Name:</Label>
-                                                <input name="first_name" id="first_name" type="text" value="" class="form-control" placeholder="Enter the first name." required field="required field">
+                                                <label for="role">Role:</label>
+                                                <select name="role" id="role" class="form-control" required>
+                                                    <option label="Select A Role"></option>
+                                                </select>                                                
                                             </div>
-                                            <div class="col-6 form-group">
-                                                <label for="surname">Surname:</label>
-                                                <input name="surname" id="surname" type="text" value="" class="form-control" placeholder="Enter the surname." required field="required field">
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <label for="email">Email Address:</label>
-                                                <input name="email" id="email" type="email" value="" class="form-control" placeholder="Enter the email address." required field="required field">
-                                            </div>
-                                            @if (hasAbility('assign_roles'))
-                                                <div class="col-6 form-group">
-                                                    <label for="role">Role:</label>
-                                                    <select name="role" id="role" class="form-control" required>
-                                                        <option label="Select A Role"></option>
-                                                    </select>                                                
-                                                </div>
-                                            @endif
-                                            <div class="col-6 form-group">
-                                                <label for="password">Password:</label>
-                                                <input name="password" id="password" type="password" class="form-control" placeholder="Enter the password." required field="required field">
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <label for="password_confirmation">Confirm Password:</label>
-                                                <input name="password_confirmation" id="password_confirmation" type="password" class="form-control" placeholder="Repeat the password." required field="required field">
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <label for="phone1">Phone Number:</label>
-                                                <input name="phone1" id="phone1" type="text" class="form-control" placeholder="Enter the main phone number." required field="required field">
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <label for="phone2">Alternative Phone Number:</label>
-                                                    <input name="phone2" id="phone2" type="text" class="form-control" placeholder="Enter an alternative phone number.">
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <label for="address">Address:</label>
-                                                <input name="address" id="address" type="text" class="form-control" placeholder="Enter the student's address.">
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <label for="university">University:</label>
-                                                <input name="university" id="university" type="text" class="form-control" placeholder="Enter the student's university.">
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <label for="faculty">Faculty:</label>
-                                                <input name="faculty" id="faculty" type="text" class="form-control" placeholder="Enter the student's faculty name.">
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <label for="national_id">User's National ID:</label>
-                                                <input name="national_id" id="national_id" type="text" class="form-control" placeholder="Enter the student's national ID.">
-                                            </div>
+                                        @endif
+                                        <div class="col-6 form-group">
+                                            <label for="password">Password:</label>
+                                            <input name="password" id="password" type="password" class="form-control" placeholder="Enter the password." required field="required field">
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <label for="password_confirmation">Confirm Password:</label>
+                                            <input name="password_confirmation" id="password_confirmation" type="password" class="form-control" placeholder="Repeat the password." required field="required field">
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <label for="phone1">Phone Number:</label>
+                                            <input name="phone1" id="phone1" type="text" class="form-control" placeholder="Enter the main phone number." required field="required field">
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <label for="phone2">Alternative Phone Number:</label>
+                                                <input name="phone2" id="phone2" type="text" class="form-control" placeholder="Enter an alternative phone number.">
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <label for="address">Address:</label>
+                                            <input name="address" id="address" type="text" class="form-control" placeholder="Enter the student's address.">
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <label for="university">University:</label>
+                                            <input name="university" id="university" type="text" class="form-control" placeholder="Enter the student's university.">
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <label for="faculty">Faculty:</label>
+                                            <input name="faculty" id="faculty" type="text" class="form-control" placeholder="Enter the student's faculty name.">
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <label for="national_id">User's National ID:</label>
+                                            <input name="national_id" id="national_id" type="text" class="form-control" placeholder="Enter the student's national ID.">
                                         </div>
                                     </div>
                                 </div>
-                                <div class="modal-footer">
-                                    <button id="closeAddAndEditModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                    <button id="AddAndEditModalSubmitBtn" type="submit" class="btn btn-primary" onclick="">Create</button>
-                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="closeAddAndEditModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button id="AddAndEditModalSubmitBtn" type="submit" class="btn btn-primary" onclick="">Create</button>
                             </div>
                         </div>
-                    </form>
-                </div>
-            @endif
-        </div><!-- /.container-fluid -->
-    </section>
+                    </div>
+                </form>
+            </div>
+        @endif
+    </div><!-- /.container-fluid -->
     <!-- /.content -->
 @endsection
-@section('js-codes')
+@section('js')
+
         <script>
             $(document).ready(function () {
                 //{{--############################# <initialize_the_select2> #############################--}}
@@ -317,6 +303,11 @@
                             },
                             type:"post"
                         },
+                        responsive: {
+                            details: {
+                                type: 'column'
+                            }
+                        },
                         "createdRow": function( row, data, dataIndex ) {
                             $(row).attr( 'id', "user_" + data['id'] );
                             $(row).attr( 'data-first_name', data['first_name'] );
@@ -326,6 +317,13 @@
                         },
                         "columns":[{
                                 data: 'id',
+                                render: function(data, type, row) {
+                                    return "";
+                                }
+                            },
+                            @if($hasAbility["edit_users"] or $hasAbility["suspend_users"])
+                            {
+                                data: 'id',
                                 render: function ( data, type, row ) {
                                     var buttons = ''
                                                 @if ($hasAbility["edit_users"])
@@ -334,7 +332,7 @@
                                                             '<i class="fas fa-circle fa-stack-2x"></i>'+
                                                             '<i  class="fas fa-edit fa-stack-1x"></i>'+
                                                         '</span>'+
-                                                    '</a>'
+                                                    '</a> '
                                                 @endif
                                                 @if ($hasAbility["suspend_users"])
                                                     +'<a href="javascript:void(0)" data-toggle="modal" data-target="#suspendUserModal" data-userid="'+data+'" title="Suspend the user">'+
@@ -349,6 +347,7 @@
                                 
                                 title: 'Actions', 
                             },
+                            @endif
                             {
                                 data: 'link',
                                 render:function (data,type,row) {
@@ -391,22 +390,33 @@
                             }
                         ],
                         "columnDefs": [
-                            {
-                                "targets": [0],
-                                "searchable": false,
-                                "sortable":false,
+                                        {
+                                className: 'dtr-control',
+                                orderable: false,
+                                targets: 0
                             },
                             {
-                                "targets": [6,7,8],
+                                "targets": [1],
+                                "searchable": false,
+                                "sortable":true,
+                            },
+                            {
+                                "targets": [7,8],
                                 "visible": false,
                             }
                         ],
                         buttons: ['excel', 'pdf', 'colvis' ],
                         "initComplete": function() {
-                            table.buttons().container().appendTo('.dataTables_wrapper .col-md-6:eq(0)');
+                            $(".table-buttons").append(table.buttons().container());
                         },
+                        drawCallback: function () {
+                            
+                            $("#users thead tr:eq(1) th").each(function( index ){
+                                $(this).attr("style",$("#users thead tr:eq(0)").find("th:eq("+index+")").attr("style"));
+                            })
+                            
+                        }
                     });            
-                    table.buttons().container().appendTo('.dataTables_wrapper .col-md-6:eq(0)');
                     $('#users thead tr:eq(1) th').each(function(i) {
                         $(this).css({"text-align":"center", "padding":"12px"});
                         $('input, select', this).on('keyup change clear', function() {
@@ -418,8 +428,27 @@
                             }
                         });
                     });
+
+                    //hide search header row columns on resize
+                    table.on( 'responsive-resize', function ( e, datatable, columns ) {
+                        var count = columns.reduce( function (a, b, index) {
+                        $("#users thead tr:eq(1) th:eq("+index+")").attr("style",$("#users thead tr:eq(1)").prev().find("th:eq("+index+")").attr("style"));
+                        return b === false ? a+1 : a;
+                        }, 0 );
+                    } );
+                    $(document).on("click", "#refresh_table", function () {
+                        $('.dataTable thead select').val(null).trigger("change");
+                        $('.searchable input').val(null).trigger("change");
+                        table.search('').draw();
+                        table.columns('').search('').ajax.reload();
+                    })
+                    //reset table thead search inputs
+                    $("#reset_table_search").click(function(){
+                        $('.dataTable thead select2').val(null).trigger("change");
+                        $('.searchable input').val(null).trigger("change");
+                    });
                 //{{--############################# </tables_options> #############################--}}
-                @if($hasAbility["add_users"] and $hasAbility["edit_users"])
+                @if($hasAbility["add_users"] or $hasAbility["edit_users"])
                 //{{--############################# <submit_user_data> #############################--}}
                     $("#addAndEditUserForm").submit(function(e){
                         e.preventDefault();
@@ -438,6 +467,7 @@
                             processData:false,
                             success: function (Messages) {
                                 for (var key in Messages) {
+                                    console.log("success");
                                     if (key == "success"){//{{--if there is no error--}}
                                         toastr.success(Messages[key]);
                                         submitButton.prop( 'disabled', false );
@@ -492,15 +522,15 @@
                         }else if(process == "edit"){
                             var user_first_name     = row.data('first_name');
                             var user_surname        = row.data('surname');
-                            var user_email          = $("#user_"+ user_id + " td:eq(4)").html();
+                            var user_email          = $("#user_"+ user_id + " td:eq(5)").html();
                             var user_role_id        = row.data('role');
-                            var user_role_name      = $("#user_"+ user_id + " td:eq(2)").html();
-                            var user_phone               = $("#user_"+ user_id + " td:eq(3)").html();
+                            var user_role_name      = $("#user_"+ user_id + " td:eq(3)").html();
+                            var user_phone               = $("#user_"+ user_id + " td:eq(4)").html();
                             var user_alt_phone           = row.data('alt_phone');
-                            var user_address        = $("#user_"+ user_id + " td:eq(8)").html();
-                            var user_university     = $("#user_"+ user_id + " td:eq(6)").html();
-                            var user_faculty        = $("#user_"+ user_id + " td:eq(7)").html();
-                            var user_national_id    = $("#user_"+ user_id + " td:eq(5)").html();
+                            var user_address        = $("#user_"+ user_id + " td:eq(9)").html();
+                            var user_university     = $("#user_"+ user_id + " td:eq(7)").html();
+                            var user_faculty        = $("#user_"+ user_id + " td:eq(8)").html();
+                            var user_national_id    = $("#user_"+ user_id + " td:eq(6)").html();
                             modal.find('form').attr('action', '/admincp/users/' + user_id);
                             modal.find('input[name="_method"]').val('PATCH');
                             $("#AddAndEditModalLabel").html('Edit a user');

@@ -9,6 +9,7 @@ use App\Models\Lesson;
 use App\Models\Quiz;
 use App\Models\SiteSetting;
 use App\Models\Voucher;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Ramsey\Uuid\Type\Integer;
     $user ="";
@@ -18,21 +19,21 @@ use Ramsey\Uuid\Type\Integer;
     /**
      * Check the current user's ability to access specific things.
      *
-     * @param    $askedPermissions
-     * @param    $mode is used to determine what to do if the $askedPermissions is an array.
+     * @param String/Array    $askedPermissions 
+     * @param String   $mode  is used to determine what to do if the $askedPermissions is an array.
      *           - check_all => user has to have all these permissions
      *           - get_all => get all the requested permissions in an array so that they can be used separately to avoid many queries
      * @return Boolean if only one permission is needed or many permissions with $mode = "check_all"
-     * @return Array If many permissions are needed with $mode = "get all_all"
+     * @return Array If many permissions are needed with $mode = "get_all"
      */
-    function hasAbility($askedPermissions, $mode = "check_all"){
-        if(!session()->has("user")){
+    function hasAbility($askedPermissions, $mode = "has_all"){
+        if(!Auth::check()){
             return false;
         }
         //get the current user's role permisions 
         $user = User::leftJoin('roles', function($join){
             $join->on('users.role_id', '=', 'roles.id');
-        })->findOrFail(session()->get('user')); 
+        })->findOrFail(Auth::id()); 
         $role_permissions= json_decode($user->permissions);
         //activate this to ignore checking permissions if the user is the SuperAdmin
         /* if($user->authority==1){
@@ -41,8 +42,14 @@ use Ramsey\Uuid\Type\Integer;
         //if the asked permissions are in array(more than one)
         if(is_array($askedPermissions)){
             switch ($mode) {
-                case 'check_all':
+                case 'has_all':
                     if(count(array_diff($askedPermissions, $role_permissions)) === 0){
+                        return true;
+                    }
+                    return false;
+                break;
+                case 'has_any':
+                    if(count(array_diff($askedPermissions, $role_permissions)) < count($askedPermissions)){
                         return true;
                     }
                     return false;

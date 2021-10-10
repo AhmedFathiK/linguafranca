@@ -1,426 +1,392 @@
-@extends('cp.layouts.adminMaster')
-@section('head')
+@extends('layouts.admin-master',['datatable' => true])
+@section('css')
          <style>
-        .actionsIcons{
+        .actionsIcons {
             max-width: 77.500px;
             padding: 5px !important;
         }
-        .fa-stack{
-            margin: 2px -5px;
-            
-        }
-        .fa-stack .fas.fa-stack-1x{
-            color: #363636;
-        }
-        .fa-stack .fas.fa-circle{
-            color: rgb(148, 165, 182);
-        }
-        .fa-stack:hover .fas.fa-circle{
-            color: lightslategray;
-        }
-        .fa-stack:hover .fas.fa-stack-1x{
-            color: white;
-        }
-        td{
-            text-align: center; 
-        }
     </style>
 @endsection
+
+@section('page-header')
+<div class="breadcrumb-header justify-content-between">
+    <div class="my-auto">
+        <div class="d-flex">
+            <h4 class="content-title mb-0 my-auto">Students</h4><span class="text-muted mt-1 tx-13 mr-2 mb-0">/ Reports</span>
+        </div>
+    </div>
+    <div class="d-flex my-xl-auto right-content"></div>
+</div>
+@endsection
+
 @section('content')
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">Student Report</h1>
-                </div><!-- /.col -->
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{ url('/') }}/admincp">Home</a></li>
-                        <li class="breadcrumb-item"><a href="{{route('view.users')}}">Users</a></li>
-                        <li class="breadcrumb-item"><a href="{{route('view.users', ['type'=>'students'])}}">Students</a></li>
-                    </ol>
-                </div><!-- /.col -->
-
-            </div><!-- /.row -->
-        </div><!-- /.container-fluid -->
-
-    </section>
-    <!-- /.content-header -->
-
     <!-- Main content -->
-    <section class="content">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">Students Report</h3>
+    <div class="content-container">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body table-responsive">
+                        <h3>Get Student</h3>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="form-group">
+                                    <label>Search by student's name or phone number</label>
+                                    <select id="students_search" class="form-control">
+                                        @if ($user and !isLead($user))
+                                            <option value="{{$user->id}}">{{$user->fullName}}</option>
+                                        @endif
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-6"></div>
+                            <div class="col-4">
+                                <div class="form-group">
+                                    <label>Student Name</label>
+                                    @if ($user)
+                                        <input id="student_name" class="form-control" value="{{$user->fullName}}" readonly>
+                                    @else
+                                        <input id="student_name" class="form-control" value="" readonly>
+                                    @endif
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="form-group">
+                                    <label>Application ID</label>
+                                    {{--Not to Print user _id if he is a lead, just to make him noticable to the employees--}}
+                                    @if ($user  and !isLead($user))
+                                        <input id="student_id" class="form-control" value="{{$user->id}}" readonly>
+                                    @else
+                                        <input id="student_id" class="form-control" value="" readonly>
+                                    @endif
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="form-group">
+                                    <label>Student Phone Number</label>
+                                    @if ($user)
+                                        <input id="student_phone" class="form-control" value="{{$user->phone1}}" readonly>
+                                    @else
+                                        <input id="student_phone" class="form-control" value="" readonly> 
+                                    @endif
+                                </div>
+                            </div>
+                            
                         </div>
-                        <!-- /.card-header -->
-                        <div class="card-body table-responsive">
-                            <h3>Get Student</h3>
+                        <form class="reports-details">
                             <div class="row">
-                                <div class="col-6">
-                                    <div class="form-group">
-                                        <label>Search by student's name or phone number</label>
-                                        <select id="students_search" class="form-control">
-                                            @if ($user and !isLead($user))
-                                                <option value="{{$user->id}}">{{$user->fullName}}</option>
-                                            @endif
-                                        </select>
+                                <div class="col-2">
+                                    Choose A Report
+                                </div>
+                                <div class="col-2">
+                                    <div  class="form-group">
+                                        <input type="radio" id="history" name="report" class="report-btn" data-report="notes"> 
+                                        <label for="history">Student History</label>
                                     </div>
                                 </div>
-                                <div class="col-6"></div>
-                                <div class="col-4">
+                                <div class="col-2">
                                     <div class="form-group">
-                                        <label>Student Name</label>
-                                        @if ($user)
-                                            <input id="student_name" class="form-control" value="{{$user->fullName}}" readonly>
-                                        @else
-                                            <input id="student_name" class="form-control" value="" readonly>
-                                        @endif
+                                        <input type="radio" id="attendance" name="report" class="report-btn" data-report="attendance"> 
+                                        <label for="attendance">Student Attendance</label>
                                     </div>
                                 </div>
-                                <div class="col-4">
-                                    <div class="form-group">
-                                        <label>Application ID</label>
-                                        {{--Not to Print user _id if he is a lead, just to make him noticable to the employees--}}
-                                        @if ($user  and !isLead($user))
-                                            <input id="student_id" class="form-control" value="{{$user->id}}" readonly>
-                                        @else
-                                            <input id="student_id" class="form-control" value="" readonly>
-                                        @endif
+                                <div class="col-2">
+                                    <div  class="form-group">
+                                        <input type="radio" id="payment" name="report" class="report-btn" data-report="payments"> 
+                                        <label for="payment">Student Payment</label>
                                     </div>
                                 </div>
-                                <div class="col-4">
-                                    <div class="form-group">
-                                        <label>Student Phone Number</label>
-                                        @if ($user)
-                                            <input id="student_phone" class="form-control" value="{{$user->phone1}}" readonly>
-                                        @else
-                                            <input id="student_phone" class="form-control" value="" readonly> 
-                                        @endif
+                                <div class="col-2">
+                                    <div  class="form-group">
+                                        <input type="radio" id="books" name="report" class="report-btn" data-report="books"> 
+                                        <label for="books">Student Books</label>
                                     </div>
                                 </div>
-                                
+                                <div class="col-2">
+                                    <div  class="form-group">
+                                        <input type="radio" id="courses" name="report" class="report-btn" data-report="courses"> 
+                                        <label for="courses">Courses</label>
+                                    </div>
+                                </div>
                             </div>
-                            <form class="reports-details">
-                                <div class="row">
-                                    <div class="col-2">
-                                        Choose A Report
-                                    </div>
-                                    <div class="col-2">
-                                        <div  class="form-group">
-                                            <input type="radio" id="history" name="report" class="report-btn" data-report="notes"> 
-                                            <label for="history">Student History</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-2">
-                                        <div class="form-group">
-                                            <input type="radio" id="attendance" name="report" class="report-btn" data-report="attendance"> 
-                                            <label for="attendance">Student Attendance</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-2">
-                                        <div  class="form-group">
-                                            <input type="radio" id="payment" name="report" class="report-btn" data-report="payments"> 
-                                            <label for="payment">Student Payment</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-2">
-                                        <div  class="form-group">
-                                            <input type="radio" id="books" name="report" class="report-btn" data-report="books"> 
-                                            <label for="books">Student Books</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-2">
-                                        <div  class="form-group">
-                                            <input type="radio" id="courses" name="report" class="report-btn" data-report="courses"> 
-                                            <label for="courses">Courses</label>
-                                        </div>
-                                    </div>
+                        </form>
+                        <div class="row reports-details">
+                            <div class="col-12 table-column" id="notes_table_column">
+                                <div class="table-responsive">
+                                    <table id="notes_table" class="table table-bordered table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Actions</th>
+                                                <th class="searchable">Course</th>
+                                                <th class="searchable">Group (ID)</th>
+                                                <th class="searchable">Level</th>
+                                                <th class="searchable">Note</th>
+                                                <th class="searchable">Created By</th>
+                                                <th class="searchable">Updated By</th>
+                                                <th class="searchable">Created On</th>
+                                                <th class="searchable">Updated On</th>
+                                            </tr>
+                                            <tr>
+                                                <form autocomplete="off">
+                                                    <th><button id="reset_notes_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Group" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Level" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Note" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Created By" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Updated By" type="text" ></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Updated On" type="text" ></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Updated On" type="text" ></th>
+                                                </form>
+                                            </tr>
+                                            
+                                        </thead>
+                                        <tbody>
+        
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <th>Actions</th>
+                                                <th class="searchable">Course</th>
+                                                <th class="searchable">Group (ID)</th>
+                                                <th class="searchable">Level</th>
+                                                <th class="searchable">Note</th>
+                                                <th class="searchable">Created By</th>
+                                                <th class="searchable">Updated By</th>
+                                                <th class="searchable">Created On</th>
+                                                <th class="searchable">Updated On</th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
                                 </div>
-                            </form>
-                            <div class="row reports-details">
-                                <div class="col-12 table-column" id="notes_table_column">
-                                    <div class="table-responsive">
-                                        <table id="notes_table" class="table table-bordered table-striped">
-                                            <thead>
-                                                <tr>
-                                                    <th>Actions</th>
-                                                    <th class="searchable">Course</th>
-                                                    <th class="searchable">Group (ID)</th>
-                                                    <th class="searchable">Level</th>
-                                                    <th class="searchable">Note</th>
-                                                    <th class="searchable">Created By</th>
-                                                    <th class="searchable">Updated By</th>
-                                                    <th class="searchable">Created On</th>
-                                                    <th class="searchable">Updated On</th>
-                                                </tr>
-                                                <tr>
-                                                    <form autocomplete="off">
-                                                        <th><button id="reset_notes_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Group" type="text"></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Level" type="text"></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Note" type="text"></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Created By" type="text"></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Updated By" type="text" ></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Updated On" type="text" ></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Updated On" type="text" ></th>
-                                                    </form>
-                                                </tr>
-                                                
-                                            </thead>
-                                            <tbody>
-            
-                                            </tbody>
-                                            <tfoot>
-                                                <tr>
-                                                    <th>Actions</th>
-                                                    <th class="searchable">Course</th>
-                                                    <th class="searchable">Group (ID)</th>
-                                                    <th class="searchable">Level</th>
-                                                    <th class="searchable">Note</th>
-                                                    <th class="searchable">Created By</th>
-                                                    <th class="searchable">Updated By</th>
-                                                    <th class="searchable">Created On</th>
-                                                    <th class="searchable">Updated On</th>
-                                                </tr>
-                                            </tfoot>
-                                        </table>
-                                    </div>
+                            </div>
+                            <div class="col-12 table-column" id="payments_table_column">
+                                <div class="table-responsive">
+                                    <table id="payments_table" class="table table-bordered table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Actions</th>
+                                                <th class="searchable">Title</th>
+                                                <th class="searchable">Course</th>
+                                                <th class="searchable">Cost</th>
+                                                <th class="searchable">Paid</th>
+                                                <th class="searchable">Voucher</th>
+                                                <th class="searchable">Remaining</th>
+                                                <th class="searchable">Created By</th>
+                                                <th class="searchable">Updated By</th>
+                                                <th class="searchable">Created On</th>
+                                                <th class="searchable">Updated On</th>
+                                            </tr>
+                                            <tr>
+                                                <form autocomplete="off">
+                                                    <th><button id="reset_payment_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Paid" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Voucher" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Remaining" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Created By" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Updated By" type="text" ></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Updated On" type="text" ></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Updated On" type="text" ></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Updated On" type="text" ></th>
+                                                </form>
+                                            </tr>
+                                            
+                                        </thead>
+                                        <tbody>
+        
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <th></th>
+                                                <th class="searchable"></th>
+                                                <th class="searchable"></th>
+                                                <th class="searchable" id="total_cost"></th>
+                                                <th class="searchable" id="total_paid"></th>
+                                                <th class="searchable" id="total_voucher"></th>
+                                                <th class="searchable" id="total_remaining"></th>
+                                                <th class="searchable"></th>
+                                                <th class="searchable"></th>
+                                                <th class="searchable"></th>
+                                                <th class="searchable"></th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
                                 </div>
-                                <div class="col-12 table-column" id="payments_table_column">
-                                    <div class="table-responsive">
-                                        <table id="payments_table" class="table table-bordered table-striped">
-                                            <thead>
-                                                <tr>
-                                                    <th>Actions</th>
-                                                    <th class="searchable">Title</th>
-                                                    <th class="searchable">Course</th>
-                                                    <th class="searchable">Cost</th>
-                                                    <th class="searchable">Paid</th>
-                                                    <th class="searchable">Voucher</th>
-                                                    <th class="searchable">Remaining</th>
-                                                    <th class="searchable">Created By</th>
-                                                    <th class="searchable">Updated By</th>
-                                                    <th class="searchable">Created On</th>
-                                                    <th class="searchable">Updated On</th>
-                                                </tr>
-                                                <tr>
-                                                    <form autocomplete="off">
-                                                        <th><button id="reset_payment_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Paid" type="text"></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Voucher" type="text"></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Remaining" type="text"></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Created By" type="text"></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Updated By" type="text" ></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Updated On" type="text" ></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Updated On" type="text" ></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Updated On" type="text" ></th>
-                                                    </form>
-                                                </tr>
-                                                
-                                            </thead>
-                                            <tbody>
-            
-                                            </tbody>
-                                            <tfoot>
-                                                <tr>
-                                                    <th></th>
-                                                    <th class="searchable"></th>
-                                                    <th class="searchable"></th>
-                                                    <th class="searchable" id="total_cost"></th>
-                                                    <th class="searchable" id="total_paid"></th>
-                                                    <th class="searchable" id="total_voucher"></th>
-                                                    <th class="searchable" id="total_remaining"></th>
-                                                    <th class="searchable"></th>
-                                                    <th class="searchable"></th>
-                                                    <th class="searchable"></th>
-                                                    <th class="searchable"></th>
-                                                </tr>
-                                            </tfoot>
-                                        </table>
-                                    </div>
+                            </div>
+                            <div class="col-12 table-column" id="attendance_table_column">
+                                <div class="table-responsive">
+                                    <table id="attendance_table" class="table table-bordered table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th class="searchable">Course</th>
+                                                <th class="searchable">Group</th>
+                                                <th class="searchable">Level</th>
+                                                <th class="searchable">Session</th>
+                                                <th class="searchable">State</th>
+                                                <th class="searchable">Notes</th>
+                                                <th class="searchable">Created By</th>
+                                                <th class="searchable">Updated By</th>
+                                                <th class="searchable">Created On</th>
+                                                <th class="searchable">Updated On</th>
+                                            </tr>
+                                            <tr>
+                                                <form autocomplete="off">
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Group" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Level" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Session" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search State" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Notes" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Created By" type="text" ></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Updated By" type="text" ></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Created On" type="text" ></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Updated On" type="text" ></th>
+                                                </form>
+                                            </tr>
+                                            
+                                        </thead>
+                                        <tbody>
+        
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <th class="searchable">Course</th>
+                                                <th class="searchable">Group</th>
+                                                <th class="searchable">Level</th>
+                                                <th class="searchable">Session</th>
+                                                <th class="searchable">State</th>
+                                                <th class="searchable">Notes</th>
+                                                <th class="searchable">Created By</th>
+                                                <th class="searchable">Updated By</th>
+                                                <th class="searchable">Created On</th>
+                                                <th class="searchable">Updated On</th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
                                 </div>
-                                <div class="col-12 table-column" id="attendance_table_column">
-                                    <div class="table-responsive">
-                                        <table id="attendance_table" class="table table-bordered table-striped">
-                                            <thead>
-                                                <tr>
-                                                    <th class="searchable">Course</th>
-                                                    <th class="searchable">Group</th>
-                                                    <th class="searchable">Level</th>
-                                                    <th class="searchable">Session</th>
-                                                    <th class="searchable">State</th>
-                                                    <th class="searchable">Notes</th>
-                                                    <th class="searchable">Created By</th>
-                                                    <th class="searchable">Updated By</th>
-                                                    <th class="searchable">Created On</th>
-                                                    <th class="searchable">Updated On</th>
-                                                </tr>
-                                                <tr>
-                                                    <form autocomplete="off">
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Group" type="text"></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Level" type="text"></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Session" type="text"></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search State" type="text"></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Notes" type="text"></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Created By" type="text" ></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Updated By" type="text" ></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Created On" type="text" ></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Updated On" type="text" ></th>
-                                                    </form>
-                                                </tr>
-                                                
-                                            </thead>
-                                            <tbody>
-            
-                                            </tbody>
-                                            <tfoot>
-                                                <tr>
-                                                    <th class="searchable">Course</th>
-                                                    <th class="searchable">Group</th>
-                                                    <th class="searchable">Level</th>
-                                                    <th class="searchable">Session</th>
-                                                    <th class="searchable">State</th>
-                                                    <th class="searchable">Notes</th>
-                                                    <th class="searchable">Created By</th>
-                                                    <th class="searchable">Updated By</th>
-                                                    <th class="searchable">Created On</th>
-                                                    <th class="searchable">Updated On</th>
-                                                </tr>
-                                            </tfoot>
-                                        </table>
-                                    </div>
+                            </div>
+                            <div class="col-12 table-column" id="books_table_column">
+                                <div class="table-responsive">
+                                    <table id="books_table" class="table table-bordered table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Book ID</th>
+                                                <th class="searchable">Book</th>
+                                                <th class="searchable">Course</th>
+                                                <th class="searchable">Issued</th>
+                                                <th class="searchable">Created By</th>
+                                                <th class="searchable">Updated By</th>
+                                                <th class="searchable">Created On</th>
+                                                <th class="searchable">Updated On</th>
+                                            </tr>
+                                            <tr>
+                                                <form autocomplete="off">
+                                                    <th><button id="reset_books_table_search" type="reset" class="form-control padding-5"><small> Reset</small></button></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Book" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Issued" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Created By" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Updated By" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Created On" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Updated On" type="text" ></th>
+                                                </form>
+                                            </tr>
+                                            
+                                        </thead>
+                                        <tbody>
+        
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <th>Book ID</th>
+                                                <th class="searchable">Book</th>
+                                                <th class="searchable">Course</th>
+                                                <th class="searchable">Issued</th>
+                                                <th class="searchable">Created By</th>
+                                                <th class="searchable">Updated By</th>
+                                                <th class="searchable">Created On</th>
+                                                <th class="searchable">Updated On</th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
                                 </div>
-                                <div class="col-12 table-column" id="books_table_column">
-                                    <div class="table-responsive">
-                                        <table id="books_table" class="table table-bordered table-striped">
-                                            <thead>
-                                                <tr>
-                                                    <th>Book ID</th>
-                                                    <th class="searchable">Book</th>
-                                                    <th class="searchable">Course</th>
-                                                    <th class="searchable">Issued</th>
-                                                    <th class="searchable">Created By</th>
-                                                    <th class="searchable">Updated By</th>
-                                                    <th class="searchable">Created On</th>
-                                                    <th class="searchable">Updated On</th>
-                                                </tr>
-                                                <tr>
-                                                    <form autocomplete="off">
-                                                        <th><button id="reset_books_table_search" type="reset" class="form-control padding-5"><small> Reset</small></button></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Book" type="text"></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Issued" type="text"></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Created By" type="text"></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Updated By" type="text"></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Created On" type="text"></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Updated On" type="text" ></th>
-                                                    </form>
-                                                </tr>
-                                                
-                                            </thead>
-                                            <tbody>
-            
-                                            </tbody>
-                                            <tfoot>
-                                                <tr>
-                                                    <th>Book ID</th>
-                                                    <th class="searchable">Book</th>
-                                                    <th class="searchable">Course</th>
-                                                    <th class="searchable">Issued</th>
-                                                    <th class="searchable">Created By</th>
-                                                    <th class="searchable">Updated By</th>
-                                                    <th class="searchable">Created On</th>
-                                                    <th class="searchable">Updated On</th>
-                                                </tr>
-                                            </tfoot>
-                                        </table>
-                                    </div>
-                                </div>
-                                <div class="col-12 table-column" id="courses_table_column">
-                                    <div class="table-responsive">
-                                        <table id="courses_table" class="table table-bordered table-striped">
-                                            <thead>
-                                                <tr>
-                                                    <th class="searchable">Course</th>
-                                                    <th class="searchable">Group</th>
-                                                    <th class="searchable">Level</th>
-                                                </tr>
-                                                <tr>
-                                                    <form autocomplete="off">
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Group" type="text"></th>
-                                                        <th class="searchable"><input class="form-control" placeholder="Search Level" type="text"></th>
-                                                    </form>
-                                                </tr>
-                                                
-                                            </thead>
-                                            <tbody>
-            
-                                            </tbody>
-                                            <tfoot>
-                                                <tr>
-                                                    <th class="searchable">Course</th>
-                                                    <th class="searchable">Group</th>
-                                                    <th class="searchable">Level</th>
-                                                </tr>
-                                            </tfoot>
-                                        </table>
-                                    </div>
+                            </div>
+                            <div class="col-12 table-column" id="courses_table_column">
+                                <div class="table-responsive">
+                                    <table id="courses_table" class="table table-bordered table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th class="searchable">Course</th>
+                                                <th class="searchable">Group</th>
+                                                <th class="searchable">Level</th>
+                                            </tr>
+                                            <tr>
+                                                <form autocomplete="off">
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Group" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Level" type="text"></th>
+                                                </form>
+                                            </tr>
+                                            
+                                        </thead>
+                                        <tbody>
+        
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <th class="searchable">Course</th>
+                                                <th class="searchable">Group</th>
+                                                <th class="searchable">Level</th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
                                 </div>
                             </div>
                         </div>
-                        <!-- /.card-body -->
                     </div>
-                    <!-- /.card -->
+                    <!-- /.card-body -->
                 </div>
+                <!-- /.card -->
             </div>
-            
-            @if($hasAbility['issue_books'])
-                <div class="modal fade" id="issueBookMadal" tabindex="-1" role="dialog" aria-hidden="true">
-                    <form  id="books_form" action="#" method="post">
-                        @csrf
-                        @method("patch")
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="BooksModalLabel">Issue A Book</h5>
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="container-fluid">
-                                        <div class="row">
-                                            <div class="col-12 form-group">
-                                                <p>Are you sure you want to issue this book?</p>
-                                            </div>
+        </div>
+        
+        @if($hasAbility['issue_books'])
+            <div class="modal fade" id="issueBookMadal" tabindex="-1" role="dialog" aria-hidden="true">
+                <form  id="books_form" action="#" method="post">
+                    @csrf
+                    @method("patch")
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="BooksModalLabel">Issue A Book</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="container-fluid">
+                                    <div class="row">
+                                        <div class="col-12 form-group">
+                                            <p>Are you sure you want to issue this book?</p>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="modal-footer">
-                                    <button id="closeBookModal" type="button" class="btn btn-danger" data-dismiss="modal">No</button>
-                                    <button id="BooksSubmitBtn" type="submit" class="btn btn-primary" onclick="">Yes</button>
-                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="closeBookModal" type="button" class="btn btn-danger" data-dismiss="modal">No</button>
+                                <button id="BooksSubmitBtn" type="submit" class="btn btn-primary" onclick="">Yes</button>
                             </div>
                         </div>
-                    </form>
-                </div>
-            @endif
-            
-        </div><!-- /.container-fluid -->
-    </section>
+                    </div>
+                </form>
+            </div>
+        @endif
+        
+    </div><!-- /.container-fluid -->
     <!-- /.content -->
 @endsection
-@section('js-codes')
+@section('js')
         <script>
             
             $(document).ready(function(){

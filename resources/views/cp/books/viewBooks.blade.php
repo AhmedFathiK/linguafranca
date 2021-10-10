@@ -1,5 +1,5 @@
-@extends('cp.layouts.adminMaster')
-@section('head')
+@extends('layouts.admin-master',['datatable' => true])
+@section('css')
     <style>    
         .actionsIcons{
             width: 70px !important;
@@ -206,7 +206,7 @@
     </section>
     <!-- /.content -->
 @endsection
-@section('js-codes')
+@section('js')
     <script>
         @if ($hasAbility['delete_books'])
         $('#deleteModal').on('show.bs.modal', function (event) {

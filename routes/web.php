@@ -289,28 +289,20 @@ Route::get('/test', function (Request $request) {
     $name = "dictionaries/" . "1" .  "/audios/ahmed.mp3";
     $file = Storage::disk('public_uploads')->put($name, $contents);
     return basename($file); */
-    $site_settings = SiteSetting::first();
-        $not_suspended_students_ids = User::select("id", "role_id", "suspended")
-                                    ->where("role_id", $site_settings->students_role_id)
-                                    ->where('suspended', 0)
-                                    ->get()
-                                    ->pluck("id");
-        $students_courses = CoursesUser::whereIn("user_id", $not_suspended_students_ids)
-                                        ->where("state", "!=", "finished")
-                                        ->get();
-        $students_vocab = StudentsVocab::all("id","student_id", "courses_learned_from", "strength");
-        $students_grammar = StudentsGrammarRule::all("student_id", "courses_learned_from", "strength");
-
-        //start recording learning progress details for each student course
-        foreach ($students_courses as $student_course) {
-            
-            $student_vocab = $students_vocab->where("student_id", $student_course->user_id)
-            ->filter(function ($item) use($student_course)
-            {
-                return $item->courses_learned_from->contains($student_course->course_id);
-            });
-            $student_vocab_strength[] = $student_vocab->count() * $student_vocab->sum("strength");
-            
+    /* foreach (glob(base_path()."/storage/framework/sessions/*") as $filename) {
+        foreach (unserialize( file_get_contents($filename) ) as $key => $value) {
+            if(substr_count($key, 'login_web') > 0){
+                echo "Session ID: " . basename($filename) . " - User ID: ".$value."<br>";
+            }
         }
-        return $student_vocab_strength;
+    } */
+
+    if(hasAbility('use_cp')){
+        echo "use_cp | ";
+    }
+    if(hasAbility('view_users')){
+        echo "view_users | ";
+    }
+    echo "yes";
+    /* return view('layouts.master2'); */
 })->name("test");

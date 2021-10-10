@@ -30,7 +30,7 @@ class SuperAdminSeeder extends Seeder
             $SuperAdmin->faculty        = "Arts";
             $SuperAdmin->national_id    = "01023734461";
             $SuperAdmin->avatar         = "/public/dist/img/no-image-circle.png";
-            $SuperAdmin->language       = "en";
+            $SuperAdmin->locale         = "en";
             $SuperAdmin->suspended      = "0";
             $SuperAdmin->availability   = "0";
             $SuperAdmin->creator_id     = "1";

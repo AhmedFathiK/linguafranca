@@ -1,28 +1,28 @@
-@extends('cp.layouts.adminMaster')
-@section('head')
+@extends('layouts.admin-master',['datatable' => true, "summernote" => true])
+@section('css')
     <style>
         #player-container #play-pause {
-  cursor: pointer;
-  text-indent: -999999px;
-  height:40px;
-  width: 40px;
-  padding: 12px 18px;
-  z-index: 2;
-    background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMiAyNHYtMjRsMjAgMTItMjAgMTJ6Ii8+PC9zdmc+);
-    background-repeat: no-repeat!important;
-    background-position: center;
-    background-size: 16px;
-  background-repeat:no-repeat;
-  background-position:center;
-  background-size:20px;
-  background-color: gainsboro;
-}
-.play {
-  background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMiAyNHYtMjRsMjAgMTItMjAgMTJ6Ii8+PC9zdmc+);
-}
-.pause {
-   background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMTAgMjRoLTZ2LTI0aDZ2MjR6bTEwLTI0aC02djI0aDZ2LTI0eiIvPjwvc3ZnPg==)!important;
-}
+            cursor: pointer;
+            text-indent: -999999px;
+            height:40px;
+            width: 40px;
+            padding: 12px 18px;
+            z-index: 2;
+                background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMiAyNHYtMjRsMjAgMTItMjAgMTJ6Ii8+PC9zdmc+);
+                background-repeat: no-repeat!important;
+                background-position: center;
+                background-size: 16px;
+            background-repeat:no-repeat;
+            background-position:center;
+            background-size:20px;
+            background-color: gainsboro;
+        }
+        .play {
+        background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMiAyNHYtMjRsMjAgMTItMjAgMTJ6Ii8+PC9zdmc+);
+        }
+        .pause {
+        background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMTAgMjRoLTZ2LTI0aDZ2MjR6bTEwLTI0aC02djI0aDZ2LTI0eiIvPjwvc3ZnPg==)!important;
+        }
         @media (min-width:769px) {
             .border_right {
                 border-right: 1px solid #ddd;
@@ -39,331 +39,340 @@
         }
     </style>
 @endsection
-@section('content')
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">Questions Bank</h1>
-                </div><!-- /.col -->
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{route('dashboard')}}">Home</a></li>
-                        <li class="breadcrumb-item active">Questions Bank</li>
-                    </ol>
-                </div><!-- /.col -->
-                
-            </div><!-- /.row -->
-        </div><!-- /.container-fluid -->
+@section('page-header')
+<div class="breadcrumb-header justify-content-between">
+    <div class="my-auto">
+        <div class="d-flex">
+            <h4 class="content-title mb-0 my-auto">Questions Bank</h4><span class="text-muted mt-1 tx-13 mx-2 mb-0">/ Listing</span>
+        </div>
+    </div>
+    <div class="d-flex my-xl-auto right-content">
         
-    </section>
-    <!-- /.content-header -->
-    
+        <div class="pr-1 mb-3 mb-xl-0">
+            <button type="button" id="refresh_table" class="btn btn-warning  btn-icon mr-2"><i class="mdi mdi-refresh"></i></button>
+        </div>
+        @if ($hasAbility['add_questions'])
+            <div class="mb-3 mb-xl-0">
+                <button data-toggle="modal" data-target="#questionModal" data-process="new" class="btn btn-info"><i class="fas fa-plus"></i> Create a new Question</button>
+            </div>
+        @endif
+    </div>
+</div>
+@endsection
+@section('content')
     <!-- Main content -->
-    <section class="content">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">Questions table</h3>
-                            <div style="float:right;">
-                                @if ($hasAbility['add_questions'])
-                                    <button data-toggle="modal" data-target="#questionModal" data-process="new" class="btn rounded-button btn-info"><i class="fas fa-plus"></i> Create a new Question</button>
-                                @endif
-                            </div>
-                        </div>
-                        <!-- /.card-header -->
-                        <div class="card-body table-responsive">
-                            <table id="questions" class="table table-bordered table-striped">
-                                <thead>
-                                    <tr>
-                                        <th>Actions</th>
-                                        <th class="searchable">Title</th>
-                                        <th class="searchable">Question</th>
-                                        <th class="searchable">Type</th>
-                                        <th class="searchable">Tags</th>
-                                        <th class="searchable">Vocab</th>
-                                        <th class="searchable">Created By</th>
-                                        <th class="searchable">Updated By</th>
-                                    </tr>
-                                    <tr>
-                                        <form autocomplete="off">
-                                            <th><button id="reset_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Title" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Question" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Type" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Tags" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Vocab" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Created By" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Updated By" type="text" ></th>
-                                        </form>
-                                    </tr>
-                                </thead>
-                                <tbody>
-
-                                </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <th>Actions</th>
-                                        <th class="searchable">Title</th>
-                                        <th class="searchable">Question</th>
-                                        <th class="searchable">Type</th>
-                                        <th class="searchable">Tags</th>
-                                        <th class="searchable">Vocab</th>
-                                        <th class="searchable">Created By</th>
-                                        <th class="searchable">Updated By</th>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-                        <!-- /.card-body -->
+    <div class="content-container">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="table-buttons"></div>
                     </div>
-                    <!-- /.card -->
+                    <!-- /.card-header -->
+                    <div class="card-body table-responsive">
+                        <table id="questions" class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th style="width: 35px;">More</th>
+                                    <th style="width: 70px;">Actions</th>
+                                    <th class="searchable">Title</th>
+                                    <th class="searchable">Question</th>
+                                    <th class="searchable">Type</th>
+                                    <th class="searchable">Tags</th>
+                                    <th class="searchable">Vocab</th>
+                                    <th class="searchable">Created By</th>
+                                    <th class="searchable">Updated By</th>
+                                </tr>
+                                <tr>
+                                    <form autocomplete="off">
+                                        <th></th>
+                                        <th><button id="reset_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Title" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Question" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Type" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Tags" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Vocab" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Created By" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Updated By" type="text" ></th>
+                                    </form>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th></th>
+                                    <th>Actions</th>
+                                    <th class="searchable">Title</th>
+                                    <th class="searchable">Question</th>
+                                    <th class="searchable">Type</th>
+                                    <th class="searchable">Tags</th>
+                                    <th class="searchable">Vocab</th>
+                                    <th class="searchable">Created By</th>
+                                    <th class="searchable">Updated By</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <!-- /.card-body -->
+                </div>
+                <!-- /.card -->
+            </div>
+        </div>
+        @if ($hasAbility['delete_questions'])
+            <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="exampleModalLabel">Delete</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            Are you sure you want to delete the question?
+                        </div>
+                        <div class="modal-footer">
+                            <button id="close_modal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                            <form method="POST" >
+                                @method('DELETE')
+                                @csrf
+                                <input type="hidden" id="question_id" name="question_id">
+                                <button id="confirm_deletion" type="button" class="btn btn-danger" onclick="delete_question()">Delete</button>
+                            </form>
+                        </div>
+                    </div>
                 </div>
             </div>
-            @if ($hasAbility['delete_questions'])
-                <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                    <div class="modal-dialog">
+        @endif
+
+        @if($hasAbility["add_questions"])
+            <div class="modal fade" id="questionModal" tabindex="-1" role="dialog" aria-hidden="true">
+                <form  id="question" action="{{route('store.question')}}" method="post">
+                    @method('POST')
+                    @csrf
+                    <div class="modal-dialog modal-xl">
                         <div class="modal-content">
                             <div class="modal-header">
-                                <h5 class="modal-title" id="exampleModalLabel">Delete</h5>
+                                <h5 class="modal-title" id="QuestionModalLabel">Question</h5>
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                     <span aria-hidden="true">&times;</span>
                                 </button>
                             </div>
                             <div class="modal-body">
-                                Are you sure you want to delete the question?
-                            </div>
-                            <div class="modal-footer">
-                                <button id="close_modal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                <form method="POST" >
-                                    @method('DELETE')
-                                    @csrf
-                                    <input type="hidden" id="question_id" name="question_id">
-                                    <button id="confirm_deletion" type="button" class="btn btn-danger" onclick="delete_question()">Delete</button>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @endif
-
-            @if($hasAbility["add_questions"])
-                <div class="modal fade" id="questionModal" tabindex="-1" role="dialog" aria-hidden="true">
-                    <form  id="question" action="{{route('store.question')}}" method="post">
-                        @method('POST')
-                        @csrf
-                        <div class="modal-dialog modal-xl">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="QuestionModalLabel">Question</h5>
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="container-fluid">
-                                        <div class="row">
-                                            <div class="col-12 col-md-9 border_right">
-                                                <div class="form-group">
-                                                    <label for="title">Title</label>
-                                                    <input name="title" id="question_title" type="text" class="form-control check-rtl-dir"
-                                                        placeholder="Enter the title of this question." required="required">
-                                                    <span id="titleHelpBlock" class="form-text text-muted">This appears right
-                                                        above the question text. You can write an explanation to what is
-                                                        requested to e done with the question.</span>
-                                                </div>
-                                                <div class="form-group">
-                                                    <label for="question_text" class="col-12 col-form-label">Question</label>
-                                                    <textarea id="question_text" name="question_text"
-                                                        placeholder="Write the question's content here."
-                                                        class="form-control editor" rows="5"></textarea>
-                                                </div>
-                                                <div class="form-group">
-                                                    <label for="question_type">Type</label>
-                                                    <select id="question_type" name="question_type"
-                                                        class="selectpicker" required>
-                                                        <option value="multiple_choice_question">Multiple Choice Question</option>
-                                                        <option value="multiple_answer_question">Multiple Answer Question</option>
-                                                        <option value="true_false_question">True False Question</option>{{-- 
-                                                        <option value="fill_in_the_blanks">Fill In The Blanks</option>
-                                                        <option value="matching_question">Matching Question</option>
-                                                        <option value="order_sentences_question">Order Sentences Question</option>
-                                                        <option value="order_words_question">Order Words Question</option> --}}
-                                                    </select>
-                                                </div>
-                                                <label>Answers</label>
-                                                {{--<multiple_choice_question>--}}
-                                                    <div id="multiple_choice_question" class="answers_type">
-                                                        <div id="mcq_answer_row_1" class="row mcq_answer_row margin-bottom-5" data-row="1">
-                                                            <div class="col-10">
-                                                                <div class="input-group">
-                                                                    <div class="input-group-prepend" onclick="$(this).find('input').prop('checked', true);">
-                                                                        <span class="input-group-text">
-                                                                        <input value="1" id="mcq_answer_1" name="mcq_answers[]" type="radio" required>
-                                                                        </span>
-                                                                    </div>
-                                                                    <input type="text" name="mcq_answers_texts[]" class="form-control check-rtl-dir" required>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div id="mcq_answer_row_2" class="row mcq_answer_row margin-bottom-5" data-row="2">
-                                                            <div class="col-10">
-                                                                <div class="input-group">
-                                                                    <div class="input-group-prepend" onclick="$(this).find('input').prop('checked', true);">
-                                                                        <span class="input-group-text">
-                                                                        <input value="2" id="mcq_answer_2" name="mcq_answers[]" type="radio" required>
-                                                                        </span>
-                                                                    </div>
-                                                                    <input type="text" name="mcq_answers_texts[]" class="form-control check-rtl-dir" required>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                {{--</multiple_choice_question>--}}
-        
-                                                {{--<multiple_answer_question>--}}
-                                                    <div id="multiple_answer_question" class="answers_type">
-                                                        <div id="maq_answer_row_1" class="row maq_answer_row margin-bottom-5" data-row="1">
-                                                            <div class="col-10">
-                                                                <div class="input-group">
-                                                                    <div class="input-group-prepend">
-                                                                        <span class="input-group-text">
-                                                                            <input value="1" id="maq_answer_1" name="maq_answers[]" type="checkbox">
-                                                                        </span>
-                                                                    </div>
-                                                                    <input type="text" name="maq_answers_texts[]" class="form-control check-rtl-dir" required>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div id="maq_answer_row_2" class="row maq_answer_row margin-bottom-5" data-row="2">
-                                                            <div class="col-10">
-                                                                <div class="input-group">
-                                                                    <div class="input-group-prepend" onclick="">
-                                                                        <span class="input-group-text">
-                                                                            <input value="2" id="maq_answer_2" name="maq_answers[]" type="checkbox" >
-                                                                        </span>
-                                                                    </div>
-                                                                    <input type="text" name="maq_answers_texts[]" class="form-control check-rtl-dir" required>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                {{--</multiple_answer_question>--}}
-        
-                                                {{--<true_false_question>--}}
-                                                    <div id="true_false_question" class="answers_type">
-                                                        <div id="tfq_answer_row_1" class="row tfq_answer_row margin-bottom-5" data-row="1">
-                                                            <div class="col-12">
-                                                                <div class="input-group">
-                                                                    <div class="input-group-prepend" onclick="$(this).find('input').prop('checked', true);">
-                                                                        <span class="input-group-text">
-                                                                        <input value="1" id="tfq_answer_1" name="tfq_answers[]" type="radio" required>
-                                                                        </span>
-                                                                    </div>
-                                                                    <input type="text" value="True" name="tfq_answers_texts[]" class="form-control check-rtl-dir" onclick="$(this).closest('.input-group').find('input[type=\'radio\']').click();" readonly>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div id="tfq_answer_row_2" class="row tfq_answer_row margin-bottom-5" data-row="2">
-                                                            <div class="col-12">
-                                                                <div class="input-group">
-                                                                    <div class="input-group-prepend" onclick="$(this).find('input').prop('checked', true);">
-                                                                        <span class="input-group-text">
-                                                                            <input value="2" id="tfq_answer_2" name="tfq_answers[]" type="radio" required>
-                                                                        </span>
-                                                                    </div>
-                                                                    <input type="text" value="False" name="tfq_answers_texts[]" class="form-control check-rtl-dir" onclick="$(this).closest('.input-group').find('input[type=\'radio\']').click();" readonly>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                {{--</true_false_question>--}}
-        
-                                                <button id="add_row" onclick="addAnswerRow()" type="button" class="form-control btn btn-success">(+)</button>
+                                <div class="container-fluid">
+                                    <div class="row">
+                                        <div class="col-12 col-md-9 border_right">
+                                            <div class="form-group">
+                                                <label for="title">Title</label>
+                                                <input name="title" id="question_title" type="text" class="form-control check-rtl-dir"
+                                                    placeholder="Enter the title of this question." required="required">
+                                                <span id="titleHelpBlock" class="form-text text-muted">This appears right
+                                                    above the question text. You can write an explanation to what is
+                                                    requested to e done with the question.</span>
                                             </div>
-                                            
-                                            <div class="col-12 col-md-3">
-                                                <div class="form-group">
-                                                    <label for="audio">Audio</label>
-                                                    <input id="audio" type="file" name="audio" class="form-control-file" accept="audio/mp3">
-                                                    <div id="audio_preview">
-                                                        <audio id="track" style="display:none; " controls>
-                                                            <source src="" type="audio/mpeg" />
-                                                        </audio>
+                                            <div class="form-group">
+                                                <label for="question_text" class="col-12 col-form-label">Question</label>
+                                                <textarea id="question_text" name="question_text"
+                                                    placeholder="Write the question's content here."
+                                                    class="form-control editor" rows="5"></textarea>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="question_type">Type</label>
+                                                <select id="question_type" name="question_type"
+                                                    class="selectpicker" required>
+                                                    <option value="multiple_choice_question">Multiple Choice Question</option>
+                                                    <option value="multiple_answer_question">Multiple Answer Question</option>
+                                                    <option value="true_false_question">True False Question</option>{{-- 
+                                                    <option value="fill_in_the_blanks">Fill In The Blanks</option>
+                                                    <option value="matching_question">Matching Question</option>
+                                                    <option value="order_sentences_question">Order Sentences Question</option>
+                                                    <option value="order_words_question">Order Words Question</option> --}}
+                                                </select>
+                                            </div>
+                                            <label>Answers</label>
+                                            {{--<multiple_choice_question>--}}
+                                                <div id="multiple_choice_question" class="answers_type">
+                                                    <div id="mcq_answer_row_1" class="row mcq_answer_row margin-bottom-5" data-row="1">
+                                                        <div class="col-10">
+                                                            <div class="input-group">
+                                                                <div class="input-group-prepend" onclick="$(this).find('input').prop('checked', true);">
+                                                                    <span class="input-group-text">
+                                                                    <input value="1" id="mcq_answer_1" name="mcq_answers[]" type="radio" required>
+                                                                    </span>
+                                                                </div>
+                                                                <input type="text" name="mcq_answers_texts[]" class="form-control check-rtl-dir" required>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div id="mcq_answer_row_2" class="row mcq_answer_row margin-bottom-5" data-row="2">
+                                                        <div class="col-10">
+                                                            <div class="input-group">
+                                                                <div class="input-group-prepend" onclick="$(this).find('input').prop('checked', true);">
+                                                                    <span class="input-group-text">
+                                                                    <input value="2" id="mcq_answer_2" name="mcq_answers[]" type="radio" required>
+                                                                    </span>
+                                                                </div>
+                                                                <input type="text" name="mcq_answers_texts[]" class="form-control check-rtl-dir" required>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {{--</multiple_choice_question>--}}
+    
+                                            {{--<multiple_answer_question>--}}
+                                                <div id="multiple_answer_question" class="answers_type">
+                                                    <div id="maq_answer_row_1" class="row maq_answer_row margin-bottom-5" data-row="1">
+                                                        <div class="col-10">
+                                                            <div class="input-group">
+                                                                <div class="input-group-prepend">
+                                                                    <span class="input-group-text">
+                                                                        <input value="1" id="maq_answer_1" name="maq_answers[]" type="checkbox">
+                                                                    </span>
+                                                                </div>
+                                                                <input type="text" name="maq_answers_texts[]" class="form-control check-rtl-dir" required>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div id="maq_answer_row_2" class="row maq_answer_row margin-bottom-5" data-row="2">
+                                                        <div class="col-10">
+                                                            <div class="input-group">
+                                                                <div class="input-group-prepend" onclick="">
+                                                                    <span class="input-group-text">
+                                                                        <input value="2" id="maq_answer_2" name="maq_answers[]" type="checkbox" >
+                                                                    </span>
+                                                                </div>
+                                                                <input type="text" name="maq_answers_texts[]" class="form-control check-rtl-dir" required>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {{--</multiple_answer_question>--}}
+    
+                                            {{--<true_false_question>--}}
+                                                <div id="true_false_question" class="answers_type">
+                                                    <div id="tfq_answer_row_1" class="row tfq_answer_row margin-bottom-5" data-row="1">
+                                                        <div class="col-12">
+                                                            <div class="input-group">
+                                                                <div class="input-group-prepend" onclick="$(this).find('input').prop('checked', true);">
+                                                                    <span class="input-group-text">
+                                                                    <input value="1" id="tfq_answer_1" name="tfq_answers[]" type="radio" required>
+                                                                    </span>
+                                                                </div>
+                                                                <input type="text" value="True" name="tfq_answers_texts[]" class="form-control check-rtl-dir" onclick="$(this).closest('.input-group').find('input[type=\'radio\']').click();" readonly>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div id="tfq_answer_row_2" class="row tfq_answer_row margin-bottom-5" data-row="2">
+                                                        <div class="col-12">
+                                                            <div class="input-group">
+                                                                <div class="input-group-prepend" onclick="$(this).find('input').prop('checked', true);">
+                                                                    <span class="input-group-text">
+                                                                        <input value="2" id="tfq_answer_2" name="tfq_answers[]" type="radio" required>
+                                                                    </span>
+                                                                </div>
+                                                                <input type="text" value="False" name="tfq_answers_texts[]" class="form-control check-rtl-dir" onclick="$(this).closest('.input-group').find('input[type=\'radio\']').click();" readonly>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {{--</true_false_question>--}}
+    
+                                            <button id="add_row" onclick="addAnswerRow()" type="button" class="btn-block btn btn-success">(+)</button>
+                                        </div>
+                                        
+                                        <div class="col-12 col-md-3">
+                                            <div class="form-group">
+                                                <label for="audio">Audio</label>
+                                                <input id="audio" type="file" name="audio" class="form-control-file" accept="audio/mp3">
+                                                <div id="audio_preview">
+                                                    <audio id="track" style="display:none; " controls>
+                                                        <source src="" type="audio/mpeg" />
+                                                    </audio>
 
-                                                        <label for="audio">Current Audio</label>
-                                                        <div id="player-container">
-                                                            <div id="play-pause" class="play">Play</div>
-                                                        </div>
-                                                        
-                                                        <div class="custom-control custom-checkbox">
-                                                            <input type="checkbox" class="custom-control-input" id="delete_audio" value="1" name="delete_audio">
-                                                            <label class="custom-control-label" for="delete_audio">Delete Audio</label>
-                                                        </div>
+                                                    <label for="audio">Current Audio</label>
+                                                    <div id="player-container">
+                                                        <div id="play-pause" class="play">Play</div>
                                                     </div>
                                                     
+                                                    <div class="custom-control custom-checkbox">
+                                                        <input type="checkbox" class="custom-control-input" id="delete_audio" value="1" name="delete_audio">
+                                                        <label class="custom-control-label" for="delete_audio">Delete Audio</label>
+                                                    </div>
                                                 </div>
-                                                <div class="form-group">
-                                                    <label for="tags">Tags</label>
-                                                    <select id="tags" name="tags[]" class="form-control" multiple>
-                                                        
-                                                    </select>
-                                                    <span id="question_tagsHelpBlock" class="form-text text-muted">The
-                                                        tags of this question</span>
-                                                </div>
-                                                <div class="form-group">
-                                                    <label for="vocab">Question vocab</label>
-                                                    <select id="vocab" name="vocab[]" class="form-control" multiple>
-                                                        
-                                                    </select>
-                                                    <span id="question_vocabHelpBlock" class="form-text text-muted">The
-                                                        vocabulary this question tests</span>
-                                                </div>
-                                                <div class="form-group">
-                                                    <label for="grammar_rules">Grammar</label>
-                                                    <select id="grammar_rules" name="grammar_rules[]" class="form-control" multiple>
-                                                        
-                                                    </select>
-                                                    <span id="question_grammar_ruleHelpBlock" class="form-text text-muted">The
-                                                        grammar rules this question tests</span>
-                                                </div>
-                                                <div class="form-group">
-                                                    <label for="right_answer_comment">Right answer comment:</label>
-                                                    <textarea name="right_answer_comment" id="right_answer_comment"
-                                                        class="form-control check-rtl-dir" rows="3" style="resize: none;"></textarea>
-                                                    <span id="question_rightAnswerCommentHelpBlock"
-                                                        class="form-text text-muted"> This appears right after a question has
-                                                        been answered right. (Only when quizzes' comments enabled)</span>
-                                                </div>
-                                                <div class="form-group">
-                                                    <label for="wrong_answer_comment">Wrong answer comment:</label>
-                                                    <textarea name="wrong_answer_comment" id="wrong_answer_comment"
-                                                        class="form-control check-rtl-dir" rows="3" style="resize: none;"></textarea>
-                                                    <span id="question_wrongAnswerCommentHelpBlock"
-                                                        class="form-text text-muted">This appears right after a question has
-                                                        been answered wrong. (Only when quizzes' comments enabled)</span>
-                                                </div>
+                                                
                                             </div>
+                                            <div class="form-group">
+                                                <label for="tags">Tags</label>
+                                                <select id="tags" name="tags[]" class="form-control" multiple>
+                                                    
+                                                </select>
+                                                <span id="question_tagsHelpBlock" class="form-text text-muted">The
+                                                    tags of this question</span>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="vocab">Question vocab</label>
+                                                <select id="vocab" name="vocab[]" class="form-control" multiple>
+                                                    
+                                                </select>
+                                                <span id="question_vocabHelpBlock" class="form-text text-muted">The
+                                                    vocabulary this question tests</span>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="grammar_rules">Grammar</label>
+                                                <select id="grammar_rules" name="grammar_rules[]" class="form-control" multiple>
+                                                    
+                                                </select>
+                                                <span id="question_grammar_ruleHelpBlock" class="form-text text-muted">The
+                                                    grammar rules this question tests</span>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="right_answer_comment">Right answer comment:</label>
+                                                <textarea name="right_answer_comment" id="right_answer_comment"
+                                                    class="form-control check-rtl-dir" rows="3" style="resize: none;"></textarea>
+                                                <span id="question_rightAnswerCommentHelpBlock"
+                                                    class="form-text text-muted"> This appears right after a question has
+                                                    been answered right. (Only when quizzes' comments enabled)</span>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="wrong_answer_comment">Wrong answer comment:</label>
+                                                <textarea name="wrong_answer_comment" id="wrong_answer_comment"
+                                                    class="form-control check-rtl-dir" rows="3" style="resize: none;"></textarea>
+                                                <span id="question_wrongAnswerCommentHelpBlock"
+                                                    class="form-text text-muted">This appears right after a question has
+                                                    been answered wrong. (Only when quizzes' comments enabled)</span>
+                                            </div>
+                                            @if ($hasAbility['add_questions'])
+                                                <div class="form-group">
+                                                    <label>Native site question?</label>
+                                                    <div class="custom-control custom-radio custom-control">
+                                                        <input name="native_site_question" id="native_site_question_1" type="radio" required="required" class="custom-control-input" value="1">
+                                                        <label for="native_site_question_1" class="custom-control-label">Yes</label>
+                                                    </div> 
+                                                    <div class="custom-control custom-radio custom-control">
+                                                        <input name="native_site_question" id="native_site_question_0" type="radio" required="required" class="custom-control-input" value="0">
+                                                        <label for="native_site_question_0" class="custom-control-label">No</label>
+                                                    </div>
+                                                </div>
+                                            @endif
                                         </div>
                                     </div>
                                 </div>
-                                <div class="modal-footer">
-                                    <button id="closeQuestionModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                    <button id="questionsubmitBtn" type="submit" class="btn btn-primary" onclick="">Create</button>
-                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="closeQuestionModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button id="questionsubmitBtn" type="submit" class="btn btn-primary" onclick="">Create</button>
                             </div>
                         </div>
-                    </form>
-                </div>
-            @endif
-        </div><!-- /.container-fluid -->
-    </section>
+                    </div>
+                </form>
+            </div>
+        @endif
+    </div><!-- /.content-container -->
     <!-- /.content -->
 @endsection
-@section('js-codes')
+@section('js')
     <script>
         @if ($hasAbility['delete_questions'])
         $('#deleteModal').on('show.bs.modal', function (event) {
@@ -420,30 +429,37 @@
                         $(row).attr( 'id', "question_" + data['id'] );
                         $(row).attr( 'data-course', data['course_id'] );
                     },
-                    "columns":[{
-                            data: 'id',
-                            render: function ( data, type, row ) {
-                                var buttons = ''
-                                            @if ($hasAbility["edit_questions"])
-                                                +'<a data-questionid="'+data+'" data-process="edit" data-toggle="modal" data-target="#questionModal" href="javascript:void(0)" title="Edit The Question">'+
-                                                    '<span class="fa-stack" style="vertical-align: top;">'+
-                                                        '<i class="fas fa-circle fa-stack-2x"></i>'+
-                                                        '<i  class="fas fa-edit fa-stack-1x"></i>'+
-                                                    '</span>'+
-                                                '</a> '
-                                            @endif
-                                            @if ($hasAbility["delete_questions"])
-                                                +'<a href="javascript:void(0)" data-toggle="modal" data-target="#deleteModal" data-questionid="'+data+'" title="Delete The Question">'+
-                                                    '<span class="fa-stack" style="vertical-align: top;">'+
-                                                        '<i class="fas fa-circle fa-stack-2x"></i>'+
-                                                        '<i class="fas fa-trash-alt fa-stack-1x"></i>'+
-                                                    '</span>'+
-                                                '</a>'
-                                            @endif;
-                                return buttons;
-                            },
-                            className: "actionsIcons",
-                            title: 'Actions', 
+                    "columns":[
+                        {
+                                data: 'id',
+                                render: function(data, type, row) {
+                                    return "";
+                                }
+                        },
+                        {
+                        data: 'id',
+                        render: function ( data, type, row ) {
+                            var buttons = ''
+                                @if ($hasAbility["edit_questions"])
+                                    +'<a data-questionid="'+data+'" data-process="edit" data-toggle="modal" data-target="#questionModal" href="javascript:void(0)" title="Edit The Question">'+
+                                        '<span class="fa-stack" style="vertical-align: top;">'+
+                                            '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                            '<i  class="fas fa-edit fa-stack-1x"></i>'+
+                                        '</span>'+
+                                    '</a> '
+                                @endif
+                                @if ($hasAbility["delete_questions"])
+                                    +'<a href="javascript:void(0)" data-toggle="modal" data-target="#deleteModal" data-questionid="'+data+'" title="Delete The Question">'+
+                                        '<span class="fa-stack" style="vertical-align: top;">'+
+                                            '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                            '<i class="fas fa-trash-alt fa-stack-1x"></i>'+
+                                        '</span>'+
+                                    '</a>'
+                                @endif;
+                            return buttons;
+                        },
+                        className: "actionsIcons",
+                        title: 'Actions', 
                         },
                         {
                             data: 'title',
@@ -491,13 +507,33 @@
                             title: 'Updated By'
                         },
                     ],
+                    responsive: {
+                        details: {
+                            type: 'column'
+                        }
+                    },
                     "columnDefs": [
                         {
-                            "targets": [0],
+                            className: 'dtr-control',
+                            orderable: false,
+                            targets: 0
+                        },
+                        {
+                            "targets": [1],
                             "searchable": false,
-                            "sortable":false,
+                            "sortable":true,
                         }
-                    ]
+                    ],
+                    buttons: ['excel', 'pdf', 'colvis' ],
+                    "initComplete": function() {
+                        $(".table-buttons").append(table.buttons().container());
+                    },
+                    drawCallback: function () {
+                        $("#questions thead tr:eq(1) th").each(function( index ){
+                            $(this).attr("style",$("#questions thead tr:eq(0)").find("th:eq("+index+")").attr("style"));
+                        })
+                        
+                    }
                 });
                 $('#questions thead tr:eq(1) th').each(function(i) {
                     $(this).css({"text-align":"center", "padding":"12px"});
@@ -510,6 +546,24 @@
                                 .draw();
                         }
                     });
+                });
+                //hide search header row columns on resize
+                table.on( 'responsive-resize', function ( e, datatable, columns ) {
+                    var count = columns.reduce( function (a, b, index) {
+                    $("#questions thead tr:eq(1) th:eq("+index+")").attr("style",$("#questions thead tr:eq(1)").prev().find("th:eq("+index+")").attr("style"));
+                    return b === false ? a+1 : a;
+                    }, 0 );
+                } );
+                $(document).on("click", "#refresh_table", function () {
+                    $('.dataTable thead select').val(null).trigger("change");
+                    $('.searchable input').val(null).trigger("change");
+                    table.search('').draw();
+                    table.columns('').search('').ajax.reload();
+                })
+                //reset table thead search inputs
+                $("#reset_table_search").click(function(){
+                    $('.dataTable thead select2').val(null).trigger("change");
+                    $('.searchable input').val(null).trigger("change");
                 });
             //{{--############################# </tables_options> #############################--}}
 

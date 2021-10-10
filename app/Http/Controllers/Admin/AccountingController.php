@@ -18,8 +18,8 @@ class AccountingController extends Controller
      */
     public function dailyReport($date = null)
     {
-        //check if the user has the ability to view the daily finantial report
-        if(!hasAbility("view_daily_finantial_report")){
+        //check if the user has the ability to view the daily financial report
+        if(!hasAbility("view_daily_financial_report")){
             abort(403);
         }
         if (!$date){
@@ -86,8 +86,8 @@ class AccountingController extends Controller
      */
     public function getDailyReportTransactionsByDateAjax($date = null)
     {
-        //check if the user has the ability to view the daily finantial report
-        if(!hasAbility("view_daily_finantial_report")){
+        //check if the user has the ability to view the daily financial report
+        if(!hasAbility("view_daily_financial_report")){
             abort(403);
         }
         if (!$date){

@@ -75,7 +75,9 @@ class QuestionsController extends Controller
     public function store(Request $request)
     {
         //check permissions
-        if(!hasAbility(['add_questions'])){
+        $hasAbility = hasAbility(['add_questions', 'extend_questions'], 'get_all');
+
+        if(!$hasAbility['add_questions'] and !$hasAbility['extend_questions'] ){
             abort(403);
         }
         ############################### <validation-of-the-form-fields> ############################
@@ -139,6 +141,11 @@ class QuestionsController extends Controller
                 if(isset($request->grammar_rule)){
                     $question->grammar_rules = $request->grammar_rule;
                 }
+
+                if ($hasAbility['add_questions']){
+                    $question->native = $request->native_site_quiz;
+                }
+
                 $question->title = $request->title;
                 $question->type = $request->question_type;        
                 if($request->right_answer_comment){

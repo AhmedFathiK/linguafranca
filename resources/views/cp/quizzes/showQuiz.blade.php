@@ -1,5 +1,5 @@
-@extends('cp.layouts.adminMaster')
-@section('head')
+@extends('layouts.admin-master',['datatable' => true])
+@section('css')
     <style>
         .actionsIcons{
             text-align: center;
@@ -11,116 +11,137 @@
         }
     </style>
 @endsection
+
+@section('page-header')
+<div class="breadcrumb-header justify-content-between">
+    <div class="my-auto">
+        <div class="d-flex">
+            <h4 class="content-title mb-0 my-auto">Quizzes</h4><span class="text-muted mt-1 tx-13 mx-2 mb-0">/ {{$quiz->name}}</span>
+        </div>
+    </div>
+    <div class="d-flex my-xl-auto right-content"></div>
+</div>
+@endsection
+
 @section('content')
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">Questions Bank</h1>
-                </div><!-- /.col -->
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{route('dashboard')}}">Home</a></li>
-                        <li class="breadcrumb-item"><a href="{{route('view.quizzes')}}">Quizzes</a></li>
-                        <li class="breadcrumb-item active">{{$quiz->name}}</li>
-                    </ol>
-                </div><!-- /.col -->
-                
-            </div><!-- /.row -->
-        </div><!-- /.container-fluid -->
-        
-    </section>
-    <!-- /.content-header -->
-    
     <!-- Main content -->
-    <section class="content">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">Questions table</h3>
-                        </div>
-                        <!-- /.card-header -->
-                        <div class="card-body table-responsive">
-                            <table id="questions" class="table table-bordered table-striped dataTable">
-                                <thead>
-                                    <tr>
-                                        <th>#</th>
-                                        <th class="searchable">Title</th>
-                                        <th class="searchable">Question</th>
-                                        <th class="searchable">Type</th>
-                                        <th class="searchable">Tags</th>
-                                        <th class="searchable">Vocab</th>
-                                        <th>Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach ($questions as $question)
-                                        <tr id="question_{{$question['id']}}">
-                                            <td>{{ $index++ }}</td>
-                                            <td>{{ $question->title }}</td>
-                                            <td>{!! $question->question !!}</td>
-                                            <td>{{ $question->type['name'] }}</td>
-                                            <td>
-                                                <ul class="tags_list">
-                                                    @foreach ($question->tags as  $tag)
-                                                        <li>{{$tag}}</li>
-                                                    @endforeach
-                                                </ul>
-                                            </td>
-                                            <td>
-                                                <ul class="tags_list">
-                                                    @foreach ($question->vocab as  $word)
-                                                        <li>{{$word['text']}}</li>
-                                                    @endforeach
-                                                </ul>
-                                            </td>
-                                            <td class="actionsIcons">
+    <div class="content-container">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Questions table</h3>
+                    </div>
+                    <!-- /.card-header -->
+                    <div class="card-body table-responsive">
+                        <table id="questions" class="table table-bordered table-striped dataTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th class="searchable">Title</th>
+                                    <th class="searchable">Question</th>
+                                    <th class="searchable">Type</th>
+                                    <th class="searchable">Tags</th>
+                                    <th class="searchable">Vocab</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($questions as $question)
+                                    <tr id="question_{{$question['id']}}">
+                                        <td>{{ $index++ }}</td>
+                                        <td>{{ $question->title }}</td>
+                                        <td>{!! $question->question !!}</td>
+                                        <td>{{ $question->type['name'] }}</td>
+                                        <td>
+                                            <ul class="tags_list">
+                                                @foreach ($question->tags as  $tag)
+                                                    <li>{{$tag}}</li>
+                                                @endforeach
+                                            </ul>
+                                        </td>
+                                        <td>
+                                            <ul class="tags_list">
+                                                @foreach ($question->vocab as  $word)
+                                                    <li>{{$word['text']}}</li>
+                                                @endforeach
+                                            </ul>
+                                        </td>
+                                        <td class="actionsIcons">
+                                            @if($hasAbility['edit_quizzes'] or $hasAbility['extend_quizzes'] and $quiz->creator_id == session()->get('user') and $question->creator_id == session()->get('user') and $question->native != "1")
                                                 <a href="javascript:void(0)">
-                                                    @if ($question->question_id)
+                                                    @if ($question->question_id){{--if the question is included in the quiz--}}
                                                         <span class="added-question add-btn btn btn-success" data-qid="{{$question->id}}">Added</span>
-                                                    @else 
+                                                    @else
                                                         <span class="add-btn btn btn-secondary" data-qid="{{$question->id}}">Add</span>
                                                     @endif
                                                 </a>
-                                            </td>
 
-                                        </tr>
+                                            @endif
+                                        </td>
 
-                                    @endforeach
-
-                                </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <th>#</th>
-                                        <th class="searchable">Title</th>
-                                        <th class="searchable">Question</th>
-                                        <th class="searchable">Type</th>
-                                        <th class="searchable">Tags</th>
-                                        <th class="searchable">Vocab</th>
-                                        <th>Actions</th>
                                     </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-                        <!-- /.card-body -->
+
+                                @endforeach
+
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th>#</th>
+                                    <th class="searchable">Title</th>
+                                    <th class="searchable">Question</th>
+                                    <th class="searchable">Type</th>
+                                    <th class="searchable">Tags</th>
+                                    <th class="searchable">Vocab</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </tfoot>
+                        </table>
                     </div>
-                    <!-- /.card -->
+                    <!-- /.card-body -->
                 </div>
+                <!-- /.card -->
             </div>
-        </div><!-- /.container-fluid -->
-    </section>
+        </div>
+    </div><!-- /.content-container -->
     <!-- /.content -->
 @endsection
-@section('js-codes')
+@section('js')
     <script>
-        @if ($hasAbility['edit_quizzes'])
+        var table = $("#questions").DataTable({
+                orderCellsTop: true,
+                fixedHeader: true,
+                "order": [[ 0, "asc" ]],
+                autoWidth: false,
+                responsive: {
+                    details: {
+                        type: 'column'
+                    }
+                },
+                "columnDefs": [
+                    {
+                        "targets": [1],
+                        "searchable": false,
+                        "sortable":true,
+                    }
+                ],
+                buttons: ['excel', 'pdf', 'colvis' ],
+                drawCallback: function () {
+                    
+                }
+        });
+        table.buttons().container().appendTo('.table-buttons');
+
+        @if ($hasAbility['edit_quizzes'] or $hasAbility['extend_quizzes'] and $quiz->creator_id === session()->get('user'))
             $(document).on('click', '.add-btn',  function (event){
-                var questionId = $(event.target).data('qid');
-                $( '.add-btn[data-qid="'+ questionId +'"]' ).prop( 'disabled', true );
-                $( '.add-btn[data-qid="'+ questionId +'"]' ).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                event.preventDefault();
+                var submitButton = $(event.target);
+                submitButton.prop('disabled', true);
+                var buttonHtml = submitButton.html();
+                submitButton.html(
+                    '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>'
+                    );
+                var questionId = submitButton.data('qid');
                 $.ajax({
                     url:"/admincp/quizzes/{{$quiz->id}}/question/" + questionId,
                     type: 'post',
@@ -128,26 +149,31 @@
                         '_token':'{{csrf_token()}}'
                         },
                     success: function(Messages){
-                        for(var Key in Messages){
-                            if(Key == "added"){
-                                toastr.success(Messages[Key]);
-                                $('.add-btn[data-qid="'+ questionId +'"]').removeClass('btn-secondary');
-                                $('.add-btn[data-qid="'+ questionId +'"]').addClass('btn-success');
-                                $('.add-btn[data-qid="'+ questionId +'"]').prop( 'disabled', false );
-                                $('.add-btn[data-qid="'+ questionId +'"]').html('Added');
-                            }else if(Key == "removed"){
-                                toastr.success(Messages[Key]);
-                                $('.add-btn[data-qid="'+ questionId +'"]').removeClass('btn-success');
-                                $('.add-btn[data-qid="'+ questionId +'"]').addClass('btn-secondary');
-                                $('.add-btn[data-qid="'+ questionId +'"]').prop( 'disabled', false );
-                                $('.add-btn[data-qid="'+ questionId +'"]').html('Add');
-                            }else if(Key == "error"){
-                                toastr.error(Messages[Key]);
+                        for(var key in Messages){
+                            if(key == "added"){
+                                toastr.success(Messages[key]);
+                                submitButton.removeClass('btn-secondary');
+                                submitButton.addClass('btn-success');
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html('Added');
+                            }else if(key == "removed"){
+                                toastr.success(Messages[key]);
+                                submitButton.removeClass('btn-success');
+                                submitButton.addClass('btn-secondary');
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html('Add');
+                            }else if(key == "error"){
+                                console.log(key)
+                                toastr.error(Messages[key]);
+                                submitButton.prop('disabled', false);
+                                submitButton.html(buttonHtml);
                             }
                         }
                     },
                     error: function () {
-                        toastr.error("There was an error adding the question.");
+                        submitButton.prop('disabled', false);
+                        submitButton.html(buttonHtml);
+                        toastr.error("Failed to complete the process.");
                     }
                 });
             });

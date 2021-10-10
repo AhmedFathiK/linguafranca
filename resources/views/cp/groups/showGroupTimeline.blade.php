@@ -1,5 +1,5 @@
-@extends('cp.layouts.adminMaster')
-@section('head')
+@extends('layouts.admin-master',['datatable' => true, 'datepicker'=> true])
+@section('css')
 <style>
     .actionsIcons{
         width: 70px !important;
@@ -27,31 +27,20 @@
     }
 </style>
 @endsection
+@section('page-header')
+<div class="breadcrumb-header justify-content-between">
+    <div class="my-auto">
+        <div class="d-flex">
+            <h4 class="content-title mb-0 my-auto">Groups</h4><span class="text-muted mt-1 tx-13 mx-2 mb-0">/ {{$group->name}} / Timeline</span>
+        </div>
+    </div>
+    <div class="d-flex my-xl-auto right-content"></div>
+</div>
+@endsection
 @section('content')
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">Timeline</h1>
-                </div><!-- /.col -->
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{ url('/') }}/admincp">Home</a></li>
-                        <li class="breadcrumb-item"><a href="{{route('view.groups')}}">Groups</a></li>
-                        <li class="breadcrumb-item">{{ $group->name }}</li>
-                    </ol>
-                </div><!-- /.col -->
-
-            </div><!-- /.row -->
-        </div><!-- /.container-fluid -->
-
-    </section>
-    <!-- /.content-header -->
-
     <!-- Main content -->
     <section class="content">
-        <div class="container-fluid">
+        <div class="content-container">
             <div class="row">
                 <div class="col-12">
                     <div class="card">
@@ -368,12 +357,12 @@
                     </div>
                 </form>
             </div>
-        </div><!-- /.container-fluid -->
+        </div><!-- /.content-container -->
     </section>
     <!-- /.content -->
 @endsection
 
-@section('js-codes')
+@section('js')
         <script>
             $('#deleteGroupDayModal').on('show.bs.modal', function(event) {
                 var button = $(event.relatedTarget); // Button that triggered the modal

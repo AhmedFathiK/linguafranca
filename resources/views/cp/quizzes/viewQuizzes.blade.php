@@ -1,5 +1,5 @@
-@extends('cp.layouts.adminMaster')
-@section('head')
+@extends('layouts.admin-master',['datatable' => true])
+@section('css')
     <style>
         .actionsIcons{
             text-align: center;
@@ -11,135 +11,155 @@
         }
     </style>
 @endsection
+
+@section('page-header')
+<div class="breadcrumb-header justify-content-between">
+    <div class="my-auto">
+        <div class="d-flex">
+            <h4 class="content-title mb-0 my-auto">Quizzes</h4><span class="text-muted mt-1 tx-13 mx-2 mb-0">/ Listing</span>
+        </div>
+    </div>
+    <div class="d-flex my-xl-auto right-content">
+        
+        <div class="pr-1 mb-3 mb-xl-0">
+            <button type="button" id="refresh_table" class="btn btn-warning  btn-icon mr-2"><i class="mdi mdi-refresh"></i></button>
+        </div>
+        @if ($hasAbility['add_quizzes'])
+            <div class="mb-3 mb-xl-0">
+                <a class="btn btn-info float-right" href="{{route('create.quiz')}}">Create a new quiz</a>            
+            </div>
+        @endif
+        
+    </div>
+</div>
+@endsection
 @section('content')
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">Quizzes</h1>
-                </div><!-- /.col -->
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{route('dashboard')}}">Home</a></li>
-                        <li class="breadcrumb-item active">Quizzes</li>
-                    </ol>
-                </div><!-- /.col -->
-                
-            </div><!-- /.row -->
-        </div><!-- /.container-fluid -->
-    </section>
-    <!-- /.content-header -->
-    
     <!-- Main content -->
-    <section class="content">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">Quizzes table</h3>
-                            @if ($hasAbility['add_quizzes'])
-                            <a class="btn btn-primary float-right" href="{{route('create.quiz')}}">
-                                Create a new quiz
-                            </a>
-                            @endif
-                        </div>
-                        <!-- /.card-header -->
-                        <div class="card-body table-responsive">
-                            <table id="quizzes" class="table table-bordered table-striped dataTable">
-                                <thead>
-                                    <tr>
-                                        <th>#</th>
-                                        <th class="searchable">Name</th>
-                                        <th class="searchable">description</th>
-                                        <th class="searchable">Created by</th>
-                                        <th>Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-
-                                    @foreach ($quizzes as $quiz)
-                                        <tr id="quiz_{{$quiz->id}}">
-                                            <td>{{ $index++ }}</td>
-                                            <td>{{ $quiz['name'] }}</td>
-                                            <td>{{ $quiz->description }}</td>
-                                            <td>
-                                                <a class="{{suspendedClass($quiz->creator)}}" href="#">
-                                                    {{$quiz->creator->FullName}}
-                                                </a>
-                                            </td>
-                                            
-                                            <td class="actionsIcons">
-                                                <a href="{{route('show.quiz', ['quiz'=> $quiz->id])}}">
-                                                    <i style="color: dodgerblue;" class="fas fa-eye fa-2x"></i>
-                                                </a>
-                                                @if ($hasAbility['edit_quizzes'])
-                                                    <a href="{{route('edit.quiz', ['quiz'=> $quiz->id])}}">
-                                                        <i style="color: rgb(73, 192, 89); " class="fas fa-edit fa-2x"></i>
-                                                    </a>
-                                                @endif
-
-                                                @if ($hasAbility['delete_quizzes'])
-                                                <a href="javascript:void(0)" data-toggle="modal" data-target="#deleteModal" data-quizid="{{$quiz['id']}}">
-                                                    <i style="color: red;" class="fas fa-trash-alt fa-2x"></i>
-                                                </a>
-                                                @endif
-                                            </td>
-
-                                        </tr>
-
-                                    @endforeach
-
-                                </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <th>#</th>
-                                        <th>Name</th>
-                                        <th>Created by</th>
-                                        <th>State</th>
-                                        <th>Actions</th>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-                        <!-- /.card-body -->
+    <div class="content-container">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="table-buttons"></div>
                     </div>
-                    <!-- /.card -->
+                    <!-- /.card-header -->
+                    <div class="card-body table-responsive">
+                        <table id="quizzes" class="table table-bordered table-striped dataTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th class="searchable">Name</th>
+                                    <th class="searchable">description</th>
+                                    <th class="searchable">Created by</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                                @foreach ($quizzes as $quiz)
+                                    <tr id="quiz_{{$quiz->id}}">
+                                        <td>{{ $index++ }}</td>
+                                        <td>{{ $quiz['name'] }}</td>
+                                        <td>{{ $quiz->description }}</td>
+                                        <td>
+                                            <a class="{{suspendedClass($quiz->creator)}}" href="#">
+                                                {{$quiz->creator->FullName}}
+                                            </a>
+                                        </td>
+                                        
+                                        <td class="actionsIcons">
+                                            <a href="{{route('show.quiz', ['quiz'=> $quiz->id])}}">
+                                                <i style="color: dodgerblue;" class="fas fa-eye fa-2x"></i>
+                                            </a>
+                                            @if ($hasAbility['edit_quizzes'] or $hasAbility['extend_quizzes'] and $quiz->creator_id == session()->get('user'))
+                                                <a href="{{route('edit.quiz', ['quiz'=> $quiz->id])}}">
+                                                    <i style="color: rgb(73, 192, 89); " class="fas fa-edit fa-2x"></i>
+                                                </a>
+                                            @endif
+
+                                            @if ($hasAbility['delete_quizzes'] or $hasAbility['extend_quizzes'] and $quiz->creator_id == session()->get('user'))
+                                            <a href="javascript:void(0)" data-toggle="modal" data-target="#deleteModal" data-quizid="{{$quiz['id']}}">
+                                                <i style="color: red;" class="fas fa-trash-alt fa-2x"></i>
+                                            </a>
+                                            @endif
+                                        </td>
+
+                                    </tr>
+
+                                @endforeach
+
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Name</th>
+                                    <th>Created by</th>
+                                    <th>State</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <!-- /.card-body -->
                 </div>
+                <!-- /.card -->
             </div>
-            @if ($hasAbility['delete_quizzes'])
-            <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="exampleModalLabel">Delete</h5>
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
-                        </div>
-                        <div class="modal-body">
-                            Are you sure you want to delete the quiz?
-                        </div>
-                        <div class="modal-footer">
-                            <button id="close_modal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                            <form method="POST" >
-                                @method('DELETE')
-                                @csrf
-                                <input type="hidden" id="quiz_id" name="quiz_id">
-                                <button id="confirm_deletion" type="button" class="btn btn-danger" onclick="delete_quiz()">Delete</button>
-                            </form>
-                        </div>
+        </div>
+        @if ($hasAbility['delete_quizzes'])
+        <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">Delete</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        Are you sure you want to delete the quiz?
+                    </div>
+                    <div class="modal-footer">
+                        <button id="close_modal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                        <form method="POST" >
+                            @method('DELETE')
+                            @csrf
+                            <input type="hidden" id="quiz_id" name="quiz_id">
+                            <button id="confirm_deletion" type="button" class="btn btn-danger" onclick="delete_quiz()">Delete</button>
+                        </form>
                     </div>
                 </div>
             </div>
-            @endif
-        </div><!-- /.container-fluid -->
-    </section>
+        </div>
+        @endif
+    </div><!-- /.content-container -->
     <!-- /.content -->
 @endsection
-@section('js-codes')
+@section('js')
     <script>
+        var table = $("#quizzes").DataTable({
+                orderCellsTop: true,
+                fixedHeader: true,
+                "order": [[ 1, "asc" ]],
+                autoWidth: false,
+                responsive: {
+                    details: {
+                        type: 'column'
+                    }
+                },
+                "columnDefs": [
+                    {
+                        "targets": [1],
+                        "searchable": false,
+                        "sortable":true,
+                    }
+                ],
+                buttons: ['excel', 'pdf', 'colvis' ],
+                drawCallback: function () {
+                    
+                }
+        });
+        table.buttons().container().appendTo('.table-buttons');
+        
         @if ($hasAbility['delete_quizzes'])
         $('#deleteModal').on('show.bs.modal', function (event) {
             var button = $(event.relatedTarget); // Button that triggered the modal

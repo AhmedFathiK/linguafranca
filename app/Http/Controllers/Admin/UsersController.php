@@ -31,32 +31,35 @@ class UsersController extends Controller
      */
     public function index($type=null)
     {
-            //check permissions
-            if(!hasAbility(['view_users'])){
-                abort(403);
-            }
-            if($type == "suspended"){
+        //get site settings
+        $site_settings = $this->site_settings;
+            
+        //put the abilities in an array in order not to use the function "hasAbility" a lot 
+        //and reduce queries especially in loops
+        $hasAbility = hasAbility(['assign_roles', 'edit_users', 'add_users', 'suspend_users', 'view_users'], 'get_all');
+
+        //check permissions
+        if(!$hasAbility['view_users']){
+            abort(403);
+        }
+        
+        switch($type){
+            case "instructors":
+            case "students":
+            case null:
+                return view("cp.users.viewUsers",compact('hasAbility', 'site_settings', 'type'));
+            break;
+            case "suspended":
                 //check permissions
                 if(!hasAbility(['view_suspended_users'])){
                     abort(403);
                 }
-            }
-
-            //get site settings
-            $site_settings = $this->site_settings;
-            
-            //put the abilities in an array in order not to use the function "hasAbility" a lot 
-            //and reduce queries especially in loops
-            $hasAbility['assign_roles']     = hasAbility('assign_roles');
-            $hasAbility['edit_users']       = hasAbility('edit_users');
-            $hasAbility['add_users']        = hasAbility('add_users');
-            $hasAbility['suspend_users']    = hasAbility('suspend_users');
-            if($type !="suspended"){
-                return view("cp.users.viewUsers",compact('hasAbility', 'site_settings', 'type'));
-            }else{
                 return view("cp.users.viewSuspendedUsers",compact('hasAbility', 'site_settings', 'type'));
-            }
-            
+            break;
+            default:
+                abort(404);
+            break;
+        }
     }    
     
     /**
@@ -70,7 +73,8 @@ class UsersController extends Controller
             if(!hasAbility(['view_users'])){
                 abort(403);
             }
-            $site_settings = SiteSetting::first();
+            
+            $site_settings = $this->site_settings;
             #1 define the role id depending on the type
             $role_id = null;
             switch($type){
@@ -567,7 +571,7 @@ class UsersController extends Controller
         return ["success"=> "The user was unsuspended successfully."];
     }
 
-        /**
+    /**
      * Get the forms validation rules by method name.
      *
      * @param    $methodName

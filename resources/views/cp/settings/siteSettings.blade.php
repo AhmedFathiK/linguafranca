@@ -1,5 +1,5 @@
-@extends('cp.layouts.adminMaster')
-@section('head')
+@extends('layouts.admin-master', ['jquery_ui'=> true, 'bs_switch' => true])
+@section('css')
     <style>
         #tabs{
             background-color: transparent;
@@ -50,162 +50,153 @@
         }
     </style>
 @endsection
+
+@section('page-header')
+<div class="breadcrumb-header justify-content-between">
+    <div class="my-auto">
+        <div class="d-flex">
+            <h4 class="content-title mb-0 my-auto">Settings</h4><span class="text-muted mt-1 tx-13 mx-2 mb-0">/ Site Settings</span>
+        </div>
+    </div>
+    <div class="d-flex my-xl-auto right-content"></div>
+</div>
+@endsection
+
 @section('content')
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">Settings</h1>
-                </div><!-- /.col -->
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{route('dashboard')}}">Home</a></li>
-                        <li class="breadcrumb-item active">Settings</li>
-                    </ol>
-                </div><!-- /.col -->
-                
-            </div><!-- /.row -->
-        </div><!-- /.container-fluid -->
-    </section>
-    <!-- /.content-header -->
-    
     <!-- Main content -->
-    <section class="content">
-        <div class="container-fluid">
-            <div class="row" id="tabs">
-                <div class="col-12 col-md-3">
-                    <div class="row">
-                        <ul>
-                            <li><a href="#general_settings">General Settings</a></li>
-                            <li><a href="#fundamental_roles">Fundamental Roles</a></li>
-                            <li><a href="#processes_prices">Processes Prices</a></li>
-                        </ul>
-                    </div>
+    <div class="content-container">
+        <div class="row" id="tabs">
+            <div class="col-12 col-md-3">
+                <div class="row">
+                    <ul>
+                        <li><a href="#general_settings">General Settings</a></li>
+                        <li><a href="#fundamental_roles">Fundamental Roles</a></li>
+                        <li><a href="#processes_prices">Processes Prices</a></li>
+                    </ul>
                 </div>
-                
-                <div class="col-12 col-md-9">
-                    <div class="row">
-                        <div class="col-12" id="general_settings">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h3 class="card-title">General Settings</h3>
-                                </div>
-                                <!-- /.card-header -->
-                                <div class="card-body table-responsive">
-                                    <form action="{{route('update.general.settings')}}" method="post">
-                                        @method('patch')
-                                        @csrf
-                                        <div class="row">
-                                            <div class="col-12 form-group">
-                                                <label for="site_name">Site Name</label>
-                                                <input id="site_name" name="site_name" type="text" value="{{$site_settings->name}}" class="form-control" required>
-                                            </div>
-                                            <div class="col-12 form-group">
-                                                <label for="site_description">Site Description</label>
-                                                <textarea id="site_description" name="site_description" rows="2" class="form-control">{{$site_settings->description}}</textarea>
-                                            </div>
-                                            <div class="col-12 form-group">
-                                                <label for="allow_register">Allow Register?</label>
-                                                @if($site_settings->allow_register == "1")
-                                                    <input id="allow_register" name="allow_register" type="checkbox" checked data-bootstrap-switch data-off-color="danger" data-on-color="success" data-on-text="Yes" data-off-text="No">                                    
-                                                @else
-                                                    <input id="allow_register" name="allow_register" type="checkbox" data-bootstrap-switch data-off-color="danger" data-on-color="success" data-on-text="Yes" data-off-text="No">
-                                                @endif
-                                            </div>
-                                            <div class="col-12 form-group">
-                                                <input type="submit" value="Update" class="form-control btn btn-primary">
-                                            </div>
-                                        </div>
-                                    </form>
-                                </div>
-                                <!-- /.card-body -->
+            </div>
+            
+            <div class="col-12 col-md-9">
+                <div class="row">
+                    <div class="col-12" id="general_settings">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">General Settings</h3>
                             </div>
-                            <!-- /.card -->
-                        </div>
-                        <div class="col-12" id="fundamental_roles">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h3 class="card-title">Fundamental Roles</h3>
-                                </div>
-                                <!-- /.card-header -->
-                                <div class="card-body table-responsive">
-                                    <form action="{{route('update.fundamental.roles')}}" method="post">
-                                        @method('patch')
-                                        @csrf
-                                        <div class="row">
-                                            <div class="col-12 form-group">
-                                                <label for="instructors_role">Instructors Role</label>
-                                                <select name="instructors_role" id="instructors_role" class="form-control" required>
-                                                    <option label="Select A Role"></option>
-                                                    <option value="{{$site_settings->instructors_role->id}}" selected>{{$site_settings->instructors_role->name}}</option>
-                                                </select> 
-                                            </div>
-                                            <div class="col-12 form-group">
-                                                <label for="students_role">Students Role</label>
-                                                <select name="students_role" id="students_role" class="form-control" required>
-                                                    <option label="Select A Role"></option>
-                                                    <option value="{{$site_settings->students_role->id}}" selected>{{$site_settings->students_role->name}}</option>
-                                                </select> 
-                                            </div>
-                                            <div class="col-12 form-group">
-                                                <label for="leads_role">Leads Role</label>
-                                                <select name="leads_role" id="leads_role" class="form-control" required>
-                                                    <option label="Select A Role"></option>
-                                                    <option value="{{$site_settings->leads_role->id}}" selected>{{$site_settings->leads_role->name}}</option>
-                                                </select> 
-                                            </div>
-                                            <div class="col-12 form-group">
-                                                <input type="submit" value="Update" class="form-control btn btn-primary">
-                                            </div>
+                            <!-- /.card-header -->
+                            <div class="card-body table-responsive">
+                                <form action="{{route('update.general.settings')}}" method="post">
+                                    @method('patch')
+                                    @csrf
+                                    <div class="row">
+                                        <div class="col-12 form-group">
+                                            <label for="site_name">Site Name</label>
+                                            <input id="site_name" name="site_name" type="text" value="{{$site_settings->name}}" class="form-control" required>
                                         </div>
-                                    </form>
-                                </div>
-                                <!-- /.card-body -->
-                            </div>
-                            <!-- /.card -->
-                        </div>
-                        <div class="col-12" id="processes_prices">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h3 class="card-title">Processes Prices</h3>
-                                </div>
-                                <!-- /.card-header -->
-                                <div class="card-body table-responsive">
-                                    <form action="{{route('update.processes.prices')}}" method="post">
-                                        @method('patch')
-                                        @csrf
-                                        <div class="row">
-                                            <div class="col-12 form-group">
-                                                <label for="group_change_price">Group Changing Cost</label>
-                                                <input id="group_change_price" name="group_change_price" type="number" min="0" value="{{$site_settings->change_group_price}}" class="form-control" required>                                    
-                                            </div>
-                                            <div class="col-12 form-group">
-                                                <label for="level_change_price">Level Changing Cost</label>
-                                                <input id="level_change_price" name="level_change_price" type="number" min="0" value="{{$site_settings->change_level_price}}" class="form-control" required>                                    
-                                            </div>
-                                            <div class="col-12 form-group">
-                                                <label for="student_postpone_price">Student Postpone Cost</label>
-                                                <input id="student_postpone_price" name="student_postpone_price" type="number" min="0" value="{{$site_settings->postpone_price}}" class="form-control" required>                                    
-                                            </div>
-                                            <div class="col-12 form-group">
-                                                <input type="submit" value="Update" class="form-control btn btn-primary">
-                                            </div>
+                                        <div class="col-12 form-group">
+                                            <label for="site_description">Site Description</label>
+                                            <textarea id="site_description" name="site_description" rows="2" class="form-control">{{$site_settings->description}}</textarea>
                                         </div>
-                                    </form>
-                                </div>
-                                <!-- /.card-body -->
+                                        <div class="col-12 form-group">
+                                            <label for="allow_register">Allow Register?</label>
+                                            @if($site_settings->allow_register == "1")
+                                                <input id="allow_register" name="allow_register" type="checkbox" checked data-bootstrap-switch data-off-color="danger" data-on-color="success" data-on-text="Yes" data-off-text="No">                                    
+                                            @else
+                                                <input id="allow_register" name="allow_register" type="checkbox" data-bootstrap-switch data-off-color="danger" data-on-color="success" data-on-text="Yes" data-off-text="No">
+                                            @endif
+                                        </div>
+                                        <div class="col-12 form-group">
+                                            <input type="submit" value="Update" class="btn btn-primary btn-block">
+                                        </div>
+                                    </div>
+                                </form>
                             </div>
-                            <!-- /.card -->
+                            <!-- /.card-body -->
                         </div>
+                        <!-- /.card -->
+                    </div>
+                    <div class="col-12" id="fundamental_roles">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Fundamental Roles</h3>
+                            </div>
+                            <!-- /.card-header -->
+                            <div class="card-body table-responsive">
+                                <form action="{{route('update.fundamental.roles')}}" method="post">
+                                    @method('patch')
+                                    @csrf
+                                    <div class="row">
+                                        <div class="col-12 form-group">
+                                            <label for="instructors_role">Instructors Role</label>
+                                            <select name="instructors_role" id="instructors_role" class="form-control" required>
+                                                <option label="Select A Role"></option>
+                                                <option value="{{$site_settings->instructors_role->id}}" selected>{{$site_settings->instructors_role->name}}</option>
+                                            </select> 
+                                        </div>
+                                        <div class="col-12 form-group">
+                                            <label for="students_role">Students Role</label>
+                                            <select name="students_role" id="students_role" class="form-control" required>
+                                                <option label="Select A Role"></option>
+                                                <option value="{{$site_settings->students_role->id}}" selected>{{$site_settings->students_role->name}}</option>
+                                            </select> 
+                                        </div>
+                                        <div class="col-12 form-group">
+                                            <label for="leads_role">Leads Role</label>
+                                            <select name="leads_role" id="leads_role" class="form-control" required>
+                                                <option label="Select A Role"></option>
+                                                <option value="{{$site_settings->leads_role->id}}" selected>{{$site_settings->leads_role->name}}</option>
+                                            </select> 
+                                        </div>
+                                        <div class="col-12 form-group">
+                                            <input type="submit" value="Update" class="btn btn-primary btn-block">
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                            <!-- /.card-body -->
+                        </div>
+                        <!-- /.card -->
+                    </div>
+                    <div class="col-12" id="processes_prices">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Processes Prices</h3>
+                            </div>
+                            <!-- /.card-header -->
+                            <div class="card-body table-responsive">
+                                <form action="{{route('update.processes.prices')}}" method="post">
+                                    @method('patch')
+                                    @csrf
+                                    <div class="row">
+                                        <div class="col-12 form-group">
+                                            <label for="group_change_price">Group Changing Cost</label>
+                                            <input id="group_change_price" name="group_change_price" type="number" min="0" value="{{$site_settings->change_group_price}}" class="form-control" required>                                    
+                                        </div>
+                                        <div class="col-12 form-group">
+                                            <label for="level_change_price">Level Changing Cost</label>
+                                            <input id="level_change_price" name="level_change_price" type="number" min="0" value="{{$site_settings->change_level_price}}" class="form-control" required>                                    
+                                        </div>
+                                        <div class="col-12 form-group">
+                                            <label for="student_postpone_price">Student Postpone Cost</label>
+                                            <input id="student_postpone_price" name="student_postpone_price" type="number" min="0" value="{{$site_settings->postpone_price}}" class="form-control" required>                                    
+                                        </div>
+                                        <div class="col-12 form-group">
+                                            <input type="submit" value="Update" class="btn btn-primary btn-block">
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                            <!-- /.card-body -->
+                        </div>
+                        <!-- /.card -->
                     </div>
                 </div>
             </div>
-        </div><!-- /.container-fluid -->
-    </section>
+        </div>
+    </div><!-- /.content-container -->
     <!-- /.content -->
 @endsection
-@section('js-codes')
+@section('js')
     <script>
         $(document).ready(function () {
             //{{--############################# <initialize_the_select2> #############################--}}

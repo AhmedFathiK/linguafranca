@@ -30,10 +30,11 @@ class UserAuth extends Controller
         }elseif($userData == "wrong_password"){
             return json_encode(["message"=>"The password that you've entered is incorrect."]);
         }elseif($userData == "suspended"){
-            return json_encode(["message"=>"Your account is suspended."]);
+            return json_encode(["message"=>__("messaages.This_account_is_suspended.")]);
         }else{
             $rec->session()->put('user',$userData->id);
-            return json_encode(["message"=>"You logged in successfully."]);
+            $rec->session()->put('locale',$userData->locale);
+            return json_encode(["message" => __("messaages.you_have_logged_in_successfully.")]);
         }
 
         //</checking_user_credentials_by_function_checkCredentials>

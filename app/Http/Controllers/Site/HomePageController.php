@@ -8,6 +8,7 @@ use App\Models\Group;
 use App\Models\SiteSetting;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class HomePageController extends Controller
 {
@@ -19,7 +20,7 @@ class HomePageController extends Controller
     public function index()
     {
         $site_settings = SiteSetting::first();
-        if (session()->has('user')) {
+        if (Auth::check()) {
             $user = User::find(session()->get("user"));    
             $student_courses = null;
             $role = null;

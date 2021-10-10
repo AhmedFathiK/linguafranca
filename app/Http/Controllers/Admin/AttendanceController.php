@@ -38,7 +38,7 @@ class AttendanceController extends Controller
                 $site_settings = $this->site_settings;
                 $group = null;
                 $hasAbility['take_groups_attendance'] = hasAbility('take_groups_attendance');
-                $hasAbility['edit_other_attendance'] = hasAbility('edit_other_attendance');
+                $hasAbility['edit_old_attendance'] = hasAbility('edit_old_attendance');
                 return view('cp.groups.showGroupAttendance', compact('group','site_settings','hasAbility'));
             }
             
@@ -90,7 +90,7 @@ class AttendanceController extends Controller
                 }
                 $site_settings = $this->site_settings;
                 $hasAbility['take_groups_attendance'] = hasAbility('take_groups_attendance');
-                $hasAbility['edit_other_attendance'] = hasAbility('edit_other_attendance');
+                $hasAbility['edit_old_attendance'] = hasAbility('edit_old_attendance');
                 return view('cp.groups.showGroupAttendance', compact('group','generated_sessions', 'site_settings','hasAbility'));
             }
         } catch (\Exception $ex) {
@@ -150,7 +150,7 @@ class AttendanceController extends Controller
             abort(403);
         }
         //check if the user has ability
-        if(!hasAbility('edit_other_attendance') and date("Y-m-d", strtotime($day)) != date("Y-m-d")){
+        if(!hasAbility('edit_old_attendance') and date("Y-m-d", strtotime($day)) != date("Y-m-d")){
             return["error" => "You are allowed to generate the attendance of only today."];
         }
         if(strtotime($day) > strtotime(date("Y-M-d"))){
@@ -239,7 +239,7 @@ class AttendanceController extends Controller
 
                 //check if the selected attendance is of an old session
                 if(strtotime($attendance->day) < strtotime(date("Y-m-d", time()))){
-                    if(!hasAbility('edit_other_attendance')){
+                    if(!hasAbility('edit_old_attendance')){
                         return["error" => "You are allowed to change the attendance of only today."];
                     }
                 }

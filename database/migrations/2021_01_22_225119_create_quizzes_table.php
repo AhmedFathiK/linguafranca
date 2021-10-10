@@ -29,7 +29,7 @@ class CreateQuizzesTable extends Migration
             $table->tinyInteger('shuffle_answers')->default('0');
             $table->integer('limited_time')->default('0');
             $table->decimal('average_score', $precision = 5, $scale = 2)->default('0');
-            $table->integer('native')->default('0');
+            $table->tinyInteger('native')->default('0');
             $table->integer('creator_id');
             $table->timestamps();
         });

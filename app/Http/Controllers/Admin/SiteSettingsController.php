@@ -165,8 +165,9 @@ class SiteSettingsController extends Controller
             return ["error"=> "Something went wrong."];
         }
     }
-
-        /**
+    
+    
+    /**
      * Get the forms validation rules by method name.
      *
      * @param    $methodName
