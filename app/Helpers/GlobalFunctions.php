@@ -158,7 +158,13 @@ use Ramsey\Uuid\Type\Integer;
      * @param    $string, $length
      * @return string 
      */ 
-    function textFormatter(String $string, int $length = 0){
+    function textFormatter($string, int $length = 0){
+        if(!is_string($string)){
+            return $text = [
+                'dir' => 'ltr',
+                'text' => $string
+                ];
+        }
         //get text proper direction
         $pattern = "/[أاإآبتثجحخدذرزسشصضطظعغفقكلمنهويلاىؤئء]/";
         if(preg_match($pattern,$string)){

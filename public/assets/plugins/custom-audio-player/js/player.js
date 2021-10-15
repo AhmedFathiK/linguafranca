@@ -46,4 +46,3 @@ document.querySelectorAll('.custom-player').forEach(function (el) {
 
     }, true);
 })
-}

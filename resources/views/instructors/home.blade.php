@@ -183,7 +183,7 @@
                                 <div class="card-body">
                                     <div class="tab-content">
                                         @if ($role == 'instructor' or $hasAbility->view_groups)
-                                            <div class="row tab-pane active" id="today_groups">
+                                            <div class="row tab-pane active m-0" id="today_groups">
                                                     @if ($todays_groups->count() > 0)
                                                         @foreach ($todays_groups as $group)
                                                         <div class="col-12 col-sm-6 col-xl-4">
@@ -217,7 +217,7 @@
                                                                         </a>
                                                                     </div>
                                                                     <div>
-                                                                        <a href="#" title="Course">
+                                                                        <a href="{{ route('site.course.instructor.additions', ['course' => $group->course_id]) }}" title="Course">
                                                                             <i class="fab fa-buffer"></i>
                                                                         </a>
                                                                     </div>
@@ -230,7 +230,7 @@
                                                     @endif
                                             </div>
                                         @endif
-                                        <div class="row tab-pane {{!$role == 'instructor' and !$hasAbility->view_groups ? 'active' : ''}}" id="active_groups">
+                                        <div class="row tab-pane m-0 {{!$role == 'instructor' and !$hasAbility->view_groups ? 'active' : ''}}" id="active_groups">
                                             @if ($all_active_groups->count() > 0)
                                                 @foreach ($all_active_groups as $group)
                                                     <div class="col-12 col-sm-6 col-xl-4">
@@ -264,7 +264,7 @@
                                                                     </a>
                                                                 </div>
                                                                 <div>
-                                                                    <a href="#" title="Course">
+                                                                    <a href="{{ route('site.course.instructor.additions', ['course' => $group->course_id]) }}" title="Course">
                                                                         <i class="fab fa-buffer"></i>
                                                                     </a>
                                                                 </div>

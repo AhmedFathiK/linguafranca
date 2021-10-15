@@ -60,7 +60,7 @@
 <link href="{{ URL::asset('public/assets/plugins/toastr/css/toastr.min.css') }}" rel="stylesheet"/>
 @if($audio_player)
 <!-- Custom Audio Player -->
-<link href="{{ URL::asset('public/assets/plugins/custom-audio-player/css/player.js') }}" rel="stylesheet"/>
+<link href="{{ URL::asset('public/assets/plugins/custom-audio-player/css/player.css') }}" rel="stylesheet"/>
 @endif
 <!-- Global Css Styling -->
 <link href="{{ URL::asset('public/assets/global-css/global-style.css') }}" rel="stylesheet"/>

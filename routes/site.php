@@ -66,11 +66,21 @@ Route::group(['middleware' => ['auth']], function ()
     ################################### Courses Pages ####################################
     Route::group(['prefix' => 'courses'], function () {
         Route::get('/{course?}', [CoursesController::class, 'index'])->name('site.browse.courses');
-        Route::get('/{course}/instructor-additions', [CoursesController::class, 'instructorAdditions'])->name('site.course.instructor.additions');
+        //->quizzes
+        Route::post('/quizzes/{search?}', [CoursesController::class, 'showQuizes'])->name('site.get.course.quizzes.ajax');
+        //Instructors pages
+        //-> Instructor's Additions
+        Route::get('/{course}/instructor-additions', [CoursesController::class, 'instructorLessonsAdditions'])->name('site.course.instructor.additions');
+        Route::patch('/{course}/instructor-additions/', [CoursesController::class, 'updateInstructorLessonsAdditions'])->name('site.update.course.instructor.additions');
+        Route::post('/{course}/lessons/{lesson?}', [CoursesController::class, 'getInstructorLessonsAdditionsAjax'])->name('site.get.instructor.lesson.additions.ajax');
+        
+        //Students pages 
+        //-> Student's Quizzes
         Route::get('/{course?}/quiz/{quiz}', [StudentsQuizzesController::class, 'showQuiz'])->name('site.show.quiz');
         Route::post('/{course?}/quiz/{quiz}/take', [StudentsQuizzesController::class, 'takeQuiz'])->name('site.take.quiz');
         Route::post('/{course?}/quiz/{quiz}/results', [StudentsQuizzesController::class, 'showResults'])->name('site.show.quiz.results');
         Route::post('/{course?}/quiz/{quiz}/question/{question}/check/', [StudentsQuizzesController::class, 'checkQuestion'])->name('site.check.quiz.question');
+        //-> Navigate though student's courses
         Route::get('/{course}/browse', [CoursesController::class, 'show'])->name('site.browse.course');
         Route::get('/{course}/lesson/{lesson}', [CoursesController::class, 'showLesson'])->name('site.show.lesson');
         Route::post('/{course}/lesson/{lesson}', [CoursesController::class, 'setStudentLessonAsStudied'])->name('site.set.lesson.as.studied');

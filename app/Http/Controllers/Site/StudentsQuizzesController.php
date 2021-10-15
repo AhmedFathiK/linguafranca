@@ -645,7 +645,7 @@ class StudentsQuizzesController extends Controller
 
                 switch ($question_type) {
                     case "multiple_choice_question":
-                    case "multiple_answers_question":
+                    case "multiple_answer_question":
 
                         //assign student's answers to a variable
                         $student_answers = $request->choices;
@@ -1042,11 +1042,13 @@ class StudentsQuizzesController extends Controller
                 //create the vocab revision quiz
                 $student_quiz = new StudentsQuiz;
                 $student_quiz->student_id   =   $user_id;
-                $student_quiz->student_id   =   $user_id;
                 $student_quiz->quiz_id      =   -1;
                 $student_quiz->score        =   0;
                 $student_quiz->passed       =   -1;
                 $student_quiz->paid         =   0;
+                $student_quiz->creator_id   =   $user_id;
+                $student_quiz->updated_by   =   $user_id;
+
                 $student_quiz->save();
 
                 //add the words questions to the student quiz
@@ -1175,11 +1177,12 @@ class StudentsQuizzesController extends Controller
                 //create the vocab revision quiz
                 $student_quiz = new StudentsQuiz;
                 $student_quiz->student_id   =   $user_id;
-                $student_quiz->student_id   =   $user_id;
                 $student_quiz->quiz_id      =   -1;
                 $student_quiz->score        =   0;
                 $student_quiz->passed       =   -1;
                 $student_quiz->paid         =   0;
+                $student_quiz->creator_id   =   $user_id;
+                $student_quiz->updated_by   =   $user_id;
                 $student_quiz->save();
 
                 //add the words questions to the student quiz
@@ -1350,7 +1353,7 @@ class StudentsQuizzesController extends Controller
 
             switch ($question_type) {
                 case "multiple_choice_question":
-                case "multiple_answers_question":
+                case "multiple_answer_question":
 
                     //assign student's answers to a variable
                     $student_answers = $request->choices;

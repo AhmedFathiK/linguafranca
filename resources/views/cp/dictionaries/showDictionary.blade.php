@@ -1,5 +1,5 @@
-@extends('cp.layouts.adminMaster')
-@section('head')
+@extends('layouts.admin-master',['datatable' => true, 'audio_player' => true])
+@section('css')
     <style>
         .actionsIcons{
             text-align: center;
@@ -247,7 +247,7 @@
     </section>
     <!-- /.content -->
 @endsection
-@section('js-codes')
+@section('js')
     
     <script>  
         $(document).ready(function(){

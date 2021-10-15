@@ -82,7 +82,6 @@ class LessonsController extends Controller
         if($validator->fails()){
             return $validator->errors();
         }
-
         ##############################</validation of the form fields>############################
         
         ############################ <uploading_&_inserting_the_lesson_image>###################
@@ -307,7 +306,7 @@ class LessonsController extends Controller
         return ["success"=> "The lesson was deleted successfully."];
     }
 
-        /**
+    /**
      * Get the forms validation rules by method name.
      *
      * @param    $methodName

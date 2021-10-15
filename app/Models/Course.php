@@ -31,7 +31,7 @@ class Course extends Model
         return $this->hasMany(Attendance::class)->orderBy('id','ASC');
     }
     public function lessons(){
-        return $this->hasManyThrough(Lesson::class, Level::class)->orderBy('id','ASC');
+        return $this->hasMany(Lesson::class)->orderBy('id','ASC');
     }
     public function books(){
         return $this->hasMany(Book::class)->orderBy('id','ASC');

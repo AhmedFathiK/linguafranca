@@ -8,6 +8,18 @@ use Illuminate\Database\Eloquent\Model;
 class InstructorsLessonsAddition extends Model
 {
     use HasFactory;
+
+    protected $fillable = [
+        'lesson_id',
+        'instructor_id',
+        'course_id',
+        'vocab',
+        'quizzes',
+        'text',
+        'notes',
+        'plan'
+    ];
+    
     public function getEmbedVideoLinkAttribute()
     {
         $link = $this->video_link;

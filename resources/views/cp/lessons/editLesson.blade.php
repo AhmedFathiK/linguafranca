@@ -175,7 +175,7 @@
 
 @section('js')
     {{--Initiate TinyMCE Editor --}}
-    <x-Tinymce />
+    <x-Editors.Tinymce />
     
     <script>
         $().ready(function() {

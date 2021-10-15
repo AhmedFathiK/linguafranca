@@ -14,6 +14,9 @@ use App\Models\StudentsVocab;
 use App\Models\Vocab;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class CoursesController extends Controller
 {
@@ -180,7 +183,17 @@ class CoursesController extends Controller
                     
     }    
     
-    
+    /**
+     * Display a listing of the allowed quizzez for the instructors.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function showQuizes($search)
+    {
+        //get the quizzes ordered so that the quizzes of the current user come first then the quizzes of the others
+        return Quiz::userAllowedQuizzesToView($search)->toJson();
+    }
+
     /**
      * Display the specified resource.
      *
@@ -494,11 +507,122 @@ class CoursesController extends Controller
         
     }
 
+
     /**
      * Display the page in which instructors can add plans and extra info to the course
      */
-    public function instructorAdditions(Course $course)
+    public function getInstructorLessonsAdditionsAjax(Course $course, Lesson $lesson)
     {
+        //check URL
+        if($lesson->course_id != $course->id){
+            abort(404);
+        }
+        //check permissions
+        if(!hasAbility(['extend_courses'])){
+            abort(403);
+        }
+
+        $instructor_additions = InstructorsLessonsAddition::firstOrCreate(
+                [
+                    'lesson_id'        => $lesson->id,
+                    'course_id'        => $course->id,
+                    'instructor_id'    => Auth::id()
+                ]
+            );
+        return $instructor_additions;
+    }
+
+    /**
+     * Display the page in which instructors can add plans and extra info to the course
+     */
+    public function instructorLessonsAdditions(Request $request, Course $course)
+    {
+        $course->load(["lessons" => function ($query)
+        {
+            $query->select('id','level_id','title', 'course_id')->with("level:id,name");
+        }]);
         return view("courses.instructorsAditions", compact("course"));
+    }
+
+    /**
+     * Update instructors plans and extra info of a course lesson
+     */
+    public function updateInstructorLessonsAdditions(Request $request,  Course $course)
+    {
+        
+        ############################### <validation_of_the_form_fields> ############################
+        $rules = $this->getRules('UpdateAdditions', ["course"=>$course->id]);
+        $messages = $this->getMessages('UpdateAdditions');
+        $validator = Validator::make($request->all(), $rules,$messages);
+        if($validator->fails()){
+            return $validator->errors();
+        }
+        ############################### </validation_of_the_form_fields> ############################
+        $instructor_additions = InstructorsLessonsAddition::findOrFail($request->additions_id);
+        try{
+            $instructor_additions->update($request->only("plan", "text", "notes", "vocab","quizzes"));
+            return ["success" => "Data saved successfully."];
+        } catch (\Exception $ex){
+            //throw $ex;
+            return ["error" => "Something went wrong."];
+        }
+        
+        
+    }
+
+
+/**
+     * Get the forms validation rules by method name.
+     *
+     * @param    $methodName
+     * @return \Illuminate\Http\Response
+     */
+    protected function getRules($methodName, $info = null){
+        switch($methodName){
+            case "UpdateAdditions":
+                $rules = [
+                    'vocab'            => [
+                        'array',
+                        Rule::exists("vocabs","id")->where(function ($query) {
+                            $query->where('native', 1)->orWhere('creator_id', session()->get('user'));
+                        })
+                    ],
+                    'quizzes'         => [
+                        'array',
+                        Rule::exists("quizzes","id")->where(function ($query) {
+                            $query->where('native', 1)->orWhere('creator_id', session()->get('user'));
+                        })
+                    ],
+                    'additions_id'  => [
+                        'required',
+                        Rule::exists("instructors_lessons_additions","id")->where(function ($query) use($info){
+                            $query->where('instructor_id', session()->get('user'))->where("course_id", $info['course']);
+                        })
+                    ]
+                ];
+                return $rules;
+            break;
+        }
+        
+    }
+
+    /**
+     * Get the forms validation messages by method name.
+     *
+     * @param    $methodName
+     * @return \Illuminate\Http\Response
+     */
+    protected function getMessages($methodName){
+        switch($methodName){
+            case "UpdateAdditions":
+                return $messages = [
+                    'vocab.array' => 'Vocab field is invalid.',
+                    'vocab.exists' => 'Some/all of the vocab you chose don\'t exist.',
+                    'quizzes.array' => 'Quizzes field is invalid.',
+                    'quizzes.exists' => 'Some/all of the quizzes you chose don\'t exist.',
+                    'additions_id'  => 'There are no additions records for you.'
+                ];
+            break;
+        }
     }
 }

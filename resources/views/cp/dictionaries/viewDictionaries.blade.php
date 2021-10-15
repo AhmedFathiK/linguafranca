@@ -1,5 +1,5 @@
-@extends('cp.layouts.adminMaster')
-@section('head')
+@extends('layouts.admin-master',['datatable' => true])
+@section('css')
     <style>
         .actionsIcons{
             text-align: center;
@@ -133,7 +133,7 @@
     </section>
     <!-- /.content -->
 @endsection
-@section('js-codes')
+@section('js')
     <script>
         {{--@if ($hasAbility['delete_dictionaries'])
         $('#deleteModal').on('show.bs.modal', function (event) {

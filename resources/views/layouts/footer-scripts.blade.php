@@ -65,7 +65,6 @@
 @if($audio_player)
     <script src="{{ URL::asset('public/assets/plugins/custom-audio-player/js/player.js') }}"></script>
 @endif
-<script src="{{ URL::asset('public/assets/plugins/toastr/js/toastr.defaults.js') }}"></script>
 @if ($datatable)
     <!-- DataTables  & Plugins -->
     <script src="{{ URL::asset('public/assets/plugins/datatable/js/jquery.dataTables.min.js') }}"></script>
@@ -81,6 +80,7 @@
     <script src="{{ URL::asset('public/assets/plugins/datatable/js/datatables-buttons/js/buttons.print.min.js') }}"></script>
     <script src="{{ URL::asset('public/assets/plugins/datatable/js/datatables-buttons/js/buttons.colVis.min.js') }}"></script>
     <script src="{{ URL::asset('public/assets/plugins/datatable/js/datatables-sum/js/sum().js') }}"></script>
+    <script src="{{ URL::asset('public/assets/plugins/datatable/js/datatables-rowgroup/js/dataTables.rowGroup.min.js') }}"></script>
 @endif
 @if ($datepicker)
     <!-- Tempusdominus Bootstrap 4 -->
