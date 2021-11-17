@@ -24,7 +24,7 @@ class User extends Authenticatable
         'suspended',
         'availability'
     ];
-    protected $appends = ['FullName'];
+    protected $appends = ['fullname'];
 
     public function role(){
         return $this->belongsTo(Role::class);

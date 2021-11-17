@@ -1,5 +1,5 @@
-@extends('layouts.master')
-@section('head')
+@extends('layouts.admin-master', ["uploader" => true, "comments"=> true])
+@section('css')
     <style>
         /* Start global css */
         .center_dot {
@@ -52,8 +52,7 @@
         /* End global css */
         .content-container {
             max-width: 1600px;
-            margin: auto;
-            padding: 20px;
+            margin-top: 20px;
         }
 
         .widget {
@@ -116,11 +115,11 @@
             padding-bottom: 0;
         }
 
-        .comment .comment-wrapper,
-        .reply {
-            display: flex;
-            align-items: flex-start;
-        }
+        /*.comment .comment-wrapper,
+            .reply {
+                display: flex;
+                align-items: flex-start;
+            } */
 
         .comment .comment-wrapper .comment-area,
         .comment .replies .reply-area {
@@ -184,214 +183,110 @@
         /* End Widget members */
 
     </style>
+
 @endsection
 
 @section('content')
-    <main class="content-container container-fuid">
+    <main class="content-container">
         <div class="row">
             <div class="col-12 col-lg-8 col-xl-9">
-                <div class="widgets container-fluid">
-                    <div class="row">
-                        <div class="col-12">
-                            <div class="add-post-section">
-                                <button id="add_post" class="btn btn-info rounded-button margin-bottom-10 add-post-btn">
-                                    <i class="fas fa-plus"></i> Post
-                                </button>
-                                <form id="add_post_form" class="margin-bottom-10" style="display: none;">
-                                    <textarea class="form-control" name="" id="" cols="30" rows="3">
-
-                                                </textarea>
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" value="1" name="sticky" id="sticky">
-                                        <label class="form-check-label" for="sticky">
-                                            Sticky
-                                        </label>
-                                    </div>
-                                    <div class="form-buttons d-flex justify-content-end">
-                                        <button id="cancel_post" class="btn btn-secondary rounded-button margin-right-5"
-                                            type="button">Cancel</button>
-                                        <button id="submit_post" class="btn btn-primary rounded-button"
-                                            type="button">Submit</button>
-                                    </div>
-                                </form>
+                <div class="widgets">
+                    <div class="add-post-section">
+                        <button id="add_post" class="btn btn-info rounded-button margin-bottom-10 add-post-btn">
+                            <i class="fas fa-plus"></i> Post
+                        </button>
+                        <form id="add_post_form" method="POST"
+                            action="{{ route('site.add.group.post', ['group' => $group->id]) }}" class="margin-bottom-10"
+                            style="display: none;">
+                            @csrf
+                            <textarea class="form-control" name="post_text" id="post_text" cols="30" rows="3"></textarea>
+                            <div class="custom-control custom-switch">
+                                <input type="checkbox" class="custom-control-input" value="1" name="sticky" id="sticky">
+                                <label class="custom-control-label" for="sticky">Sticky</label>
                             </div>
-                        </div>
-                    </div>
+                            <div class="custom-control custom-switch">
+                                <input type="checkbox" class="custom-control-input" value="0" name="allow_comments"
+                                    id="allow_comments">
+                                <label class="custom-control-label" for="allow_comments">Disable Comments</label>
+                            </div>
 
-                    <div class="row">
-                        <div class="col-12">
-                            <div class="card widget">
-                                <div class="card-header">
-                                    <div class="header-items">
-                                        <div class="h5 margin-bottom-0">
-                                            <i class="fas fa-bullhorn"></i>
-                                            <a href="javascript:void(0)">Ahmed Fathi</a>
-                                            <p class="text-secondary h6">about 10 hours ago</p>
-                                        </div>
-                                        <div class="card-header-right">
+                            <input type="file" name="image" accept=".jpg, .png" class="dropify" data-height="200" />
+                            <div class="form-buttons d-flex justify-content-end">
+                                <button id="cancel_post" class="btn btn-secondary rounded-button margin-right-5"
+                                    type="button">Cancel</button>
+                                <button id="submit_post" class="btn btn-primary rounded-button"
+                                    type="submit">Submit</button>
+                            </div>
+                        </form>
+                    </div>
+                    @foreach ($posts as $post)
+                        <div class="card widget">
+                            <div class="card-header">
+                                <div class="header-items">
+                                    <div class="h5 margin-bottom-0">
+                                        <i class="fas fa-bullhorn"></i>
+                                        <a
+                                            href="{{ route('site.user.profile', ['user' => $post->creator->id]) }}">{{ $post->creator->fullName }}</a>
+                                        <p class="text-secondary h6">{{ time_elapsed_string($post->created_at) }}</p>
+                                    </div>
+                                    <div class="card-header-right">
+                                        @if ($post->sticky)
                                             <span class="stick-pin">
                                                 <i class="fas fa-thumbtack"></i>
                                             </span>
-                                            <div class="post-controls" data-toggle="popup-menu">
-                                                <a href="javascript:void(0)" class="ellipsis-v">
-                                                    <i class="fas fa-ellipsis-v"></i>
-                                                </a>
-                                                <ul class="ul-reset popup-menu">
-                                                    <li><a href="javascript:void(0)">Edit</a></li>
-                                                    <li><a href="javascript:void(0)">Delete</a></li>
-                                                </ul>
-                                            </div>
+                                        @endif
+                                        <div class="post-controls" data-toggle="popup-menu">
+                                            <a href="javascript:void(0)" class="ellipsis-v">
+                                                <i class="fas fa-ellipsis-v"></i>
+                                            </a>
+                                            <ul class="ul-reset popup-menu">
+                                                <li><a href="javascript:void(0)">Edit</a></li>
+                                                <li><a href="javascript:void(0)">Delete</a></li>
+                                            </ul>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="card-body">
-                                    <p>This is an post</p>
+                            </div>
+                            <div class="card-body pt-0">
+                                <p>{{ $post->post_text }}</p>
+                                @if ($post->image)
                                     <div class="post-img">
-                                        <img src="https://images.unsplash.com/photo-1453728013993-6d66e9c9123a?ixid=MnwxMjA3fDB8MHxzZWFyY2h8Mnx8dmlld3xlbnwwfHwwfHw%3D&ixlib=rb-1.2.1&w=1000&q=80"
-                                            alt="post image">
+                                        <img src="{{ $post->image }}" alt="post image">
                                     </div>
-                                    <div class="d-flex justify-content-end align-items-center">
-                                        <span>
-                                            <a href="javascript:void(0)" class="d-flex align-items-center">
-                                                <span class="badge badge-info badge-pill margin-right-5">5</span>
-                                                Likes
-                                            </a>
-                                        </span>
-                                        <span class="margin-left-15 d-flex align-items-center">
-                                            <span class="badge badge-info badge-pill  margin-right-5">3</span>
+                                @endif
+
+                                <div class="d-flex justify-content-end align-items-center">
+                                    <span>
+                                        <a href="javascript:void(0)" class="d-flex align-items-center">
+                                            <span class="badge badge-info badge-pill margin-right-5">5</span>
+                                            Likes
+                                        </a>
+                                    </span>
+                                    <span class="margin-left-15 d-flex align-items-center">
+                                        <a 
+                                        href="javascript:void(0)" 
+                                        onclick="getComments(this)" 
+                                        class="d-flex align-items-center"
+                                        data-post="{{$post->id}}"
+                                        data-postcomment="{{ route('site.add.group.post.comment', ['group' => $group->id, 'post' => $post->id]) }}"
+                                        data-getcomments="{{ route('site.get.group.post.comments.ajax', ['group' => $group->id, 'post' => $post->id]) }}"
+                                        >
+                                            <span id="post_{{$post->id}}_comments_count" class="badge badge-info badge-pill margin-right-5">{{ $post->comments->count() }}</span>
                                             Comments
-                                        </span>
-                                        <span class="post-btn like-btn margin-left-15">
-                                            <i class="far fa-heart"></i>
-                                            <i class="fas fa-heart" style="display: none;"></i>
-                                        </span>
-                                    </div>
-                                    <div class="comments-section">
-                                        <div class="comment-inputs">
-                                            <form action="" method="post">
-                                                @method("POST")
-                                                @csrf
-                                                <div class="comment-text-input">
-                                                    <textarea type="text" class="form-control textarea-no-resize"
-                                                        placeholder="Write a comment" rows="1"></textarea>
-                                                </div>
-
-                                                <div class="comment-btns text-right p-1" style="display: none;">
-                                                    <button class="btn btn-secondary cancel-comment" type="button">
-                                                        Cancel
-                                                    </button>
-                                                    <button class="btn btn-primary" type="submit">
-                                                        Submit
-                                                    </button>
-                                                </div>
-                                            </form>
-                                        </div>
-
-                                        <hr>
-                                        <ul class="ul-reset comments">
-                                            <li class="comment">
-                                                <div class="comment-wrapper">
-                                                    <img class="avatar"
-                                                        src="http://linguafranca.local:443/public/dist/img/avatar.png">
-                                                    <div class="comment-details">
-                                                        <span class="comment-area">
-                                                            <span class="comment-user text-bold"><a
-                                                                    href="javascript:void(0)">Ahmed
-                                                                    Fathi</a></span>
-                                                            <p class="comment-text margin-0">This is a comment</p>
-                                                            <span class="likes-counter">
-                                                                <i class="far fa-thumbs-up text-primary"></i>
-                                                                <span class="likes-count">5</span>
-                                                            </span>
-                                                            <div class="comment-controls" data-toggle="popup-menu">
-                                                                <a href="javascript:void(0);" class="ellipsis-v">
-                                                                    <i class="fas fa-ellipsis-v"></i>
-                                                                </a>
-                                                                <ul class="ul-reset popup-menu">
-                                                                    <li><a href="javascript:void(0)">Edit</a></li>
-                                                                    <li><a href="javascript:void(0)">Delete</a></li>
-                                                                </ul>
-                                                            </div>
-                                                        </span>
-                                                        <div class="comment-reactions">
-                                                            <span>
-                                                                <a href="javascript:void(0)"
-                                                                    class="comment_like_button">Like</a>
-                                                                <span class="center_dot">.</span>
-                                                                <a href="javascript:void(0)">Reply</a>
-                                                                <span class="center_dot">.</span>
-                                                                <span style="color:#606770">1h</span>
-                                                            </span>
-                                                            <span></span>
-                                                            <span></span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                <ul class="ul-reset replies">
-                                                    <li class="reply">
-                                                        <img class="avatar"
-                                                            src="http://linguafranca.local:443/public/dist/img/avatar.png">
-                                                        <div class="reply-details">
-                                                            <span class="reply-area">
-                                                                <span class="comment-user text-bold"><a
-                                                                        href="javascript:void(0)">Ahmed
-                                                                        Fathi</a></span>
-                                                                <p class="comment-text margin-0">This is a reply</p>
-                                                                <span class="likes-counter">
-                                                                    <i class="far fa-thumbs-up text-primary"></i>
-                                                                    <span class="likes-count">5</span>
-                                                                </span>
-                                                                <div class="comment-controls" data-toggle="popup-menu">
-                                                                    <a href="javascript:void(0);" class="ellipsis-v">
-                                                                        <i class="fas fa-ellipsis-v"></i>
-                                                                    </a>
-                                                                    <ul class="ul-reset popup-menu">
-                                                                        <li><a href="javascript:void(0)">Edit</a></li>
-                                                                        <li><a href="javascript:void(0)">Delete</a></li>
-                                                                    </ul>
-                                                                </div>
-                                                            </span>
-                                                            <div class="reply-reactions">
-                                                                <span>
-                                                                    <a href="javascript:void(0)"
-                                                                        class="comment_like_button">Like</a>
-                                                                    <span class="center_dot">.</span>
-                                                                    <span style="color:#606770">1h</span>
-                                                                </span>
-                                                            </div>
-                                                        </div>
-
-                                                    </li>
-                                                    <div class="comment-inputs margin-top-10">
-                                                        <form action="" method="post">
-                                                            @method("POST")
-                                                            @csrf
-                                                            <div class="comment-text-input">
-                                                                <textarea type="text"
-                                                                    class="form-control textarea-no-resize"
-                                                                    placeholder="Write a reply" rows="1"></textarea>
-                                                            </div>
-                                                            <div class="comment-btns text-right p-1" style="display: none;">
-                                                                <button class="btn btn-secondary cancel-comment"
-                                                                    type="button">
-                                                                    Cancel
-                                                                </button>
-                                                                <button class="btn btn-primary" type="submit">
-                                                                    Submit
-                                                                </button>
-                                                            </div>
-                                                        </form>
-                                                    </div>
-                                                </ul>
-                                            </li>
-                                        </ul>
-                                    </div>
+                                        </a>
+                                    </span>
+                                    <span class="post-btn like-btn margin-left-15">
+                                        <i class="far fa-heart"></i>
+                                        <i class="fas fa-heart" style="display: none;"></i>
+                                    </span>
+                                </div>
+                                <div id="post{{ $post->id }}_comments">
 
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    @endforeach
+
                 </div>
             </div>
             <div class="col-12 col-lg-4 col-xl-3">
@@ -421,7 +316,7 @@
                                     </span>
                                 </h3>
                                 <span>
-                                    <a class="h4" title="Details" href="javascript:void(0)">
+                                    <a class="h4" title="Details" href="{{route('site.group.members', ['group'=> $group->id])}}">
                                         <i class="fas fa-angle-right"></i>
                                     </a>
                                 </span>
@@ -461,14 +356,219 @@
                 </aside>
             </div>
         </div>
-
-
     </main>
 @endsection
 
-@section('js-codes')
-
+@section('js')
     <script>
+        var saveComment = function(data) {
+            // Convert mentions to human readable format
+            if(data.mentions){
+                $(Object.keys(data.mentions)).each(function(index, userId) {
+                    var fullname = data.mentions[userId];
+                    var mentionText = '@' + fullname;
+                    data.comment = data.comment.replace(new RegExp('@' + userId, 'g'),
+                        mentionText);
+                });
+            }
+            return data;
+        }
+        let last_comments = [];
+        function getComments(element) {
+            var post_comment_link = $(element).data("postcomment");
+            var get_comments_link = $(element).data("getcomments");
+            var post_id = $(element).data("post");
+            $("#post" + post_id + "_comments").comments({
+                profilePictureURL: '{{ $current_user->avatar }}',
+                currentUserId: '{{ $current_user->id }}',
+                roundProfilePictures: true,
+                textareaRows: 1,
+                @if($hasAbility['edit_foreign_group_posts'])
+                currentUserIsAdmin: true,
+                @endif
+                enableDeletingCommentWithReplies: true,
+                enablePinging: true,
+                scrollContainer: $(window),
+                fieldMappings: {
+                    created: 'created_at',
+                    modified: 'updated_at',
+                    content: 'comment',
+                    creator: 'creator_id',
+                    profilePictureURL: 'avatar',
+                    upvoteCount: 'likes',
+                    userHasUpvoted: 'user_has_liked',
+                    pings: 'mentions',
+                },
+                searchUsers: function(term, success, error) {
+                    $.ajax({
+                    type: 'post',
+                    data: {
+                        "_token": '{{csrf_token()}}'
+                    },
+                    url: '/groups/{{$group->id}}/members/' + term,
+                    success: function(userArray) {
+                        success(userArray)
+                    },
+                    error: error
+                    });
+                },
+                getComments: function(success, error) {
+                    setTimeout(function() {
+                        $.ajax({
+                            type: 'post',
+                            data: {
+                                "_token": '{{csrf_token()}}'
+                            },                                
+                            url: get_comments_link,
+                            success: function(response) {
+                                var post_id= response['post_id'];
+                                var last_comment_id = response['last_comment_id'];
+                                last_comments[post_id] = last_comment_id;
+                                success(response['comments']);
+                                //update comments count
+                                $("#post_"+ post_id +"_comments_count").html(response['comments_count']);
+                            },
+                            error: error
+                        });
+                    }, 500);
+                },
+                postComment: function(data, success, error) {
+                    setTimeout(function() {
+                        data["_token"] = "{{ csrf_token() }}";
+                        data["last_comment_id"] = last_comments[post_id];
+                        $.ajax({
+                            type: 'post',
+                            url: post_comment_link,
+                            data: data,
+                            success: function(Messages) {
+                                for (var key in Messages) {
+                                    if (key == "success") {
+
+                                        //add the newly added comments
+                                        for (var index in Messages['new_comments']["comments"]) {
+                                            success(saveComment(Messages['new_comments']["comments"][index]));
+                                        }
+
+                                        //update last rendered comment id
+                                        var post_id= Messages['new_comments']['post_id'];
+                                        var last_comment_id = Messages['new_comments']['last_comment_id'];
+                                        last_comments[post_id] = last_comment_id;
+
+                                        //update comments count
+                                        $("#post_"+ post_id +"_comments_count").html(Messages['new_comments']['comments_count']);
+                                    } else if (key == "error") {
+                                        toastr.error(Messages[key]);
+                                        error();
+                                    } else if (key != "success" && key != "error" &&
+                                        key != "new_comments" && key != "comments_count") {
+                                        toastr.error(Messages[key]);
+                                        error();
+                                    }
+                                }
+                            },
+                            error: error
+                        });
+
+                    }, 500);
+                },
+                putComment: function(data, success, error) {
+                    setTimeout(function() {
+                        data["_token"] = "{{ csrf_token() }}";
+                        data["_method"] = "PATCH";
+                        data["last_comment_id"] = last_comments[post_id];
+                        $.ajax({
+                            type: 'post',
+                            url: post_comment_link + "/" + data.id,
+                            data: data,
+                            success: function(Messages) {
+                                for (var key in Messages) {
+                                    if (key == "success") {
+                                        //add the newly added comments
+                                        success(saveComment(Messages["comment"]));
+                                    
+                                    } else if (key == "error") {
+                                        toastr.error(Messages[key]);
+                                        error();
+                                    } else if (key != "success" && key != "error") {
+                                        toastr.error(Messages[key]);
+                                        error();
+                                    }
+                                }
+                            },
+                            error: error
+                        });
+
+                    }, 500);
+                },
+                deleteComment: function(data, success, error) {
+                    setTimeout(function() {
+                        data["_token"] = "{{ csrf_token() }}";
+                        $.ajax({
+                            type: 'delete',
+                            data: data,
+                            url: post_comment_link + "/" + data.id,
+                            success: function(Messages) {
+                                for (var key in Messages) {
+                                    if (key == "success") {
+                                        success();
+                                        //update comments count
+                                        $("#post_"+ post_id +"_comments_count").html(Messages['comments_count']);
+
+                                    } else if (key == "error") {
+                                        toastr.error(Messages[key]);
+                                        error();
+                                    } else if (key != "success" && key != "error" && key != "comments_count" && key != "post_id") {
+                                        toastr.error(Messages[key]);
+                                        error();
+                                    }
+                                }
+                            },
+                            error: function(response) {
+                                console.log(data);
+                                console.log(response);
+                                toastr.error("Failed to complete the process.");
+                                error();
+                            }
+                        });
+                    }, 500);
+                },
+                upvoteComment: function(data, success, error) {
+                    console.log(data);
+                    setTimeout(function() {
+                        data["_token"] = "{{ csrf_token() }}";
+                        $.ajax({
+                            type: 'post',
+                            data: data,
+                            url: post_comment_link + "/" + data.id + "/likes",
+                            success: function(Messages) {
+                                for (var key in Messages) {
+                                    if (key == "success") {
+                                        success(Messages['comment']);
+                                        
+                                    } else if (key == "error") {
+                                        toastr.error(Messages[key]);
+                                        error();
+                                    } else if (key != "success" && key != "error" && key != "comment") {
+                                        toastr.error(Messages[key]);
+                                        error();
+                                    }
+                                }
+                            },
+                            error: function(response) {
+                                console.log(data);
+                                console.log(response);
+                                toastr.error("Failed to complete the process.");
+                                error();
+                            }
+                        });
+                    }, 500);
+                },
+                timeFormatter: function(time) {
+                    return moment(time).fromNow();
+                }
+            });
+        }
+
         $(document).ready(function() {
 
             // ######### Start popup menus #########
@@ -530,6 +630,47 @@
             })
             // ######### End Comments like buttons #########
 
+            //{{-- ############################# <Submit_Post_form> ############################# --}}
+            $("#add_post_form").submit(function(event) {
+                event.preventDefault();
+                var submitButton = $(this).find('button[type=submit], input[type=submit]');
+                submitButton.prop('disabled', true);
+                var buttonText = submitButton.text();
+                submitButton.html(
+                    '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>'
+                );
+                $.ajax({
+                    url: $(this).attr('action'),
+                    type: 'post',
+                    data: new FormData(this),
+                    contentType: false,
+                    processData: false,
+                    success: function(Messages) {
+                        for (var key in Messages) {
+                            if (key == "success") { //{{-- if there is no error --}}
+                                toastr.success(Messages[key]);
+                                submitButton.prop('disabled', false);
+                                submitButton.html(buttonText);
+                                $("#closeLesson_additions_modal").click();
+                            } else if (key == "error") { //{{-- if there is a handeled error --}}
+                                toastr.error(Messages[key]);
+                                submitButton.prop('disabled', false);
+                                submitButton.html(buttonText);
+                            } else { //{{-- if there is another validation error or an unhandeled one --}}
+                                toastr.error(Messages[key]);
+                                submitButton.prop('disabled', false);
+                                submitButton.html(buttonText);
+                            }
+                        }
+                    },
+                    error: function(XMLHttpRequest, textStatus, errorThrown) {
+                        toastr.error("Failed to complete the process.");
+                        $('button[type=submit], input[type=submit]').prop('disabled', false);
+                        $('button[type=submit], input[type=submit]').html(buttonText);
+                    }
+                })
+            });
+            //{{-- ############################# </Submit_Post_form> ############################# --}}
 
 
 

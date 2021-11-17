@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Site\CoursesController;
 use App\Http\Controllers\Site\GroupsController;
+use App\Http\Controllers\Site\GroupsPostsController;
 use App\Http\Controllers\Site\HomePageController;
 use App\Http\Controllers\Site\StudentsQuizzesController;
 use App\Http\Controllers\Site\StudentsController;
@@ -92,11 +93,23 @@ Route::group(['middleware' => ['auth']], function ()
         Route::get('/{group}', [GroupsController::class, 'index'])->name('site.group.page');
         Route::get('/{group}/members', [GroupsController::class, 'showMembers'])->name('site.group.members');
         Route::post('/{group}/members', [GroupsController::class, 'showMembersByAjax'])->name('site.get.group.members.ajax');
+        Route::post('/{group}/members/{search}', [GroupsController::class, 'searchMembersByAjax'])->name('site.search.group.members.ajax');
         Route::post('/{group}/statistics/{user?}', [GroupsController::class, 'showGroupStatistics'])->name('site.get.group.statistics');
         Route::get('/{group}/quizzes/{quiz?}', [GroupsController::class, 'showGroupTakenQuizzes'])->name('site.group.quizzes');
         Route::post('/{group}/quizzes/{quiz?}', [GroupsController::class, 'showGroupTakenQuizzesByAjax'])->name('site.group.quizzes.ajax');
         Route::patch('/{group}/quizzes/{student_quiz?}/addon-marks', [StudentsQuizzesController::class, 'updateStudentQuizAddonMarks'])->name('site.update.studnet.quiz.addon.marks');
         Route::get('/{group}/stats/{user?}', [GroupsController::class, 'showGroupStats'])->name('site.group.stats');
+
+        //->posts
+        Route::post('/{group}/posts', [GroupsPostsController::class, 'addPost'])->name('site.add.group.post');
+ /*        Route::patch('/{group}/posts/{post}', [GroupsPostsController::class, 'update'])->name('site.update.group.post');
+        Route::delete('/{group}/posts/{post}', [GroupsPostsController::class, 'destroy'])->name('site.delete.group.post'); */
+        Route::post('/{group}/posts/{post}/comments', [GroupsPostsController::class, 'getComments'])->name('site.get.group.post.comments.ajax');
+        Route::post('/{group}/posts/{post}/comment', [GroupsPostsController::class, 'addComment'])->name('site.add.group.post.comment');
+        Route::post('/{group}/posts/{post}/comment/{comment}/likes', [GroupsPostsController::class, 'commentLikes'])->name('site.group.post.comment.likes');
+        Route::patch('/{group}/posts/{post}/comment/{comment}', [GroupsPostsController::class, 'updateComment'])->name('site.update.group.post.comment');
+        Route::delete('/{group}/posts/{post}/comment/{comment}', [GroupsPostsController::class, 'destroyComment'])->name('site.delete.group.post.comment');
+
     });
     ##################################### End Gropups #####################################
 

@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
+use App\Models\Course;
 use App\Models\CoursesUser;
 use App\Models\GrammarRule;
 use App\Models\Group;
+use App\Models\GroupsPost;
 use App\Models\Quiz;
 use App\Models\SiteSetting;
 use App\Models\StudentsGrammarRule;
@@ -26,7 +28,16 @@ class GroupsController extends Controller
      */
     public function index(Group $group)
     {
-        return view("groups.main");
+        $current_user = User::findOrFail(session()->get('user'));
+        $posts = GroupsPost::where("group_id", $group->id)
+            ->with("creator:id,first_name,surname")
+            ->with("updated_user:id,first_name,surname")
+            ->with("comments")
+            ->orderby("sticky", "DESC")
+            ->orderBy("created_at")
+            ->get();
+        $hasAbility['edit_foreign_group_posts'] = hasAbility("edit_foreign_group_posts");
+        return view("groups.main", compact("group", "posts", "current_user", "hasAbility"));
     }
 
     /**
@@ -143,6 +154,41 @@ class GroupsController extends Controller
         }
     }
 
+    /**
+     * Display the main page for logged in and visitors.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function searchMembersByAjax(Group $group, $search)
+    {
+        try {
+            //get the current user
+            $user_id = session()->get("user");
+            //get all the group members for the search except the current user
+            $group_members_ids = CoursesUser::select("user_id")
+                                        ->where("group_id", $group->id)
+                                        ->where("user_id", "!=", $user_id)
+                                        ->get()
+                                        ->pluck("user_id");
+            //add the instructor's id
+            $group_members_ids[] = $group->instructor_id;
+
+            //get the members info
+            $members_info = User::selectRaw("id, first_name, surname, avatar as profile_picture_url")
+                                ->whereIn("id", $group_members_ids)
+                                ->where(function ($query) use($search)
+                                {
+                                    $query->where("first_name", "like", "%$search%")->orWhere("surname", "like", "%$search%");
+                                })
+                                ->where("suspended", 0)
+                                ->get();
+            
+            return $members_info;
+        } catch (\Exception $ex) {
+            throw $ex;
+            return abort(505);
+        }
+    }
     /**
      * Show the page of users who have taken quizzes.
      *

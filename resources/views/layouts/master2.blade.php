@@ -8,6 +8,8 @@
     $bs_switch = $bs_switch ?? false;
     $chart_js = $chart_js ?? false;
     $knob_chart = $knob_chart ?? false;
+    $uploader = $uploader ?? false;
+    $comments = $comments ?? false;
 @endphp
 <!DOCTYPE html>
 <html lang="en">

@@ -49,6 +49,22 @@
      <!-- Bootstrap Switch -->
     <script src="{{ URL::asset('public/plugins/bootstrap-switch/js/bootstrap-switch.min.js') }}"></script>
 @endif
+@if ($uploader)
+    <!--Internal Fileuploads js-->
+    <script src="{{URL::asset('public/assets/plugins/fileuploads/js/fileupload.js')}}"></script>
+    <script src="{{URL::asset('public/assets/plugins/fileuploads/js/file-upload.js')}}"></script>
+    <!--Internal Fancy uploader js-->
+    <script src="{{URL::asset('public/assets/plugins/fancyuploder/jquery.ui.widget.js')}}"></script>
+    <script src="{{URL::asset('public/assets/plugins/fancyuploder/jquery.fileupload.js')}}"></script>
+    <script src="{{URL::asset('public/assets/plugins/fancyuploder/jquery.iframe-transport.js')}}"></script>
+    <script src="{{URL::asset('public/assets/plugins/fancyuploder/jquery.fancy-fileupload.js')}}"></script>
+@endif
+@if ($comments)
+    <!---Jquery textcomplete -->
+    <script type="text/javascript" src="{{URL::asset('public/assets/plugins/jquery-textcomplete/js/jquery.textcomplete.js')}}"></script>
+    <!---Jquery comments -->
+    <script type="text/javascript" src="{{URL::asset('public/assets/plugins/jquery-comments/js/jquery-comments.min.js')}}"></script>
+@endif
 @if ($chart_js)
     <!-- ChartJS -->
     <script src="{{ URL::asset('/public/assets/plugins/chart.js/Chart.min.js') }}"></script>

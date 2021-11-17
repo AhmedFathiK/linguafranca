@@ -558,9 +558,9 @@ class CoursesController extends Controller
             return $validator->errors();
         }
         ############################### </validation_of_the_form_fields> ############################
-        $instructor_additions = InstructorsLessonsAddition::findOrFail($request->additions_id);
         try{
-            $instructor_additions->update($request->only("plan", "text", "notes", "vocab","quizzes"));
+            InstructorsLessonsAddition::where('id', $request->additions_id)
+                                    ->update($request->only("plan", "text", "notes", "vocab","quizzes"));
             return ["success" => "Data saved successfully."];
         } catch (\Exception $ex){
             //throw $ex;

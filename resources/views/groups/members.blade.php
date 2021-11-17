@@ -125,7 +125,7 @@
                                 '<div class="avatar-sm d-inline-block mx-2">' +
                                         '<img class="rounded-circle" src="' + data.avatar + '" alt="avatar">'+
                                 '</div>'+ 
-                                data.FullName + 
+                                data.fullname + 
                             '</a>';
                             return html;
                         }

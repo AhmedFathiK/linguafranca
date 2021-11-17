@@ -540,5 +540,12 @@ th.searchable input {
 .table-striped tbody tr:nth-of-type(odd) {
     background-color: rgba(0, 0, 0, 0.05);
 }
+/*################## End Theme Modifications ##################*/
 
-/*################## End Modifications ##################*/
+/*################## Plugins Modifications ##################*/
+/* jquery comments*/ /*-> fix actions span overlapping with the comment content*/
+.jquery-comments ul.main li.comment .wrapper .actions{
+    display: inline-block;
+    padding-top: 5px;
+}
+/*################## End Plugins Modifications ##################*/

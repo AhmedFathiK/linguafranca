@@ -46,7 +46,10 @@ return [
             'edit_group_timeline'           => 'Edit Group Timeline',
             'view_groups_attendance'        => 'View Groups Attendance',
             'take_groups_attendance'        => 'Take Groups Attendance',
-            'edit_old_attendance'           => 'Edit Old Attendance'
+            'edit_old_attendance'           => 'Edit Old Attendance',
+            'add_foreign_groups_posts'      => 'Add Posts to Foreign Groups',
+            'edit_foreign_group_posts'      => 'Edit Foreign Group Posts',
+            'delete_foreign_group_posts'    => 'Delete Foreign Group Posts',
         ],
         'courses' => [
             'view_courses'                  => 'View Courses',

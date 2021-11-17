@@ -26,11 +26,21 @@
 @endif
 @if ($summernote)
     <!-- summernote -->
-    <link rel="stylesheet" href="{{ URL::asset('/public/assets/plugins/summernote/summernote-bs4.min.css') }}">
+    <link rel="stylesheet" href="{{ URL::asset('public/assets/plugins/summernote/summernote-bs4.min.css') }}">
 @endif
 @if ($bs_switch)
     <!-- summernote -->
-    <link rel="stylesheet" href="{{ URL::asset('/public/assets/plugins/bootstrap-switch/css/bootstrap-switch.css') }}">
+    <link rel="stylesheet" href="{{ URL::asset('public/assets/plugins/bootstrap-switch/css/bootstrap-switch.css') }}">
+@endif
+@if ($uploader)
+    <!---Internal Fileupload css-->
+    <link href="{{URL::asset('public/assets/plugins/fileuploads/css/fileupload.css')}}" rel="stylesheet" type="text/css"/>
+    <!---Internal Fancy uploader css-->
+    <link href="{{URL::asset('public/assets/plugins/fancyuploder/fancy_fileupload.css')}}" rel="stylesheet" />
+@endif
+@if ($comments)
+    <!---Jquery text css-->
+    <link href="{{URL::asset('public/assets/plugins/jquery-comments/css/jquery-comments.css')}}" rel="stylesheet" />
 @endif
 
 @if (App::isLocale('ar'))
