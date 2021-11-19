@@ -96,6 +96,8 @@
     <script src="{{ URL::asset('public/assets/plugins/datatable/js/datatables-buttons/js/buttons.print.min.js') }}"></script>
     <script src="{{ URL::asset('public/assets/plugins/datatable/js/datatables-buttons/js/buttons.colVis.min.js') }}"></script>
     <script src="{{ URL::asset('public/assets/plugins/datatable/js/datatables-sum/js/sum().js') }}"></script>
+    <script src="{{ URL::asset('public/assets/plugins/datatable/js/datatables-select/js/dataTables.select.min.js') }}"></script>
+    <script src="{{ URL::asset('public/assets/plugins/datatable/js/datatables-select/js/select.bootstrap4.min.js') }}"></script>
     <script src="{{ URL::asset('public/assets/plugins/datatable/js/datatables-rowgroup/js/dataTables.rowGroup.min.js') }}"></script>
 @endif
 @if ($datepicker)

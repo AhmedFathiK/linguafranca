@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="{{ URL::asset('public/assets/plugins/datatable/js/datatables-bs4/css/dataTables.bootstrap4.min.css') }}">
     <link rel="stylesheet" href="{{ URL::asset('public/assets/plugins/datatable/js/datatables-responsive/css/responsive.bootstrap4.min.css') }}">
     <link rel="stylesheet" href="{{ URL::asset('public/assets/plugins/datatable/js/datatables-buttons/css/buttons.bootstrap4.min.css') }}">
+    <link rel="stylesheet" href="{{ URL::asset('public/assets/plugins/datatable/js/datatables-select/css/select.bootstrap4.min.css') }}">
 @endif
 @if ($jquery_ui)
     <!-- jQuery UI 1.12.1 -->

@@ -63,13 +63,45 @@ class ReceiptsController extends Controller
      * @param  \App\Models\receipt  $receipt
      * @return \Illuminate\Http\Response
      */
-    public function print($receipt)
-    {
-        $receipt = Receipt::with('student')
-                        ->with("course")
-                        ->findOrFail($receipt);
+    public function print(Request $request, $receipt)
+    { 
         $site_settings = SiteSetting::first();
-        return view("cp.receiptPrint", compact('receipt', 'site_settings'));
+        switch ($receipt) {
+            case 'bulk':
+                $type = "bulk";
+                $receipts = Receipt::with('student:id,first_name,surname')
+                ->with("course")
+                ->with("creator:id,first_name,surname")
+                ->whereIn("id", $request->receipts_ids)
+                ->get();
+                return view("cp.receiptPrint", compact('type', 'receipts', 'site_settings'));
+            break;
+            
+            default:
+                $type = "single";
+                $receipt = Receipt::with('student')
+                ->with("course")
+                ->findOrFail($receipt);
+                return view("cp.receiptPrint", compact('type', 'receipt', 'site_settings'));
+            break;
+        }
+        
+    }
+
+    /**
+     * print a receipt.
+     *
+     * @param  \App\Models\receipt  $receipt
+     * @return \Illuminate\Http\Response
+     */
+    public function bulkPrint(Request $request)
+    {
+        $receipts = Receipt::with('student')
+                        ->with("course")
+                        ->whereIn($request->receipts_ids)
+                        ->get();
+        $site_settings = SiteSetting::first();
+        return view("cp.receiptPrint", compact('receipts', 'site_settings'));
     }
 
     /**
@@ -93,6 +125,9 @@ class ReceiptsController extends Controller
             }
             if ($receipt->cost - $receipt->voucher < ($request->paid_money + $receipt->paid)){
                 return ["error" => "The paid money can't be greater than the total money."];
+            }
+            if ($request->paid_money > $receipt->remaining){
+                return ["error" => "The paid money can't be greater than the remaining money."];
             }
             ######################## </validation of the form fields> ##############################
 

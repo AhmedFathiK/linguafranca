@@ -160,6 +160,9 @@
                                 </div>
                             </div>
                             <div class="col-12 table-column" id="payments_table_column">
+                                <div>
+                                    <button class="btn btn-warning" id="bulk_print"> Print Selected Receipts</button>
+                                </div>
                                 <div class="table-responsive">
                                     <table id="payments_table" class="table table-bordered table-striped">
                                         <thead>
@@ -213,6 +216,7 @@
                                         </tfoot>
                                     </table>
                                 </div>
+                                <iframe id="print_receipt" src="#" class="d-none"></iframe>
                             </div>
                             <div class="col-12 table-column" id="attendance_table_column">
                                 <div class="table-responsive">
@@ -556,6 +560,7 @@
                         "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],
                         fixedHeader: true,
                         "searching": true,
+                        select: true,
                         "order": [[ 1, "asc" ]],
                         autoWidth: false,
                         ajax:{
@@ -582,11 +587,8 @@
                                 class: 'text-nowrap'
                             },
                             {
-                                data: {_: 'course', sort: "course.id"},
+                                data: 'course.name',
                                 title: 'Course',
-                                render: function ( data, type, row ) {
-                                    return data['name'];
-                                },
                                 class: 'text-nowrap'
                             },
                             {
@@ -661,7 +663,19 @@
                             }
                         });
                     }); 
-
+                    $("#bulk_print").click(function () {
+                        var selected_receipts = payments_table.rows( { selected: true } ).data().pluck("id").toArray();
+                        if(selected_receipts.length < 1){
+                            return toastr.warning("No Selected Receipts");
+                        }
+                        var print_link = "{{route('print.receipt', ['receipt'=> 'bulk'])}}?";
+                        for (var key in selected_receipts) {
+                            if (selected_receipts.hasOwnProperty(key)) {
+                                print_link = print_link + "receipts_ids[]=" +selected_receipts[key] + "&";
+                            }
+                        }
+                        $("#print_receipt").attr("src", print_link);
+                    })
                     // {{--attendance table--}}
                     var attendance_table = $('#attendance_table').DataTable({
                         orderCellsTop: true,

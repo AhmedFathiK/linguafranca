@@ -560,11 +560,17 @@ class CoursesController extends Controller
      * @param  \App\Models\course  $course
      * @return \Illuminate\Http\Response
      */
-    public function postponeUserCourse(Request $request, CoursesUser $user, $type = "paid" )
+    public function postponeUserCourse(Request $request, $type, CoursesUser $user)
     {
         //check if the logged user has the ability to postpone students courses
         if (!hasAbility(['postpone_student_course'])){
             abort(403);
+        }
+        //I wrote this part here instead of ssetting it as a default value in the method parameters because I wanted to
+        //put "type" before "courseUser" in the route thats why I need to make "$type" required in the parameters
+        //so that it can be before the required "$user"
+        if($type != "free"){
+            $type = "paid";
         }
         try{
             

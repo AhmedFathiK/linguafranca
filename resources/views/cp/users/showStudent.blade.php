@@ -1112,7 +1112,7 @@
                             var data = e.params.data;
                             $("#total_installment_modal").val(data["cost"]);
                             $("#discount_installment_modal").val(data["voucher"]);
-                            $("#pre_paid_money_installment_modal").val(data["paid"]);
+                            $("#pre_paid_money_installment_modal").val(data["cost"] - data["remaining"]);
                             $(".installment-details").show();
                             calcRemainingInstallmentModal();                       
                         });
@@ -1634,8 +1634,9 @@
                             var paid = $("#paid_money_postpone_student_course_modal").val();
                             var price = $("#cost_postpone_student_course_modal").val() * $("#days_postpone_student_course_modal").val();
                             var remaining = price-paid;
-                            if(remaining <= 0){
-                                $("#remaining_money_postpone_student_course_modal").val(price);
+                            console.log(remaining);
+                            if(remaining < 0){
+                                $("#remaining_money_postpone_student_course_modal").val(0);
                                 $("#paid_money_postpone_student_course_modal").val(price);
                             }else{
                                 $("#remaining_money_postpone_student_course_modal").val(remaining);
@@ -1730,29 +1731,11 @@
 
                             });
                         });
-
-                        //{{--calc the remaining money on input in the paid field--}}
-                        $(document).on("input", "#paid_money_postpone_student_course_modal, #days_postpone_student_course_modal", function() {
-                            calcRemainingPostpone_student_courseModal();
-                        });
-
-                        //{{--function to calculate the remaining money of postpone_student_course modal--}}
-                        function calcRemainingPostpone_student_courseModal() {
-                            var paid = $("#paid_money_postpone_student_course_modal").val();
-                            var price = $("#cost_postpone_student_course_modal").val() * $("#days_postpone_student_course_modal").val();
-                            var remaining = price-paid;
-                            if(remaining <= 0){
-                                $("#remaining_money_postpone_student_course_modal").val(price);
-                                $("#paid_money_postpone_student_course_modal").val(price);
-                            }else{
-                                $("#remaining_money_postpone_student_course_modal").val(remaining);
-                            }
-                        }
                     //{{--############################# </free_postpone_student_course> ##################################--}}
                 @endif
 
                 @if($hasAbility['rejoin_student_course'])
-                    //{{--############################# <postpone_student_course> ##################################--}}
+                    //{{--############################# <rejoin_student_course> ##################################--}}
                         //##########{{--course_rejoin_student_course select2--}}############
                         $("#course_rejoin_student_course").select2({
                             theme: 'bootstrap4',
@@ -1868,7 +1851,7 @@
                                 $("#remaining_money_rejoin_student_course_modal").val(remaining);
                             }
                         }
-                    //{{--############################# </postpone_student_course> ##################################--}}
+                    //{{--############################# </rejoin_student_course> ##################################--}}
 
                 @endif
 
