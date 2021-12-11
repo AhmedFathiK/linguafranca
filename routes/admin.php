@@ -208,6 +208,7 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
     Route::prefix('admincp/vouchers')->group(function () {
         Route::get('/', [VouchersController::class, 'index'])->name('view.vouchers');
         Route::post('/all/ajax', [VouchersController::class, 'viewVouchersAjax'])->name('view.vouchers.ajax');
+        Route::post('/', [VouchersController::class, 'index'])->name('store.voucher');
         Route::patch('/{voucher}', [VouchersController::class, 'update'])->name('update.voucher');
         Route::delete('/{voucher}', [VouchersController::class, 'destroy'])->name('delete.voucher');
         Route::post('/apply/{code}/{type?}/{info?}', [VouchersController::class, 'getVoucher'])->name('get.voucher');

@@ -15,8 +15,7 @@ class UpdateSomeFieldsAndAddTargetedUserToVouchersTable extends Migration
     {
         Schema::table('vouchers', function (Blueprint $table) {
             $table->integer("max_usage")->default("0")->change();
-            $table->integer("targeted_user")->nullable();
-
+            $table->integer("targeted_user")->after("course_id")->nullable();
         });
     }
 

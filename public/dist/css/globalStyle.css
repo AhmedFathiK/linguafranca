@@ -50,7 +50,9 @@
 th{
 	text-align: center;
 }
-
+th.searchable{
+	padding: 10px !important;
+}
 th.searchable input {
 	width: 100%;
 }

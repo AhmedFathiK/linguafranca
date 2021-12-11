@@ -465,7 +465,7 @@
                 //hide search header row columns on resize
                 table.on( 'responsive-resize', function ( e, datatable, columns ) {
                     var count = columns.reduce( function (a, b, index) {
-                    $("#users thead tr:eq(1) th:eq("+index+")").attr("style",$("#users thead tr:eq(1)").prev().find("th:eq("+index+")").attr("style"));
+                    $("#courses thead tr:eq(1) th:eq("+index+")").attr("style",$("#courses thead tr:eq(1)").prev().find("th:eq("+index+")").attr("style"));
                     return b === false ? a+1 : a;
                     }, 0 );
                 });

@@ -15,17 +15,27 @@ class VouchersController extends Controller
      */
     public function index()
     {
-        //
+        $hasAbility = hasAbility(["view_vouchers", "add_vouchers", "edit_vouchers", "delete_vouchers"], "get_all");
+        if(!$hasAbility['view_vouchers']){
+            abort(403);
+        }
+        return view("cp.vouchers.viewVouchers", compact(['hasAbility']));
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Show the vouchers by ajax.
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function viewVouchersAjax()
     {
-        //
+        $hasAbility = hasAbility("view_vouchers");
+        if(!$hasAbility){
+            abort(403);
+        }
+        return $vouchers = Voucher::with("course:id,name")
+                                ->with("targeted_user:id,first_name,surname")
+                                ->get();
     }
 
     /**

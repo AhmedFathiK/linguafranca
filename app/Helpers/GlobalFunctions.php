@@ -21,7 +21,8 @@ use Ramsey\Uuid\Type\Integer;
  *
  * @param String/Array    $askedPermissions 
  * @param String   $mode  is used to determine what to do if the $askedPermissions is an array.
- *           - check_all => user has to have all these permissions
+ *           - has_all => user has to have all of the permissions
+ *           - has_any => user has to have at least one of the permissions
  *           - get_all => get all the requested permissions in an array so that they can be used separately to avoid many queries
  * @return Boolean if only one permission is needed or many permissions with $mode = "check_all"
  * @return Array If many permissions are needed with $mode = "get_all"
