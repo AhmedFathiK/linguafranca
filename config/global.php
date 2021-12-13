@@ -26,7 +26,8 @@ return [
             'rejoin_student_course'         => 'Rejoin a student to a course',
             'view_student_report'           => 'View Student Report',
             'edit_student_report'           => 'Edit Student Report',
-            'Delete_student_report'         => 'Delete Student Report'
+            'delete_student_report'         => 'Delete Student Report',
+            'reserve_student_exam'          => 'Reserve Exams To student'
         ],
         'roles' => [
             'add_roles'                     => 'Add Roles',

@@ -157,9 +157,12 @@ class UsersController extends Controller
         $term = trim($search);
         if($term){
             $site_settings = SiteSetting::first();
-            $students = User::where('role_id', '=', $site_settings->students_role_id)
-                            ->where('phone1', 'like', "%$term%")
-                            ->orWhere(DB::raw('concat(first_name, " ", surname)'), 'like', "%$term%")
+            $students = User::where('role_id', $site_settings->students_role_id)
+                            ->Where(function ($query) use($term)
+                            {
+                                $query->where('phone1', 'like', "%$term%")
+                                ->orWhere(DB::raw('concat(first_name, " ", surname)'), 'like', "%$term%");
+                            })
                             ->paginate(4);
             $ajax_data=array();
             if(count($students) > 0){
@@ -205,8 +208,22 @@ class UsersController extends Controller
             foreach ($courses as  $course) {
                 $course->text = $course->name;
             }
-
-            $hasAbility['assign_roles']                 = hasAbility('assign_roles');
+            $hasAbility = hasAbility(
+                [
+                    'assign_roles',
+                    'add_users',
+                    'enroll_courses_students',
+                    'edit_reciepts',
+                    'change_student_course_level',
+                    'change_student_course_group',
+                    'postpone_student_course',
+                    'rejoin_student_course',
+                    'issue_books',
+                    'reserve_student_exam',
+                ],
+                "get_all"
+            );
+            /* $hasAbility['assign_roles']                 = hasAbility('assign_roles');
             $hasAbility['add_users']                    = hasAbility('add_users');
             $hasAbility['enroll_courses_students']      = hasAbility('enroll_courses_students');
             $hasAbility['edit_reciepts']                = hasAbility('edit_reciepts');
@@ -215,6 +232,7 @@ class UsersController extends Controller
             $hasAbility['postpone_student_course']      = hasAbility('postpone_student_course');
             $hasAbility['rejoin_student_course']        = hasAbility('rejoin_student_course');
             $hasAbility['issue_books']                  = hasAbility('issue_books');
+            $hasAbility['reserve_student_exam']                  = hasAbility('reserve_student_exam'); */
             return view("cp.users.showStudent", compact('user', 'courses', 'hasAbility','site_settings'));
     }
 

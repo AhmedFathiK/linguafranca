@@ -133,7 +133,9 @@
                                         Items
                                     </div>
                                     <div class="col-9 col-sm-8" dir="rtl">
-                                        <button class="btn option-button disabled">Exams <i class="fas fa-file-alt"></i></button>
+                                        @if($hasAbility['reserve_student_exam'])
+                                            <button class="btn option-button" data-toggle="modal" data-target="#books_modal">Exams <i class="fas fa-file-alt"></i></button>
+                                        @endif
                                         <button class="btn option-button disabled">Certificates <i class="fas fa-graduation-cap"></i></button>
                                         @if($hasAbility['issue_books'])
                                             <button class="btn option-button" data-toggle="modal" data-target="#books_modal">Books <i class="fas fa-book"></i></button>
