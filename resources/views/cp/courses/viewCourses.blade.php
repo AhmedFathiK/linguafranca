@@ -498,7 +498,7 @@
                         $("#image").val("");
                         $("#image-preview").attr('src', "https://dummyimage.com/600x400/cccccc/000000&text=Preview");
                         $("#level_time").val("1");
-                        $("#state").val(nul).trigger("change");
+                        $("#state").val(null).trigger("change");
                         $("#state_select").hide();
                         $("#courseSubmitBtn").html("Create");
                     }else if (button.data('process') == "edit"){

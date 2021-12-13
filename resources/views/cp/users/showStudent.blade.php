@@ -922,6 +922,7 @@
                             placeholder: "Select A Course",
                             allowClear: true,
                             minimumInputLength: 2,
+                            dropdownParent: "#new_course_modal",
                             ajax: {
                                 url: function (params) {
                                     if(params.term == null){
@@ -957,6 +958,7 @@
                                 theme: 'bootstrap4',
                                 placeholder: "Select A Level",
                                 allowClear: true,
+                                dropdownParent: "#new_course_modal",
                                 data: data['levels']
                             });
                             $('#max_user_level').val(null).trigger("change");
@@ -1095,6 +1097,7 @@
                             theme: 'bootstrap4',
                             placeholder: "Select An Installment",
                             allowClear: true,
+                            dropdownParent: "#installment_modal",
                             ajax: {
                                 url: function () {
                                     return '/admincp/receipts/installments/ajax/' + $("#student_id").val();
@@ -1202,6 +1205,7 @@
                             theme: 'bootstrap4',
                             placeholder: "Select A Course",
                             allowClear: true,
+                            dropdownParent: "#change_level_modal",
                             ajax: {
                                     url: function () {
                                         return '/admincp/courses/ajax/student/' + $("#student_id").val();
@@ -1222,6 +1226,7 @@
                                 theme: 'bootstrap4',
                                 placeholder: "Select A Level",
                                 allowClear: true,
+                                dropdownParent: "#change_level_modal",
                                 data: data['course']['levels']
                             });
                             $("#level_level_modal").val(data['level_id']).trigger('change');
@@ -1314,6 +1319,7 @@
                             theme: 'bootstrap4',
                             placeholder: "Select A Course",
                             allowClear: true,
+                            dropdownParent: "#free_change_group",
                             ajax: {
                                     url: function () {
                                         return '/admincp/courses/ajax/student/' + $("#student_id").val();
@@ -1334,7 +1340,8 @@
                                 theme: 'bootstrap4',
                                 placeholder: "Select A Group",
                                 allowClear: true,
-                                data: data['course']['groups']
+                                data: data['course']['groups'],
+                                dropdownParent: "#free_change_group",
                             });
                             //{{--select the current student's course group--}}
                             $("#group_free_change_group_modal").val(data['group_id']).trigger('change');
@@ -1352,6 +1359,7 @@
                                 theme: 'bootstrap4',
                                 placeholder: "Select A Group",
                                 allowClear: true,
+                                dropdownParent: "#free_change_group",
                             });
                             $('#course_free_change_group_modal').val(null).trigger('change');
                             $('#group_free_change_group_modal').val(null).trigger('change');
@@ -1417,6 +1425,7 @@
                             theme: 'bootstrap4',
                             placeholder: "Select A Course",
                             allowClear: true,
+                            dropdownParent: "#change_group",
                             ajax: {
                                     url: function () {
                                         return '/admincp/courses/ajax/student/' + $("#student_id").val();
@@ -1438,6 +1447,7 @@
                                 theme: 'bootstrap4',
                                 placeholder: "Select A Group",
                                 allowClear: true,
+                                dropdownParent: "#change_group",
                                 data: data['course']['groups']
                             });
                             //{{--select the currents student's course group--}}
@@ -1456,6 +1466,7 @@
                                 theme: 'bootstrap4',
                                 placeholder: "Select A Group",
                                 allowClear: true,
+                                dropdownParent: "#change_group",
                             });
                             $('#course_change_group_modal').val(null).trigger('change');
                             $('#group_change_group_modal').val(null).trigger('change');
@@ -1534,6 +1545,7 @@
                             theme: 'bootstrap4',
                             placeholder: "Select A Course",
                             allowClear: true,
+                            dropdownParent: "#postpone_student_course",
                             ajax: {
                                     url: function () {
                                         return '/admincp/courses/ajax/student/' + $("#student_id").val();
@@ -1650,6 +1662,7 @@
                             theme: 'bootstrap4',
                             placeholder: "Select A Course",
                             allowClear: true,
+                            dropdownParent: "#free_postpone_student_course",
                             ajax: {
                                     url: function () {
                                         return '/admincp/courses/ajax/student/' + $("#student_id").val();
@@ -1741,6 +1754,7 @@
                             theme: 'bootstrap4',
                             placeholder: "Select A Course",
                             allowClear: true,
+                            dropdownParent: "#rejoin_student_course",
                             ajax: {
                                     url: function () {
                                         return '/admincp/courses/ajax/student/' + $("#student_id").val();
@@ -1845,7 +1859,7 @@
                             var price = $("#cost_rejoin_student_course_modal").val();
                             var remaining = price-paid;
                             if(remaining <= 0){
-                                $("#remaining_money_rejoin_student_course_modal").val(price);
+                                $("#remaining_money_rejoin_student_course_modal").val(0);
                                 $("#paid_money_rejoin_student_course_modal").val(price);
                             }else{
                                 $("#remaining_money_rejoin_student_course_modal").val(remaining);
@@ -2014,7 +2028,6 @@
                             }
                         }
                     //{{--############################# </issue_books> ##################################--}}
-
                 @endif
             });
         </script>
