@@ -134,7 +134,7 @@
                                     </div>
                                     <div class="col-9 col-sm-8" dir="rtl">
                                         @if($hasAbility['reserve_student_exam'])
-                                            <button class="btn option-button" data-toggle="modal" data-target="#books_modal">Exams <i class="fas fa-file-alt"></i></button>
+                                            <button class="btn option-button" data-toggle="modal" data-target="#reserve_exam_modal">Exams <i class="fas fa-file-alt"></i></button>
                                         @endif
                                         <button class="btn option-button disabled">Certificates <i class="fas fa-graduation-cap"></i></button>
                                         @if($hasAbility['issue_books'])
@@ -474,6 +474,61 @@
                             <div class="modal-footer">
                                 <button id="closeChangeLevelModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
                                 <button id="levelsubmitBtn" type="submit" class="btn btn-primary level-details" onclick="">Update</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        @endif
+        @if($hasAbility['reserve_student_exam'])
+            <div class="modal fade" id="reserve_exam_modal" tabindex="-1" role="dialog" aria-hidden="true">
+                <form  id="exam" action="#" method="post">
+                    @method('POST')
+                    @csrf
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="ChangeLevelModalLabel">Student's Levels</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="container-fluid">
+                                    <div class="row">
+                                        <div class="col-12 form-group">
+                                            <Label for="course_reserve_exam_modal">Course:</Label>
+                                            <select id="course_reserve_exam_modal" name="course" class="form-control" required>
+                                                <option label="Select A Course"></option>
+                                                
+                                            </select>
+                                        </div>
+                                        <div class="col-12 form-group">
+                                            <Label for="quiz_reserve_exam_modal">Quiz:</Label>
+                                            <select id="quiz_reserve_exam_modal" name="level" class="form-control" required>
+                                                <option label="Select A Quiz"></option>
+                                                
+                                            </select>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <Label for="cost_reserve_exam_modal">Price:</Label>
+                                            <input id="cost_reserve_exam_modal" value="{{$site_settings->change_level_price}}" type="text" class="form-control" readonly>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <Label for="paid_money_reserve_exam_modal">Paid:</Label>
+                                            <input name="paid_money" id="paid_money_reserve_exam_modal" value="0" min="0" type="number" class="form-control" required>
+                                        </div>
+                                        <div class="col-12 form-group">
+                                            <Label for="remaining_money_reserve_exam_modal">Remaining:</Label>
+                                            <input name="remaining_money" id="remaining_money_reserve_exam_modal" value="{{$site_settings->change_level_price}}" type="text" class="form-control" readonly>
+                                        </div>
+                                        
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="closeReserveExamModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button id="examSubmitBtn" type="submit" class="btn btn-primary" onclick="">Submit</button>
                             </div>
                         </div>
                     </div>
@@ -1871,6 +1926,127 @@
 
                 @endif
 
+                @if($hasAbility['reserve_student_exam'])
+                    //{{--############################# <Exams> ##################################--}}
+                        //{{--initialize student courses select2 in the exams modal--}}
+                        $("#course_reserve_exam_modal").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select A Course",
+                            allowClear: true,
+                            dropdownParent: "#reserve_exam_modal",
+                            ajax: {
+                                    url: function () {
+                                        return '/admincp/courses/ajax/student/' + $("#student_id").val();
+                                    },
+                                    type:"post",
+                                    data:{"_token":"{{csrf_token()}}"},
+                                    processResults:function(response){
+                                        return {results: response}
+                                    },
+                                    delay:250
+                            }
+                        });
+                        //{{--fill out the form data on selecting--}}
+                        $('#course_reserve_exam_modal').on('select2:select', function (e) {
+                            var data = e.params.data;
+                            $('#quiz_reserve_exam_modal').val(null).empty();
+                            $("#quiz_reserve_exam_modal").select2({
+                                theme: 'bootstrap4',
+                                placeholder: "Select A Quiz",
+                                allowClear: true,
+                                dropdownParent: "#reserve_exam_modal",
+                                ajax: {
+                                    url: function () {
+                                        return '/admincp/quizzes/paid-quizzes/course/' + data["course_id"];
+                                    },
+                                    type:"post",
+                                    data:{"_token":"{{csrf_token()}}"},
+                                    processResults:function(response){
+                                        return {results: response}
+                                    },
+                                    delay:250
+                                }
+                            });
+                        });
+                        //{{--clear the form data on selection clear--}}
+                        $('#course_reserve_exam_modal').on('select2:clear', function (e) {
+                            $('#quiz_reserve_exam_modal').val(null).empty();
+                        });
+                        //{{--clear the form data on modal show--}}
+                        $('#reserve_exam_modal').on('show.bs.modal', function(event) {
+                            var button = $(event.relatedTarget); // Button that triggered the modal
+                            var modal = $(this);
+                            modal.find('form').trigger('reset');
+                            $('#course_reserve_exam_modal').val(null).trigger('change');
+                            $('#quiz_reserve_exam_modal').val(null).trigger('change');
+                        })
+                        //{{--calc the remaining money on input in the paid field--}}
+                        $(document).on("input", "#paid_money_change_level_modal", function() {
+                            calcRemainingReserve_ExamModal();
+                            
+                        });
+                        //{{--Submit new chosen level--}}
+                        $("#exam").submit(function (e) {
+                            e.preventDefault();
+                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                            var formData = new FormData(this);
+                            /* {{--change the text of the submit button--}} */
+                            submitButton.prop( 'disabled', true );
+                            var buttonText = submitButton.text();
+                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                            var quiz_id = $("#quiz_reserve_exam_modal").val();
+                            $(this).attr("action", "{{route('reserve.quiz')}}/" + quiz_id);
+                            //{{--submit day data--}}
+                            $.ajax({
+                                url: "{{route('reserve.quiz')}}/" + quiz_id,
+                                type: "post",
+                                data: formData,
+                                contentType:false,
+                                processData:false,
+                                success: function (Messages) {
+                                    for (var key in Messages) {
+                                        if (key == "success"){//{{--if there is no error--}}
+                                            toastr.success(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                            $("#closeReserveExamModal").click();
+                                        }else if (key == "error") {//{{--if there is a handeled error--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }else if (key == "receipt_link") {//{{--print receipt if existed--}}
+                                            $("#print_receipt").attr("src", Messages['receipt_link']);
+                                            $("#closeReserveExamModal").click();
+                                        }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }
+                                    }
+                                },
+                                error:function (Messages) {
+                                    toastr.error("Process Failed!");
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }
+
+                            });
+                        });
+                        //{{--function o calculate the remaining money--}}
+                        function calcRemainingReserve_ExamModal() {
+                            var paid = $("#paid_money_reserve_exam_modal").val();
+                            var price = $("#cost_reserve_exam_modal").val();
+                            var remaining = price-paid;
+                            
+                            if(remaining <= 0){
+                                $("#remaining_money_reserve_exam_modal").val("0");
+                                $("#paid_money_reserve_exam_modal").val(price);
+                            }else{
+                                $("#remaining_money_reserve_exam_modal").val(remaining);
+                            }
+                        }
+                    //{{--############################# </Exams> ##################################--}}
+                @endif
                 @if($hasAbility['issue_books'])
                     //{{--############################# <issue_books> ##################################--}}
                         //##########{{--course_books_modal select2--}}############

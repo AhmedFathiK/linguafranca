@@ -3,10 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Course;
+use App\Models\CoursesUser;
 use App\Models\File;
+use App\Models\FinancialTransaction;
 use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\QuizzesQuestions;
+use App\Models\Receipt;
+use App\Models\StudentsQuiz;
+use App\Models\StudentsReport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -324,7 +330,7 @@ class QuizzesController extends Controller
         }
     }
 
-        /**
+    /**
      * Add a question to a quiz.
      *
      * @param  \App\Models\Quiz  $quiz
@@ -374,6 +380,110 @@ class QuizzesController extends Controller
             
         } catch (\Exception $ex) {
             //return $ex->getMessage;
+            return ['error'=> 'Something went wrong'];
+        }
+        ####################### </insert_question_into_quiz> #######################
+    }
+
+    /**
+     * Add a question to a quiz.
+     *
+     * @param  \App\Models\Quiz  $quiz
+     * @return \Illuminate\Http\Response
+     */
+    public function getPaidQuizzesAjax(Course $course)
+    {
+        $quizzes = Quiz::where("price", ">", 0)
+                        ->where("course_id", $course->id)
+                        ->get();
+        foreach ($quizzes as $quiz) {
+            $quiz->text = $quiz->name;
+        }
+        return $quizzes;
+    }
+    /**
+     * Add a question to a quiz.
+     *
+     * @param  \App\Models\Quiz  $quiz
+     * @return \Illuminate\Http\Response
+     */
+    public function reserveQuiz(Request $request, Quiz $quiz)
+    {
+        //check permissions
+        if(!hasAbility('reserve_student_exam')){
+            abort(403);
+        }
+        if($quiz->price <= 0){
+            return ["error" => 'This quiz is free and is reserved automatically on enrollment.'];
+        }
+        if($request->paid_money > $quiz->price){
+            return ["error" => "Paid money can't be greater than the price."];
+        }
+        
+        $student_course = CoursesUser::findOrFail($request->course);
+        
+        //check if the student has an already reserved exam of the same quiz and hasn't been finished yet
+        $student_current_exam = StudentsQuiz::where("student_id", $student_course->user_id)
+            ->where("passed", -1)
+            ->where("quiz_id", $quiz->id)
+            ->count();
+        if($student_current_exam> 0){
+            return ["error" => "The student has an active version of the quiz that should be taken/finished first."];
+        }
+        ######################## <insert_question_into_quiz> ########################
+        try {
+            $receipt = new Receipt;
+            //add the receipt
+            $receipt->student_id = $student_course->user_id;
+            $receipt->title = "Exam \"{$quiz->name}\" Reservation.";
+            $receipt->course_id = $student_course->course_id;
+            $receipt->cost = $quiz->price;
+            $receipt->paid = $request->paid_money;
+            $receipt->voucher_code = "";
+            $receipt->voucher = 0;
+            $receipt->remaining = $quiz->price - $request->paid_money;
+            $receipt->creator_id = session()->get("user");
+            $receipt->updated_by = session()->get("user");
+            $receipt->save();
+
+            $transaction = new FinancialTransaction;
+            $transaction->amount = $request->paid_money;
+            $transaction->description = "Exam \"{$quiz->name}\" Reservation";
+            $transaction->in_out = "Opt-in";
+            $transaction->type = "student_process";
+            $transaction->confirmed     = 1;
+            $transaction->creator_id    = session()->get("user");
+            $transaction->updated_by    = session()->get("user");
+            $transaction->save();
+
+            $student_quiz = new StudentsQuiz;
+            $student_quiz->student_id = $student_course->user_id;
+            $student_quiz->quiz_id = $quiz->id;
+            $student_quiz->score = 0;
+            $student_quiz->passed = -1;
+            if($receipt->remaining > 0){
+                $student_quiz->paid = 0;
+            }else{
+                $student_quiz->paid = 1;
+            }
+            $student_quiz->passed = -1;
+            $student_quiz->creator_id = session()->get("user");
+            $student_quiz->updated_by = session()->get("user");
+            $student_quiz->save();
+
+            //add a note of the enrolment into the student's report
+            $student_report_note = new StudentsReport;
+            $student_report_note->student_id = $student_course->user_id;
+            $student_report_note->course_id  = $student_course->course_id;
+            $student_report_note->level_id   = $student_course->level_id;
+            $student_report_note->notes      = 'Reserved "'. $quiz->name . '" Exam';
+            $student_report_note->creator_id = session()->get("user");
+            $student_report_note->updated_by = session()->get("user");
+            $student_report_note->save();
+
+            return ["success" => "Quiz has been reserved successfully"];
+        } catch (\Exception $ex) {
+            return ['error'=> $ex->getMessage()];
             return ['error'=> 'Something went wrong'];
         }
         ####################### </insert_question_into_quiz> #######################

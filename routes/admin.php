@@ -45,6 +45,8 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
     ###################################### Quizzes #######################################
     Route::group(['prefix' => 'admincp/quizzes'], function () {
         Route::get('/', [QuizzesController::class, 'index'])->name('view.quizzes');
+        Route::post('/paid-quizzes/course/{course}', [QuizzesController::class, 'getPaidQuizzesAjax'])->name('get.paid.quizzes.ajax');
+        Route::post('/reserve-quiz/{quiz?}', [QuizzesController::class, 'reserveQuiz'])->name('reserve.quiz');
         Route::get('/create', [QuizzesController::class, 'create'])->name('create.quiz');
         Route::post('/', [QuizzesController::class, 'store'])->name('store.quiz');
         Route::get('/{quiz}', [QuizzesController::class, 'show'])->name('show.quiz');

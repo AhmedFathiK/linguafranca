@@ -321,7 +321,7 @@ class StudentsQuizzesController extends Controller
 
             // check if this quiz has been reserved to this student before
             $reserved_quizzes  = StudentsQuiz::where("student_id", "=", $user_id)
-                ->where("quiz_id", "=", $quiz->id)
+                ->where("quiz_id", $quiz->id)
                 ->orderBy("id", "Asc")
                 ->get();
             if (count($reserved_quizzes) < 1) {
