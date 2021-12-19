@@ -33,8 +33,11 @@ class Attendance extends Model
         return $this->belongsTo(GroupsTimeline::class);
     }
 
-    public function course_user(){
-        return $this->belongsTo(CoursesUser::class, "student_id", "user_id")->with('student:id,first_name,surname');
+    public function getCourseUserAttribute(){
+        return $course_user = CoursesUser::with("student:id,first_name,surname")
+        ->where('user_id', $this->student_id)
+        ->where('course_id', $this->course_id)
+        ->first();
     }
     
     public function level_related_sessions(){

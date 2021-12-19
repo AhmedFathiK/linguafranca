@@ -334,7 +334,7 @@
                             
                     },
                     "columns": [{
-                            data: 'course_user.student.fullName',
+                            data: 'course_user.student.fullname',
                             title: 'Student Name'
                         },
                         {

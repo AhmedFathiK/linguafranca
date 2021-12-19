@@ -116,15 +116,15 @@ class AttendanceController extends Controller
             $group->update_level_and_session;
             if($day){
                 $date= date("Y-m-d", strtotime($day));
-                $attendance = Attendance::with('course_user:user_id,absence_times,apology_times')
-                                        ->where('group_id', '=', $group->id)
+                $attendance = Attendance::where('group_id', '=', $group->id)
                                         ->where('day', '=', $date)
                                         ->get();
+                $attendance->append("course_user");
             }else{
-                $attendance = Attendance::with('course_user:user_id,absence_times,apology_times')
-                                    ->where('group_id', '=', $group->id)
+                $attendance = Attendance::where('group_id', '=', $group->id)
                                     ->where('day', '=', date("Y-m-d"))
                                     ->get();
+                $attendance->append("course_user");
             }
             
             foreach ($attendance as $student) {
@@ -132,7 +132,8 @@ class AttendanceController extends Controller
             }
             return $attendance;
         } catch (\Exception $ex) {
-            //return ['error' => $ex->getMessage()];
+            throw $ex;
+            return ['error' => $ex->getMessage()];
             return ['error' => 'Something went wrong.'];
         }
     }
