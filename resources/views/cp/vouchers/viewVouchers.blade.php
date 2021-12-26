@@ -170,7 +170,7 @@
                                         </div>
                                         <div class="col-6 form-group">
                                             <Label for="discount">Discount:</Label>
-                                            <input name="discount" id="discount" type="number" value="" class="form-control" placeholder="Enter the voucher's value." required field="required field">
+                                            <input name="discount" id="discount" type="number" min="1" value="" class="form-control" placeholder="Enter the voucher's value." required field="required field">
                                         </div>
                                         <div class="col-6 form-group">
                                             <label for="course">Course:</label>
@@ -179,8 +179,8 @@
                                             </select>
                                         </div>
                                         <div class="col-6 form-group">
-                                            <label for="surname">Type:</label>
-                                            <select class="form-control selectpicker" id="voucher_type" required>
+                                            <label for="voucher_type">Type:</label>
+                                            <select class="form-control selectpicker" id="voucher_type" name="type" required>
                                                 <option value="">Select A Type</option>
                                                 <option value="course">Course</option>
                                                 <option value="student">Student</option>
@@ -190,14 +190,14 @@
                                         </div>
                                         <div class="col-6 form-group voucher-type-col" id="student_col">
                                             <label for="student">Student:</label>
-                                            <select id="student" name="student" class="form-control" required>
+                                            <select id="student" name="student" class="form-control">
                                                 <option label="Select A Student"></option>
                                             </select>
                                         </div>
                                         <div class="col-6 form-group voucher-type-col" id="expiry_date_col">
                                             <label for="input_expiry_date">Expiry Date: </label>
                                             <div class="input-group date" id="expiry_date" data-target-input="nearest">
-                                                <input id="input_expiry_date" name="expiry_date" type="text" class="form-control datetimepicker-input" data-target="#expiry_date"  data-toggle="datetimepicker" required/>
+                                                <input id="input_expiry_date" name="expiry_date" type="text" class="form-control datetimepicker-input" data-target="#expiry_date"  data-toggle="datetimepicker" />
                                                 <div class="input-group-append" data-target="#expiry_date" data-toggle="datetimepicker">
                                                     <div class="input-group-text"><i class="fa fa-clock"></i></div>
                                                 </div>
@@ -205,7 +205,7 @@
                                         </div>
                                         <div class="col-6 form-group voucher-type-col" id="max_usage_col">
                                             <Label for="max_usage">Max Usage:</Label>
-                                            <input name="max_usage" id="max_usage" type="number" value="" class="form-control" placeholder="Enter the max usage." required field="required field">
+                                            <input name="max_usage" id="max_usage" type="number" min="0" value="" class="form-control" placeholder="Enter the max usage." field="required field">
                                         </div>
                                     </div>
                                 </div>
@@ -257,20 +257,29 @@
                 //{{--############################# <the_types_select2> #############################--}}
                     $('#voucher_type').on('select2:select', function (e) {
                         var selected_type = $('#voucher_type').val();
-                        console.log(selected_type);
                         $(".voucher-type-col").hide();
+                        $(".voucher-type-col input").removeAttr("required");
                         switch (selected_type) {
-                            case "course":
-                                $("#course_col").show(); 
+                            case "max_usage":
+                                $("#max_usage_col").show(); 
+                                $("#max_usage_col input").attr("required", "required"); 
                             break;
                             case "student":
                                 $("#student_col").show(); 
+                                $("#student_col input").attr("required", "required"); 
+
                             break;
                             case "expiry_date":
                                 $("#expiry_date_col").show(); 
+                                $("#expiry_date_col input").attr("required", "required"); 
                             break;
                         }
                         
+                    });
+                    $('#voucher_type').on('select2:clear', function (e) {
+                        var selected_type = $('#voucher_type').val();
+                        $(".voucher-type-col").hide();
+                        $(".voucher-type-col input").removeAttr("required");
                     });
                 //{{--############################# </the_types_select2> #############################--}}
 
@@ -298,7 +307,18 @@
 
                 //{{--############################# <initialize_tempusdominus-datetime-picker> #############################--}}
                     $('#expiry_date').datetimepicker({
-                        format: 'YYYY-MM-DD',
+                        icons: {
+                            time: 'far fa-clock',
+                            date: 'far fa-calendar',
+                            up: 'fas fa-arrow-up',
+                            down: 'fas fa-arrow-down',
+                            previous: 'fas fa-chevron-left',
+                            next: 'fas fa-chevron-right',
+                            today: 'far fa-calendar-check-o',
+                            clear: 'far fa-trash',
+                            close: 'far fa-times'
+                        },
+                        format: 'YYYY-MM-DD HH:mm',
                         date: moment().startOf('day'),
                         minDate: moment().startOf('day')
                     });
@@ -356,7 +376,7 @@
                                                     +'<a href="javascript:void(0)" data-toggle="modal" data-target="#deleteVoucherModal" data-voucherid="'+data+'" title="Delete the voucher">'+
                                                         '<span class="fa-stack" style="vertical-align: top;">'+
                                                             '<i class="fas fa-circle fa-stack-2x"></i>'+
-                                                            '<i class="fas fa-user-slash fa-stack-1x"></i>'+
+                                                            '<i class="fas fa-trash fa-stack-1x"></i>'+
                                                         '</span>'+
                                                     '</a>'
                                                 @endif;
@@ -484,6 +504,7 @@
                         var buttonText = submitButton.text();
                         submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
                         //{{--submit voucher data--}}
+                        
                         $.ajax({
                             url: $(this).attr('action'),
                             type: "post",
@@ -491,6 +512,7 @@
                             contentType:false,
                             processData:false,
                             success: function (Messages) {
+                                console.log(Messages);
                                 for (var key in Messages) {
                                     if (key == "success"){//{{--if there is no error--}}
                                         toastr.success(Messages[key]);
@@ -517,20 +539,65 @@
 
                         });
                     });
+
                     $('#addAndEditModal').on('show.bs.modal', function(event) {
                         var button  = $(event.relatedTarget) // Button that triggered the modal
                         var process = button.data('process') // Extract info from data-* attributes
                         var voucher_id = button.data('voucherid'); // Extract info from data-* attributes
+                        var row =   table.row( button.closest("tr") );
+                        var row_data =   row.data();
                         // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
                         // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
                         var modal = $(this)
                         var row = $("#voucher_" + voucher_id);
                         if (process == "new"){
-                            
-                            
+                            $("#code").val("");
+                            $("#code").prop("disabled", false);
+                            $(".voucher-type-col").hide();
+                            $("#discount").val(0);
+                            $("#voucher_type").val(null).trigger("change");
+                            $("#courses").html('').trigger("change");
+                            $("#addAndEditVoucherForm").attr("action", "/admincp/vouchers");
+                            $("#addAndEditVoucherForm").find('input[name="_method"]').val("POST");
+                            $("#AddAndEditModalSubmitBtn").html("Create");
                         }else if(process == "edit"){
+                            $(".voucher-type-col").hide();
+                            $(".voucher-type-col input").removeAttr("required");
+                            $("#code").val(row_data["code"]);
+                            $("#code").prop("disabled", true);
+                            $("#discount").val(row_data["discount"]);
+                            $("#voucher_type").val(row_data["type"]).trigger("change");
+                            $("#max_usage").val(row_data["max_usage"]);
+                            $("#student").val(null).trigger("change");
+                            $("#expiry_date").datetimepicker('date', moment(row_data["expiry_date"], "YYYY-MM-DD HH:mm"));
+                            $("#courses").append('<option value="' + row_data["course"]["id"] + '" selected> ' + row_data["course"]["name"] + '</option>').trigger("change");
+                            $("#addAndEditVoucherForm").attr("action", "/admincp/vouchers/" + row_data["id"]);
                             
+                            $("#addAndEditVoucherForm").find('input[name="_method"]').val("Patch");
+                            $("#AddAndEditModalSubmitBtn").html("Update");
+
+
+                            switch (row_data["type"]) {
+                                case "max_usage":
+                                    $("#max_usage_col").show(); 
+                                    $("#max_usage").attr("required", "required");
+                                    
+                                break;
+                                case "student":
+                                    $("#student_col").show(); 
+                                    $("#student_col input").attr("required", "required");
+                                    $("#student").html('<option value="' + row_data["targeted_user"]['id'] +'" selected>'+ row_data["targeted_user"]['fullname'] +'</option>').trigger("change");
+                                    $("#student").trigger("change");
+                                break;
+                                case "expiry_date":
+                                    $("#expiry_date_col").show(); 
+                                    $("#expiry_date_col input").attr("required", "required"); 
+                                break;
+                            }
                         }
+                        
+                        
+                        
                     })
                 //{{--############################# </submit_voucher_data> #############################--}}
                 @endif

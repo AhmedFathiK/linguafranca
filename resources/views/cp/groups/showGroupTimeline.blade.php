@@ -370,14 +370,14 @@
                 var modal = $(this);
                 modal.find('#confirm_deletion').attr('data-day',dayId);
                 modal.find('form').attr('action', '/admincp/groups/days/' + dayId);
-            })
+            });
             $('#deleteTimelineDayModal').on('show.bs.modal', function(event) {
                 var button = $(event.relatedTarget); // Button that triggered the modal
                 var dayId = button.data('dayid'); // Extract info from data-* attributes
                 var modal = $(this);
                 modal.find('#confirm_session_deletion').attr('data-day',dayId);
                 modal.find('form').attr('action', '{{url("/")}}/admincp/groups/56/timeline/' + dayId);
-            })
+            });
             //prevent #TimelineDayModal modal from opening when there are no weekdays for the group
             $("#add_session_manully_button").click(function (e) {
                 if(!DatetimePicker_disableDays()){
