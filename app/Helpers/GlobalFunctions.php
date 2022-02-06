@@ -241,8 +241,47 @@ function getVoucher($code, $type = "general", $info = [])
     if (!$voucher){
         return ["error" => "This voucher doesn't exist."];
     }
+    //check if the course id is passed to this function (for only me, programatically, in case I forgot)
+    if(!array_key_exists("course", $info)){
+        return ["error" => "Missing Course ID"];
+    }
+    //check if the user id is passed to this function (for only me, programatically, in case I forgot)
+    if(!array_key_exists("user_id", $info)){
+        return ["error" => "Missing User ID"];
+    }
+    //check if the voucher is for this course
+    if($voucher->type == "course" and $voucher->course_id != $info["course"]){
+        return ["error" => "This voucher is not for this course."];
+    }
+
     switch ($voucher->type) {
-        case 'general_expiry_date': //voucher for everyone and everything but expires on specific date
+        case 'permenant': //voucher that doesn't expire
+            return array("discount"=> $voucher->discount);
+        break;
+        case 'student':
+            //check if it is used before so it's now invalid
+            if ($voucher->times_used > 0){
+                return ["error" => "This voucher has already been used."];
+            }
+
+            //check if the voucher is for this user
+            if($voucher->targeted_user != $info["user_id"]){
+                return ["error" => "This voucher is not for this user."];
+            }
+        break;
+        case 'expiry_date':
+            //check expiry date
+            if (strtotime($voucher->expiry_date) < strtotime(date('Y-m-d H:i:s'))){
+                return ["error" => "This voucher is expired."];
+            }
+        break;
+        case 'max_usage':
+            //check if the voucher reached max usage times
+            if ($voucher->max_usage != 0 and $voucher->max_usage <= $voucher->times_used){
+                return ["error" => "This voucher reached maximum usage limit."];
+            }
+        break;
+        /* case 'general_expiry_date': //voucher for everyone and everything but expires on specific date
 
             //check if it is used before by the same user so it's now expired
             $course_user_voucher_usage_times = CoursesUser::where("course_id", "=", $info["course"])
@@ -257,8 +296,8 @@ function getVoucher($code, $type = "general", $info = [])
             if (strtotime($voucher->expiry_date) < strtotime(date('Y-m-d H:i:s'))){
                 return ["error" => "This voucher is expired."];
             }
-        break;
-        case 'general_max_usage': //voucher for everyone and everything but expires when reaches max usage times
+        break; */
+        /* case 'general_max_usage': //voucher for everyone and everything but expires when reaches max usage times
             
             //check if it is used before by the same user so it's now expired
             $course_user_voucher_usage_times = CoursesUser::where("course_id", "=", $info["course"])
@@ -273,7 +312,8 @@ function getVoucher($code, $type = "general", $info = [])
             if ($voucher->max_usage != 0 and $voucher->max_usage <= $voucher->times_used){
                 return ["error" => "This voucher reached maximum usage limit."];
             }
-        break;
+        break;*/
+        /*
         case 'general_targeted_user_expiry_date': //voucher for everything but for specific user and it expires on specific date
             //check if it is used before so it's now expired
             if ($voucher->times_used > 0){
@@ -291,8 +331,8 @@ function getVoucher($code, $type = "general", $info = [])
             if (strtotime($voucher->expiry_date) < strtotime(date('Y-m-d H:i:s'))){
                 return ["error" => "This voucher is expired."];
             }
-        break;
-        case 'general_targeted_user_max_usage': //voucher for everything but for specific user and it expires when reaches max usage times
+        break; */
+        /* case 'general_targeted_user_max_usage': //voucher for everything but for specific user and it expires when reaches max usage times
             
             //check if the user id is sent to this function (for only me, programatically, in case I forgot)
             if(!array_key_exists("user_id", $info)){
@@ -318,59 +358,11 @@ function getVoucher($code, $type = "general", $info = [])
                 return ["error" => "This voucher reached maximum usage limit."];
             }
 
-        break;
-        case 'course': //voucher for specific user but for specific user and it expires when reaches max usage times
-            //check if the course id is passed to this function (for only me, programatically, in case I forgot)
-            if(!array_key_exists("course", $info)){
-                return ["error" => "Missing Course ID"];
-            }
-            //check if the user id is passed to this function (for only me, programatically, in case I forgot)
-            if(!array_key_exists("user_id", $info)){
-                return ["error" => "Missing User ID"];
-            }
-            //check if it is used before so it's now expired
-            $course_user_voucher_usage_times = CoursesUser::where("course_id", "=", $info["course"])
-                                                        ->where("user_id", "=", $info["user_id"])
-                                                        ->where("voucher_id", "=", $voucher->id)
-                                                        ->count();
-            if ($course_user_voucher_usage_times > 0){
-                return ["error" => "This voucher has already been used."];
-            }
-
-            //check if the voucher is for this course
-            if($voucher->type == "course" and $voucher->course_id != $info["course"]){
-                return ["error" => "This voucher is not for this course."];
-            }
-        break;
-        case 'targeted_user':
-            //check if it is used before so it's now useless
-            if ($voucher->times_used > 0){
-                return ["error" => "This voucher has already been used."];
-            }
-
-            if(!array_key_exists("user_id", $info)){
-                return ["error" => "Missing User ID"];
-            }
-            if($voucher->type == "course" and $voucher->targeted_user != $info["user_id"]){
-                return ["error" => "This voucher is not for this user."];
-            }
-        break;
-        case 'expiry_date_course':
-            
-            //check expiry date
-            if (strtotime($voucher->expiry_date) < strtotime(date('Y-m-d H:i:s'))){
-                return ["error" => "This voucher is expired."];
-            }
-
-            //check existence of course id in parameters
-            if(!array_key_exists("course", $info)){
-                return ["error" => "Missing Course ID"];
-            }
-            if($voucher->type == "course" and $voucher->course_id != $info["course"]){
-                return ["error" => "This voucher is not for this course."];
-            }
-        break;
-        case 'expiry_date_course_targeted_user':
+        break; */
+        
+        
+        
+        /* case 'expiry_date_course_targeted_user':
             
             //check expiry date
             if (strtotime($voucher->expiry_date) < strtotime(date('Y-m-d H:i:s'))){
@@ -392,23 +384,9 @@ function getVoucher($code, $type = "general", $info = [])
             if($voucher->type == "course" and $voucher->targeted_user != $info["user_id"]){
                 return ["error" => "This voucher is not for this user."];
             }
-        break;
-        case 'max_usage_course':
-            
-            //check if the voucher reached max usage times
-            if ($voucher->max_usage != 0 and $voucher->max_usage <= $voucher->times_used){
-                return ["error" => "This voucher reached maximum usage limit."];
-            }
-
-            //check existence of course id in parameters
-            if(!array_key_exists("course", $info)){
-                return ["error" => "Missing Course ID"];
-            }
-            if($voucher->type == "course" and $voucher->course_id != $info["course"]){
-                return ["error" => "This voucher is not for this course."];
-            }
-        break;
-        case 'max_usage_course_targeted_user':
+        break; */
+        
+        /* case 'max_usage_course_targeted_user':
             
             //check if the voucher reached max usage times
             if ($voucher->max_usage != 0 and $voucher->max_usage <= $voucher->times_used){
@@ -430,7 +408,7 @@ function getVoucher($code, $type = "general", $info = [])
             if($voucher->type == "course" and $voucher->targeted_user != $info["user_id"]){
                 return ["error" => "This voucher is not for this user."];
             }
-        break;
+        break; */
         default:
             return ["error" => "Missing Voucher Type."];
         break;

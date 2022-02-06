@@ -15,7 +15,16 @@ class GrammarRulesController extends Controller
      */
     public function index()
     {
-        //
+        //check if the user has the ability to edit dictionaries
+        $permissions = [
+            'edit_dictionaries',
+            'extend_dictionaries',
+        ];
+        $hasAbility['edit_dictionaries']=hasAbility($permissions, "get_all");
+        if (!$hasAbility['extend_dictionaries'] && !$hasAbility['extend_dictionaries']){
+            return ["error" => "You don't have sufficient permissions to perform this action"];
+        }
+        return view('cp.grammar.viewGrammarRules', compact('hasAbility'));
     }
 
     /**

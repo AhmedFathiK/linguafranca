@@ -63,7 +63,6 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::post('/ajax', [QuestionsController::class, 'getQuestionsByAjax'])->name('view.questions.ajax');
         Route::post('/ajax/get/{question?}', [QuestionsController::class, 'getQuestionByIdByAjax'])->name('get.question.ajax');
         Route::post('/tags/ajax/{search?}', [QuestionsController::class, 'getTagsByAjax'])->name('view.tags.ajax');
-        Route::post('/grammar-rules/ajax/{search?}', [GrammarRulesController::class, 'getSubGrammarRulesByAjax'])->name('view.grammar.rules.ajax');
         Route::get('/create', [QuestionsController::class, 'create'])->name('create.question');
         Route::post('/', [QuestionsController::class, 'store'])->name('store.question');
         Route::get('/{question}', [QuestionsController::class, 'show'])->name('show.question');
@@ -89,14 +88,21 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
     ###################################### Vocab #######################################
     Route::post('admincp/universal-dictionary/{searchString?}', [VocabController::class, 'getVocabForSelect'])->name('get.vocab');
     Route::group(['prefix' => 'admincp/dictionaries/{dictionary}/vocab'], function () {
-        Route::get('/create', [VocabController::class, 'create'])->name('create.vocab');
         Route::post('/', [VocabController::class, 'store'])->name('store.vocab');
-        Route::get('/{vocab}/edit', [VocabController::class, 'edit'])->name('edit.vocab');
         Route::patch('/{word?}', [VocabController::class, 'update'])->name('update.vocab');
         Route::delete('/{word}', [VocabController::class, 'destroy'])->name('delete.vocab');
     });
     ###################################### End Vocab #######################################
 
+    ###################################### Grammar #######################################
+    Route::group(['prefix' => 'admincp/grammar'], function () {
+        Route::get('/', [GrammarRulesController::class, 'index'])->name('view.grammar.rules');
+        Route::post('/{searchString?}', [GrammarRulesController::class, 'getSubGrammarRulesByAjax'])->name('get.grammar.ajax');
+        Route::post('/', [VocabController::class, 'store'])->name('store.grammar');
+        Route::patch('/{rule?}', [VocabController::class, 'update'])->name('update.vocab');
+        Route::delete('/{rule}', [VocabController::class, 'destroy'])->name('delete.vocab');
+    });
+    ###################################### End Grammar #######################################
 
     ###################################### Courses #######################################
     Route::group(['prefix' => 'admincp/courses'], function () {

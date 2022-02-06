@@ -25,7 +25,10 @@
         td{
             text-align: center; 
         }
-        
+        .valid-voucher{
+            background-color: #a1d6a1  !important;
+        }
+            
     </style>
 @endsection
 
@@ -170,7 +173,7 @@
                                         </div>
                                         <div class="col-6 form-group">
                                             <Label for="discount">Discount:</Label>
-                                            <input name="discount" id="discount" type="number" min="1" value="" class="form-control" placeholder="Enter the voucher's value." required field="required field">
+                                            <input name="discount" id="discount" type="number" min="0" value="" class="form-control" placeholder="Enter the voucher's value." required field="required field">
                                         </div>
                                         <div class="col-6 form-group">
                                             <label for="course">Course:</label>
@@ -182,7 +185,7 @@
                                             <label for="voucher_type">Type:</label>
                                             <select class="form-control selectpicker" id="voucher_type" name="type" required>
                                                 <option value="">Select A Type</option>
-                                                <option value="course">Course</option>
+                                                <option value="permenant">Permenant</option>
                                                 <option value="student">Student</option>
                                                 <option value="expiry_date">Expiry Date</option>
                                                 <option value="max_usage">Max Usage</option>
@@ -352,6 +355,11 @@
                             $(row).attr( 'data-surname', data['surname'] );
                             $(row).attr( 'data-role', data['role_id'] );
                             $(row).attr( 'data-alt_phone', data['phone2'] );
+                            
+                            if(data['valid']){
+                                $(row).addClass('valid-voucher');
+                                $(row).find('td.sorting_1').addClass('valid-voucher');
+                            }
                         },
                         "columns":[
                             {
@@ -372,14 +380,14 @@
                                                         '</span>'+
                                                     '</a>'
                                                 @endif
-                                                @if ($hasAbility["delete_vouchers"])
+                                                /* @if ($hasAbility["delete_vouchers"])
                                                     +'<a href="javascript:void(0)" data-toggle="modal" data-target="#deleteVoucherModal" data-voucherid="'+data+'" title="Delete the voucher">'+
                                                         '<span class="fa-stack" style="vertical-align: top;">'+
                                                             '<i class="fas fa-circle fa-stack-2x"></i>'+
                                                             '<i class="fas fa-trash fa-stack-1x"></i>'+
                                                         '</span>'+
                                                     '</a>'
-                                                @endif;
+                                                @endif; */
                                     return buttons;
                                 },
                                 
@@ -552,7 +560,7 @@
                         var row = $("#voucher_" + voucher_id);
                         if (process == "new"){
                             $("#code").val("");
-                            $("#code").prop("disabled", false);
+                            $("#code").prop("readonly", false);
                             $(".voucher-type-col").hide();
                             $("#discount").val(0);
                             $("#voucher_type").val(null).trigger("change");
@@ -564,7 +572,7 @@
                             $(".voucher-type-col").hide();
                             $(".voucher-type-col input").removeAttr("required");
                             $("#code").val(row_data["code"]);
-                            $("#code").prop("disabled", true);
+                            $("#code").prop("readonly", true);
                             $("#discount").val(row_data["discount"]);
                             $("#voucher_type").val(row_data["type"]).trigger("change");
                             $("#max_usage").val(row_data["max_usage"]);

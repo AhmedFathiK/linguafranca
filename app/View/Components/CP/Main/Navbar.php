@@ -1,6 +1,6 @@
 <?php
 
-namespace App\View\Components\cp\main;
+namespace App\View\Components\CP\Main;
 
 use Illuminate\View\Component;
 

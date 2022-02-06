@@ -1,6 +1,6 @@
 <?php
 
-namespace App\View\Components\site\main;
+namespace App\View\Components\Site\Main;
 
 use App\Models\User;
 use Illuminate\View\Component;

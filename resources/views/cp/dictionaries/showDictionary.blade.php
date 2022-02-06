@@ -419,7 +419,7 @@
                             var word_audio          = $("#word_"+ word_id).data("audio");
                             var example_audio       = $("#word_"+ word_id).data("exampleaudio");
                             $("#vocabForm").find('input[name="_method"]').val("Patch");
-                            $("#vocabForm").attr('action', "{{route('update.vocab', ['dictionary' => $dictionary->id])}}/"+ word_id);
+                            $("#vocabForm").attr('action', "/admincp/dictionaries/{{$dictionary->id}}/vocab/"+ word_id);
                             $("#word_type").val(wordtype);
                             $("#word").val(word);
                             $("#word_definition").val(definition);
