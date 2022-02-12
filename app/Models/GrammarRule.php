@@ -13,4 +13,9 @@ class GrammarRule extends Model
     {
         return $this->belongsTo(Dictionary::class);
     }
+    
+    public function main_rule()
+    {
+        return $this->belongsTo(GrammarRule::class, "sub_rule_to", "id");
+    }
 }

@@ -36,11 +36,11 @@
 <div class="breadcrumb-header justify-content-between">
     <div class="my-auto">
         <div class="d-flex">
-            <h4 class="content-title mb-0 my-auto">Vouchers</h4><span class="text-muted mt-1 tx-13 mr-2 mb-0">/ Listing </span>
+            <h4 class="content-title mb-0 my-auto">Dictionaries</h4><span class="text-muted mt-1 tx-13 mr-2 mb-0">/ Grammar </span>
         </div>
     </div>
     <div class="d-flex my-xl-auto right-content">
-        @if ($hasAbility['add_vouchers'])
+        @if ($hasAbility['extend_dictionaries'])
                                 <button data-toggle="modal" data-target="#addAndEditModal" data-process="new" class="btn rounded-button btn-info"><i class="fas fa-plus"></i> Create a new Voucher</button>
                             @endif
     </div>
@@ -58,42 +58,22 @@
                     </div>
                     <!-- /.card-header -->
                     <div class="card-body table-responsive">
-                        <table id="vouchers" class="table table-bordered table-striped">
+                        <table id="grammar_table" class="table table-bordered table-striped">
                             <thead>
                                 <tr>
                                     <th></th>
                                     <th style="min-width: 70px;">Actions</th>
-                                    <th class="searchable" style="width: 20%">name</th>
-                                    <th class="searchable" style="width: 15%">Course</th>
-                                    <th class="searchable">Discount</th>
-                                    <th class="searchable">Type</th>
-                                    <th class="searchable">Student</th>
-                                    <th class="searchable">Expiry Date</th>
-                                    <th class="searchable">Times Used</th>
-                                    <th class="searchable">Max Usage</th>
+                                    <th class="searchable" style="width: 20%">Rule</th>
+                                    <th class="searchable" style="width: 15%">Rule State</th>
+                                    <th class="searchable">Sub To</th>
                                 </tr>
                                 <tr>
                                     <form autocomplete="off">
                                         <th></th>
                                         <th><button id="reset_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
-                                        <th class="searchable"><input class="form-control" placeholder="Search Code" type="text"></th>
-                                        
-                                        <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
-                                        <th class="searchable"><input class="form-control" placeholder="Search Discount" type="text" ></th>
-                                        <th class="searchable">
-                                            <select class="form-control selectpicker">
-                                                <option value="">Select A Type</option>
-                                                <option value="Course">Course</option>
-                                                <option value="Student">Student</option>
-                                                <option value="Expiry Date">Expiry Date</option>
-                                                <option value="Max Usage">Max Usage</option>
-                                            </select>
-                                        </th>
-                                        
-                                        <th class="searchable"><input class="form-control" placeholder="Search Targeted User" type="text" ></th>
-                                        <th class="searchable"><input class="form-control" placeholder="Search Expiry Date" type="text" ></th>
-                                        <th class="searchable"><input class="form-control" placeholder="Search Max Usage" type="text" ></th>
-                                        <th class="searchable"><input class="form-control" placeholder="Search Times Used" type="text" ></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Rule Names" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Main Rules" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search categories" type="text" ></th>
                                     </form>
                                 </tr>
                             </thead>
@@ -104,14 +84,9 @@
                                 <tr>
                                     <th></th>
                                     <th style="min-width: 70px;">Actions</th>
-                                    <th class="searchable" style="width: 20%">Id</th>
-                                    <th class="searchable" style="width: 15%">Code</th>
-                                    <th class="searchable">Type</th>
-                                    <th class="searchable">Course</th>
-                                    <th class="searchable">Student</th>
-                                    <th class="searchable">Expiry Date</th>
-                                    <th class="searchable">Times Used</th>
-                                    <th class="searchable">Max Usage</th>
+                                    <th class="searchable" style="width: 20%">Rule</th>
+                                    <th class="searchable" style="width: 15%">Rule State</th>
+                                    <th class="searchable">Sub To</th>
                                 </tr>
                             </tfoot>
                         </table>
@@ -151,15 +126,16 @@
                 </div>
             </div>
         @endif
-        @if($hasAbility["add_vouchers"] and $hasAbility["edit_vouchers"])
+         --}}
+        @if($hasAbility["extend_dictionaries"])
             <div class="modal fade" id="addAndEditModal" tabindex="-1" role="dialog" aria-hidden="true">
-                <form  id="addAndEditVoucherForm" action="{{route('store.voucher')}}" method="post">
+                <form  id="addAndEditForm" action="{{route('store.grammar', ['dictionary' => $dictionary->id])}}" method="post">
                     @method('POST')
                     @csrf
                     <div class="modal-dialog">
                         <div class="modal-content">
                             <div class="modal-header">
-                                <h5 class="modal-title" id="AddAndEditModalLabel">Add a new voucher</h5>
+                                <h5 class="modal-title" id="AddAndEditModalLabel">Add a new rule</h5>
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                     <span aria-hidden="true">&times;</span>
                                 </button>
@@ -168,47 +144,29 @@
                                 <div class="container-fluid">
                                     <div class="row">
                                         <div class="col-6 form-group">
-                                            <Label for="code">Code:</Label>
-                                            <input name="code" id="code" type="text" value="" class="form-control" placeholder="Enter the code." required field="required field">
+                                            <Label for="code">Rule Name:</Label>
+                                            <input name="rule_name" id="rule_name" type="text" value="" class="form-control" placeholder="Enter the rule name." required field="required field">
                                         </div>
                                         <div class="col-6 form-group">
-                                            <Label for="discount">Discount:</Label>
-                                            <input name="discount" id="discount" type="number" min="0" value="" class="form-control" placeholder="Enter the voucher's value." required field="required field">
-                                        </div>
-                                        <div class="col-6 form-group">
-                                            <label for="course">Course:</label>
-                                            <select id="courses" name="course" class="form-control" required>
-                                                <option label="Select A Course"></option>
-                                            </select>
-                                        </div>
-                                        <div class="col-6 form-group">
-                                            <label for="voucher_type">Type:</label>
-                                            <select class="form-control selectpicker" id="voucher_type" name="type" required>
-                                                <option value="">Select A Type</option>
-                                                <option value="permenant">Permenant</option>
-                                                <option value="student">Student</option>
-                                                <option value="expiry_date">Expiry Date</option>
-                                                <option value="max_usage">Max Usage</option>
-                                            </select>
-                                        </div>
-                                        <div class="col-6 form-group voucher-type-col" id="student_col">
-                                            <label for="student">Student:</label>
-                                            <select id="student" name="student" class="form-control">
-                                                <option label="Select A Student"></option>
-                                            </select>
-                                        </div>
-                                        <div class="col-6 form-group voucher-type-col" id="expiry_date_col">
-                                            <label for="input_expiry_date">Expiry Date: </label>
-                                            <div class="input-group date" id="expiry_date" data-target-input="nearest">
-                                                <input id="input_expiry_date" name="expiry_date" type="text" class="form-control datetimepicker-input" data-target="#expiry_date"  data-toggle="datetimepicker" />
-                                                <div class="input-group-append" data-target="#expiry_date" data-toggle="datetimepicker">
-                                                    <div class="input-group-text"><i class="fa fa-clock"></i></div>
+                                            <label>Primary Rule:</label>
+                                            <div>
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input name="primary" id="primary_rule_1" type="radio"
+                                                        required="required" class="custom-control-input" value="1" checked>
+                                                    <label for="primary_rule_1" class="custom-control-label">Yes</label>
                                                 </div>
-                                            </div>
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input name="primary" id="primary_rule_0" type="radio"
+                                                        required="required" class="custom-control-input" value="0">
+                                                    <label for="primary_rule_0" class="custom-control-label">No</label>
+                                                </div>
+                                            </div>    
                                         </div>
-                                        <div class="col-6 form-group voucher-type-col" id="max_usage_col">
-                                            <Label for="max_usage">Max Usage:</Label>
-                                            <input name="max_usage" id="max_usage" type="number" min="0" value="" class="form-control" placeholder="Enter the max usage." field="required field">
+                                        <div class="col-6 form-group" id="main_rule_select_section">
+                                            <label for="primary_rules">Sub-rule to:</label>
+                                            <select id="primary_rules" name="primary_rule" class="form-control" required>
+                                                <option label="Select A Rule"></option>
+                                            </select>
                                         </div>
                                     </div>
                                 </div>
@@ -221,128 +179,31 @@
                     </div>
                 </form>
             </div>
-        @endif --}}
+        @endif 
     </div><!-- /.container-fluid -->
 @endsection
 @section('js')
         <script>
             $(document).ready(function () {
-                //{{--############################# <initialize_the_courses_select2> #############################--}}
-                    //{{--initialize courses select2 in the  modal--}}
-                    $("#courses").select2({
-                        theme: 'bootstrap4',
-                        placeholder: "Select A Course",
-                        allowClear: true,
-                        minimumInputLength: 2,
-                        dropdownParent: "#addAndEditModal",
-                        ajax: {
-                            url: function (params) {
-                                if(params.term == null){
-                                    return '/admincp/courses/ajax/undefined/completed';
-                                }else{
-                                    var term = params.term.trim();
-                                    if(term == ""){
-                                        return '/admincp/courses/ajax/undefined/completed';
-                                    }else{
-                                        return '/admincp/courses/ajax/'+ term +'/completed';
-                                    }
-                                }
-                            },
-                            type:"get",
-                            processResults:function(response){
-                                return {results: response}
-                            },
-                            delay:250
-                        }
-                    });
-                //{{--############################# </initialize_the_courses_select2> #############################--}}
-
-                //{{--############################# <the_types_select2> #############################--}}
-                    $('#voucher_type').on('select2:select', function (e) {
-                        var selected_type = $('#voucher_type').val();
-                        $(".voucher-type-col").hide();
-                        $(".voucher-type-col input").removeAttr("required");
-                        switch (selected_type) {
-                            case "max_usage":
-                                $("#max_usage_col").show(); 
-                                $("#max_usage_col input").attr("required", "required"); 
-                            break;
-                            case "student":
-                                $("#student_col").show(); 
-                                $("#student_col input").attr("required", "required"); 
-
-                            break;
-                            case "expiry_date":
-                                $("#expiry_date_col").show(); 
-                                $("#expiry_date_col input").attr("required", "required"); 
-                            break;
-                        }
-                        
-                    });
-                    $('#voucher_type').on('select2:clear', function (e) {
-                        var selected_type = $('#voucher_type').val();
-                        $(".voucher-type-col").hide();
-                        $(".voucher-type-col input").removeAttr("required");
-                    });
-                //{{--############################# </the_types_select2> #############################--}}
-
-                //{{--############################# <initialize_the_courses_select2> #############################--}}
-                        //{{--initialize courses select2 in the  modal--}}
-                        $("#student").select2({
-                        theme: 'bootstrap4',
-                        placeholder: "Select A Student",
-                        allowClear: true,
-                        minimumInputLength: 4,
-                        dropdownParent: "#addAndEditModal",
-                        ajax: {
-                                url: function (params) {
-                                    return '/admincp/users/student-phone/' + params.term;
-                                },
-                                type:"post",
-                                data:{"_token":"{{csrf_token()}}"},
-                                processResults:function(response){
-                                    return {results: JSON.parse(response)}
-                                },
-                                delay:250
-                        }
-                    });
-                //{{--############################# </initialize_the_courses_select2> #############################--}}
-
-                //{{--############################# <initialize_tempusdominus-datetime-picker> #############################--}}
-                    $('#expiry_date').datetimepicker({
-                        icons: {
-                            time: 'far fa-clock',
-                            date: 'far fa-calendar',
-                            up: 'fas fa-arrow-up',
-                            down: 'fas fa-arrow-down',
-                            previous: 'fas fa-chevron-left',
-                            next: 'fas fa-chevron-right',
-                            today: 'far fa-calendar-check-o',
-                            clear: 'far fa-trash',
-                            close: 'far fa-times'
-                        },
-                        format: 'YYYY-MM-DD HH:mm',
-                        date: moment().startOf('day'),
-                        minDate: moment().startOf('day')
-                    });
-                //{{--############################# <initialize_tempusdominus-datetime-picker> #############################--}}
-
+                
                 //{{--############################# <tables_options> #############################--}}
-                    var table = $('#vouchers').DataTable({
+                    var collapsedGroups = {};
+                    var table = $('#grammar_table').DataTable({
                         orderCellsTop: true,
                         "processing": true,
                         "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],
                         fixedHeader: true,
+                        pageLength: 20,
                         "searching": true,
                         "order": [[ 1, "asc" ]],
                         autoWidth: false,
                         ajax:{
-                            url:"{{route('view.vouchers.ajax')}}{{--route('view.vouchers.ajax')--}}",
+                            url:"{{route('view.grammar.rules.ajax', ['dictionary' => $dictionary->id])}}",
                             dataSrc: "",
                             data:{
                                 "_token": "{{csrf_token()}}"
                             },
-                            type:"post"
+                            type:"get"
                         },
                         responsive: {
                             details: {
@@ -350,16 +211,7 @@
                             }
                         },
                         "createdRow": function( row, data, dataIndex ) {
-                            $(row).attr( 'id', "voucher_" + data['id'] );
-                            $(row).attr( 'data-first_name', data['first_name'] );
-                            $(row).attr( 'data-surname', data['surname'] );
-                            $(row).attr( 'data-role', data['role_id'] );
-                            $(row).attr( 'data-alt_phone', data['phone2'] );
-                            
-                            if(data['valid']){
-                                $(row).addClass('valid-voucher');
-                                $(row).find('td.sorting_1').addClass('valid-voucher');
-                            }
+                            console.log(data);
                         },
                         "columns":[
                             {
@@ -372,15 +224,15 @@
                                 data: 'id',
                                 render: function ( data, type, row ) {
                                     var buttons = ''
-                                                @if ($hasAbility["edit_vouchers"])
-                                                    +'<a data-voucherid="'+data+'" data-process="edit" data-toggle="modal" data-target="#addAndEditModal" href="javascript:void(0)" title="Edit The Course">'+
+                                                @if ($hasAbility["extend_dictionaries"])
+                                                    +'<a data-ruleid="'+data+'" data-process="edit" data-toggle="modal" data-target="#addAndEditModal" href="javascript:void(0)" title="Edit The Rule">'+
                                                         '<span class="fa-stack" style="vertical-align: top;">'+
                                                             '<i class="fas fa-circle fa-stack-2x"></i>'+
                                                             '<i  class="fas fa-edit fa-stack-1x"></i>'+
                                                         '</span>'+
                                                     '</a>'
                                                 @endif
-                                                /* @if ($hasAbility["delete_vouchers"])
+                                                /* @if ($hasAbility["extend_dictionaries"])
                                                     +'<a href="javascript:void(0)" data-toggle="modal" data-target="#deleteVoucherModal" data-voucherid="'+data+'" title="Delete the voucher">'+
                                                         '<span class="fa-stack" style="vertical-align: top;">'+
                                                             '<i class="fas fa-circle fa-stack-2x"></i>'+
@@ -394,55 +246,26 @@
                                 title: 'Actions', 
                             },
                             {
-                                data: 'code',
-                                title: 'Code',
+                                data: 'name',
+                                title: 'Grammar Rule',
                                 className: "text-nowrap",
                             },
                             {
-                                data: 'course',
-                                title: 'Course',
+                                data: 'main_rule',
+                                title: 'Main rule',
                                 render: function ( data, type, row ) {
-                                    var text = data.name;
-                                    return text;
-                                },
-                            },
-                            {
-                                data: 'discount',
-                                title: 'Discount'
-                            },
-                            {
-                                data: 'type',
-                                title: 'Type'
-                            },
-                            {
-                                data: 'targeted_user',
-                                title: 'Targeted User',
-                                render: function ( data, type, row ) {
-                                    if(jQuery.isEmptyObject(data)){
-                                        return null;
-                                    }
                                     if(data){
-                                        var html = ''+
-                                        '<a href="/profile/' + data.id + '">'+
-                                            data.fullname + 
-                                        '</a>';
-                                        return html;
+                                        var text = data.name;
+                                        return text;
                                     }
-                                    
                                 },
+                                defaultContent: ""
                             },
                             {
-                                data: 'expiry_date',
-                                title: 'Expiry Date'
+                                data: 'primary_rule',
+                                title: 'Primary'
                             },
-                            {
-                                data: 'max_usage',
-                                title: 'Max Usage'
-                            },
-                            {
-                                data: 'times_used',
-                                title: 'Times Used'
-                            }
+                            
                         ],
                         "columnDefs": [
                             {
@@ -457,18 +280,35 @@
                             },
                             
                         ],
+                        rowGroup: {
+                            endRender: null,
+                            startRender: function(rows, group) {
+                                var collapsed = !!collapsedGroups[group];
+                                rows.nodes().each(function(r) {
+                                    r.style.display = collapsed ? 'none' : '';
+                                });
+                                console.log(group);
+                                return $('<tr/>')
+                                    .append('<td colspan="4">' + group +
+                                        ' <span class="toggle-arrow"></span></td>')
+                                    .attr('data-name', group)
+                                    .toggleClass('collapsed', collapsed);
+                            },
+                            dataSrc: 'main_rule.name'
+                        },
                         buttons: ['excel', 'pdf', 'colvis' ],
                         "initComplete": function() {
                             $(".table-buttons").append(table.buttons().container());
                         },
                         drawCallback: function () {
-                            $("#vouchers thead tr:eq(1) th").each(function( index ){
-                                $(this).attr("style",$("#vouchers thead tr:eq(0)").find("th:eq("+index+")").attr("style"));
+                            $("#grammar_table thead tr:eq(1) th").each(function( index ){
+                                $(this).attr("style",$("#grammar_table thead tr:eq(0)").find("th:eq("+index+")").attr("style"));
                             })
                         }
                     });            
-                    
-                    $('#vouchers thead tr:eq(1) th').each(function(i) {
+                   // table.rowGroup().dataSrc('sub_rule_to');
+
+                    $('#grammar_table thead tr:eq(1) th').each(function(i) {
                         $(this).css({"text-align":"center", "padding":"12px"});
                         $('input, select', this).on('keyup change clear', function() {
                             if (table.column(i).search() !== this.value) {
@@ -483,7 +323,7 @@
                     //hide search header row columns on resize
                     table.on( 'responsive-resize', function ( e, datatable, columns ) {
                         var count = columns.reduce( function (a, b, index) {
-                        $("#vouchers thead tr:eq(1) th:eq("+index+")").attr("style",$("#vouchers thead tr:eq(1)").prev().find("th:eq("+index+")").attr("style"));
+                        $("#vouchers thead tr:eq(1) th:eq("+index+")").attr("style",$("#grammar_table thead tr:eq(1)").prev().find("th:eq("+index+")").attr("style"));
                         return b === false ? a+1 : a;
                         }, 0 );
                     });
@@ -500,10 +340,83 @@
                         $('.dataTable thead select2').val(null).trigger("change");
                         $('.searchable input').val(null).trigger("change");
                     });
+
+                    // Collapse Groups
+                $('#grammar_table tbody tr.dtrg-start').each(function() {
+                    var name = $(this).data('name');
+                    collapsedGroups[name] = !collapsedGroups[name];
+                });
+                table.draw(false);
+
+                $('#grammar_table tbody').on('click', 'tr.dtrg-start', function() {
+                    var name = $(this).data('name');
+                    collapsedGroups[name] = !collapsedGroups[name];
+                    table.draw(false);
+                });
+                
+                $('#grammar_table tbody').on('click', 'tr.dtrg-start', function() {
+                    var name = $(this).data('name');
+                    collapsedGroups[name] = !collapsedGroups[name];
+                    table.draw(false);
+                });// Collapse Groups
+                $('#grammar_table tbody tr.dtrg-start').each(function() {
+                    var name = $(this).data('name');
+                    collapsedGroups[name] = !collapsedGroups[name];
+                });
+                table.draw(false);
+
+                $('#grammar_table tbody').on('click', 'tr.dtrg-start', function() {
+                    var name = $(this).data('name');
+                    collapsedGroups[name] = !collapsedGroups[name];
+                    table.draw(false);
+                });
                 //{{--############################# </tables_options> #############################--}}
-                @if($hasAbility["extend_dictionaries"] and $hasAbility["edit_dictionaries"])
+
+                //{{--############################# <primary_grammar_rules> #############################--}}
+                    //hide the main rules select and remove required
+                    $("#main_rule_select_section").hide();
+                    $("#primary_rules").prop("required", false);
+
+                $("input[name='primary']").on("change", function(){
+                    if($(this).val() == 0){
+                        $("#main_rule_select_section").show();
+                        $("#primary_rules").prop("required", true);
+                    }else{
+                        $("#main_rule_select_section").hide();
+                        $("#primary_rules").prop("required", false);
+                    }
+                })
+                //{{-- initialize the select2 --}}
+                $('#primary_rules').select2({
+                    theme: 'bootstrap4',
+                    minimumInputLength: 1,
+                    ajax: {
+                        url: function(params) {
+                            return '{{route("get.primary.grammar.ajax", ["dictionary" => $dictionary])}}/' + params.term;
+                        },
+                        type: "post",
+                        data: {
+                            "_token": "{{ csrf_token() }}"
+                        },
+                        processResults: function(response) {
+                            return {
+                                results: response
+                            }
+                        },
+                        delay: 250
+                    },
+                    dropdownParent: "#addAndEditModal",
+                });
+                //{{--############################# </primary_grammar_rules> #############################--}}
+ 
+
+
+
+
+
+                @if($hasAbility["extend_dictionaries"])
                 //{{--############################# <submit_voucher_data> #############################--}}
-                    $("#addAndEditVoucherForm").submit(function(e){
+                    $("#addAndEditForm").submit(function(e){
                         e.preventDefault();
                         var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
                         var formData = new FormData(this);
@@ -527,7 +440,7 @@
                                         submitButton.prop( 'disabled', false );
                                         submitButton.html(buttonText);
                                         $("#closeAddAndEditModal").click();
-                                        $('#vouchers').DataTable().ajax.reload(null, false);
+                                        $('#grammar_table').DataTable().ajax.reload(null, false);
                                     }else if (key == "error") {//{{--if there is a handeled error--}}
                                         toastr.error(Messages[key]);
                                         submitButton.prop( 'disabled', false );
@@ -540,7 +453,7 @@
                                 }
                             },
                             error:function (Messages) {
-                                toastr.error("Failed to create the voucher.");
+                                toastr.error("Failed to create the grammar rule.");
                                 submitButton.prop( 'disabled', false );
                                 submitButton.html(buttonText);
                             }
@@ -551,57 +464,35 @@
                     $('#addAndEditModal').on('show.bs.modal', function(event) {
                         var button  = $(event.relatedTarget) // Button that triggered the modal
                         var process = button.data('process') // Extract info from data-* attributes
-                        var voucher_id = button.data('voucherid'); // Extract info from data-* attributes
+                        var voucher_id = button.data('ruleid'); // Extract info from data-* attributes
                         var row =   table.row( button.closest("tr") );
                         var row_data =   row.data();
                         // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
                         // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
                         var modal = $(this)
-                        var row = $("#voucher_" + voucher_id);
+                        
                         if (process == "new"){
-                            $("#code").val("");
-                            $("#code").prop("readonly", false);
-                            $(".voucher-type-col").hide();
-                            $("#discount").val(0);
-                            $("#voucher_type").val(null).trigger("change");
-                            $("#courses").html('').trigger("change");
-                            $("#addAndEditVoucherForm").attr("action", "/admincp/vouchers");
-                            $("#addAndEditVoucherForm").find('input[name="_method"]').val("POST");
+                            $("#rule_name").val("");
+                            $("#AddAndEditModalLabel").html("Add a new rule");
+                            
+                            $("#primary_rules").val(null).trigger("change");
+                            $("#addAndEditForm").attr("action", "{{route('store.grammar', ['dictionary'=> $dictionary->id])}}");
+                            $("#addAndEditForm").find('input[name="_method"]').val("POST");
                             $("#AddAndEditModalSubmitBtn").html("Create");
                         }else if(process == "edit"){
-                            $(".voucher-type-col").hide();
-                            $(".voucher-type-col input").removeAttr("required");
-                            $("#code").val(row_data["code"]);
-                            $("#code").prop("readonly", true);
-                            $("#discount").val(row_data["discount"]);
-                            $("#voucher_type").val(row_data["type"]).trigger("change");
-                            $("#max_usage").val(row_data["max_usage"]);
-                            $("#student").val(null).trigger("change");
-                            $("#expiry_date").datetimepicker('date', moment(row_data["expiry_date"], "YYYY-MM-DD HH:mm"));
-                            $("#courses").append('<option value="' + row_data["course"]["id"] + '" selected> ' + row_data["course"]["name"] + '</option>').trigger("change");
-                            $("#addAndEditVoucherForm").attr("action", "/admincp/vouchers/" + row_data["id"]);
-                            
-                            $("#addAndEditVoucherForm").find('input[name="_method"]').val("Patch");
+                            $("#rule_name").val(row_data["name"]);
+                            $("#AddAndEditModalLabel").html("Update a rule");
+                            if(row_data["primary_rule"] == 1){
+                                $("#primary_rule_1").prop("checked", true).trigger("change");
+                            }else{
+                                $("#primary_rule_0").prop("checked", false).trigger("change");
+                                $("#primary_rules").html("<option value= '" + row_data["main_rule"]['id'] + "' selected>" + row_data["main_rule"]['name'] + "</option>")
+                                $("#primary_rules").trigger("change");
+                            }
+                            $("#addAndEditForm").attr("action", "{{route('update.grammar', ['dictionary'=> $dictionary->id])}}/" + row_data["id"]);
+                            $("#addAndEditForm").find('input[name="_method"]').val("Patch");
                             $("#AddAndEditModalSubmitBtn").html("Update");
 
-
-                            switch (row_data["type"]) {
-                                case "max_usage":
-                                    $("#max_usage_col").show(); 
-                                    $("#max_usage").attr("required", "required");
-                                    
-                                break;
-                                case "student":
-                                    $("#student_col").show(); 
-                                    $("#student_col input").attr("required", "required");
-                                    $("#student").html('<option value="' + row_data["targeted_user"]['id'] +'" selected>'+ row_data["targeted_user"]['fullname'] +'</option>').trigger("change");
-                                    $("#student").trigger("change");
-                                break;
-                                case "expiry_date":
-                                    $("#expiry_date_col").show(); 
-                                    $("#expiry_date_col input").attr("required", "required"); 
-                                break;
-                            }
                         }
                         
                         
@@ -611,7 +502,7 @@
                 @endif
             });
 
-            @if ($hasAbility['delete_vouchers'])
+            @if ($hasAbility['extend_dictionaries'])
             //{{--############################# <delete_voucher> #############################--}}
                 $('#deleteVoucherModal').on('show.bs.modal', function(event) {
                                 var button = $(event.relatedTarget) // Button that triggered the modal

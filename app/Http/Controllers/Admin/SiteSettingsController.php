@@ -32,7 +32,7 @@ class SiteSettingsController extends Controller
         $site_settings->instructors_role;
         $site_settings->students_role;
         $site_settings->leads_role;
-        return view('cp.settings.SiteSettings', compact('site_settings'));
+        return view('cp.settings.siteSettings', compact('site_settings'));
     }
 
     /**

@@ -130,21 +130,27 @@
                                             <label for="instructors_role">Instructors Role</label>
                                             <select name="instructors_role" id="instructors_role" class="form-control" required>
                                                 <option label="Select A Role"></option>
-                                                <option value="{{$site_settings->instructors_role->id}}" selected>{{$site_settings->instructors_role->name}}</option>
+                                                @if($site_settings->instructors_role)
+                                                    <option value="{{$site_settings->instructors_role->id}}" selected>{{$site_settings->instructors_role->name}}</option>
+                                                @endif
                                             </select> 
                                         </div>
                                         <div class="col-12 form-group">
                                             <label for="students_role">Students Role</label>
                                             <select name="students_role" id="students_role" class="form-control" required>
                                                 <option label="Select A Role"></option>
-                                                <option value="{{$site_settings->students_role->id}}" selected>{{$site_settings->students_role->name}}</option>
+                                                @if($site_settings->students_role)
+                                                    <option value="{{$site_settings->students_role->id}}" selected>{{$site_settings->students_role->name}}</option>
+                                                @endif
                                             </select> 
                                         </div>
                                         <div class="col-12 form-group">
                                             <label for="leads_role">Leads Role</label>
                                             <select name="leads_role" id="leads_role" class="form-control" required>
                                                 <option label="Select A Role"></option>
-                                                <option value="{{$site_settings->leads_role->id}}" selected>{{$site_settings->leads_role->name}}</option>
+                                                @if($site_settings->leads_role)
+                                                    <option value="{{$site_settings->leads_role->id}}" selected>{{$site_settings->leads_role->name}}</option>
+                                                @endif
                                             </select> 
                                         </div>
                                         <div class="col-12 form-group">

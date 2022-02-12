@@ -95,12 +95,14 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
     ###################################### End Vocab #######################################
 
     ###################################### Grammar #######################################
-    Route::group(['prefix' => 'admincp/grammar'], function () {
+    Route::group(['prefix' => 'admincp/dictionaries/{dictionary?}/grammar'], function () {
         Route::get('/', [GrammarRulesController::class, 'index'])->name('view.grammar.rules');
-        Route::post('/{searchString?}', [GrammarRulesController::class, 'getSubGrammarRulesByAjax'])->name('get.grammar.ajax');
-        Route::post('/', [VocabController::class, 'store'])->name('store.grammar');
-        Route::patch('/{rule?}', [VocabController::class, 'update'])->name('update.vocab');
-        Route::delete('/{rule}', [VocabController::class, 'destroy'])->name('delete.vocab');
+        Route::get('/ajax/test', [GrammarRulesController::class, 'getGrammarByAjax'])->name('view.grammar.rules.ajax');
+        Route::post('/sub/{searchString?}', [GrammarRulesController::class, 'getSubGrammarRulesByAjax'])->name('get.grammar.ajax');
+        Route::post('/primary/{searchString?}', [GrammarRulesController::class, 'getPrimaryGrammarRulesByAjax'])->name('get.primary.grammar.ajax');
+        Route::post('/', [GrammarRulesController::class, 'store'])->name('store.grammar');
+        Route::patch('/{grammar_rule?}', [GrammarRulesController::class, 'update'])->name('update.grammar');
+        Route::delete('/{grammar_rule}', [GrammarRulesController::class, 'destroy'])->name('delete.grammar');
     });
     ###################################### End Grammar #######################################
 

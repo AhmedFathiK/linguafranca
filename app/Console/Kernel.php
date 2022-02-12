@@ -5,8 +5,10 @@ namespace App\Console;
 use App\Console\Commands\ClearUnansweredStudentRevisionQuestions;
 use App\Console\Commands\WeakenStudentsVocabAndGrammar;
 use App\Console\Commands\CalcAndRecordStudentsProgress;
+use App\Models\SiteSetting;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
+use Illuminate\Support\Facades\Log;
 
 class Kernel extends ConsoleKernel
 {
@@ -33,6 +35,18 @@ class Kernel extends ConsoleKernel
         $schedule->command('StudentsRevision:ClearUnansweredQuestions')->everyTwoHours();
         $schedule->command('Students:WeakenVocabAndGrammar')->daily();
         $schedule->command('Students:CalcAndRecordProgress')->lastDayOfMonth("23:30");
+    /* 
+        $schedule->call(function () {
+
+            $site_settings = SiteSetting::first();
+            $site_settings->name = "Top  2";
+            $site_settings->save();
+            
+        Log::info('Working333');
+
+        })->everyTwoMinutes(); */
+
+
     }
 
     /**
