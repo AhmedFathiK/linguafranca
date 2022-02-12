@@ -80,7 +80,7 @@ class SiteSettingsController extends Controller
      * @param  \App\Models\SiteSetting  $siteSetting
      * @return \Illuminate\Http\Response
      */
-    public function updateProcessesPrices(Request $request, SiteSetting $siteSetting)
+    public function updateFinancials(Request $request, SiteSetting $siteSetting)
     {
         //check if the user has the ability to update settings
         if(!hasAbility("update_site_settings")){
@@ -88,8 +88,8 @@ class SiteSettingsController extends Controller
         }
         try{
             ############################### <validation of the form fields> ############################
-            $rules = $this->getRules('processes_prices');
-            $messages = $this->getMessages('processes_prices');
+            $rules = $this->getRules('financials');
+            $messages = $this->getMessages('financials');
             $validator = Validator::make($request->all(), $rules,$messages);
             if($validator->fails()){
                 return $validator->errors();
@@ -100,13 +100,14 @@ class SiteSettingsController extends Controller
             $settings                           = $this->site_settings;
             $settings->change_group_price       = $request->group_change_price;
             $settings->change_level_price       = $request->level_change_price;
-            $settings->postpone_price           = $request->student_postpone_price;
+            $settings->day_postpone_price       = $request->student_day_postpone_price;
+            $settings->currency_to_coins        = $request->currency_to_coins;
             $settings->save();
             ############################# </Updating_the_settings> #################################
 
             return ["success"=> "Settings were updated successfully."];
         }catch(\Exception $ex){
-            //return ["error"=> $ex->getMessage()];
+            return ["error"=> $ex->getMessage()];
             return ["error"=> "Something went wrong."];
         }
     }    
@@ -182,11 +183,12 @@ class SiteSettingsController extends Controller
                 ];
                 return $rules;
             break;
-            case "processes_prices":
+            case "financials":
                 $rules = [
-                    'group_change_price'        =>  'required|numeric|min:0',
-                    'level_change_price'        =>  'required|numeric|min:0',
-                    'student_postpone_price'    =>  'required|numeric|min:0',
+                    'group_change_price'            =>  'required|numeric|min:0',
+                    'level_change_price'            =>  'required|numeric|min:0',
+                    'student_day_postpone_price'    =>  'required|numeric|min:0',
+                    'currency_to_coins'             =>  'required|numeric|min:1',
                 ];
                 return $rules;
             break;

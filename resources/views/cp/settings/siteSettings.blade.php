@@ -71,7 +71,7 @@
                     <ul>
                         <li><a href="#general_settings">General Settings</a></li>
                         <li><a href="#fundamental_roles">Fundamental Roles</a></li>
-                        <li><a href="#processes_prices">Processes Prices</a></li>
+                        <li><a href="#financials">Financials</a></li>
                     </ul>
                 </div>
             </div>
@@ -163,14 +163,14 @@
                         </div>
                         <!-- /.card -->
                     </div>
-                    <div class="col-12" id="processes_prices">
+                    <div class="col-12" id="financials">
                         <div class="card">
                             <div class="card-header">
-                                <h3 class="card-title">Processes Prices</h3>
+                                <h3 class="card-title">Financials Settings</h3>
                             </div>
                             <!-- /.card-header -->
                             <div class="card-body table-responsive">
-                                <form action="{{route('update.processes.prices')}}" method="post">
+                                <form action="{{route('update.financials.settings')}}" method="post">
                                     @method('patch')
                                     @csrf
                                     <div class="row">
@@ -183,8 +183,12 @@
                                             <input id="level_change_price" name="level_change_price" type="number" min="0" value="{{$site_settings->change_level_price}}" class="form-control" required>                                    
                                         </div>
                                         <div class="col-12 form-group">
-                                            <label for="student_postpone_price">Student Postpone Cost</label>
-                                            <input id="student_postpone_price" name="student_postpone_price" type="number" min="0" value="{{$site_settings->postpone_price}}" class="form-control" required>                                    
+                                            <label for="student_day_postpone_price">Student Day Postpone Cost</label>
+                                            <input id="student_day_postpone_price" step="any" name="student_day_postpone_price" type="number" min="0" value="{{$site_settings->day_postpone_price}}" class="form-control" required>                                    
+                                        </div>
+                                        <div class="col-12 form-group">
+                                            <label for="currency_to_coins">1 Currency unit = ... Site Coins</label>
+                                            <input id="currency_to_coins" name="currency_to_coins"  type="number" min="1" value="{{$site_settings->currency_to_coins}}" class="form-control" required>                                    
                                         </div>
                                         <div class="col-12 form-group">
                                             <input type="submit" value="Update" class="btn btn-primary btn-block">

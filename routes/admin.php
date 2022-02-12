@@ -265,7 +265,7 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
     Route::prefix('admincp/settings')->group(function () {
         Route::get('/', [SiteSettingsController::class, 'index'])->name('view.settings');
         Route::patch('/update-general-settings', [SiteSettingsController::class, 'updateGeneralSettings'])->name('update.general.settings');
-        Route::patch('/update-processes-prices', [SiteSettingsController::class, 'updateProcessesPrices'])->name('update.processes.prices');
+        Route::patch('/update-financials', [SiteSettingsController::class, 'updateFinancials'])->name('update.financials.settings');
         Route::patch('/update-fundamental-roles', [SiteSettingsController::class, 'updateFundamentalRoles'])->name('update.fundamental.roles');
     });
     ################################### End Settings ###########################################
