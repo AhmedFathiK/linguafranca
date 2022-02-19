@@ -156,8 +156,12 @@ class UsersController extends Controller
     {
         $term = trim($search);
         if($term){
-            $site_settings = SiteSetting::first();
-            $students = User::where('role_id', $site_settings->students_role_id)
+            $site_settings = $this->site_settings;
+            $students = User::where(function ($query) use($site_settings)
+                            {
+                                $query->where('role_id', $site_settings->students_role_id)
+                                ->orWhere("role_id", $site_settings->leads_role_id);
+                            })
                             ->Where(function ($query) use($term)
                             {
                                 $query->where('phone1', 'like', "%$term%")
@@ -170,7 +174,8 @@ class UsersController extends Controller
                     $ajax_data[] = array(
                         "id"=>$student->id, 
                         "text"=> $student->fullName,
-                        "phone"=> $student->phone1
+                        "phone"=> $student->phone1,
+                        "points" => $student->points
                     );
                 }
             }
@@ -189,7 +194,7 @@ class UsersController extends Controller
             if(!hasAbility(['view_users'])){
                 abort(403);
             }
-            $site_settings = SiteSetting::first();
+            $site_settings = $this->site_settings;
             //check if the user is set or not
             if($user){ //if the user is set, his data will show directly in the view
                 $leadsAndStudents = [
@@ -543,6 +548,41 @@ class UsersController extends Controller
             return ["error"=> $ex->getMessage()];
             return ["error"=> "Something went wrong."];
         }
+    }
+
+    /**
+     * Suspend the specified resource from storage.
+     *
+     * @param  \App\Models\User  $user
+     * @return \Illuminate\Http\Response
+     */
+    public function userPointsToMoney(Request $request, User $user, int $money)
+    {
+        //check permissions
+        if(!hasAbility(['edit_users'])){
+            abort(403);
+        }
+        $site_settings = $this->site_settings;
+        $converted_money = convert_money($user, $money);
+
+        //return conversion errors on failure
+        if(!array_key_exists("success", $converted_money)){
+            return $converted_money;
+        }
+
+        switch ($request->process) {
+            case 'level_change':
+                if($converted_money["success"] > $site_settings->change_level_price){
+                    return ["error" => "The requested points are greater than needed."];
+                }
+            break;
+            
+            default:
+                return ["error" => "Unkown Process"];
+            break;
+        }
+        return convert_money($user, $money);
+        
     }
 
     /**

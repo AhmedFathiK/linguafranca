@@ -206,6 +206,7 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::patch('/instructors/sessions/group/{group}/session/{session}', [GroupsTimelineController::class, 'updateInstructorsession'])->name('update.instructor.session');
         Route::get('/create', [UsersController::class, 'create'])->name('create.user');
         Route::post('/suspended/{user}', [UsersController::class, 'unsuspend'])->name('unsuspend.user');
+        Route::get('/points_converter/{user?}/{money?}', [UsersController::class, 'userPointsToMoney'])->name('points.converter');
         Route::post('/', [UsersController::class, 'store'])->name('store.user');
         Route::post('/add_student/{lead?}', [UsersController::class, 'add_student'])->name('add.student');
         Route::get('/{user}/edit', [UsersController::class, 'edit'])->name('edit.user');
@@ -217,11 +218,13 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
     ################################### Vouchers ###############################################
     Route::prefix('admincp/vouchers')->group(function () {
         Route::get('/', [VouchersController::class, 'index'])->name('view.vouchers');
+        Route::post('/usage/ajax/{from?}/{to?}', [VouchersController::class, 'vouchersUsagesInEnrolmentAjax'])->name('view.vouchers.usage.ajax');
+        Route::get('/usage', [VouchersController::class, 'vouchersUsagesInEnrolment'])->name('view.vouchers.usage');
         Route::post('/all/ajax', [VouchersController::class, 'viewVouchersAjax'])->name('view.vouchers.ajax');
         Route::post('/', [VouchersController::class, 'store'])->name('store.voucher');
         Route::patch('/{voucher}', [VouchersController::class, 'update'])->name('update.voucher');
         Route::delete('/{voucher}', [VouchersController::class, 'destroy'])->name('delete.voucher');
-        Route::post('/apply/{code}/{type?}/{info?}', [VouchersController::class, 'getVoucher'])->name('get.voucher');
+        Route::post('/apply/{code}', [VouchersController::class, 'getVoucher'])->name('get.voucher');
     });
     ################################### End Vouchers ###########################################
 

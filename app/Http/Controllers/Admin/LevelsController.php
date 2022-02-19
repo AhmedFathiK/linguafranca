@@ -80,6 +80,13 @@ class LevelsController extends Controller
                 if($user->level_id == $request->level){
                     return ["error" => "The student is already on this level."];
                 }
+                $converted_money = convert_money($user->student, $request->converted_money);
+                if(!array_key_exists("success", $converted_money)){
+                    return $converted_money;
+                }
+                if($converted_money["success"] > $site_settings->change_level_price){
+                    return ["error" => "The requested points are greater than needed."];
+                }
             ##############################</validation of the form fields>############################
                 //get the current level to use it in the rollback process if an error happened
                 $current_level = $user->level_id;
@@ -100,7 +107,7 @@ class LevelsController extends Controller
                     $receipt->title = 'Changed level of "' . $user->course->name . '" course.';
                     $receipt->course_id = $user->course_id;
                     $receipt->cost = $site_settings->change_level_price;
-                    $receipt->paid = $request->paid_money;
+                    $receipt->paid = $request->paid_money + $request->converted_money;
                     $receipt->voucher = 0;
                     $receipt->remaining = $receipt->cost - $receipt->paid;
                     $receipt->creator_id = session()->get("user");
@@ -108,7 +115,7 @@ class LevelsController extends Controller
                     $receipt->save();
                 
                     //add the transaction
-                    $transaction->amount        = $request->paid_money;
+                    $transaction->amount        = $receipt->paid;
                     $transaction->description   = "Level Change";
                     $transaction->in_out        = "Opt-in";
                     $transaction->confirmed     = "1";
@@ -118,8 +125,27 @@ class LevelsController extends Controller
                     $transaction->updated_by    = session()->get("user");
                     $transaction->save();
 
-                    $response["success"] = "The student's level was changed sucessfully.";
+                    //add a transaction for the converted points money
+                    if($converted_money["success"]){
+                        $converted_money_transaction = new FinancialTransaction;
+                        $transaction->amount        = $converted_money["success"];
+                        $transaction->description   = "Converted Money";
+                        $transaction->in_out        = "Opt-out";
+                        $transaction->confirmed     = "1";
+                        $transaction->type          = "student_process";
+                        $transaction->receipt_id    = $receipt->id;
+                        $transaction->creator_id    = session()->get("user");
+                        $transaction->updated_by    = session()->get("user");
+                        $transaction->save();
+                        $user->student->points -= $request->converted_money * $site_settings->currency_to_coins;
+                        $user->student->save();
+                        
+                    }
+                    
+                    $response["student_points"] = $user->student->points;
+                    $response["success"] = "The student's level was changed sucessfully.|" . $receipt->id;
                     $response["receipt_link"] = route("print.receipt", ["receipt" => $receipt->id]);
+                    
                 }else{
                     $response["success"] = "The student's level was changed sucessfully.";
                 }
@@ -146,7 +172,7 @@ class LevelsController extends Controller
             $receipt->delete();
             //delete the transaction if it was created
             $transaction->delete();
-            return ["error"=> $ex->getMessage()];
+            //return ["error"=> $ex->getMessage()];
             return ["error"=> "Something went wrong."];
         }
     }

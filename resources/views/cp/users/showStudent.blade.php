@@ -88,7 +88,7 @@
                                     @endif
                                 </div>
                             </div>
-                            <div class="col-4">
+                            <div class="col-2">
                                 <div class="form-group">
                                     <label>Application ID</label>
                                     {{--Not to Print user _id if he is a lead, just to make him noticable to the employees--}}
@@ -97,6 +97,17 @@
                                     @else
                                         <input id="student_id" class="form-control" value="" readonly>
                                     @endif
+                                </div>
+                            </div>
+                            <div class="col-2">
+                                <div class="form-group">
+                                    <label>Student's Poins</label>
+                                    @if ($user)
+                                        <input id="student_points" class="form-control" value="{{$user->points}}" readonly>
+                                    @else
+                                        <input id="student_points" class="form-control" value="" readonly> 
+                                    @endif
+                                    
                                 </div>
                             </div>
                             <div class="col-4">
@@ -463,6 +474,18 @@
                                             <Label for="paid_money_change_level_modal">Paid:</Label>
                                             <input name="paid_money" id="paid_money_change_level_modal" value="0" min="0" type="number" class="form-control" required>
                                         </div>
+                                        <div class="col-4 form-group level-details">
+                                            <Label for="student_points_level_modal">Wanted Money:</Label>
+                                            <input id="student_points_level_modal" class="form-control" type="number" min="0" value="0">
+                                        </div>
+                                        <div class="col-3 form-group level-details">
+                                            <Label for="student_points_converter_level_modal">Pay:</Label>
+                                            <button id="student_points_converter_level_modal" class="btn btn-secondary" type="button">Convert</button>
+                                        </div>
+                                        <div class="col-5 form-group level-details">
+                                            <Label for="converted_money_level_modal">Converted Money:</Label>
+                                            <input id="converted_money_level_modal" name="converted_money" value="0" class="form-control" type="text" readonly>
+                                        </div>
                                         <div class="col-12 form-group level-details">
                                             <Label for="remaining_money_change_level_modal">Remaining:</Label>
                                             <input name="remaining_money" id="remaining_money_change_level_modal" value="{{$site_settings->change_level_price}}" type="text" class="form-control" readonly>
@@ -488,7 +511,7 @@
                     <div class="modal-dialog">
                         <div class="modal-content">
                             <div class="modal-header">
-                                <h5 class="modal-title" id="ChangeLevelModalLabel">Student's Levels</h5>
+                                <h5 class="modal-title" id="ChangeLevelModalLabel">Student's Exams</h5>
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                     <span aria-hidden="true">&times;</span>
                                 </button>
@@ -843,6 +866,7 @@
         <script>
             
             $(document).ready(function(){
+                var student_data = null;
                 @if(!$user or isLead($user))
                     $(".options-row").hide();
                 @endif
@@ -893,15 +917,16 @@
                         }
                     });
                     $('#students_search').on('select2:select', function (e) {
-                        var data = e.params.data;
-                        $("#student_name").val(data["text"]);
-                        $("#student_phone").val(data["phone"]);
-                        $("#student_id").val(data["id"]);
+                        student_data = e.params.data;
+                        $("#student_name").val(student_data["text"]);
+                        $("#student_phone").val(student_data["phone"]);
+                        $("#student_id").val(student_data["id"]);
+                        $("#student_points").val(student_data["points"]);
                         $("#add_student").attr('action', '{{route("add.student")}}');
                         $("#password").removeAttr('required');
                         $("#password_confirmation").removeAttr('required');
                         $(".password_required_sign").html('');
-                        window.history.replaceState('', '{{$site_settings->name}}' + ' | ' + data["text"] + "Options" , '{{route("show.student")}}/' + data['id']);
+                        window.history.replaceState('', '{{$site_settings->name}}' + ' | ' + student_data["text"] + "Options" , '{{route("show.student")}}/' + student_data['id']);
                         $(".options-row").show();
                     });
                     $('#students_search').on('select2:clear', function (e) {
@@ -909,6 +934,7 @@
                         $("#student_name").val("");
                         $("#student_phone").val("");
                         $("#student_id").val("");
+                        $("#student_points").val("");
                         $("#add_student").attr('action', '{{route("add.student")}}');
                         $("#password").attr('required', 'required');
                         $("#password_confirmation").attr('required', 'required');
@@ -1053,11 +1079,14 @@
                                 var buttonText = submitButton.text();
                                 submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
                                 var code= $("#use_voucher_course_modal").val();
-                                var course= $("#new_courses").val();
                                 $.ajax({
-                                    url: "/admincp/vouchers/apply/"+ code +"/course/"+ course,
+                                    url: "/admincp/vouchers/apply/"+ code ,
                                     type: "post",
-                                    data: {"_token": "{{csrf_token()}}"},
+                                    data: {
+                                        "_token": "{{csrf_token()}}",
+                                        "user_id":$("#student_id").val(),
+                                        "course": $("#new_courses").val(),
+                                        },
                                     success: function (Messages) {
                                         for (var key in Messages) {
                                             if (key == "discount"){//{{--if there is no error--}}
@@ -1330,6 +1359,7 @@
                                             toastr.success(Messages[key]);
                                             submitButton.prop( 'disabled', false );
                                             submitButton.html(buttonText);
+                                            $("#student_points").val(Messages["student_points"]);
                                             $("#closeChangeLevelModal").click();
                                         }else if (key == "error") {//{{--if there is a handeled error--}}
                                             toastr.error(Messages[key]);
@@ -1338,7 +1368,7 @@
                                         }else if (key == "receipt_link") {//{{--print receipt if existed--}}
                                             $("#print_receipt").attr("src", Messages['receipt_link']);
                                             $("#closeChangeLevelModal").click();
-                                        }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                        }else if(key != "success" && key != "error" && key != "receipt_link" && key != "student_points"){//{{--if there is another validation error or an unhandeled one--}}
                                             toastr.error(Messages[key]);
                                             submitButton.prop( 'disabled', false );
                                             submitButton.html(buttonText);
@@ -1357,15 +1387,56 @@
                         function calcRemainingChange_levelModal() {
                             var paid = $("#paid_money_change_level_modal").val();
                             var price = $("#cost_change_level_modal").val();
-                            var remaining = price-paid;
+                            var converted_money = $("#converted_money_level_modal").val();
+                            var remaining = price-paid - converted_money;
                             
                             if(remaining <= 0){
                                 $("#remaining_money_change_level_modal").val("0");
-                                $("#paid_money_change_level_modal").val(price);
+                                $("#paid_money_change_level_modal").val(price - converted_money);
                             }else{
                                 $("#remaining_money_change_level_modal").val(remaining);
                             }
                         }
+
+                        $(document).on("click", "#student_points_converter_level_modal", function () {
+                            var submitButton = $("#student_points_converter_level_modal");
+                            submitButton.prop( 'disabled', true );
+                            var buttonText = submitButton.text();
+                            submitButton.html( '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                            $.ajax({
+                                url: "{{route('points.converter')}}/" + $("#students_search").val() + "/" + $("#student_points_level_modal").val(),
+                                type: "get",
+                                data: {
+                                    "process": "level_change"
+                                },
+                                contentType:false,
+                                processData:false,
+                                success: function (Messages) {
+                                    for (var key in Messages) {
+                                        if (key == "success"){//{{--if there is no error--}}
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                            $("#converted_money_level_modal").val(Messages[key]);
+                                            calcRemainingChange_levelModal();
+                                        }else if (key == "error") {//{{--if there is a handeled error--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }
+                                    }
+                                },
+                                error:function (Messages) {
+                                    toastr.error("Process Failed!");
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }
+
+                            });
+                        })
                     //{{--############################# </Levels> ##################################--}}
                 @endif
 

@@ -337,7 +337,7 @@
                         "order": [[ 1, "asc" ]],
                         autoWidth: false,
                         ajax:{
-                            url:"{{route('view.vouchers.ajax')}}{{--route('view.vouchers.ajax')--}}",
+                            url:"{{route('view.vouchers.ajax')}}",
                             dataSrc: "",
                             data:{
                                 "_token": "{{csrf_token()}}"

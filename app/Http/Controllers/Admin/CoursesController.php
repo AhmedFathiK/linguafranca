@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use stdClass;
 
 use function PHPUnit\Framework\returnSelf;
 
@@ -414,8 +415,9 @@ class CoursesController extends Controller
         if($user->suspended == "1"){
             return ["error" => "The selected user is suspended."];
         }
+                    ############################ <validation of the form fields> #########################
+
         try{
-            ############################ <validation of the form fields> #########################
             $rules = $this->getRules('enrolment');
             $messages = $this->getMessages('enrolment');
             $validator = Validator::make($request->all(), $rules,$messages);
@@ -432,7 +434,10 @@ class CoursesController extends Controller
             //check if the user has a voucher
             if($request->voucher){
                 //check if the employee has changed the voucher after applying it
-                $check_voucher =  getVoucher($request->voucher, "course", ["course" => $course->id]);
+                $voucher_info = new stdClass;
+                $voucher_info->course = $course->id;
+                $voucher_info->user_id = $user->id;
+                $check_voucher =  getVoucher($request->voucher, $voucher_info);
                 if(!array_key_exists("discount",$check_voucher)){
                     return $check_voucher;
                 }else{//get data of the voucher
@@ -452,7 +457,14 @@ class CoursesController extends Controller
             if($user_course>0){
                 return ["error" => "The user is already enrolled on this course."];
             }
-            ######################## </validation of the form fields> ##############################
+        }catch (\Exception $ex){
+
+            return ["error" => $ex->getMessage()];
+            return ["error" => "Validation Error!"];
+        }
+                    ######################## </validation of the form fields> ##############################
+
+        try{
             $course_user = new CoursesUser;
             $receipt = new Receipt;
             $transaction = new FinancialTransaction;
@@ -542,7 +554,9 @@ class CoursesController extends Controller
             return $response;
         }catch (\Exception $ex){
             //roll back any changes in case of an error
-            $course_user->delete();
+            if($course_user->id){
+                $course_user->delete();
+            }
             $student_report_note->delete();
             if($course->price > 0){
                 $receipt->delete();

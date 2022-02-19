@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Course;
+use App\Models\CoursesUser;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Models\Voucher;
@@ -199,14 +201,43 @@ class VouchersController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Show the specified voucher usage by storage.
      *
      * @param  \App\Models\Voucher  $voucher
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Voucher $voucher)
+    public function vouchersUsagesInEnrolmentAjax($from = "1996-10-10" , $to = "3000-10-10")
     {
-        //
+        //if filter is enabled
+        if($from && $to){
+            $courses_with_voucher = CoursesUser::has("voucher")
+            ->whereDate("created_at", ">=", $from)
+            ->whereDate("created_at", "<=", $to)
+            ->with("voucher:id,code")
+            ->with("course:id,name")
+            ->get();
+            return $courses_with_voucher;
+        }
+        
+        $courses_with_voucher = CoursesUser::has("voucher")
+            ->with("voucher:id,code")
+            ->with("course:id,name")
+            ->get();
+            return $courses_with_voucher;
+    }    
+    
+    /**
+     * Show the specified voucher usage by storage.
+     *
+     * @param  \App\Models\Voucher  $voucher
+     * @return \Illuminate\Http\Response
+     */
+    public function vouchersUsagesInEnrolment()
+    {
+        if(!hasAbility("view_vouchers")){
+            abort(403);
+        }
+        return view("cp.vouchers.viewVouchersUsage");
     }
 
     /**
@@ -217,9 +248,20 @@ class VouchersController extends Controller
      * @param  $course
      * @return \Illuminate\Http\Response
      */
-    public function getVoucher($code, $type = "general", $info = [])
+    public function getVoucher(Request $request, $code)
     {
-        return getVoucher($code, $type, $info);
+        $voucher = getVoucher($code, $request);
+        if(array_key_exists("discount", $voucher)){
+            $course = Course::find($request->course);
+            if($course){
+                if($course->price >= $voucher["discount"]){
+                    return $voucher;
+                }
+                return ["error" => "The voucher can't be greater than the price of the course."];
+            }
+            return ["error" => "There is something wrong with the selected course."];
+
+        }
     }
 
         /**
