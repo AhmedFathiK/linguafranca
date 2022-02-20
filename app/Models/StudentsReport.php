@@ -36,11 +36,11 @@ class StudentsReport extends Model
     }
     public function getUpdatedAtAttribute($value)
     {
-        return date("d-M-Y");
+        return date("d M, Y", strtotime($value));
     }
     public function getCreatedAtAttribute($value)
     {
-        return date("d-M-Y");
+        return date("d M, Y", strtotime($value));
     }
     
 }

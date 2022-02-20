@@ -111,6 +111,14 @@
                                             data-shift="{{$group->shift}}">
                                             <td></td>
                                             <td class="actionsIcons">
+                                                @if ($hasAbility['view_groups_students'])
+                                                    <a href="{{route('show.group.info', ['group'=> $group->id])}}" title="Group Attendance">
+                                                        <span class="fa-stack" style="vertical-align: top;">
+                                                            <i class="fas fa-circle fa-stack-2x"></i>
+                                                            <i class="fas fa-info fa-stack-1x"></i>
+                                                        </span>
+                                                    </a>
+                                                @endif
                                                 @if ($hasAbility['view_groups_attendance'])
                                                     <a href="{{route('show.group.attendance', ['group'=> $group->id])}}" title="Group Attendance">
                                                         <span class="fa-stack" style="vertical-align: top;">

@@ -48,12 +48,16 @@ class GroupsController extends Controller
             $instructors    =  User::where('role_id', '=', $this->site_settings->instructors_role_id)->get();
             //put the abilities in an array in order not to use the function "hasAbility" a lot 
             //and reduce queries especially in loops
-            $hasAbility['edit_groups']              = hasAbility('edit_groups');
-            $hasAbility['add_groups']               = hasAbility('add_groups');
-            $hasAbility['delete_groups']            = hasAbility('delete_groups');
-            $hasAbility['edit_group_timeline']      = hasAbility('edit_group_timeline');
-            $hasAbility['view_group_users']         = hasAbility('view_group_users');
-            $hasAbility['view_groups_attendance']   = hasAbility('view_groups_attendance');
+            $permessions = [
+                'view_groups_students',
+                'edit_groups',
+                'add_groups',
+                'delete_groups',
+                'edit_group_timeline',
+                'view_group_users',
+                'view_groups_attendance',
+            ];
+            $hasAbility  =    hasAbility($permessions, "get_all");
             $index = 1;
 
             return view('cp.groups.viewGroups', compact('groups', 'index', 'hasAbility', 'courses', 'instructors'));

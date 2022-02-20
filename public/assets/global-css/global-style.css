@@ -526,11 +526,11 @@ th.searchable input {
 @media (min-width: 1025px){
     .boxed .page {
         width: 100%;
-        max-width: 1280px;
+        max-width: 1920px;
     }
     .boxed .main-header {
         width: 100%;
-        max-width: 1280px;
+        max-width: 1920px;
     }
 }
 .avatar-img{
