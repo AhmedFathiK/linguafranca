@@ -1201,7 +1201,7 @@
                             var data = e.params.data;
                             $("#total_installment_modal").val(data["cost"]);
                             $("#discount_installment_modal").val(data["voucher"]);
-                            $("#pre_paid_money_installment_modal").val(data["cost"] - data["remaining"]);
+                            $("#pre_paid_money_installment_modal").val(data["cost"] - data["remaining"] - data["voucher"]);
                             $(".installment-details").show();
                             calcRemainingInstallmentModal();                       
                         });
@@ -1405,12 +1405,11 @@
                             submitButton.html( '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
                             $.ajax({
                                 url: "{{route('points.converter')}}/" + $("#students_search").val() + "/" + $("#student_points_level_modal").val(),
-                                type: "get",
+                                type: "post",
                                 data: {
-                                    "process": "level_change"
+                                    "process": "level_change",
+                                    "_token": "{{csrf_token()}}"
                                 },
-                                contentType:false,
-                                processData:false,
                                 success: function (Messages) {
                                     for (var key in Messages) {
                                         if (key == "success"){//{{--if there is no error--}}

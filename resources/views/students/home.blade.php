@@ -1,5 +1,5 @@
-@extends('layouts.master')
-@section('head')
+@extends('layouts.admin-master')
+@section('css')
     <style>
         header {
             background: rgb(91, 121, 162);
@@ -153,16 +153,19 @@
         }
     </style>
 @endsection
-
+@section('page-header')
+{{-- <div class="breadcrumb-header justify-content-between">
+    <div class="my-auto">
+    </div>
+    <div class="d-flex my-xl-auto right-content"> 
+    </div>
+</div> --}}
+@endsection
 @section('content')
 
         <header>
             <div class="container-fluid">
-                <div class="row">
-                    <div class="col-6">
-                        <img class="header-logo" alt="Header logo" src="/public/dist/img/linguafranca.png"/>
-                    </div>
-                </div>
+                
                 <div class="row">
                     <div class="col-12 offset-md-6 col-md-6 content-container">
                         <img class="home-banner" alt="Header banner" src="/public/dist/img/logo.svg"/>
@@ -193,7 +196,7 @@
                         @foreach ($student_courses as $student_course)
                             {{-- <!-- Course --> --}}
                             <div class="col-12 col-md-12 main-course">
-                                <div class="container-fluid widget-language shadow-sm">
+                                <div class="container-fluid widget-language shadow-sm pl-0">
                                     <div class="row" >
                                         <div class="col-12 col-sm-4 no-padding text-white">
                                             <div class="widget-language-header">
@@ -247,7 +250,7 @@
         </main>
 @endsection
 
-@section('js-codes')
+@section('js')
     <script>
         /* header-title-accent */
         'use strict';

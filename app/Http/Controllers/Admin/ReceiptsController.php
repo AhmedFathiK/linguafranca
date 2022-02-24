@@ -136,7 +136,7 @@ class ReceiptsController extends Controller
             $new_receipt->student_id            =   $receipt->student_id;
             $new_receipt->cost                  =   $request->paid_money;
             $new_receipt->paid                  =   $request->paid_money;
-            $new_receipt->title                 =   $receipt->title . "(installment) Remaining: ". ($receipt->cost - ($receipt->paid + $new_receipt->paid));
+            $new_receipt->title                 =   $receipt->title . "(installment) Remaining: ". ($receipt->remaining - $new_receipt->paid);
             $new_receipt->course_id             =   $receipt->course_id;
             $new_receipt->voucher               =   '0';
             $new_receipt->remaining             =   '0';

@@ -212,7 +212,7 @@ class AccountingController extends Controller
 
             ##############################<inserting_transaction_details>############################
             $transaction = new FinancialTransaction;
-            $transaction->amount        = $request->amount;
+            $transaction->amount        = -$request->amount;
             if(!$request->description){
                 $request->description   = "Money for " . $expense->category->name . ".";
             }
@@ -272,7 +272,7 @@ class AccountingController extends Controller
             ##############################<inserting_transaction_details>############################
             $current_transaction_details    = $expense->transaction; //for rollback in case of errors
             $transaction                    = $expense->transaction;
-            $transaction->amount            = $request->amount;
+            $transaction->amount            = -$request->amount;
             if(!$request->description){
                 $request->description       = "Money for " . $expense->category->name . ".";
             }

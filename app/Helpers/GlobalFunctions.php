@@ -9,6 +9,7 @@ use App\Models\Lesson;
 use App\Models\Quiz;
 use App\Models\SiteSetting;
 use App\Models\Voucher;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Ramsey\Uuid\Type\Integer;
@@ -291,8 +292,13 @@ function getVoucher($code, $info)
     return array("discount"=> $voucher->discount);
 }
 
+
 /**
- * 
+ * convert students' points into money
+ *
+ * @param    User $user
+ * @param   
+ * @return array with messages of either errors or money
  */
 function convert_money(User $user, int $money){
     $site_settings = SiteSetting::first();
@@ -307,14 +313,36 @@ function convert_money(User $user, int $money){
     }
     return ["success" => $money];
 }
+
 /**
- * Get the name of the Role by ID.
+ * It makes a fullname out of a user.
  *
- * @param    $ID
- * @return array with two elements (name and id)
+ * @param    User $user
+ * @return string 
  */ 
 function makeFullName($user){
     return $user->first_name . " " . $user->surname;
+}
+
+/**
+ * It makes a fullname out of a user.
+ *
+ * @param    User $user
+ * @return string 
+ */ 
+function themeRTL($letter){
+    if(App::isLocale('ar')){
+        switch ($letter) {
+            case 'r':
+                return "l";
+                break;
+            
+            case 'l':
+                return "r";
+            break;
+        }
+    }
+    return $letter;
 }
 
 /**

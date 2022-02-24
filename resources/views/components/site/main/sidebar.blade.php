@@ -75,7 +75,8 @@
                 @if(isStudent($user))
                     <li class="nav-item">
                         <a href="{{route("site.student.review")}}" class="nav-link">
-                            <i class="fas fa-project-diagram nav-icon"></i>
+                            
+                            <ion-icon name="book-outline" class="nav-icon"></ion-icon>
                             <p>
                                 Review
                             </p>

@@ -206,7 +206,7 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::patch('/instructors/sessions/group/{group}/session/{session}', [GroupsTimelineController::class, 'updateInstructorsession'])->name('update.instructor.session');
         Route::get('/create', [UsersController::class, 'create'])->name('create.user');
         Route::post('/suspended/{user}', [UsersController::class, 'unsuspend'])->name('unsuspend.user');
-        Route::get('/points_converter/{user?}/{money?}', [UsersController::class, 'userPointsToMoney'])->name('points.converter');
+        Route::post('/points_converter/{user?}/{money?}', [UsersController::class, 'userPointsToMoney'])->name('points.converter');
         Route::post('/', [UsersController::class, 'store'])->name('store.user');
         Route::post('/add_student/{lead?}', [UsersController::class, 'add_student'])->name('add.student');
         Route::get('/{user}/edit', [UsersController::class, 'edit'])->name('edit.user');

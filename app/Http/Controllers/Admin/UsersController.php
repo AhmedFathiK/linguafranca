@@ -167,6 +167,7 @@ class UsersController extends Controller
                                 $query->where('phone1', 'like', "%$term%")
                                 ->orWhere(DB::raw('concat(first_name, " ", surname)'), 'like', "%$term%");
                             })
+                            ->where("suspended", 0)
                             ->paginate(4);
             $ajax_data=array();
             if(count($students) > 0){
@@ -569,7 +570,7 @@ class UsersController extends Controller
         if(!array_key_exists("success", $converted_money)){
             return $converted_money;
         }
-
+        
         switch ($request->process) {
             case 'level_change':
                 if($converted_money["success"] > $site_settings->change_level_price){

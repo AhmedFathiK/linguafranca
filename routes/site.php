@@ -60,7 +60,9 @@ Route::group(['middleware' => ['auth']], function ()
 {
     
     ####################################### Users ########################################
-    Route::get('profile/{user}', [UsersController::class, 'profile'])->name('site.user.profile');
+    Route::get('profile/{user?}', [UsersController::class, 'profile'])->name('site.user.profile');
+    Route::patch('profile/{user?}', [UsersController::class, 'updateProfileData'])->name('site.update.user.profile');
+    Route::patch('profile/change-picture/{user}', [UsersController::class, 'profile'])->name('site.update.user.profile.picture');
     Route::get('change-locale/{locale}', [UsersController::class, 'changeLocale'])->name('site.user.change.locale');
     ##################################### End Users #####################################
 

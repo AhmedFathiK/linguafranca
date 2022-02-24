@@ -35,6 +35,7 @@ class Sidebar extends Component
     {
         $hasAbility = hasAbility(
             [
+            "use_cp",
             "view_users",
             "suspend_users",
             "view_roles",
