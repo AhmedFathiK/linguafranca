@@ -372,7 +372,7 @@ class StudentsQuizzesController extends Controller
 
             return view("courses.showQuiz", compact("course", "quiz"));
         } catch (\Exception $ex) {
-            return ["error" => $ex->getMessage()];
+            //return ["error" => $ex->getMessage()];
             return abort(405);
         }
     }

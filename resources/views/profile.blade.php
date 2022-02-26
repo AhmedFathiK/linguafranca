@@ -1,4 +1,4 @@
-@extends('layouts.student-master', ['tinymce' => true])
+@extends('layouts.student-master', ['tinymce' => true, "uploader" => true])
 @section('css')
 
 @endsection
@@ -33,7 +33,7 @@
                                     <img alt="" src="{{ URL::asset($user->avatar) }}">
 
                                     @if($hasAbility["edit_users"] or auth()->id() == $user->id)
-                                        <a class="fas fa-camera profile-edit" data-toggle="modal" data-target="#change_picture_modal" href="javascript:void(0)"></a>
+                                        <a class="fas fa-camera profile-edit" data-toggle="modal" data-target="#change_avatar_modal" href="javascript:void(0)"></a>
                                     @endif
                                 </div>
                                 <div class="d-flex justify-content-between mg-b-20">
@@ -42,13 +42,11 @@
                                         <p class="main-profile-name-text">{{$user->role->name}}</p>
                                     </div>
                                 </div>
-                                {{-- <h6>Bio</h6>
+                                <h6>About Me</h6>
                                 <div class="main-profile-bio">
-                                    pleasure rationally encounter but because pursue consequences that are extremely
-                                    painful.occur in which toil and pain can procure him some great pleasure.. <a
-                                        href="">More</a>
+                                    {{safeHtml($user->about_me) ?: "..."}}
                                 </div><!-- main-profile-bio -->
-                                <div class="row">
+                                {{-- <div class="row">
                                     <div class="col-md-4 col mb20">
                                         <h5>947</h5>
                                         <h6 class="text-small text-muted mb-0">Followers</h6>
@@ -61,7 +59,7 @@
                                         <h5>48</h5>
                                         <h6 class="text-small text-muted mb-0">Posts</h6>
                                     </div>
-                                </div>--}}
+                                </div> --}}
                                 @if ($user->facebook_link or $user->twitter_link or $user->linkedin_link)
                                     <hr class="mg-y-30">
                                     <label class="main-content-label tx-13 mg-b-20">Social</label>
@@ -202,7 +200,7 @@
                                 <li class="">
                                     <a href="#home" data-toggle="tab" aria-expanded="true" class="active"> <span class="visible-xs"><i
                                                 class="las la-user-circle tx-16 mr-1"></i></span> <span
-                                            class="hidden-xs">ABOUT ME</span> </a>
+                                            class="hidden-xs">Bio</span> </a>
                                 </li>
                                 @if($hasAbility["edit_users"] or auth()->id() == $user->id)
                                     <li class="">
@@ -266,7 +264,12 @@
 									</div>
                                     <div class="form-group">
                                         <label for="AboutMe">About Me</label>
-                                        <textarea name="bio" id="AboutMe"
+                                        <textarea name="about_me" id="AboutMe"
+                                            class="form-control ">{{$user->about_me}}</textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="bio">Bio</label>
+                                        <textarea name="bio" id="bio"
                                             class="form-control editor">{{$user->bio}}</textarea>
                                     </div>
                                     <button class="btn btn-primary waves-effect waves-light w-md"
@@ -279,14 +282,14 @@
             </div>
         </div>
         <!-- row closed -->
-        <div class="modal fade" id="change_picture_modal" tabindex="-1" role="dialog" aria-hidden="true">
-            <form  id="group" action="{{route('site.update.user.profile.picture', ['user' => $user->id])}}" method="post">
-                @method('POST')
+        <div class="modal fade" id="change_avatar_modal" tabindex="-1" role="dialog" aria-hidden="true">
+            <form  id="change_avatar_form" action="{{route('site.update.user.profile.picture', ['user' => $user->id])}}" method="post">
+                @method('PATCH')
                 @csrf
                 <div class="modal-dialog">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title" id="changePictureModalLabel">Update Your Profile Picture</h5>
+                            <h5 class="modal-title" id="changeAvatarModalLabel">Update Your Avatar</h5>
                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                 <span aria-hidden="true">&times;</span>
                             </button>
@@ -294,13 +297,15 @@
                         <div class="modal-body">
                             <div class="container-fluid">
                                 <div class="row">
-                                    
+                                    <div class="col-12">
+										<input name="avatar" type="file" class="dropify" data-default-file="{{URL::asset($user->avatar)}}" data-height="200"  />
+									</div>
                                 </div>
                             </div>
                         </div>
                         <div class="modal-footer">
                             <button id="closeModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                            <button id="group_submit" type="submit" class="btn btn-success" onclick="">Update</button>
+                            <button id="avatar_submit" type="submit" class="btn btn-success" onclick="">Update</button>
                         </div>
                     </div>
                 </div>
@@ -339,6 +344,52 @@
                                     toastr.success(Messages[key]);
                                     submitButton.prop( 'disabled', false );
                                     submitButton.html(buttonText);
+                                    
+                                }else if (key == "error") {//{{--if there is a handeled error--}}
+                                
+                                    toastr.error(Messages[key]);
+                                    
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }else {//{{--if there is another validation error or an unhandeled one--}}
+                                    toastr.error(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }
+                            }
+                        },
+                        error:function (Messages) {
+                            toastr.error("Failed to complete the process.");
+                            submitButton.prop( 'disabled', false );
+                            submitButton.html(buttonText);
+                        }
+
+                    });
+                });
+                $("#change_avatar_form").submit(function(e){
+                    e.preventDefault();
+                    var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                    var formData = new FormData(this);
+                    /* {{--change the text of the submit button--}} */
+                    submitButton.prop( 'disabled', true );
+                    var buttonText = submitButton.text();
+                    submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                    //{{--submit data--}}
+                    
+                    $.ajax({
+                        url: "{{route('site.update.user.profile.picture', ['user' => $user->id])}}",
+                        type: "post",
+                        data: formData,
+                        contentType:false,
+                        processData:false,
+                        success: function (Messages) {
+                            
+                            for (var key in Messages) {
+                                
+                                if (key == "success"){//{{--if there is no error--}}
+                                    toastr.success(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
                                     $("#closeModal").click();
                                     
                                 }else if (key == "error") {//{{--if there is a handeled error--}}
@@ -362,66 +413,6 @@
 
                     });
                 });
-
-                    $('#addAndEditModal').on('show.bs.modal', function(event) {
-                        var button  = $(event.relatedTarget) // Button that triggered the modal
-                        var process = button.data('process') // Extract info from data-* attributes
-                        var voucher_id = button.data('voucherid'); // Extract info from data-* attributes
-                        var row =   table.row( button.closest("tr") );
-                        var row_data =   row.data();
-                        // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
-                        // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
-                        var modal = $(this)
-                        var row = $("#voucher_" + voucher_id);
-                        if (process == "new"){
-                            $("#code").val("");
-                            $("#code").prop("readonly", false);
-                            $(".voucher-type-col").hide();
-                            $("#discount").val(0);
-                            $("#voucher_type").val(null).trigger("change");
-                            $("#courses").html('').trigger("change");
-                            $("#addAndEditVoucherForm").attr("action", "/admincp/vouchers");
-                            $("#addAndEditVoucherForm").find('input[name="_method"]').val("POST");
-                            $("#AddAndEditModalSubmitBtn").html("Create");
-                        }else if(process == "edit"){
-                            $(".voucher-type-col").hide();
-                            $(".voucher-type-col input").removeAttr("required");
-                            $("#code").val(row_data["code"]);
-                            $("#code").prop("readonly", true);
-                            $("#discount").val(row_data["discount"]);
-                            $("#voucher_type").val(row_data["type"]).trigger("change");
-                            $("#max_usage").val(row_data["max_usage"]);
-                            $("#student").val(null).trigger("change");
-                            $("#expiry_date").datetimepicker('date', moment(row_data["expiry_date"], "YYYY-MM-DD HH:mm"));
-                            $("#courses").append('<option value="' + row_data["course"]["id"] + '" selected> ' + row_data["course"]["name"] + '</option>').trigger("change");
-                            $("#addAndEditVoucherForm").attr("action", "/admincp/vouchers/" + row_data["id"]);
-                            
-                            $("#addAndEditVoucherForm").find('input[name="_method"]').val("Patch");
-                            $("#AddAndEditModalSubmitBtn").html("Update");
-
-
-                            switch (row_data["type"]) {
-                                case "max_usage":
-                                    $("#max_usage_col").show(); 
-                                    $("#max_usage").attr("required", "required");
-                                    
-                                break;
-                                case "student":
-                                    $("#student_col").show(); 
-                                    $("#student_col input").attr("required", "required");
-                                    $("#student").html('<option value="' + row_data["targeted_user"]['id'] +'" selected>'+ row_data["targeted_user"]['fullname'] +'</option>').trigger("change");
-                                    $("#student").trigger("change");
-                                break;
-                                case "expiry_date":
-                                    $("#expiry_date_col").show(); 
-                                    $("#expiry_date_col input").attr("required", "required"); 
-                                break;
-                            }
-                        }
-                        
-                        
-                        
-                    })
                 //{{--############################# </submit_profile_data> #############################--}}
         });
     </script>

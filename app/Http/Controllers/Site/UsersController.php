@@ -32,7 +32,7 @@ class UsersController extends Controller
             return view("profile", compact("user", "hasAbility"));
         
         } catch (\Throwable $th) {
-            throw $th;
+            //throw $th;
             return abort(405);
         }
     }
@@ -52,6 +52,53 @@ class UsersController extends Controller
             return redirect()->back();
         }
         return back();
+    }    
+    
+    /**
+     * change Locale depending on user's settings
+     */
+    public function changeProfilePicture(Request $request, User $user)
+    {
+        if(!hasAbility("edit_users")){
+            if ($user->id != session()->get("user")) {
+                return ["error" => "You don't have enough permissions to perform this action."];
+            }
+        }
+        
+        ############################## Validation ##################################
+        $rules = $this->getRules('change_profile_picture');
+        $messages = $this->getMessages('change_profile_picture');
+        $validator = Validator::make($request->all(), $rules,$messages);
+        if($validator->fails()){
+            return $validator->errors();
+        }
+        ############################## End Validation ###############################
+        
+        //get site root folder on the server
+        $baseDir = realpath($_SERVER["DOCUMENT_ROOT"]);
+        
+        try {
+            if($request->file()) {
+                /* return $request;
+                 */
+                //delete the current image if existed
+                if ($user->avatar and file_exists($baseDir . '/public/uploads/users/avatars/'.$user->id . ".png")){
+                    unlink($baseDir . '/public/uploads/users/avatars/'.$user->id . ".png");
+                }
+                $filePath                   = $request->file('avatar')->storeAs('users/avatars/', $user->id . ".png", 'public_uploads');
+                $user->avatar              = '/public/uploads/users/avatars/'.$user->id . ".png";
+                $user->save();
+            }else{
+                $user->avatar = "/public/assets/img/faces/" . rand(1, 434) . ".png";
+                $user->save();
+            }
+            return ["success"=> "Updated Successfully"];
+        } catch (\Exception $ex) {
+            return ["error" => $ex->getMessage()];
+            return ["error"=> "Something went wrong."];
+        }
+        
+        
     }
 
     /**
@@ -73,6 +120,7 @@ class UsersController extends Controller
 
         try {
             $user->bio = $request->bio;
+            $user->about_me = $request->about_me;
             $user->facebook_link = $request->facebook_link;
             $user->twitter_link = $request->twitter_link;
             $user->linkedin_link = $request->linkedin_link;
@@ -92,7 +140,7 @@ class UsersController extends Controller
         
     }
 
-        /**
+    /**
      * Get the forms validation rules by method name.
      *
      * @param    $methodName
@@ -103,12 +151,18 @@ class UsersController extends Controller
         switch($methodName){
             case "update_profile":
                 $rules = [
-                        'password'      => 'sometimes|nullable|confirmed|min:8',
+                        'password'      =>  'sometimes|nullable|confirmed|min:8',
+                        'about_me'      =>  'max:500'
+                ];
+                return $rules;
+            break;
+            case "change_profile_picture":
+                $rules = [
+                    'avatar'                     =>  'mimes:jpg,bmp,png|max:200',
                 ];
                 return $rules;
             break;
         }
-        
     }
 
     /**
@@ -132,6 +186,11 @@ class UsersController extends Controller
                     'password.required'     => 'The password field is rquired.',
                     'password.min'          => "The password should be at least 8 characters.",
                     'password.confirmed'    => "The given passwords don't match.",
+                ];
+            break;
+            case "change_profile_picture":
+                return $messages = [
+                    
                 ];
             break;
         }

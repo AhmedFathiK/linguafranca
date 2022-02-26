@@ -177,7 +177,7 @@ class CoursesController extends Controller
             }
             return view("courses.browseCourse", compact("course", "course_levels", "student_course"));  
         }catch(\Throwable $th){
-            throw $th;
+            //throw $th;
             abort(405);
         }
                     

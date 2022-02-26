@@ -344,6 +344,7 @@ class UsersController extends Controller
                 $user= new User;
                 $user->first_name   = $request->first_name;
                 $user->surname      = $request->surname;
+                $user->avatar       = "/public/assets/img/faces/" . rand(1, 434) . ".png";
                 $user->password     = Hash::make($request->password);
                 $user->email        = $request->email;
                 $user->role_id      = $role->id;

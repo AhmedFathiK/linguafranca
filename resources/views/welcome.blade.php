@@ -1,5 +1,5 @@
-@extends('layouts.unloggedUsers')
-@section('head')
+@extends('layouts.master2')
+@section('css')
     <style>
         body{
             background:#2f456a;
@@ -160,23 +160,20 @@
 @section('content')
 
         <header>
-            <div class="container-fluid">
+            <div class="content-container">
                 <div class="row">
-                        <div class="col-6">
-                            <img class="header-logo" alt="Header logo" src="/public/dist/img/linguafranca.png"/>
-                        </div>
-                        <div class="col-6 header-nav">
+                        <div class="col-12 header-nav">
                             <a class="btn-link" href="{{route('login')}}">SIGN IN</a>
                             <a class="btn-link" href="#">Get started</a>
                         </div>
                 </div>
                 <div class="row">
                     <div class="col-12 offset-md-6 col-md-6 content-container">
-                        <img class="home-banner" alt="Header banner" src="/public/dist/img/logo.svg"/>
+                        <img class="home-banner" alt="Header banner" src="/public/assets/img/brand/logo.svg"/>
                         <div class="header-content">
-                            <h1>Lingua franca</h1>
+                            <h1>{{$site_settings->name}}</h1>
                             <span id="header-title-accent" class="header-title-accent has-cursor"></span> 
-                            <p>Push your language skills to the next level, through expert teachers, comprehensive curricula, fun games and so much more.</p>
+                            <p>{{$site_settings->description}}</p>
                             <a href="{{route("site.browse.courses")}}" class="btn-link">Browse Courses</a>
                         </div>
                         
@@ -407,13 +404,13 @@
         </main>
 @endsection
 
-@section('js-codes')
+@section('js')
     <script>
         /* header-title-accent */
         'use strict';
         var pause = 15;
         var speed = 5;
-        var texts = ['New language, new life', "New language, new careers", "New language, new connectins"];
+        var texts = ['New language, new life', "New language, new careers", "New language, new connections"];
         (function() {
             var text = texts[0];
             var cur = 0,

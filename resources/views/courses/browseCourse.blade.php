@@ -1,6 +1,6 @@
-@extends('layouts.master')
+@extends('layouts.admin-master')
 
-@section('head')
+@section('css')
 <style>
     .course-wrapper{
         max-width: 1600px;
@@ -33,7 +33,7 @@
         overflow-y: auto;
     }
     .teacher-details{
-        background-color: #f0f0f0;
+        background-color: #e3e8f7;
         min-height: 167px;
         border-radius: 20px;
         padding: 15px;
@@ -47,7 +47,7 @@
         border-radius: 50px;
     }
     .level-details{
-        background-color: #f0f0f0;
+        background-color: #e3e8f7;
         border-radius: 20px;
         padding: 10px;
         max-width: 726px;
@@ -151,7 +151,14 @@
     }
 </style>
 @endsection
-
+@section('page-header')
+{{-- <div class="breadcrumb-header justify-content-between">
+    <div class="my-auto">
+    </div>
+    <div class="d-flex my-xl-auto right-content"> 
+    </div>
+</div> --}}
+@endsection
 @section('content')
         <!-- Main content -->
         <section class="content">
@@ -184,18 +191,18 @@
                             @if($student_course->group->instructor)
                                 <div class="row teacher-details">
                                     <div class="col-10">
-                                        <h4><b>YOUR TEACHER | </b>{{$student_course->group->instructor->fullName}}</h4>
+                                        <h4><b>YOUR TEACHER | </b>{{$student_course->group->instructor->fullname}}</h4>
                                     </div>
                                     <div class="col-2 text-right">
-                                        <a href="#"><i class="fab fa-facebook fa-2x"></i></a>
+                                        <a href="{{$student_course->group->instructor->facebook_link ?: 'javascript:void(0)'}}"><i class="fab fa-facebook fa-2x"></i></a>
                                     </div>
                                     <div class="col-12 col-md-2 text-center">
                                         <a href="#" class="teacher-photo">
-                                            <img src="/public/dist/img/Ahmed-Fathi-Home.jpg">
+                                            <img src="{{$student_course->group->instructor->avatar}}">
                                         </a>
                                     </div>
-                                    <div class="col-12 col-md-10 teacher-bio padding-15">
-                                        I just love doing what I do. There’s no other way to put it. Being able to express my passion and at the same time help others grow is one of the most unique feelings I’ve ever felt.
+                                    <div class="col-12 col-md-10 about-teacher padding-15">
+                                        {!!safeHtml($student_course->group->instructor->about_me)!!}
                                     </div>
                                     
                                 </div>
@@ -295,7 +302,7 @@
         <!-- /.content -->
 @endsection
 
-@section('js-codes')
+@section('js')
     <script>
         $(document).ready(function () {
             $(".level-details").click(function () {

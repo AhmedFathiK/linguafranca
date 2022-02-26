@@ -1,6 +1,6 @@
-@extends('layouts.master')
+@extends('layouts.admin-master')
 
-@section('head')
+@section('css')
     <style>
         .lesson-wrapper {
             max-width: 1600px;
@@ -120,8 +120,7 @@
 
 @section('content')
     <!-- Main content -->
-    <section class="content">
-        <div class="container-fluid">
+        <div class="content-container">
             <div class="lesson-wrapper">
                 <div class="row lesson-header">
                     <div class="col-12 lesson-title">
@@ -431,12 +430,10 @@
 
             </div>
         </div><!-- /.container-fluid -->
-    </section>
-
     <!-- /.content -->
 @endsection
 
-@section('js-codes')
+@section('js')
     <script>
         $(document).ready(function() {
             $(".lesson-content").hide();

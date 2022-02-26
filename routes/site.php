@@ -53,8 +53,8 @@ Route::get('/logout', function () {
     return redirect(route('login'))->header('Cache-Control', 'no-store, no-cache, must-revalidate, post-check=0, pre-check=0, max-age=0');
 })->name("logout");
 
-    //main page (landing pages for logged in users and for visitors)
-    Route::get('/', [HomePageController::class, 'index'])->name('main');
+//main page (landing pages for logged in users and for visitors)
+Route::get('/', [HomePageController::class, 'index'])->name('main');
 
 Route::group(['middleware' => ['auth']], function ()
 {
@@ -62,7 +62,7 @@ Route::group(['middleware' => ['auth']], function ()
     ####################################### Users ########################################
     Route::get('profile/{user?}', [UsersController::class, 'profile'])->name('site.user.profile');
     Route::patch('profile/{user?}', [UsersController::class, 'updateProfileData'])->name('site.update.user.profile');
-    Route::patch('profile/change-picture/{user}', [UsersController::class, 'profile'])->name('site.update.user.profile.picture');
+    Route::patch('profile/change-picture/{user}', [UsersController::class, 'changeProfilePicture'])->name('site.update.user.profile.picture');
     Route::get('change-locale/{locale}', [UsersController::class, 'changeLocale'])->name('site.user.change.locale');
     ##################################### End Users #####################################
 

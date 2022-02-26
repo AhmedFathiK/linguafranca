@@ -168,11 +168,11 @@
                 
                 <div class="row">
                     <div class="col-12 offset-md-6 col-md-6 content-container">
-                        <img class="home-banner" alt="Header banner" src="/public/dist/img/logo.svg"/>
+                        <img class="home-banner" alt="Header banner" src="/public/assets/img/brand/logo.svg"/>
                         <div class="header-content">
                             <h1>{{$site_settings->name}}</h1>
                             <span id="header-title-accent" class="header-title-accent has-cursor"></span> 
-                            <p>Push your language skills to the next level, through expert teachers, comprehensive curricula, fun games and so much more.</p>
+                            <p>{{$site_settings->description}}</p>
                             <a href="{{route("site.browse.courses")}}" class="btn-link">Browse Courses</a>
                         </div>
                         
@@ -223,7 +223,7 @@
                                                 <div class="col-6">
                                                     <p>Teacher: 
                                                         @if($student_course->group->instructor)
-                                                            <a href="javascript:void(0);">{{$student_course->group->instructor->fullName}}</a>
+                                                            <a href="{{route('site.user.profile', ['user' => $student_course->group->instructor_id])}}">{{$student_course->group->instructor->fullName}}</a>
                                                         @else
                                                             ...
                                                         @endif
@@ -256,7 +256,7 @@
         'use strict';
         var pause = 15;
         var speed = 5;
-        var texts = ['New language, new life', "New language, new careers", "New language, new connectins"];
+        var texts = ['New language, new life', "New language, new careers", "New language, new connections"];
         $(document).ready(function() {
             var text = texts[0];
             var cur = 0,

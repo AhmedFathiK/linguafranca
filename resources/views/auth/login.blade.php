@@ -22,11 +22,11 @@
 							<div class="row">
 								<div class="col-md-10 col-lg-10 col-xl-9 mx-auto">
 									<div class="card-sigin">
-										<div class="mb-5 d-flex"> <a href="{{ url('/' . $page='index') }}"><img src="{{URL::asset('public/assets/img/brand/favicon.png')}}" class="sign-favicon ht-40" alt="logo"></a><h1 class="main-logo1 ml-1 mr-0 my-auto tx-28">Va<span>le</span>x</h1></div>
+										<div class="mb-5 d-flex"> <a href="{{ url('/') }}"><img src="{{URL::asset('public/assets/img/brand/favicon.png')}}" class="sign-favicon ht-40" alt="logo"></a><h1 class="main-logo1 ml-1 mr-0 my-auto tx-28">{{$site_settings->name}}</h1></div>
 										<div class="card-sigin">
 											<div class="main-signup-header">
 												<h2>Welcome back!</h2>
-												<h5 class="font-weight-semibold mb-4">Please sign in to continue.</h5>
+												<h5 class="font-weight-semibold mb-4">{{__('login.sign_in_to_carry_on_your_learning_journey')}}</h5>
 												<form action="{{ route('login') }}" method="POST">
                                                     @csrf
 													<div class="form-group">
@@ -43,18 +43,20 @@
 														</label>
 													</div>
 													<button class="btn btn-main-primary btn-block">Sign In</button>
-													<div class="row row-xs">
+													{{-- <div class="row row-xs">
 														<div class="col-sm-6">
 															<button class="btn btn-block"><i class="fab fa-facebook-f"></i> Signup with Facebook</button>
 														</div>
 														<div class="col-sm-6 mg-t-10 mg-sm-t-0">
 															<button class="btn btn-info btn-block"><i class="fab fa-twitter"></i> Signup with Twitter</button>
 														</div>
-													</div>
+													</div> --}}
 												</form>
 												<div class="main-signin-footer mt-5">
-													<p><a href="">Forgot password?</a></p>
-													<p>Don't have an account? <a href="{{ url('/' . $page='signup') }}">Create an Account</a></p>
+													{{-- <p><a href="">Forgot password?</a></p> --}}
+													@if($site_settings->allow_register)
+														<p>Don't have an account? <a href="{{ url('/' . $page='signup') }}">Create an Account</a></p>
+													@endif
 												</div>
 											</div>
 										</div>

@@ -29939,6 +29939,16 @@ object, embed, video {
   border-radius: 50%;
 }
 
+.main-header-coin img {
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+  margin-left: 0;
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+}
+
 .main-profile-overview .main-img-user::after {
   display: none !important;
 }
@@ -30301,6 +30311,10 @@ object, embed, video {
   .main-profile-menu .profile-user img {
     margin-left: 0;
   }
+  
+  .main-header-coin img {
+    margin-left: 0;
+  }
 }
 
 .main-profile-work-list .media-logo, .main-profile-contact-list .media-icon, .main-profile-social-list .media-icon {
@@ -30379,6 +30393,10 @@ object, embed, video {
 
 @media (max-width: 767.98px) {
   .main-profile-menu .profile-user img {
+    margin-left: 0 !important;
+  }
+  
+  .main-header-coin img {
     margin-left: 0 !important;
   }
 }

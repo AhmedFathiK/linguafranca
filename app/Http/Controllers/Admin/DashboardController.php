@@ -76,7 +76,9 @@ class DashboardController extends Controller
                                                                 ->sum("amount");
         $stats->net_income_this_month = $transactions_this_month->sum();
         $stats->net_income_last_month = $transactions_last_month->sum();
-        $stats->net_income_change_percentage = round(($stats->net_income_last_month - $stats->net_income_this_month) * 100 / $stats->net_income_last_month, 2);
+        if($stats->net_income_last_month != 0){
+            $stats->net_income_change_percentage = round(($stats->net_income_last_month - $stats->net_income_this_month) * 100 / $stats->net_income_last_month, 2);
+        }
         //show line chart of enrolments for the last 30 days
         $last_30_days_dates_with_net_income = collect();
         foreach( range( -29, 0 ) AS $i ) {

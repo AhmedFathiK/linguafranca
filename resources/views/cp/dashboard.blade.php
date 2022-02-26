@@ -104,7 +104,7 @@
 							<span id="compositeline2" class="pt-1">{{$stats->last_30_days_dates_with_net_income}}</span>
 						</div>
 					</div>
-					<div class="col-xl-3 col-lg-6 col-md-6 col-xm-12">
+					{{-- <div class="col-xl-3 col-lg-6 col-md-6 col-xm-12">
 						<div class="card overflow-hidden sales-card bg-success-gradient">
 							<div class="pl-3 pt-3 pr-3 pb-2 pt-0">
 								<div class="">
@@ -147,7 +147,7 @@
 							</div>
 							<span id="compositeline4" class="pt-1">5,9,5,6,4,12,18,14,10,15,12,5,8,5,12,5,12,10,16,12</span>
 						</div>
-					</div>
+					</div> --}}
 				</div>
 				<!-- row closed -->
 {{-- 
