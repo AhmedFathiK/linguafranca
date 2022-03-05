@@ -586,40 +586,40 @@ class CoursesController extends Controller
         if($type != "free"){
             $type = "paid";
         }
+        
+        $site_settings = $this->site_settings;
+        ############################### <validation of the form fields> ############################
+            $rules = $this->getRules('postpone_user_course', ["type" => $type]);
+            $messages = $this->getMessages('postpone_user_course');
+            $validator = Validator::make($request->all(), $rules,$messages);
+            if($validator->fails()){
+                return $validator->errors();
+            }
+            //check if the user is expelled
+            if($user->state == "expelled"){
+                return ["error" => "The student is expelled."];
+            }
+            if($user->state == "postponed"){
+                return ["error" => "The student's course is already posponed."];
+            }
+            //check the selected date
+            if(strtotime($request->postpone_date) <= strtotime(date("Y-m-d",time()))){
+                return ["error" => "Selected date must not be behind or the same as today."];
+            }
+
+            if($type == "paid"){
+                //check the minus remaining
+                $days_of_postpone       = (strtotime($request->postpone_date) - strtotime(date("Y-m-d",time()))) / 86400;
+                $price                  = $site_settings->day_postpone_price * $days_of_postpone;
+                if($request->paid_money > $price){
+                    return ["error" => "Remaining money must not be below zero."];
+                }
+            }
+            
+        ##############################</validation of the form fields>############################
+
         try{
             
-            $site_settings = $this->site_settings;
-            ############################### <validation of the form fields> ############################
-                $rules = $this->getRules('postpone_user_course', ["type" => $type]);
-                $messages = $this->getMessages('postpone_user_course');
-                $validator = Validator::make($request->all(), $rules,$messages);
-                if($validator->fails()){
-                    return $validator->errors();
-                }
-                //check if the user is expelled
-                if($user->state == "expelled"){
-                    return ["error" => "The student is expelled."];
-                }
-                if($user->state == "postponed"){
-                    return ["error" => "The student's course is already posponed."];
-                }
-                //check the selected date
-                if(strtotime($request->postpone_date) <= strtotime(date("Y-m-d",time()))){
-                    return ["error" => "Selected date must not be behind or the same as today."];
-                }
-
-                if($type == "paid"){
-                    //check the minus remaining
-                    $days_of_postpone       = (strtotime($request->postpone_date) - strtotime(date("Y-m-d",time()))) / 86400;
-                    $price                  = $site_settings->day_postpone_price * $days_of_postpone;
-                    if($request->paid_money > $price){
-                        return ["error" => "Remaining money must not be below zero."];
-                    }
-                }
-                
-                
-            ##############################</validation of the form fields>############################
-
             ############################## <postpone_the_user_course> ################################
                 $postpone_data = new PostponedCoursesUser;
                 $postpone_data->course_user = $user->id;
@@ -693,7 +693,7 @@ class CoursesController extends Controller
                 $user->updated_by = $student_updated_by;
                 $user->save();
             }
-            //return ["error"=> $ex->getMessage()];
+            return ["error"=> $ex->getMessage()];
             return ["error"=> "Something went wrong."];
         }
     }    

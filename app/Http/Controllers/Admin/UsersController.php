@@ -12,6 +12,7 @@ use App\Models\Role;
 use App\Models\SiteSetting;
 use App\Models\StudentReport;
 use App\Models\User;
+use App\Models\UsersFollowUp;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -159,8 +160,7 @@ class UsersController extends Controller
             $site_settings = $this->site_settings;
             $students = User::where(function ($query) use($site_settings)
                             {
-                                $query->where('role_id', $site_settings->students_role_id)
-                                ->orWhere("role_id", $site_settings->leads_role_id);
+                                $query->where('role_id', $site_settings->students_role_id);
                             })
                             ->Where(function ($query) use($term)
                             {
@@ -182,6 +182,57 @@ class UsersController extends Controller
             }
             return json_encode($ajax_data);
         }
+    }
+
+    /**
+     * Follow up user.
+     *
+     * @return an array of user's data
+     */
+    public function followUp(Request $request, User $user)
+    {
+        //check permissions
+        if(!hasAbility(['follow_up'])){
+            return ["error" => "You don't have enough permissions to perform this action."];
+        }
+        ############################### <validation of the form fields> ############################
+            $hasAbility['assign_roles']= hasAbility('assign_roles');
+            $rules = $this->getRules('follow_up');
+            $messages = $this->getMessages('follow_up');
+            $validator = Validator::make($request->all(), $rules,$messages);
+            if($validator->fails()){
+                return $validator->errors();
+            }
+        ##############################</validation of the form fields>############################
+        try {
+            $follow_up = new UsersFollowUp;
+            $follow_up->user_id = $user->id;
+            $follow_up->communication_type = $request->communication_type;
+            $follow_up->type = $request->activity_type;
+            $follow_up->notes = $request->notes;
+            $follow_up->creator_id = session()->get('user');
+            $follow_up->save();
+            return ["success" => "Added Successfully!"];
+        } catch (\Exception $ex) {
+            return ["error"=> $ex->getMessage()];
+            return ["error"=> "Something went wrong."];
+        }
+        
+    }    
+    
+    /**
+     * Follow up user.
+     *
+     * @return an array of user's data
+     */
+    public function showFollowUp(Request $request, User $user)
+    {
+        //check permissions
+        if(!hasAbility(['follow_up'])){
+            return ["error" => "You don't have enough permissions to perform this action."];
+        }
+        return $follow_ups = UsersFollowUp::where("user_id", $user->id)->with("creator")->get();
+        
     }
 
     /**
@@ -226,19 +277,11 @@ class UsersController extends Controller
                     'rejoin_student_course',
                     'issue_books',
                     'reserve_student_exam',
+                    'follow_up'
                 ],
                 "get_all"
             );
-            /* $hasAbility['assign_roles']                 = hasAbility('assign_roles');
-            $hasAbility['add_users']                    = hasAbility('add_users');
-            $hasAbility['enroll_courses_students']      = hasAbility('enroll_courses_students');
-            $hasAbility['edit_reciepts']                = hasAbility('edit_reciepts');
-            $hasAbility['change_student_course_level']  = hasAbility('change_student_course_level');
-            $hasAbility['change_student_course_group']  = hasAbility('change_student_course_group');
-            $hasAbility['postpone_student_course']      = hasAbility('postpone_student_course');
-            $hasAbility['rejoin_student_course']        = hasAbility('rejoin_student_course');
-            $hasAbility['issue_books']                  = hasAbility('issue_books');
-            $hasAbility['reserve_student_exam']                  = hasAbility('reserve_student_exam'); */
+            
             return view("cp.users.showStudent", compact('user', 'courses', 'hasAbility','site_settings'));
     }
 
@@ -650,11 +693,25 @@ class UsersController extends Controller
                     'session_notes'         => 'max:200',
                 ];
             break;
-            case "from&to":
-                $rules = [
-                    'from'  => 'date_format:Y-m-d',
-                    'to'     => 'date_format:Y-m-d',
+            case "follow_up":
+                $comm_types = [
+                    'phone_call',
+                    'email',
+                    'facebook',
+                    'whastapp',
+                    'other'
                 ];
+                $activities_types = [
+                    'follow_up',
+                    'report',
+                    'other'
+                ];
+                $rules = [
+                    'communication_type'  => ["required", Rule::in($comm_types)],
+                    'activity_type'  => ["required", Rule::in($activities_types)],
+                    'notes'     => 'required',
+                ];
+                return $rules;
             break;
             case "storeAndUpdate":
                 $rules = [
@@ -728,6 +785,11 @@ class UsersController extends Controller
                 return $messages = [
                     'session_instructor.exists'   => 'The selected user is not an instructor.',
                     'session_instructor.required'     => 'Please select an instructor.',
+                ];
+            break;
+            case "follow_up":
+                return $messages = [
+                    
                 ];
             break;
             case "storeAndUpdate":

@@ -201,6 +201,8 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::get('/options/student/{user?}', [UsersController::class, 'showStudent'])->name('show.student');
         Route::get('/report/student/{user?}', [StudentsReportsController::class, 'index'])->name('show.student.report');
         Route::post('/report/{report}/student/{user}', [StudentsReportsController::class, 'report'])->name('show.student.report.ajax');
+        Route::post('/follow-up/{user?}', [UsersController::class, 'followUp'])->name('follow.student.up');
+        Route::post('/get/follow-up/{user?}', [UsersController::class, 'showFollowUp'])->name('get.student.follow.ups.ajax');
         Route::get('/instructors/sessions', [GroupsTimelineController::class, 'showInstructorsSessions'])->name('view.instructors.sessions');
         Route::post('/instructors/sessions/{from?}/{to?}', [GroupsTimelineController::class, 'showInstructorsSessionsAjax'])->name('view.instructors.sessions.ajax');
         Route::patch('/instructors/sessions/group/{group}/session/{session}', [GroupsTimelineController::class, 'updateInstructorsession'])->name('update.instructor.session');

@@ -180,7 +180,9 @@
                                         Free Stuff
                                     </div>
                                     <div class="col-9 col-sm-8" dir="rtl">
-                                        <button class="btn option-button disabled">Exchange Points <i class="fas fa-cash-register"></i></button>
+                                        @if($hasAbility['follow_up'])
+                                            <button class="btn option-button" data-toggle="modal" data-target="#follow_up_modal">Follow Up <i class="fas fa-cash-register"></i></button>
+                                        @endif
                                         @if($hasAbility['postpone_student_course'])
                                             <button class="btn option-button" data-toggle="modal" data-target="#free_postpone_student_course">Postpone <i class="fas fa-user-clock"></i></button>
                                         @endif
@@ -804,6 +806,62 @@
                 </form>
             </div>
         @endif
+        @if($hasAbility['follow_up'])
+            <div class="modal fade" id="follow_up_modal" tabindex="-1" role="dialog" aria-hidden="true">
+                <form  id="follow_up_form" action="#" method="post">
+                    @csrf
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="FollowUpModalLabel">Follow Up</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <form method="POST" enctype="multipart/form-data">
+                                    @csrf
+                                    <div class="form-group row">
+                                        <label for="" class="col-md-3">Communication Type</label>
+                                        <div class="col-md-9">
+                                            <select name="communication_type" class="form-control" required>
+                                                <option value="phone_call">Phone Call</option>
+                                                <option value="email">Email</option>
+                                                <option value="facebook">Facebook</option>
+                                                <option value="whastapp">WhatsApp</option>
+                                                <option value="other">Other</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                
+                                    <div class="form-group row">
+                                        <label for="" class="col-md-3">Activity</label>
+                                        <div class="col-md-9">
+                                            <select name="activity_type" class="form-control" required>
+                                                <option value="follow_up">Follow Up</option>
+                                                <option value="report">Report</option>
+                                                <option value="other">Other</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                
+                                    <div class="form-group row">
+                                        <label for="" class="col-md-3">Notes</label>
+                                        <div class="col-md-9">
+                                            <textarea name="notes" cols="30" rows="10" class="form-control" placeholder="Enter in your notes" required></textarea>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="closeFollowUpModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button id="FollowUpSubmitBtn" type="submit" class="btn btn-primary" onclick="">Add</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        @endif
         @if($hasAbility['issue_books'])
             <div class="modal fade" id="books_modal" tabindex="-1" role="dialog" aria-hidden="true">
                 <form  id="books_form" action="#" method="post">
@@ -859,7 +917,7 @@
         @endif
         
     </div><!-- /.container-fluid -->
-    <iframe id="print_receipt" src="#" class="d-none"></iframe>
+    <iframe id="print_receipt" class="d-none"></iframe>
     <!-- /.content -->
 @endsection
 @section('js')
@@ -1960,7 +2018,6 @@
                                             $("#closeRejoinStudentCourseModal").click();
                                         }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
                                             toastr.error(Messages[key]);
-                                            alert(buttonText);
                                             submitButton.prop( 'disabled', false );
                                             submitButton.html(buttonText);
                                         }
@@ -1992,6 +2049,64 @@
                                 $("#remaining_money_rejoin_student_course_modal").val(remaining);
                             }
                         }
+                    //{{--############################# </rejoin_student_course> ##################################--}}
+
+                @endif 
+                
+                @if($hasAbility['follow_up'])
+                    //{{--############################# <rejoin_student_course> ##################################--}}
+                        
+                        //{{--clear the form data on modal show--}}
+                        $('#rejoin_student_course').on('show.bs.modal', function(event) {
+                            var button = $(event.relatedTarget); // Button that triggered the modal
+                            var modal = $(this);
+                            modal.find('form').trigger('reset');
+                        })
+
+                        //{{--Submit postpone data--}}
+                        $("#follow_up_form").submit(function (e) {
+                            e.preventDefault();
+                            
+                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                            var formData = new FormData(this);
+                            /* {{--change the text of the submit button--}} */
+                            submitButton.prop( 'disabled', true );
+                            var buttonText = submitButton.text();
+                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                            $(this).attr("action", "{{route('follow.student.up')}}/" + $("#students_search").val());
+                            //{{--submit postpone data--}}
+                            $.ajax({
+                                url: "{{route('follow.student.up')}}/" + $("#students_search").val(),
+                                type: "post",
+                                data: formData,
+                                contentType:false,
+                                processData:false,
+                                success: function (Messages) {
+                                    for (var key in Messages) {
+                                        if (key == "success"){//{{--if there is no error--}}
+                                            toastr.success(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                            $("#closeFollowUpModal").click();
+                                        }else if (key == "error") {//{{--if there is a handeled error--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }else if(key != "success" && key != "error"){//{{--if there is another validation error or an unhandeled one--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }
+                                    }
+                                },
+                                error:function (Messages) {
+                                    toastr.error("Process Failed!");
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }
+
+                            });
+                        });
                     //{{--############################# </rejoin_student_course> ##################################--}}
 
                 @endif

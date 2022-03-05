@@ -12,7 +12,8 @@ return [
             'view_suspended_users'          => 'View Suspended Users',
             'add_users'                     => 'Add Users',
             'edit_users'                    => 'Edit Users',
-            'suspend_users'                 => 'Suspend Users'
+            'suspend_users'                 => 'Suspend Users',
+            'follow_up'                     => 'Follow Up'
         ],
         'instructors' => [
             'view_instructors_sessions'     => 'View Instructors\' Sessions',

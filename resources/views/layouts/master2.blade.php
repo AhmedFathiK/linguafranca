@@ -10,6 +10,7 @@
     $knob_chart = $knob_chart ?? false;
     $uploader = $uploader ?? false;
     $comments = $comments ?? false;
+    $global_loader = $global_loader ?? true;
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -24,11 +25,13 @@
 	</head>
 	
 	<body class="main-body bg-primary-transparent">
+		@if($global_loader)
 		<!-- Loader -->
 		<div id="global-loader">
 			<img src="{{URL::asset('public/assets/img/loader.svg')}}" class="loader-img" alt="Loader">
 		</div>
 		<!-- /Loader -->
+		@endif
 		@yield('content')		
 		@include('layouts.footer-scripts')	
 	</body>

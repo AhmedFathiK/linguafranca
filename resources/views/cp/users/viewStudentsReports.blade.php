@@ -107,9 +107,56 @@
                                         <label for="courses">Courses</label>
                                     </div>
                                 </div>
+                                <div class="col-2">
+                                    <div  class="form-group">
+                                        <input type="radio" id="follow_ups" name="report" class="report-btn" data-report="follow_up"> 
+                                        <label for="follow_ups">Follow Ups</label>
+                                    </div>
+                                </div>
                             </div>
                         </form>
                         <div class="row reports-details">
+                            <div class="col-12 table-column" id="follow_ups_table_column">
+                                <div class="table-responsive">
+                                    <table id="follow_up_table" class="table table-bordered table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Communication Type</th>
+                                                <th class="searchable">Activity Type</th>
+                                                <th class="searchable">Notes</th>
+                                                <th class="searchable">Creator</th>
+                                                <th class="searchable">Created At</th>
+                                            </tr>
+                                            <tr>
+                                                <form autocomplete="off">
+                                                    <th><button id="reset_notes_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Group" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Level" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Note" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Created By" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Updated By" type="text" ></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Updated On" type="text" ></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Updated On" type="text" ></th>
+                                                </form>
+                                            </tr>
+                                            
+                                        </thead>
+                                        <tbody>
+        
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <th>Communication Type</th>
+                                                <th class="searchable">Activity Type</th>
+                                                <th class="searchable">Notes</th>
+                                                <th class="searchable">Creator</th>
+                                                <th class="searchable">Created At</th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
                             <div class="col-12 table-column" id="notes_table_column">
                                 <div class="table-responsive">
                                     <table id="notes_table" class="table table-bordered table-striped">
@@ -866,6 +913,54 @@
                     
                     // {{--Courses table--}}
                     var courses_table = $('#courses_table').DataTable({
+                        orderCellsTop: true,
+                        "processing": true,
+                        "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],
+                        fixedHeader: true,
+                        "searching": true,
+                        "order": [[ 1, "asc" ]],
+                        autoWidth: false,
+                        ajax:{
+                            url:"{{route('post.empty.array')}}",
+                            dataSrc: "",
+                            type:"POST",
+                            data:{
+                                "_token": "{{csrf_token()}}"
+                            }
+                        },
+                        "columns":[
+                            {
+                                data: 'course.name',
+                                title: 'Course',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'group.name',
+                                title: 'Group',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'level.name',
+                                title: 'Level',
+                                class: 'text-nowrap'
+                            },
+                        ]
+                    });
+                    $('#courses_table thead tr:eq(1) th').each(function(i) {
+                        $(this).css({"text-align":"center", "padding":"12px"});
+
+                        $('input, select', this).on('keyup change', function() {
+                            if (books_table.column(i).search() !== this.value) {
+                                books_table
+                                    .column(i)
+                                    .search(this.value)
+                                    .draw();
+                            }
+                        });
+                    });
+
+                    // {{--follow-up table--}}
+                    var courses_table = $('#follow_up_table').DataTable({
                         orderCellsTop: true,
                         "processing": true,
                         "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],

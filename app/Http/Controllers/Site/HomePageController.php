@@ -101,7 +101,8 @@ class HomePageController extends Controller
             
             
         }else{
-            return view('welcome', compact('site_settings'));
+            //return view('welcome', compact('site_settings'));
+            return redirect(route('login'));
         }
         
     }

@@ -18,8 +18,8 @@
         header {
             background: rgb(91, 121, 162);
             min-height: 672px;
-            mask-image: url('/public/dist/img/home-bg-mask.svg');
-            -webkit-mask-image: url('/public/dist/img/home-bg-mask.svg');
+            mask-image: url('/public/assets/img/media/home-bg-mask.svg');
+            -webkit-mask-image: url('/public/assets/img/media/home-bg-mask.svg');
             background-image: radial-gradient(circle at 51% 111%,rgba(91, 121, 162, 1),rgba(46, 68, 105, 1) 86%);
             mask-size: cover;
             -webkit-mask-size: cover;
