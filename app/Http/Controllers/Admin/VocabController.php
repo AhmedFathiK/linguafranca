@@ -107,27 +107,6 @@ class VocabController extends Controller
         }
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Vocab  $vocab
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Vocab $vocab)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Vocab  $vocab
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Vocab $vocab)
-    {
-        //
-    }
 
     /**
      * Update the specified resource in storage.

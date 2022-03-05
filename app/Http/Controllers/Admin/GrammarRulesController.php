@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Dictionary;
 use App\Models\GrammarRule;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class GrammarRulesController extends Controller
 {
@@ -13,9 +16,18 @@ class GrammarRulesController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Dictionary $dictionary)
     {
-        //
+        //check if the user has the ability to edit dictionaries
+        $permissions = [
+            'edit_dictionaries',
+            'extend_dictionaries',
+        ];
+        $hasAbility     =   hasAbility($permissions, "get_all");
+        if (!$hasAbility['extend_dictionaries'] && !$hasAbility['extend_dictionaries']){
+            return ["error" => "You don't have sufficient permissions to perform this action"];
+        }
+        return view('cp.grammar.viewGrammarRules', compact('hasAbility', 'dictionary'));
     }
 
     /**
@@ -23,18 +35,50 @@ class GrammarRulesController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function getSubGrammarRulesByAjax($search)
+    public function getSubGrammarRulesByAjax(Dictionary $dictionary, $search)
     {
         switch ($search) {
             case 'undefined':
             case null:
-                $grammar_rules = GrammarRule::with("dictionary")->get();
+                $grammar_rules = GrammarRule::where("dictionary_id", $dictionary->id)
+                                            ->with("dictionary")
+                                            ->get();
             break;
             default:
-                $grammar_rules = GrammarRule::where("name", "like", "%$search%")
-                                                    ->where("primary_rule", 0)
-                                                    ->with("dictionary")
-                                                    ->get();
+                $grammar_rules = GrammarRule::where("dictionary_id", $dictionary->id)
+                                            ->where("name", "like", "%$search%")
+                                            ->where("primary_rule", 0)
+                                            ->with("dictionary")
+                                            ->get();
+            break;
+        }
+        foreach ($grammar_rules as $rule) {
+            $rule->text = $rule->name;
+        }
+
+        return $grammar_rules;
+    }    
+    
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function getPrimaryGrammarRulesByAjax(Dictionary $dictionary, $search)
+    {
+        switch ($search) {
+            case 'undefined':
+            case null:
+                $grammar_rules = GrammarRule::where("dictionary_id", $dictionary->id)
+                                            ->with("dictionary")
+                                            ->get();
+            break;
+            default:
+                $grammar_rules = GrammarRule::where("dictionary_id", $dictionary->id)
+                                            ->where("name", "like", "%$search%")
+                                            ->where("primary_rule", 1)
+                                            ->with("dictionary")
+                                            ->get();
             break;
         }
         foreach ($grammar_rules as $rule) {
@@ -45,13 +89,16 @@ class GrammarRulesController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Display a listing of the resource.
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function getGrammarByAjax(Dictionary $dictionary)
     {
-        //
+        $grammar = GrammarRule::where("dictionary_id", $dictionary->id)
+                                ->with("main_rule")
+                                ->get();
+        return $grammar;
     }
 
     /**
@@ -60,31 +107,33 @@ class GrammarRulesController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(Request $request, Dictionary $dictionary)
     {
-        //
-    }
+        //check permissions
+        $hasAbility['extend_dictionaries']      = hasAbility('extend_dictionaries');
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\GrammarRule  $grammarRule
-     * @return \Illuminate\Http\Response
-     */
-    public function show(GrammarRule $grammarRule)
-    {
-        //
-    }
+        if(!$hasAbility['extend_dictionaries']){
+            abort(403);
+        }
+        ############################### <validation-of-the-form-fields> ############################
+            $rules = $this->getRules('storeAndUpdate');
+            $messages = $this->getMessages('storeAndUpdate');
+            $validator = Validator::make($request->all(), $rules,$messages);
+            if($validator->fails()){
+                return $validator->errors();
+            }
+        ##############################</validation-of-the-form-fields>############################
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\GrammarRule  $grammarRule
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(GrammarRule $grammarRule)
-    {
-        //
+        $grammar_rule = new GrammarRule;
+        $grammar_rule->name = $request->rule_name;
+        $grammar_rule->dictionary_id = $dictionary->id;
+        $grammar_rule->primary_rule = $request->primary;
+        if($request->primary == 0){
+            $grammar_rule->sub_rule_to = $request->primary_rule;
+        }
+        
+        $grammar_rule->save();
+        return ["success" => "The proccess was successful."];
     }
 
     /**
@@ -94,9 +143,42 @@ class GrammarRulesController extends Controller
      * @param  \App\Models\GrammarRule  $grammarRule
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, GrammarRule $grammarRule)
+    public function update(Request $request, Dictionary $dictionary, GrammarRule $grammar_rule)
     {
-        //
+        //check permissions
+        $hasAbility['extend_dictionaries']      = hasAbility('extend_dictionaries');
+
+        if(!$hasAbility['extend_dictionaries']){
+            abort(403);
+        }
+        //return ["success" => $grammar_rule->id];
+        ############################### <validation-of-the-form-fields> ############################
+            $rules = $this->getRules('storeAndUpdate');
+            $messages = $this->getMessages('storeAndUpdate');
+            $validator = Validator::make($request->all(), $rules,$messages);
+            if($validator->fails()){
+                return $validator->errors();
+            }
+            if($request->primary == 0 and $grammar_rule->primary_rule == 1){
+                $sub_rules_count = GrammarRule::where("sub_rule_to", $grammar_rule->id)->count();
+                if($sub_rules_count > 0){
+                    return ["error" => "You can't change this rule primary state before unrelating all it's $sub_rules_count sub rules."];
+                }
+            }
+        ##############################</validation-of-the-form-fields>############################
+
+        $grammar_rule->name = $request->rule_name;
+        $grammar_rule->dictionary_id = $dictionary->id;
+        $grammar_rule->primary_rule = $request->primary;
+        
+        if($request->primary == 0){
+            $grammar_rule->sub_rule_to = $request->primary_rule;
+        }else{
+            $grammar_rule->sub_rule_to = null;
+        }
+
+        $grammar_rule->save();
+        return ["success" => "The proccess was successful."];
     }
 
     /**
@@ -108,5 +190,45 @@ class GrammarRulesController extends Controller
     public function destroy(GrammarRule $grammarRule)
     {
         //
+    }
+
+        /**
+     * Get the forms validation rules by method name.
+     *
+     * @param  string $methodName
+     * @return array
+     */
+    protected function getRules($methodName){
+        switch($methodName){
+            case "storeAndUpdate":
+                $rules = [
+                    'rule_name'             => 'required|max:255',
+                    'primary'               => 'boolean',
+                    'primary_rule'          => "requiredIf:primary,0"
+                ];
+                return $rules;
+            break;
+        }
+        
+    }
+
+    /**
+     * Get the forms validation messages by method name.
+     *
+     * @param  string $methodName
+     * @return array
+     */
+    protected function getMessages($methodName){
+        switch($methodName){
+            case "storeAndUpdate":
+                $messages = [
+                    "primary_rule.requiredIf" => "The \"Sub-rule to\" field is required if the rule is not primary.",
+                    "primary.boolean" => "The primary field must be Yes or No.",
+                ];
+                return $messages;
+            break;
+        }
+        
+
     }
 }

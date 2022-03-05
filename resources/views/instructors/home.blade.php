@@ -124,7 +124,7 @@
             <div class="col-12 col-lg-8 col-xl-9">
                 <div class="widgets">
                     <div class="row">
-                        <div class="col-12">
+                        {{-- <div class="col-12">
                             <div class="card widget">
                                 <div class="card-header">
                                     <div class="header-items">
@@ -154,7 +154,7 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </div> --}}
                         <div class="col-12">
                             <div class="card widget groups-widget">
                                 <div class="card-header">
@@ -285,11 +285,12 @@
                     </div>
                 </div>
             </div>
+
             <div class="col-12 col-lg-4 col-xl-3">
                 <aside class="widgets-side-bar">
                     {{-- ################### calendar ################## --}}
                     <!-- Calendar -->
-                    <div class="card bg-gradient-light">
+                    {{-- <div class="card bg-gradient-light">
                         <div class="card-header border-0">
 
                             <h3 class="card-title">
@@ -326,7 +327,8 @@
                             <div id="calendar" style="width: 100%"></div>
                         </div>
                         <!-- /.card-body -->
-                    </div>
+                    </div> --}}
+
                     <!-- /.card -->
                     {{-- ################ End calendar ################# --}}
 

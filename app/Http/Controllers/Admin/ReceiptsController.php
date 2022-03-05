@@ -89,22 +89,6 @@ class ReceiptsController extends Controller
     }
 
     /**
-     * print a receipt.
-     *
-     * @param  \App\Models\receipt  $receipt
-     * @return \Illuminate\Http\Response
-     */
-    public function bulkPrint(Request $request)
-    {
-        $receipts = Receipt::with('student')
-                        ->with("course")
-                        ->whereIn($request->receipts_ids)
-                        ->get();
-        $site_settings = SiteSetting::first();
-        return view("cp.receiptPrint", compact('receipts', 'site_settings'));
-    }
-
-    /**
      * Pay Student installments.
      * @param  \App\Models\User  $user
      * @return view of student options
@@ -136,7 +120,7 @@ class ReceiptsController extends Controller
             $new_receipt->student_id            =   $receipt->student_id;
             $new_receipt->cost                  =   $request->paid_money;
             $new_receipt->paid                  =   $request->paid_money;
-            $new_receipt->title                 =   $receipt->title . "(installment) Remaining: ". ($receipt->cost - ($receipt->paid + $new_receipt->paid));
+            $new_receipt->title                 =   $receipt->title . "(installment of: " . $receipt->id . ") Remaining: ". ($receipt->remaining - $new_receipt->paid);
             $new_receipt->course_id             =   $receipt->course_id;
             $new_receipt->voucher               =   '0';
             $new_receipt->remaining             =   '0';
@@ -272,7 +256,7 @@ class ReceiptsController extends Controller
                                 ->orderBy("id", "DESC")
                                 ->first();
             if($receipt){
-                return ['receipt_link' => Route('print.receipt', ['receipt' => $receipt->id])];
+                return ['receipt_link' => Route('print.receipt', ['receipt' => $receipt->id , 'type' => 'single'])];
             }
         }catch(\Exception $ex){
             return ['error' => $ex->getMessage()];

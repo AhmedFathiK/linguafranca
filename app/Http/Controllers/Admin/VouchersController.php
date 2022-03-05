@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Course;
+use App\Models\CoursesUser;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Models\Voucher;
@@ -50,7 +52,7 @@ class VouchersController extends Controller
      */
     public function store(Request $request)
     {
-        if (!hasAbility("edit_vouchers")){
+        if (!hasAbility("add_vouchers")){
             abort(403);
         }
         if($request->discount <= 0){
@@ -64,53 +66,60 @@ class VouchersController extends Controller
             return $validator->errors();
         }
         ##############################</validation of the form fields>############################
+        
+        $voucher = new Voucher;
+        $voucher->code = $request->code;
+        $voucher->course_id = $request->course;
+        $voucher->discount = $request->discount;
+        $voucher->type = $request->type;
+
+        // check the type of the voucher to store only the needed fields
+        switch ($voucher->type) {
+            case 'student':
+                $site_settings = SiteSetting::first();
+                $student = User::where("id", $request->student)
+                ->where(function($query) use($site_settings) {
+                    $query->where("role_id", $site_settings->students_role_id)->orWhere("role_id", $site_settings->leads_role_id);
+                })
+                ->first();
+                if($student){
+                    $voucher->targeted_user = $request->student;
+                }else{
+                    return ["error" => "Student/Lead Not Found"];
+                }
+
+            break;
+            case 'max_usage':
+                if($request->max_usage < $voucher->times_used){
+                    return ["error" => "Max Usage  times cannot be fewer than the used times."];
+                }
+                $voucher->max_usage = $request->max_usage;
+                $voucher->targeted_user = null;
+                
+            break;
+            case 'expiry_date':
+                $voucher->expiry_date = $request->expiry_date;
+                $voucher->targeted_user = null;
+                $voucher->max_usage = 0;
+                if(strtotime($request->expiry_date) < time()){
+                    return ["error" => "Expiry Date cannot be older than today"];
+                }
+            break;
+            case 'permenant':
+                $voucher->targeted_user = null;
+                $voucher->max_usage = 0;
+            break;
+        }
+        $voucher->creator_id = session()->get("user");
+        $voucher->updated_by = session()->get("user");
+
         try {
-            $voucher = new Voucher;
-            $voucher->code = $request->code;
-            $voucher->course_id = $request->course;
-            $voucher->discount = $request->discount;
-            $voucher->type = $request->type;
-            switch ($voucher->type) {
-                case 'student':
-                    $site_settings = SiteSetting::first();
-                    $student = User::where("id", $request->student)
-                    ->where(function($query) use($site_settings) {
-                        $query->where("role_id", $site_settings->students_role_id)->orWhere("role_id", $site_settings->leads_role_id);
-                    })
-                    ->first();
-                    if($student){
-                        $voucher->targeted_user = $request->student;
-                    }else{
-                        return ["error" => "Student/Lead Not Found"];
-                    }
-    
-                break;
-                case 'max_usage':
-                    if($request->max_usage < $voucher->times_used){
-                        return ["error" => "Max Usage  times cannot be fewer than the used times."];
-                    }
-                    $voucher->max_usage = $request->max_usage;
-                    $voucher->targeted_user = null;
-                    
-                break;
-                case 'expiry_date':
-                    $voucher->expiry_date = $request->expiry_date;
-                    $voucher->targeted_user = null;
-                    $voucher->max_usage = 0;
-                    if(strtotime($request->expiry_date) < time()){
-                        return ["error" => "Expiry Date cannot be older than today"];
-                    }
-                break;
-            }
-            $voucher->creator_id = session()->get("user");
-            $voucher->updated_by = session()->get("user");
             $voucher->save();
-            return ["success"=> "The voucher has been created successfully."];
         } catch (\Exception $ex) {
             return ["error"=> $ex->getMessage()];
             return ["error"=> "Something went wrong"];
         }
-        
+        return ["success"=> "The voucher has been created successfully."];
     }
 
     /**
@@ -125,13 +134,21 @@ class VouchersController extends Controller
         if (!hasAbility("edit_vouchers")){
             abort(403);
         }
-        if($request->discount <= 0){
-            return ["error" => "Discount cannot be less than 1"];
-        }
         
+        ############################### <validation of the form fields> ############################
+        $rules = $this->getRules('storeAndUpdate', ["voucher_id" => $voucher->id]);
+        $messages = $this->getMessages('storeAndUpdate');
+        $validator = Validator::make($request->all(), $rules,$messages);
+        if($validator->fails()){
+            return $validator->errors();
+        }
+        ##############################</validation of the form fields>############################
+
         $voucher->course_id = $request->course;
         $voucher->discount = $request->discount;
         $voucher->type = $request->type;
+
+        // check the type of the voucher to store only the needed fields
         switch ($voucher->type) {
             case 'student':
                 $site_settings = SiteSetting::first();
@@ -166,22 +183,61 @@ class VouchersController extends Controller
                     return ["error" => "Expiry Date cannot be older than today"];
                 }
             break;
+            case 'permenant':
+                $voucher->targeted_user = null;
+                $voucher->max_usage = 0;
+            break;
         }
         $voucher->updated_by = session()->get("user");
 
-        $voucher->save();
+        try {
+            $voucher->save();
+        } catch (\Exception $ex) {
+            //return ["error" => $ex->getMessage()];
+            return ["error" => "Something went wrong"];
+        }
+        
         return ["success"=> "The voucher has been updated successfully."];
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Show the specified voucher usage by storage.
      *
      * @param  \App\Models\Voucher  $voucher
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Voucher $voucher)
+    public function vouchersUsagesInEnrolmentAjax($from = "1996-10-10" , $to = "3000-10-10")
     {
-        //
+        //if filter is enabled
+        if($from && $to){
+            $courses_with_voucher = CoursesUser::has("voucher")
+            ->whereDate("created_at", ">=", $from)
+            ->whereDate("created_at", "<=", $to)
+            ->with("voucher:id,code")
+            ->with("course:id,name")
+            ->get();
+            return $courses_with_voucher;
+        }
+        
+        $courses_with_voucher = CoursesUser::has("voucher")
+            ->with("voucher:id,code")
+            ->with("course:id,name")
+            ->get();
+            return $courses_with_voucher;
+    }    
+    
+    /**
+     * Show the specified voucher usage by storage.
+     *
+     * @param  \App\Models\Voucher  $voucher
+     * @return \Illuminate\Http\Response
+     */
+    public function vouchersUsagesInEnrolment()
+    {
+        if(!hasAbility("view_vouchers")){
+            abort(403);
+        }
+        return view("cp.vouchers.viewVouchersUsage");
     }
 
     /**
@@ -192,9 +248,20 @@ class VouchersController extends Controller
      * @param  $course
      * @return \Illuminate\Http\Response
      */
-    public function getVoucher($code, $type = "general", $info = [])
+    public function getVoucher(Request $request, $code)
     {
-        return getVoucher($code, $type, $info);
+        $voucher = getVoucher($code, $request);
+        if(array_key_exists("discount", $voucher)){
+            $course = Course::find($request->course);
+            if($course){
+                if($course->price >= $voucher["discount"]){
+                    return $voucher;
+                }
+                return ["error" => "The voucher can't be greater than the price of the course."];
+            }
+            return ["error" => "There is something wrong with the selected course."];
+
+        }
     }
 
         /**
@@ -208,20 +275,27 @@ class VouchersController extends Controller
         switch($methodName){
             case "storeAndUpdate":
                 $voucher_types = [
-                    'course',
+                    'permenant',
                     'student',
                     'expiry_date',
                     'max_usage'
                 ];
                 $rules = [
                     'discount'              =>  'required|numeric|min:1',
-                    'code'                  =>  'required|unique:vouchers,code',
+                    
                     'course'                =>  'exists:courses,id',
                     'type'                  =>  ['required',Rule::in($voucher_types)],
                     'student'               =>  'required_if:type,==,student',
                     'expiry_date'           =>  'required_if:type,==,expiry_date|date_format:Y-m-d H:i',
-                    'max_usage'             =>  'required_if:type,==,max_usage|numeric|min:1|nullable',
+                    'max_usage'             =>  'required_if:type,==,max_usage|numeric|min:0|nullable',
                 ];
+                if(key_exists("voucher_id", $info)){
+                    
+                    $rules['code'] =  ['required',Rule::unique("vouchers", "code")->ignore($info['voucher_id'])];
+                }else{
+                    $rules['code'] =  ['required',Rule::unique("vouchers", "code")];
+
+                }
                 return $rules;
             break;
             default:

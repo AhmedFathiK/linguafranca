@@ -661,13 +661,13 @@
                         ajax: {
                             url: function (params) {
                                 if(params.term == null){
-                                    return '{{route("view.grammar.rules.ajax", ["search"=>"undefined"])}}';
+                                    return '{{route("get.grammar.ajax", ["search"=>"undefined"])}}';
                                 }else{
                                     var term = params.term.trim();
                                     if(term == ""){
-                                        return '{{route("view.grammar.rules.ajax", ["search"=>"undefined"])}}';
+                                        return '{{route("get.grammar.ajax", ["search"=>"undefined"])}}';
                                     }else{
-                                        return '{{route("view.grammar.rules.ajax")}}/'+ term +'';
+                                        return '{{route("get.grammar.ajax")}}/'+ term +'';
                                     }
                                 }
                             },

@@ -1,233 +1,206 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="utf-8">
-    <title>Lingua Franca | Invoice Print</title>
-    <!-- Theme style -->
-    <link rel="stylesheet" href="{{ url('/') }}/public/dist/css/adminlte.min.css">
-
-    <style>
-       
-        @media print {
-            @page { margin: 0; 
-                size: A5 landscape;
-                /*margin: 10mm;*/
-            }
-            body { margin: 1.6cm; }
+@extends('layouts.master2', ['global_loader' => false])
+@section('css')
+<style>
+    @media print {
+        @page { margin: 0; 
+            size: A5 landscape;
+            margin: 10mm 10mm 0 10mm;
         }
-        .invoice-col {
-            padding: 10px;
+        /* body { margin: 1.6cm; } */
+        .invoice-header {
+            display        : flex;
+            justify-content: space-between;
+            flex-direction : row-reverse;
+            justify-items: center;
+            height: 100px;
         }
+    }
+</style>
 
-        .watermark {
-            position: absolute;
-            top: 0;
-            left: 200px;
-            z-index: 1;
-            margin: auto auto;
-            opacity: 0.3;
-            height: 600px;
-        }
+@endsection
 
-    </style>
-    <!-- Google Font: Source Sans Pro -->
-    <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="{{ url('/') }}/public/plugins/fontawesome-free/css/all.min.css">
-</head>
-
-<body>
-    <div class="wrapper">
-        <img class="watermark" src="{{ url('/') }}/public/dist/img/copy-watermark.png">
-        <!-- Main content -->
-        <section class="invoice">
-            <!-- title row -->
-            <div class="row">
-                <div class="col-12">
-                    <h2 class="page-header">
-                        <img src="{{ url('/') }}/public/assets/img/brand/favicon-white.png"
-                            style="width:50px; height:50px;">
-                        {{ $site_settings->name }}
-                        <small class="float-right">Date: {{ date('d/M/Y') }}</small>
-                    </h2>
-                </div>
-                <!-- /.col -->
-            </div>
-            @if ($type == 'single')
-                <!-- info row -->
-                <div class="row invoice-info">
-                    <!-- /.col -->
-                    <div class="col-sm-6 invoice-col">
-                        <div class="row">
-                            <div class="col-sm-6 invoice-col"><b>Receipt:</b></div>
-                            <div class="col-sm-6 invoice-col"><b>{{ sprintf('%07s', $receipt->id) }}</b></div>
-                        </div>
-                        <div class="row">
-                            <div class="col-sm-6 invoice-col"><b>Name:</b></div>
-                            <div class="col-sm-6 invoice-col"><b>{{ $receipt->student->fullName }}</b></div>
-                        </div>
-
-                    </div>
-                    <!-- /.col -->
-                    <div class="col-sm-6 invoice-col">
-                        <div class="row">
-                            <div class="col-sm-6 invoice-col"><b>Course:</b></div>
-                            <div class="col-sm-6 invoice-col"><b>{{ $receipt->course->name }}</b></div>
-                        </div>
-                        <div class="row">
-                            <div class="col-sm-6 invoice-col"><b>Employee:</b></div>
-                            <div class="col-sm-6 invoice-col"><b>{{ $receipt->creator->fullName }}</b></div>
-                        </div>
-                    </div>
-                    <!-- /.col -->
-                </div>
-                <!-- /.row -->
-            @endif
-
-
-            <!-- Table row -->
-            <div class="row">
-                <div class="col-12 table-responsive">
-                    @switch($type)
-                        @case("bulk")
-                        <table class="table table-striped">
-                            <thead>
-                                <tr>
-                                    <th>#</th>
-                                    <th>Title</th>
-                                    <th>Payer</th>
-                                    <th>Paid</th>
-                                    <th>Remaining</th>
-                                    <th>Paid On</th>
-                                    <th>Employee</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($receipts as $receipt)
-                                    <tr>
-                                        <td>{{ sprintf('%07s', $receipt->id) }}</td>
-                                        <td>{{ $receipt->title }}</td>
-                                        <td>{{ $receipt->student->fullname }}</td>
-                                        <td>{{ $receipt->paid }}</td>
-                                        <td>{{ $receipt->remaining }}</td>
-                                        <td>{{ $receipt->created_at }}</td>
-                                        <td>{{ $receipt->creator->fullname }}</td>
-                                    </tr>
-                                @endforeach
-                                
-                            </tbody>
-                        </table>
-
-                        @break
-                        
-                        @default
-                        <table class="table table-striped">
-                            <thead>
-                                <tr>
-                                    <th>#</th>
-                                    <th>Attachment</th>
-                                    <th>Cost</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>1</td>
-                                    <td>{{ $receipt->title }}</td>
-                                    <td>{{ $receipt->cost }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    @endswitch
-                    
-                </div>
-                <!-- /.col -->
-            </div>
-            <!-- /.row -->
-
-            <div class="row">
-                <!-- accepted payments column -->
-                <div class="col-6">
-                    <p class="lead">Information:</p>
-                    <p class="text-muted well well-sm shadow-none" style="margin-top: 10px;">
-                        Contact us on +201023734461 for any inquiries.
-                    </p>
-                    <p class="text-muted well well-sm shadow-none" style="margin-top: 10px;">
-                        The prices in this receipt are Limited-Time Offers.
-                    </p>
-                </div>
-                <!-- /.col -->
-                <div class="col-6">
-                    <p class="lead">Payment</p>
-
-                    <div class="table-responsive">
-                        @switch($type)
-                            @case("bulk")
-                                <table class="table">
-                                    <tr>
-                                        <th style="width:50%">ToTal:</th>
-                                        <td>{{ $receipts->sum("paid") +  $receipts->sum("voucher") + $receipts->sum("remaining")}}LE</td>
-                                    </tr>
-                                    <tr>
-                                        <th>Discount</th>
-                                        @if ($receipts->sum("voucher") > 0)
-                                            <td>-{{ $receipts->sum("voucher") }}LE</td>
-                                        @else
-                                            <td>0LE</td>
-                                        @endif
-        
-                                    </tr>
-                                    <tr>
-                                        <th>Paid:</th>
-                                        <td>{{ $receipts->sum("paid") }}LE</td>
-                                    </tr>
-                                    <tr>
-                                        <th>Remaining:</th>
-                                        <td>{{ $receipts->sum("remaining") }}LE</td>
-                                    </tr>
-                                </table>
-                            @break
-
-                            @default
-                            <table class="table">
-                                <tr>
-                                    <th style="width:50%">ToTal:</th>
-                                    <td>{{ $receipt->cost }}LE</td>
-                                </tr>
-                                <tr>
-                                    <th>Discount</th>
-                                    @if ($receipt->voucher > 0)
-                                        <td>-{{ $receipt->voucher }}LE</td>
-                                    @else
-                                        <td>0LE</td>
+@section('content')
+				<!-- row -->
+				<div class="row row-sm">
+					<div class="col-md-12 col-xl-12">
+						<div class=" main-content-body-invoice">
+							<div class="card card-invoice">
+								<div class="card-body">
+									<div class="invoice-header">
+										<h1 class="invoice-title">Invoice</h1>
+                                        
+										<div class="">
+                                            <h2 class="page-header">
+                                            <img src="{{ url('/') }}/public/assets/img/brand/favicon-white.png"
+                                                style="width:50px; height:50px;">
+                                            {{ $site_settings->name }}
+                                            </h2>
+                                            <span class="d-inline-block mg-l-70">Education For Today's World</span>
+                                            
+										</div><!-- billed-from -->
+									</div><!-- invoice-header -->
+                                    @if ($type=="single")
+                                    <div class="row mg-t-20">
+										<div class="col-6">
+											<label class="tx-gray-600">Billed To</label>
+											<div class="billed-to">
+												<h6>{{ $receipt->student->fullName }}</h6>
+												<p>Tel No: {{$receipt->student->phone1}}</p>
+											</div>
+										</div>
+										<div class="col-6">
+											<label class="tx-gray-600">Invoice Information</label>
+											<p class="invoice-info-row"><span>Invoice No</span> <span>{{ sprintf('%07s', $receipt->id) }}</span></p>
+											<p class="invoice-info-row"><span>Course</span> <span>{{ $receipt->course->name }}</span></p>
+											<p class="invoice-info-row"><span>Issue Date:</span> <span>{{ date('d/M/Y', strtotime($receipt->created_at)) }}</span></p>
+											<p class="invoice-info-row"><span>Employee:</span> <span>{{ $receipt->creator->fullName }}</span></p>
+										</div>
+									</div>
                                     @endif
+									
+									<div class="table-responsive mg-t-40">
+                                        @switch($type)
+                                            @case("bulk")
+                                                <table class="table table-invoice border  mb-0">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="text-left">No.</th>
+                                                            <th class="text-left">Attachment</th>
+                                                            <th>Payer</th>
+                                                            <th>Paid</th>
+                                                            <th>Remaining</th>
+                                                            <th>Paid On</th>
+                                                            <th>Employee</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr>
+                                                            @foreach ($receipts as $receipt)
+                                                            <tr>
+                                                                <td>{{ sprintf('%07s', $receipt->id) }}</td>
+                                                                <td>{{ $receipt->title }}</td>
+                                                                <td>{{ $receipt->student->fullname }}</td>
+                                                                <td>{{ $receipt->paid }}</td>
+                                                                <td>{{ $receipt->remaining }}</td>
+                                                                <td>{{ $receipt->created_at }}</td>
+                                                                <td>{{ $receipt->creator->fullname }}</td>
+                                                            </tr>
+                                                        @endforeach
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            @break
+                                            @default
+                                                <table class="table table-invoice border text-md-nowrap mb-0">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="text-left">#</th>
+                                                            <th class="text-left">Attachment</th>
+                                                            <th class="text-center">Cost</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td>1</td>
+                                                            <td class="text-left">{{ $receipt->title }}</td>
+                                                            <td class="text-center">{{ $receipt->cost }}</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                        @endswitch
+										
+									</div>
+                                    <div class="row  mg-t-10">
+                                        <div class="col-6">
+                                            <div class="invoice-notes">
+                                                <label class="main-content-label tx-13">Notes</label>
+                                                <p class="text-muted well well-sm shadow-none" style="margin-top: 10px;">
+                                                    Contact us on +201023734461 for any inquiries.
+                                                </p>
+                                                <p class="text-muted well well-sm shadow-none" style="margin-top: 10px;">
+                                                    The prices in this receipt are Limited-Time Offers.
+                                                </p>
+                                            </div><!-- invoice-notes -->
+                                        </div>
+                                        <div class="col-6">
+                                            @switch($type)
+                                                @case("bulk")
+                                                    <table class="table table-borderless text-md-nowrap mb-0">
+                                                        <tbody>
+                                                            <tr class="border-bottom">
+                                                                <td class="tx-right tx-uppercase tx-bold tx-inverse">Total Due</td>
+                                                                <td class="tx-right" colspan="2">
+                                                                    <h4 class="tx-primary tx-bold">{{ $receipts->sum("paid") +  $receipts->sum("voucher") + $receipts->sum("remaining")}}EGP</h4>
+                                                                </td>
+                                                            </tr>
+                                                            <tr class="border-bottom">
+                                                                <td class="tx-right">Paid</td>
+                                                                <td class="tx-right" >{{ $receipts->sum("paid") }}EGP</td>
+                                                            </tr>
+                                                            <tr class="border-bottom">
+                                                                <td class="tx-right">Discount</td>
+                                                                @if ($receipts->sum("voucher") > 0)
+                                                                    <td class="tx-right">-{{ $receipts->sum("voucher") }}LE</td>
+                                                                @else
+                                                                    <td class="tx-right">0LE</td>
+                                                                @endif
+                                                            </tr>
+                                                            <tr >
+                                                                <td class="tx-right">Remaining</td>
+                                                                <td class="tx-right" >{{ $receipts->sum("remaining") }}EGP</td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                    
+                                                @break
+                                                @default
+                                                    <table class="table table-borderless text-md-nowrap mb-0">
+                                                        <tbody>
+                                                            <tr class="border-bottom">
+                                                                <td class="tx-right tx-uppercase tx-bold tx-inverse">Total Due</td>
+                                                                <td class="tx-right" colspan="2">
+                                                                    <h4 class="tx-primary tx-bold">{{$receipt->cost}}EGP</h4>
+                                                                </td>
+                                                            </tr>
+                                                            <tr class="border-bottom">
+                                                                <td class="tx-right">Paid</td>
+                                                                <td class="tx-right" >{{ $receipt->paid}}EGP</td>
+                                                            </tr>
+                                                            <tr class="border-bottom">
+                                                                <td class="tx-right">Discount</td>
+                                                                @if ($receipt->voucher > 0)
+                                                                    <td class="tx-right">-{{ $receipt->voucher }}LE</td>
+                                                                @else
+                                                                    <td class="tx-right">0LE</td>
+                                                                @endif
+                                                            </tr>
+                                                            <tr >
+                                                                <td class="tx-right">Remaining</td>
+                                                                <td class="tx-right" >{{ $receipt->cost - $receipt->voucher - $receipt->paid }}EGP</td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                            @endswitch
+                                            
+                                        </div>
+                                    </div>
+								</div>
+							</div>
+						</div>
+					</div><!-- COL-END -->
+				</div>
+				<!-- row closed -->
+			</div>
+			<!-- Container closed -->
+		</div>
+		<!-- main-content closed -->
+@endsection
+@section('js')
+<script>
+    $(document).ready(function () {
+        
+        window.print();
+    })
     
-                                </tr>
-                                <tr>
-                                    <th>Paid:</th>
-                                    <td>{{ $receipt->paid }}LE</td>
-                                </tr>
-                                <tr>
-                                    <th>Remaining:</th>
-                                    <td>{{ $receipt->remaining }}LE</td>
-                                </tr>
-                            </table>
-                        @endswitch
-                        
-                    </div>
-                </div>
-                <!-- /.col -->
-            </div>
-            <!-- /.row -->
-        </section>
-        <!-- /.content -->
-    </div>
-    <!-- ./wrapper -->
-    <!-- Page specific script -->
-    <script>
-        window.addEventListener("load", window.print());
-    </script>
-</body>
-
-</html>
+</script>
+@endsection

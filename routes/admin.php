@@ -63,7 +63,6 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::post('/ajax', [QuestionsController::class, 'getQuestionsByAjax'])->name('view.questions.ajax');
         Route::post('/ajax/get/{question?}', [QuestionsController::class, 'getQuestionByIdByAjax'])->name('get.question.ajax');
         Route::post('/tags/ajax/{search?}', [QuestionsController::class, 'getTagsByAjax'])->name('view.tags.ajax');
-        Route::post('/grammar-rules/ajax/{search?}', [GrammarRulesController::class, 'getSubGrammarRulesByAjax'])->name('view.grammar.rules.ajax');
         Route::get('/create', [QuestionsController::class, 'create'])->name('create.question');
         Route::post('/', [QuestionsController::class, 'store'])->name('store.question');
         Route::get('/{question}', [QuestionsController::class, 'show'])->name('show.question');
@@ -89,14 +88,23 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
     ###################################### Vocab #######################################
     Route::post('admincp/universal-dictionary/{searchString?}', [VocabController::class, 'getVocabForSelect'])->name('get.vocab');
     Route::group(['prefix' => 'admincp/dictionaries/{dictionary}/vocab'], function () {
-        Route::get('/create', [VocabController::class, 'create'])->name('create.vocab');
         Route::post('/', [VocabController::class, 'store'])->name('store.vocab');
-        Route::get('/{vocab}/edit', [VocabController::class, 'edit'])->name('edit.vocab');
         Route::patch('/{word?}', [VocabController::class, 'update'])->name('update.vocab');
         Route::delete('/{word}', [VocabController::class, 'destroy'])->name('delete.vocab');
     });
     ###################################### End Vocab #######################################
 
+    ###################################### Grammar #######################################
+    Route::group(['prefix' => 'admincp/dictionaries/{dictionary?}/grammar'], function () {
+        Route::get('/', [GrammarRulesController::class, 'index'])->name('view.grammar.rules');
+        Route::get('/ajax/test', [GrammarRulesController::class, 'getGrammarByAjax'])->name('view.grammar.rules.ajax');
+        Route::post('/sub/{searchString?}', [GrammarRulesController::class, 'getSubGrammarRulesByAjax'])->name('get.grammar.ajax');
+        Route::post('/primary/{searchString?}', [GrammarRulesController::class, 'getPrimaryGrammarRulesByAjax'])->name('get.primary.grammar.ajax');
+        Route::post('/', [GrammarRulesController::class, 'store'])->name('store.grammar');
+        Route::patch('/{grammar_rule?}', [GrammarRulesController::class, 'update'])->name('update.grammar');
+        Route::delete('/{grammar_rule}', [GrammarRulesController::class, 'destroy'])->name('delete.grammar');
+    });
+    ###################################### End Grammar #######################################
 
     ###################################### Courses #######################################
     Route::group(['prefix' => 'admincp/courses'], function () {
@@ -193,11 +201,14 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::get('/options/student/{user?}', [UsersController::class, 'showStudent'])->name('show.student');
         Route::get('/report/student/{user?}', [StudentsReportsController::class, 'index'])->name('show.student.report');
         Route::post('/report/{report}/student/{user}', [StudentsReportsController::class, 'report'])->name('show.student.report.ajax');
+        Route::post('/follow-up/{user?}', [UsersController::class, 'followUp'])->name('follow.student.up');
+        Route::post('/get/follow-up/{user?}', [UsersController::class, 'showFollowUp'])->name('get.student.follow.ups.ajax');
         Route::get('/instructors/sessions', [GroupsTimelineController::class, 'showInstructorsSessions'])->name('view.instructors.sessions');
         Route::post('/instructors/sessions/{from?}/{to?}', [GroupsTimelineController::class, 'showInstructorsSessionsAjax'])->name('view.instructors.sessions.ajax');
         Route::patch('/instructors/sessions/group/{group}/session/{session}', [GroupsTimelineController::class, 'updateInstructorsession'])->name('update.instructor.session');
         Route::get('/create', [UsersController::class, 'create'])->name('create.user');
         Route::post('/suspended/{user}', [UsersController::class, 'unsuspend'])->name('unsuspend.user');
+        Route::post('/points_converter/{user?}/{money?}', [UsersController::class, 'userPointsToMoney'])->name('points.converter');
         Route::post('/', [UsersController::class, 'store'])->name('store.user');
         Route::post('/add_student/{lead?}', [UsersController::class, 'add_student'])->name('add.student');
         Route::get('/{user}/edit', [UsersController::class, 'edit'])->name('edit.user');
@@ -209,11 +220,13 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
     ################################### Vouchers ###############################################
     Route::prefix('admincp/vouchers')->group(function () {
         Route::get('/', [VouchersController::class, 'index'])->name('view.vouchers');
+        Route::post('/usage/ajax/{from?}/{to?}', [VouchersController::class, 'vouchersUsagesInEnrolmentAjax'])->name('view.vouchers.usage.ajax');
+        Route::get('/usage', [VouchersController::class, 'vouchersUsagesInEnrolment'])->name('view.vouchers.usage');
         Route::post('/all/ajax', [VouchersController::class, 'viewVouchersAjax'])->name('view.vouchers.ajax');
         Route::post('/', [VouchersController::class, 'store'])->name('store.voucher');
         Route::patch('/{voucher}', [VouchersController::class, 'update'])->name('update.voucher');
         Route::delete('/{voucher}', [VouchersController::class, 'destroy'])->name('delete.voucher');
-        Route::post('/apply/{code}/{type?}/{info?}', [VouchersController::class, 'getVoucher'])->name('get.voucher');
+        Route::post('/apply/{code}', [VouchersController::class, 'getVoucher'])->name('get.voucher');
     });
     ################################### End Vouchers ###########################################
 
@@ -257,7 +270,7 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
     Route::prefix('admincp/settings')->group(function () {
         Route::get('/', [SiteSettingsController::class, 'index'])->name('view.settings');
         Route::patch('/update-general-settings', [SiteSettingsController::class, 'updateGeneralSettings'])->name('update.general.settings');
-        Route::patch('/update-processes-prices', [SiteSettingsController::class, 'updateProcessesPrices'])->name('update.processes.prices');
+        Route::patch('/update-financials', [SiteSettingsController::class, 'updateFinancials'])->name('update.financials.settings');
         Route::patch('/update-fundamental-roles', [SiteSettingsController::class, 'updateFundamentalRoles'])->name('update.fundamental.roles');
     });
     ################################### End Settings ###########################################

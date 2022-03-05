@@ -26,7 +26,7 @@ class CreateUsersTable extends Migration
             $table->string("university")->nullable();
             $table->string("faculty")->nullable();
             $table->string("national_id")->nullable();
-            $table->string('avatar')->default('/public/dist/img/no-image-circle.png');
+            $table->string('avatar')->default("/public/assets/img/faces/" . rand(1, 434) . ".png");
             $table->string('language')->default('en');
             $table->tinyInteger('suspended')->default('0');
             $table->tinyInteger('availability')->default('0');

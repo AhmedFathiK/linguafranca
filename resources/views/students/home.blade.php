@@ -1,11 +1,11 @@
-@extends('layouts.master')
-@section('head')
+@extends('layouts.admin-master')
+@section('css')
     <style>
         header {
             background: rgb(91, 121, 162);
             min-height: 672px;
-            mask-image: url('/public/dist/img/home-bg-mask.svg');
-            -webkit-mask-image: url('/public/dist/img/home-bg-mask.svg');
+            mask-image: url('/public/assets/img/media/home-bg-mask.svg');
+            -webkit-mask-image: url('/public/assets/img/media/home-bg-mask.svg');
             background-image: radial-gradient(circle at 51% 111%,rgba(91, 121, 162, 1),rgba(46, 68, 105, 1) 86%);
             mask-size: cover;
             -webkit-mask-size: cover;
@@ -50,7 +50,7 @@
             height: auto;
             position:absolute;
             top: 50px;
-            left: -616px;
+            right: 100%;
             opacity: 1;
         }
         
@@ -65,10 +65,10 @@
         }
         @media (max-width:767px){
             .home-banner{
-            width: 100%;
-            left: 0;
-            top: -50px;
-            opacity: 0.1;
+                width: 100%;
+                left: 0;
+                top: -50px;
+                opacity: 0.1;
             }
             .header-logo{
                 width: 80%;
@@ -153,23 +153,26 @@
         }
     </style>
 @endsection
-
+@section('page-header')
+{{-- <div class="breadcrumb-header justify-content-between">
+    <div class="my-auto">
+    </div>
+    <div class="d-flex my-xl-auto right-content"> 
+    </div>
+</div> --}}
+@endsection
 @section('content')
 
         <header>
             <div class="container-fluid">
-                <div class="row">
-                    <div class="col-6">
-                        <img class="header-logo" alt="Header logo" src="/public/dist/img/linguafranca.png"/>
-                    </div>
-                </div>
+                
                 <div class="row">
                     <div class="col-12 offset-md-6 col-md-6 content-container">
-                        <img class="home-banner" alt="Header banner" src="/public/dist/img/logo.svg"/>
+                        <img class="home-banner" alt="Header banner" src="/public/assets/img/brand/logo.svg"/>
                         <div class="header-content">
                             <h1>{{$site_settings->name}}</h1>
                             <span id="header-title-accent" class="header-title-accent has-cursor"></span> 
-                            <p>Push your language skills to the next level, through expert teachers, comprehensive curricula, fun games and so much more.</p>
+                            <p>{{$site_settings->description}}</p>
                             <a href="{{route("site.browse.courses")}}" class="btn-link">Browse Courses</a>
                         </div>
                         
@@ -193,7 +196,7 @@
                         @foreach ($student_courses as $student_course)
                             {{-- <!-- Course --> --}}
                             <div class="col-12 col-md-12 main-course">
-                                <div class="container-fluid widget-language shadow-sm">
+                                <div class="container-fluid widget-language shadow-sm pl-0">
                                     <div class="row" >
                                         <div class="col-12 col-sm-4 no-padding text-white">
                                             <div class="widget-language-header">
@@ -220,7 +223,7 @@
                                                 <div class="col-6">
                                                     <p>Teacher: 
                                                         @if($student_course->group->instructor)
-                                                            <a href="javascript:void(0);">{{$student_course->group->instructor->fullName}}</a>
+                                                            <a href="{{route('site.user.profile', ['user' => $student_course->group->instructor_id])}}">{{$student_course->group->instructor->fullName}}</a>
                                                         @else
                                                             ...
                                                         @endif
@@ -247,13 +250,13 @@
         </main>
 @endsection
 
-@section('js-codes')
+@section('js')
     <script>
         /* header-title-accent */
         'use strict';
         var pause = 15;
         var speed = 5;
-        var texts = ['New language, new life', "New language, new careers", "New language, new connectins"];
+        var texts = ['New language, new life', "New language, new careers", "New language, new connections"];
         $(document).ready(function() {
             var text = texts[0];
             var cur = 0,

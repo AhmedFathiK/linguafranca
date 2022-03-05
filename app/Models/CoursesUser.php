@@ -63,4 +63,12 @@ class CoursesUser extends Model
         $this->attributes['studied_lessons'] = json_encode($value);
     }
     
+    public function getUpdatedAtAttribute($value)
+    {
+        return date("d M, Y", strtotime($value));
+    }
+    public function getCreatedAtAttribute($value)
+    {
+        return date("d M, Y", strtotime($value));
+    }
 }

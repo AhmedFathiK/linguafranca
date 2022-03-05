@@ -1,6 +1,6 @@
 <?php
 
-namespace App\View\Components\site\courses;
+namespace App\View\Components\Site\Courses;
 
 use App\Models\Course;
 use App\Models\CoursesUser;

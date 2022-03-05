@@ -3,14 +3,104 @@
 namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
+use App\Models\CoursesUser;
+use App\Models\FinancialTransaction;
 use App\Models\Lesson;
 use App\Models\User;
+use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
+use stdClass;
 
 class DashboardController extends Controller
 {
     public function getStatistics(){
-        return view('cp.dashboard');
+        $stats = new stdClass;
+        $today = Carbon::today()->format('Y-m-d');
+        $startOfLastWeek = Carbon::now()->startOfWeek(Carbon::SATURDAY)->subDays(7)->format('Y-m-d');
+        $endOfLastWeek = Carbon::now()->endOfWeek(Carbon::FRIDAY)->format('Y-m-d');
+        $startOfThisWeek = Carbon::now()->startOfWeek(Carbon::SATURDAY);
+
+        $startOfLastMonth = Carbon::now()->subMonth()->startOfMonth()->format('Y-m-d');
+        $endOfLastMonth = Carbon::now()->subMonth()->endOfMonth()->format('Y-m-d');
+        $startOfThisMonth = Carbon::now()->startOfMonth()->format('Y-m-d');
+
+        ###################################### New Enrolments #######################################
+        $stats->new_enrolments_this_week = CoursesUser::whereDate("created_at", "<=", $today)
+        ->whereDate("created_at", ">=", $startOfThisWeek)
+        ->count();
+
+        $stats->new_enrolments_last_week = CoursesUser::whereDate("created_at", "<=", $startOfLastWeek)
+        ->whereDate("created_at", ">=", $endOfLastWeek)
+        ->count();
+
+        //show line chart of enrolments for the last 14 days
+        $last_14_days_dates_and_enrolments = collect();
+        foreach( range( -13, 0 ) AS $i ) {
+            $date = Carbon::now()->addDays( $i )->format( 'd M, Y' );
+            $last_14_days_dates_and_enrolments->put( $date, 0);
+        }
+
+        $last_14_days_enrolments =CoursesUser::select("id", "created_at")
+        ->whereDate("created_at", ">=", Carbon::today()->subDays(14)->format('Y-m-d'))
+        ->whereDate("created_at", "<=", Carbon::today()->format('Y-m-d'))
+        ->get()
+        ->groupBy('created_at')
+        ->map
+        ->count();
+
+        $last_14_days_dates_and_enrolments = $last_14_days_dates_and_enrolments->merge($last_14_days_enrolments)->values()->toArray();
+        $stats->last_14_days_enrolments_by_day = implode(",", $last_14_days_dates_and_enrolments);
+        ################################### End New Enrolments #######################################
+
+        ###################################### Net Income #######################################
+        
+        $transactions_this_month = FinancialTransaction::select("id", "amount", "created_at", "in_out", "confirmed")
+                                                                ->where("confirmed", 1)
+                                                                ->whereDate("created_at", ">=", $startOfThisMonth)
+                                                                ->get()
+                                                                ->groupBy(function($data){
+                                                                    return date("Y-m-d",strtotime($data->created_at));
+                                                                })
+                                                                ->map
+                                                                ->sum("amount");
+        $transactions_last_month = FinancialTransaction::select("id", "amount", "created_at", "in_out", "confirmed")
+                                                                ->where("confirmed", 1)
+                                                                ->whereDate("created_at", ">=", $startOfLastMonth)
+                                                                ->whereDate("created_at", "<=", $endOfLastMonth)
+                                                                ->get()
+                                                                ->groupBy(function($data){
+                                                                    return date("Y-m-d",strtotime($data->created_at));
+                                                                })
+                                                                ->map
+                                                                ->sum("amount");
+        $stats->net_income_this_month = $transactions_this_month->sum();
+        $stats->net_income_last_month = $transactions_last_month->sum();
+        if($stats->net_income_last_month != 0){
+            $stats->net_income_change_percentage = round(($stats->net_income_last_month - $stats->net_income_this_month) * 100 / $stats->net_income_last_month, 2);
+        }
+        //show line chart of enrolments for the last 30 days
+        $last_30_days_dates_with_net_income = collect();
+        foreach( range( -29, 0 ) AS $i ) {
+            $date = Carbon::now()->addDays( $i )->format( 'Y-m-d' );
+            $last_30_days_dates_with_net_income->put( $date, 0);
+        }
+         $last_30_days_transactions =FinancialTransaction::select("id", "amount", "created_at", "in_out", "confirmed")
+        ->where("confirmed", 1)
+        ->whereDate("created_at", ">=", Carbon::today()->subDays(30)->format('Y-m-d'))
+        ->whereDate("created_at", "<=", Carbon::today()->format('Y-m-d'))
+        ->get()
+        ->groupBy(function($data){
+            return date("Y-m-d",strtotime($data->created_at));
+        })
+        ->map
+        ->sum("amount");
+        $last_30_days_dates_with_net_income = $last_30_days_dates_with_net_income->merge($last_30_days_transactions)->values()->toArray();
+        $stats->last_30_days_dates_with_net_income = implode(",", $last_30_days_dates_with_net_income);
+
+        #####################################End Net Income #####################################
+
+        return view('cp.dashboard', compact('stats'));
 
     }
 }

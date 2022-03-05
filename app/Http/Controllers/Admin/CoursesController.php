@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use stdClass;
 
 use function PHPUnit\Framework\returnSelf;
 
@@ -416,8 +417,9 @@ class CoursesController extends Controller
         if($user->suspended == "1"){
             return ["error" => "The selected user is suspended."];
         }
+                    ############################ <validation of the form fields> #########################
+
         try{
-            ############################ <validation of the form fields> #########################
             $rules = $this->getRules('enrolment');
             $messages = $this->getMessages('enrolment');
             $validator = Validator::make($request->all(), $rules,$messages);
@@ -434,7 +436,10 @@ class CoursesController extends Controller
             //check if the user has a voucher
             if($request->voucher){
                 //check if the employee has changed the voucher after applying it
-                $check_voucher =  getVoucher($request->voucher, "course", ["course" => $course->id]);
+                $voucher_info = new stdClass;
+                $voucher_info->course = $course->id;
+                $voucher_info->user_id = $user->id;
+                $check_voucher =  getVoucher($request->voucher, $voucher_info);
                 if(!array_key_exists("discount",$check_voucher)){
                     return $check_voucher;
                 }else{//get data of the voucher
@@ -454,7 +459,14 @@ class CoursesController extends Controller
             if($user_course>0){
                 return ["error" => "The user is already enrolled on this course."];
             }
-            ######################## </validation of the form fields> ##############################
+        }catch (\Exception $ex){
+
+            return ["error" => $ex->getMessage()];
+            return ["error" => "Validation Error!"];
+        }
+                    ######################## </validation of the form fields> ##############################
+
+        try{
             $course_user = new CoursesUser;
             $receipt = new Receipt;
             $transaction = new FinancialTransaction;
@@ -544,7 +556,9 @@ class CoursesController extends Controller
             return $response;
         }catch (\Exception $ex){
             //roll back any changes in case of an error
-            $course_user->delete();
+            if($course_user->id){
+                $course_user->delete();
+            }
             $student_report_note->delete();
             if($course->price > 0){
                 $receipt->delete();
@@ -574,40 +588,40 @@ class CoursesController extends Controller
         if($type != "free"){
             $type = "paid";
         }
+        
+        $site_settings = $this->site_settings;
+        ############################### <validation of the form fields> ############################
+            $rules = $this->getRules('postpone_user_course', ["type" => $type]);
+            $messages = $this->getMessages('postpone_user_course');
+            $validator = Validator::make($request->all(), $rules,$messages);
+            if($validator->fails()){
+                return $validator->errors();
+            }
+            //check if the user is expelled
+            if($user->state == "expelled"){
+                return ["error" => "The student is expelled."];
+            }
+            if($user->state == "postponed"){
+                return ["error" => "The student's course is already posponed."];
+            }
+            //check the selected date
+            if(strtotime($request->postpone_date) <= strtotime(date("Y-m-d",time()))){
+                return ["error" => "Selected date must not be behind or the same as today."];
+            }
+
+            if($type == "paid"){
+                //check the minus remaining
+                $days_of_postpone       = (strtotime($request->postpone_date) - strtotime(date("Y-m-d",time()))) / 86400;
+                $price                  = $site_settings->day_postpone_price * $days_of_postpone;
+                if($request->paid_money > $price){
+                    return ["error" => "Remaining money must not be below zero."];
+                }
+            }
+            
+        ##############################</validation of the form fields>############################
+
         try{
             
-            $site_settings = $this->site_settings;
-            ############################### <validation of the form fields> ############################
-                $rules = $this->getRules('postpone_user_course', ["type" => $type]);
-                $messages = $this->getMessages('postpone_user_course');
-                $validator = Validator::make($request->all(), $rules,$messages);
-                if($validator->fails()){
-                    return $validator->errors();
-                }
-                //check if the user is expelled
-                if($user->state == "expelled"){
-                    return ["error" => "The student is expelled."];
-                }
-                if($user->state == "postponed"){
-                    return ["error" => "The student's course is already posponed."];
-                }
-                //check the selected date
-                if(strtotime($request->postpone_date) <= strtotime(date("Y-m-d",time()))){
-                    return ["error" => "Selected date must not be behind or the same as today."];
-                }
-
-                if($type == "paid"){
-                    //check the minus remaining
-                    $days_of_postpone       = (strtotime($request->postpone_date) - strtotime(date("Y-m-d",time()))) / 86400;
-                    $price                  = $site_settings->day_postpone_price * $days_of_postpone;
-                    if($request->paid_money > $price){
-                        return ["error" => "Remaining money must not be below zero."];
-                    }
-                }
-                
-                
-            ##############################</validation of the form fields>############################
-
             ############################## <postpone_the_user_course> ################################
                 $postpone_data = new PostponedCoursesUser;
                 $postpone_data->course_user = $user->id;
@@ -681,7 +695,7 @@ class CoursesController extends Controller
                 $user->updated_by = $student_updated_by;
                 $user->save();
             }
-            //return ["error"=> $ex->getMessage()];
+            return ["error"=> $ex->getMessage()];
             return ["error"=> "Something went wrong."];
         }
     }    

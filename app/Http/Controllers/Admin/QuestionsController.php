@@ -143,7 +143,9 @@ class QuestionsController extends Controller
                 }
 
                 if ($hasAbility['add_questions']){
-                    $question->native = $request->native_site_quiz;
+                    $question->native = $request->native_site_question;
+                }else{
+                    $question->native = 0;
                 }
 
                 $question->title = $request->title;

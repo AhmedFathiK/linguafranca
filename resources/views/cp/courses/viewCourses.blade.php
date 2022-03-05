@@ -489,6 +489,8 @@
                 $(document).on('show.bs.modal','#courseModal', function (event) {
                     var button = $(event.relatedTarget); // Button that triggered the modal
                     var modal = $(this);
+                    var row =   table.row( button.closest("tr") );
+                    var row_data =   row.data();
                     if(button.data('process') == "new"){
                         $("#course").find('input[name="_method"]').val("Post");
                         $("#course").attr('action', "{{route('store.course')}}");
@@ -504,18 +506,23 @@
                         $("#courseSubmitBtn").html("Create");
                     }else if (button.data('process') == "edit"){
                         var course_id           = button.data('courseid'); // Extract info from data-* attributes
-                        var course_name         = $("#course_"+ course_id + " td:eq(1)").html();
-                        var course_description  = $("#course_"+ course_id + " td:eq(2)").html();
-                        var course_state        = $("#course_"+ course_id + " td:eq(3)").html();
-                        var course_level_hours  = $("#course_"+ course_id + " td:eq(5)").html();
-                        var course_price        = $("#course_"+ course_id + " td:eq(6)").html();
-                        var course_image        = $("#course_"+ course_id).data('image');
+                        var course_name         = row_data["name"];
+                        var course_description  = row_data["description"];
+                        var course_state        = row_data["state"];
+                        var course_level_hours  = row_data["level_time"];
+                        var course_price        = row_data["price"];
+                        var course_image        = row_data["image"];
                         $("#course").find('input[name="_method"]').val("Patch");
                         $("#course").attr('action', "{{route('store.course')}}/"+ course_id);
                         $("#course_name").val(course_name);
                         $("#course_description").val(course_description);
                         $("#price").val(course_price);
                         $("#image-preview").attr('src', course_image);
+                        $("#level_time").val(course_level_hours);
+                        $("#max_absence_times").val(row_data["max_absence_times"]);
+                        $("#max_absence_in_a_row").val(row_data["max_absence_in_a_row"]);
+                        $("#max_apology_times").val(row_data["max_apology_times"]);
+                        $("#max_apology_in_a_row").val(row_data["max_apology_in_a_row"]);
                         $("#state").val(course_state).trigger("change");
                         $("#state_select").show();
                         $("#state").prop("required", true);
