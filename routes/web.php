@@ -55,6 +55,10 @@ Route::get('/seed', function () {
     Artisan::call('db:seed');
     return "All is done";
 });
+Route::get('/run-commands-scheduler', function () {
+    Artisan::call('schedule:run');
+    return "All is done";
+});
 Route::get('/rollback', function () {
     Artisan::call('migrate:rollback');
     return "All is done";

@@ -18,7 +18,7 @@
 			</div>
 			<div class="main-header-right">
 				<div class="nav nav-item navbar-nav-right ml-auto">
-					{{-- <div class="nav-link" id="bs-example-navbar-collapse-1">
+					<div class="nav-link" id="bs-example-navbar-collapse-1">
 						<form class="navbar-form" role="search">
 							<div class="input-group">
 								<input type="text" class="form-control" placeholder="Search">
@@ -32,7 +32,7 @@
 								</span>
 							</div>
 						</form>
-					</div> --}}
+					</div>
 					<div class="dropdown nav-item main-header-langs">
 						<a class="new nav-link d-none d-md-flex country-flag1" href="#">
 							<span class="avatar country-Flag mr-0 align-self-center bg-transparent">

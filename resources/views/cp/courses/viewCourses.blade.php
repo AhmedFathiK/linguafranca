@@ -229,7 +229,7 @@
                                         <div class="col-6 form-group" id="state_select">
                                             <Label for="state">State:</Label>
                                             <select name="state" id="state"  class="form-control selectpicker" required>
-                                                <option value="In Progress">In Progress</option>
+                                                <option value="In Progress" selected>In Progress</option>
                                                 <option value="Completed">Completed</option>
                                             </select>
                                         </div>
@@ -239,7 +239,7 @@
                             </div>
                             <div class="modal-footer">
                                 <button id="closeCourseModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                <button id="courseSubmitBtn" type="submit" class="btn btn-primary" onclick="">Create</button>
+                                <button id="courseSubmitBtn" type="submit" class="btn btn-primary">Create</button>
                             </div>
                         </div>
                     </div>
@@ -500,6 +500,7 @@
                         $("#level_time").val("1");
                         $("#state").val(null).trigger("change");
                         $("#state_select").hide();
+                        $("#state").prop('required',false);
                         $("#courseSubmitBtn").html("Create");
                     }else if (button.data('process') == "edit"){
                         var course_id           = button.data('courseid'); // Extract info from data-* attributes
@@ -517,6 +518,7 @@
                         $("#image-preview").attr('src', course_image);
                         $("#state").val(course_state).trigger("change");
                         $("#state_select").show();
+                        $("#state").prop("required", true);
                         $("#courseSubmitBtn").html("Update");
                     }
                 });
