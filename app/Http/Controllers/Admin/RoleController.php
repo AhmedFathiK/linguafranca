@@ -141,17 +141,6 @@ class RoleController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Role  $role
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Role $role)
-    {
-        //
-    }
-
-    /**
      * Show the form for editing the specified resource.
      *
      * @param  \App\Models\Role  $role
@@ -159,14 +148,16 @@ class RoleController extends Controller
      */
     public function edit(Role $role)
     {
-        //check permissions
-        if(!hasAbility(['edit_roles'])){
-            abort(403);
-        }
         //get logged in user's role info
         $loggedUserRole = userDetails('logged','role');
         $loggedUserPermissions = $loggedUserRole['permissions'];
         $loggedUserAuthority = $loggedUserRole['authority'];
+        
+        //check permissions
+        if(!hasAbility(['edit_roles']) and $loggedUserAuthority != 1){
+            abort(403);
+        }
+        
         //disallow any user with inferior authorities to edit superior users or even his own role except for the superAdmin
         if($loggedUserAuthority >= $role->authority and $loggedUserAuthority != 1){
             abort(403);
