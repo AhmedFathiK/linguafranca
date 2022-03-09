@@ -129,14 +129,10 @@
                                             </tr>
                                             <tr>
                                                 <form autocomplete="off">
-                                                    <th><button id="reset_notes_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
-                                                    <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
-                                                    <th class="searchable"><input class="form-control" placeholder="Search Group" type="text"></th>
                                                     <th class="searchable"><input class="form-control" placeholder="Search Level" type="text"></th>
                                                     <th class="searchable"><input class="form-control" placeholder="Search Note" type="text"></th>
                                                     <th class="searchable"><input class="form-control" placeholder="Search Created By" type="text"></th>
                                                     <th class="searchable"><input class="form-control" placeholder="Search Updated By" type="text" ></th>
-                                                    <th class="searchable"><input class="form-control" placeholder="Search Updated On" type="text" ></th>
                                                     <th class="searchable"><input class="form-control" placeholder="Search Updated On" type="text" ></th>
                                                 </form>
                                             </tr>
@@ -950,8 +946,8 @@
                         $(this).css({"text-align":"center", "padding":"12px"});
 
                         $('input, select', this).on('keyup change', function() {
-                            if (books_table.column(i).search() !== this.value) {
-                                books_table
+                            if (courses_table.column(i).search() !== this.value) {
+                                courses_table
                                     .column(i)
                                     .search(this.value)
                                     .draw();
@@ -960,7 +956,7 @@
                     });
 
                     // {{--follow-up table--}}
-                    var courses_table = $('#follow_up_table').DataTable({
+                    var follow_up_table = $('#follow_up_table').DataTable({
                         orderCellsTop: true,
                         "processing": true,
                         "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],
@@ -978,28 +974,38 @@
                         },
                         "columns":[
                             {
-                                data: 'course.name',
-                                title: 'Course',
+                                data: 'communication_type',
+                                title: 'Communication Type',
                                 class: 'text-nowrap'
                             },
                             {
-                                data: 'group.name',
-                                title: 'Group',
+                                data: 'type',
+                                title: 'Activity',
                                 class: 'text-nowrap'
                             },
                             {
-                                data: 'level.name',
-                                title: 'Level',
+                                data: 'notes',
+                                title: 'Notes',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'creator.fullname',
+                                title: 'Employee',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'created_at',
+                                title: 'Created At',
                                 class: 'text-nowrap'
                             },
                         ]
                     });
-                    $('#courses_table thead tr:eq(1) th').each(function(i) {
+                    $('#follow_up_table thead tr:eq(1) th').each(function(i) {
                         $(this).css({"text-align":"center", "padding":"12px"});
 
                         $('input, select', this).on('keyup change', function() {
-                            if (books_table.column(i).search() !== this.value) {
-                                books_table
+                            if (follow_up_table.column(i).search() !== this.value) {
+                                follow_up_table
                                     .column(i)
                                     .search(this.value)
                                     .draw();
@@ -1038,13 +1044,18 @@
                                 $('#courses_table_column').show();
                                 $('#courses_table').DataTable().ajax.url("/admincp/users/report/courses/student/"  + student_id).load();
                             break;
+                            case "follow_up":
+                                $('.table-column').hide();
+                                $('#follow_ups_table_column').show();
+                                $('#follow_up_table').DataTable().ajax.url("/admincp/users/get/follow-up/"  + student_id).load();
+                            break;
                         }
                     })
 
                 //{{--############################# </get_main_reports> #############################--}} 
                 
                 //{{--############################# <issue_books> #############################--}}
-                    $(".report-btn").click(function(e) {
+                    /* $(".report-btn").click(function(e) {
                         var report = $(this).data("report");
                         var student_id = $("#students_search").val();
                         switch(report){
@@ -1068,8 +1079,13 @@
                                 $('#books_table_column').show();
                                 $('#books_table').DataTable().ajax.url("/admincp/users/report/books/student/"  + student_id).load();
                             break;
+                            case "foll":
+                                $('.table-column').hide();
+                                $('#books_table_column').show();
+                                $('#books_table').DataTable().ajax.url("/admincp/users/report/books/student/"  + student_id).load();
+                            break;
                         }
-                    })
+                    }) */
                      // modal of books issuance
                     $(document).on('show.bs.modal','#issueBookMadal', function (event) {
                         var button = $(event.relatedTarget); // Button that triggered the modal
