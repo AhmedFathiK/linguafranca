@@ -239,11 +239,12 @@ class CoursesController extends Controller
         }
         try{
             ############################### <validation of the form fields> ############################
-            $rules = $this->getRules('storeAndUpdate');
+            $info['new_course'] = true;
+            $rules = $this->getRules('storeAndUpdate', $info);
             $messages = $this->getMessages('storeAndUpdate');
             $validator = Validator::make($request->all(), $rules,$messages);
             if($validator->fails()){
-                return $validator->errors();
+                return $validator->errors();                    
             }
             ##############################</validation of the form fields>############################
             
@@ -323,7 +324,8 @@ class CoursesController extends Controller
         }
         try{
             ############################### <validation of the form fields> ############################
-                $rules = $this->getRules('storeAndUpdate');
+                $info['new_course'] = true;
+                $rules = $this->getRules('storeAndUpdate', $info);
                 $messages = $this->getMessages('storeAndUpdate');
                 $validator = Validator::make($request->all(), $rules,$messages);
                 if($validator->fails()){
@@ -354,7 +356,7 @@ class CoursesController extends Controller
             return ["success"=> "The course was updated successfully."];
             
         }catch(\Exception $ex){
-            //return ["error"=> $ex->getMessage()];
+            return ["error"=> $ex->getMessage()];
             return ["error"=> "Something went wrong."];
         }
     }
@@ -836,8 +838,10 @@ class CoursesController extends Controller
                     'max_apology_times'     =>  'required|numeric|min:0',
                     'max_apology_in_a_row'  =>  'required|numeric|min:0',
                     'image'                 =>  'mimes:jpg,bmp,png|max:200',
-                    'state'                 =>  ['required',Rule::in($course_state)],
                 ];
+                if(!$info['new_course']){
+                    $rules['state']  = ['required',Rule::in($course_state)];
+                }
                 return $rules;
             break;
             case "enrolment":

@@ -81,7 +81,7 @@ class VocabController extends Controller
                 //generate an audio for the word example
                 $word->example_audio = generateDictionaryAudio($dictionary, $request->word_example);
             }
-
+            
             $word->word = $request->word;
             $word->wordtype = $request->word_type;
             $word->definition = $request->definition;

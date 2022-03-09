@@ -85,12 +85,12 @@ class StudentsReportsController extends Controller
                 case 'attendance':
                     $reports_data = Attendance::with("course:id,name")
                                                 ->with("group:id,name")
-                                                ->with("course_user")
                                                 ->with("level:id,name")
                                                 ->with("creator:id,first_name,surname")
                                                 ->with("updated_user:id,first_name,surname")
                                                 ->where("student_id", "=", $user)
                                                 ->get();
+                    $reports_data->append("course_user");
                     //getting full names
                     foreach ($reports_data as $report_data) {
                         $report_data->creator->fullname = makeFullName($report_data->creator);
