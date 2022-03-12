@@ -1,6 +1,6 @@
-@extends('layouts.master')
+@extends('layouts.admin-master')
 
-@section('head')
+@section('css')
     <style>
         .quiz-wrapper {
             max-width: 1600px;
@@ -261,7 +261,7 @@
         <div class="container-fluid">
             <div class="quiz-wrapper">
                 <div class="row quiz">
-{{-- 
+                {{-- 
                     <header class="col-12 quiz-header">
                         <div class="row">
                             <div class="col-12 col-md-2 text-center">
@@ -286,7 +286,7 @@
 
                     <div class="col-12 quiz-questions-container mt-2">
                         <div class="progress rounded-button margin-bottom-5 centered" style="height: 15px; width:80%; position:relative;">
-                            <span style="position: absolute;top: 6px;font-size: 14px;right: 49%; font-weight:bolder;"></span>
+                            <span style="position: absolute;top: -3px;font-size: 14px;right: 49%; font-weight:bolder;"></span>
                             <div id="progress_bar" class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
                         </div>
                         
@@ -304,7 +304,7 @@
     <!-- /.content -->
 @endsection
 
-@section('js-codes')
+@section('js')
     <script>
         $(document).ready(function() {
             
