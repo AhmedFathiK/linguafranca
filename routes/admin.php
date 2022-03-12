@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\VocabController;
 use App\Http\Controllers\Admin\VouchersController;
 use App\Http\Controllers\Admin\BooksController;
 use App\Http\Controllers\Admin\GrammarRulesController;
+use App\Http\Controllers\Admin\LeadsController;
 use App\Http\Controllers\Admin\SiteSettingsController;
 use App\Http\Controllers\Admin\StudentsReportsController;
 use GuzzleHttp\Middleware;
@@ -206,16 +207,24 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::get('/instructors/sessions', [GroupsTimelineController::class, 'showInstructorsSessions'])->name('view.instructors.sessions');
         Route::post('/instructors/sessions/{from?}/{to?}', [GroupsTimelineController::class, 'showInstructorsSessionsAjax'])->name('view.instructors.sessions.ajax');
         Route::patch('/instructors/sessions/group/{group}/session/{session}', [GroupsTimelineController::class, 'updateInstructorsession'])->name('update.instructor.session');
-        Route::get('/create', [UsersController::class, 'create'])->name('create.user');
         Route::post('/suspended/{user}', [UsersController::class, 'unsuspend'])->name('unsuspend.user');
         Route::post('/points_converter/{user?}/{money?}', [UsersController::class, 'userPointsToMoney'])->name('points.converter');
         Route::post('/', [UsersController::class, 'store'])->name('store.user');
         Route::post('/add_student/{lead?}', [UsersController::class, 'add_student'])->name('add.student');
-        Route::get('/{user}/edit', [UsersController::class, 'edit'])->name('edit.user');
         Route::patch('/{user}', [UsersController::class, 'update'])->name('update.user');
         Route::delete('/{user}', [UsersController::class, 'SuspendUser'])->name('suspend.user');
     });
     ################################# End Users #############################################
+    
+    ################################### Leads ###############################################
+    Route::prefix('admincp/leads')->group(function () {
+        Route::post('/lead-phone/{search}', [LeadsController::class, 'getLeadByPhoneOrName'])->name('get.lead.by.phone');
+        Route::get('/', [LeadsController::class, 'index'])->name('view.leads');
+        Route::post('/ajax', [LeadsController::class, 'showLeadsAjax'])->name('view.leads.ajax');
+        Route::post('/', [LeadsController::class, 'store'])->name('store.lead');
+        Route::patch('/{user}', [LeadsController::class, 'update'])->name('update.lead');
+    });
+    ################################# End Leads #############################################
 
     ################################### Vouchers ###############################################
     Route::prefix('admincp/vouchers')->group(function () {

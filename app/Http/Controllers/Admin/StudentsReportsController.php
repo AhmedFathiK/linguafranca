@@ -24,7 +24,7 @@ class StudentsReportsController extends Controller
     public function index(User $user = null)
     {
         //check permissions
-        if(!hasAbility(['view_student_report'])){
+        if(!hasAbility(['view_student_reports'])){
             abort(403);
         }
         $site_settings = SiteSetting::first();
@@ -48,7 +48,7 @@ class StudentsReportsController extends Controller
     public function Report($report, $user)
     {
         //check permissions
-        if(!hasAbility(['view_student_report'])){
+        if(!hasAbility(['view_student_reports'])){
             abort(403);
         }
         try{

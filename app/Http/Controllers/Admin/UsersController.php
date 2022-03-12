@@ -228,7 +228,7 @@ class UsersController extends Controller
     public function showFollowUp(Request $request, User $user)
     {
         //check permissions
-        if(!hasAbility(['follow_up'])){
+        if(!hasAbility(['view_student_reports'])){
             return ["error" => "You don't have enough permissions to perform this action."];
         }
         return $follow_ups = UsersFollowUp::where("user_id", $user->id)->with("creator")->get();

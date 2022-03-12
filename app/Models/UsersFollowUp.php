@@ -8,13 +8,13 @@ use Illuminate\Database\Eloquent\Model;
 class UsersFollowUp extends Model
 {
     use HasFactory;
-
-    
-    public function creator(){
+    public function creator()
+    {
         return $this->belongsTo(User::class, 'creator_id');
     }
-    
-    public function getCreatedAtAttribute($value){
-        return date("d-M-Y", strtotime($value));
+
+    public function getCreatedAtAttribute($value)
+    {
+        return date("d M, Y", strtotime($value));
     }
 }

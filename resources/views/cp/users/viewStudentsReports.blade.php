@@ -1,6 +1,6 @@
 @extends('layouts.admin-master',['datatable' => true])
 @section('css')
-         <style>
+    <style>
         .actionsIcons {
             max-width: 77.500px;
             padding: 5px !important;

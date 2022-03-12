@@ -14,6 +14,10 @@ return [
             'edit_users'                    => 'Edit Users',
             'suspend_users'                 => 'Suspend Users',
             'follow_up'                     => 'Follow Up'
+        ],        
+        'leads' => [
+            'follow_up_leads'               => 'Follow Up Leads',
+            'supervise_leads'               => 'Supervise Leads'
         ],
         'instructors' => [
             'view_instructors_sessions'     => 'View Instructors\' Sessions',
@@ -25,7 +29,7 @@ return [
             'change_student_course_group'   => 'Change Student\'s course group',
             'postpone_student_course'       => 'Postpone Student\'s course group',
             'rejoin_student_course'         => 'Rejoin a student to a course',
-            'view_student_report'           => 'View Student Report',
+            'view_student_reports'           => 'View Student Reports',
             'edit_student_report'           => 'Edit Student Report',
             'delete_student_report'         => 'Delete Student Report',
             'reserve_student_exam'          => 'Reserve Exams To student'

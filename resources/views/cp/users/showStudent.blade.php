@@ -2057,7 +2057,7 @@
                     //{{--############################# <rejoin_student_course> ##################################--}}
                         
                         //{{--clear the form data on modal show--}}
-                        $('#rejoin_student_course').on('show.bs.modal', function(event) {
+                        $('#follow_up_modal').on('show.bs.modal', function(event) {
                             var button = $(event.relatedTarget); // Button that triggered the modal
                             var modal = $(this);
                             modal.find('form').trigger('reset');
