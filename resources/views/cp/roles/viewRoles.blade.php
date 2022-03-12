@@ -30,7 +30,7 @@
         </div>
         @if ($hasAbility['add_roles'])
             <div class="mb-3 mb-xl-0">
-                <a href="{{route('create.role')}}" class="btn btn-info"><i class="fas fa-plus"></i> Create a new user</a>
+                <a href="{{route('create.role')}}" class="btn btn-info"><i class="fas fa-plus"></i> Create a new role</a>
             </div>
         @endif
         

@@ -138,7 +138,8 @@ class SiteSettingsController extends Controller
             $selected_roles = [
                 $request->instructors_role,
                 $request->students_role,
-                $request->leads_role
+                $request->leads_role,
+                $request->sales_employees_role,
             ];
             $selected_roles_data = Role::whereIn('id', $selected_roles)->get();
             foreach ($selected_roles_data as $selected_role_data) {
@@ -157,6 +158,7 @@ class SiteSettingsController extends Controller
             $settings->instructors_role_id      = $request->instructors_role;
             $settings->students_role_id         = $request->students_role;
             $settings->leads_role_id            = $request->leads_role;
+            $settings->sales_employees_role_id  = $request->sales_employees_role;
             $settings->save();
             ############################# </Updating_the_settings> #################################
 

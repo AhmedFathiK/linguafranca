@@ -196,23 +196,32 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
 
     ################################### Users ###############################################
     Route::prefix('admincp/users')->group(function () {
-        Route::post('/student-phone/{search}', [UsersController::class, 'getStudentByPhoneOrName'])->name('get.student.by.phone');
-        Route::get('/{type?}', [UsersController::class, 'index'])->name('view.users');
+        //general
+        Route::get('/type/{type?}', [UsersController::class, 'index'])->name('view.users');
         Route::post('/ajax/{type?}', [UsersController::class, 'showUsersAjax'])->name('view.users.ajax');
+        Route::patch('/{user}', [UsersController::class, 'update'])->name('update.user');
+        Route::delete('/{user}', [UsersController::class, 'SuspendUser'])->name('suspend.user');
+        Route::post('/suspended/{user}', [UsersController::class, 'unsuspend'])->name('unsuspend.user');
+
+        //Students
+        Route::post('/student-search/{search}', [UsersController::class, 'getStudentByPhoneOrName'])->name('get.student.by.phone');
         Route::get('/options/student/{user?}', [UsersController::class, 'showStudent'])->name('show.student');
         Route::get('/report/student/{user?}', [StudentsReportsController::class, 'index'])->name('show.student.report');
         Route::post('/report/{report}/student/{user}', [StudentsReportsController::class, 'report'])->name('show.student.report.ajax');
         Route::post('/follow-up/{user?}', [UsersController::class, 'followUp'])->name('follow.student.up');
         Route::post('/get/follow-up/{user?}', [UsersController::class, 'showFollowUp'])->name('get.student.follow.ups.ajax');
+        Route::post('/add_student/{lead?}', [UsersController::class, 'add_student'])->name('add.student');
+        Route::post('/points_converter/{user?}/{money?}', [UsersController::class, 'userPointsToMoney'])->name('points.converter');
+
+        //instructors
         Route::get('/instructors/sessions', [GroupsTimelineController::class, 'showInstructorsSessions'])->name('view.instructors.sessions');
         Route::post('/instructors/sessions/{from?}/{to?}', [GroupsTimelineController::class, 'showInstructorsSessionsAjax'])->name('view.instructors.sessions.ajax');
         Route::patch('/instructors/sessions/group/{group}/session/{session}', [GroupsTimelineController::class, 'updateInstructorsession'])->name('update.instructor.session');
-        Route::post('/suspended/{user}', [UsersController::class, 'unsuspend'])->name('unsuspend.user');
-        Route::post('/points_converter/{user?}/{money?}', [UsersController::class, 'userPointsToMoney'])->name('points.converter');
         Route::post('/', [UsersController::class, 'store'])->name('store.user');
-        Route::post('/add_student/{lead?}', [UsersController::class, 'add_student'])->name('add.student');
-        Route::patch('/{user}', [UsersController::class, 'update'])->name('update.user');
-        Route::delete('/{user}', [UsersController::class, 'SuspendUser'])->name('suspend.user');
+
+        //Sales Employees
+        Route::post('/sales-employee-search/{search}', [UsersController::class, 'getSalesManByPhoneOrName'])->name('get.student.by.phone');
+
     });
     ################################# End Users #############################################
     

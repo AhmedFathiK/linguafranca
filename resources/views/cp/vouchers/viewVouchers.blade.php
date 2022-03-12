@@ -296,7 +296,7 @@
                         dropdownParent: "#addAndEditModal",
                         ajax: {
                                 url: function (params) {
-                                    return '/admincp/users/student-phone/' + params.term;
+                                    return '/admincp/users/student-search/' + params.term;
                                 },
                                 type:"post",
                                 data:{"_token":"{{csrf_token()}}"},
