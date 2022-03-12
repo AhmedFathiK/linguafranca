@@ -465,7 +465,9 @@
                         $("#student_name").val(data["text"]);
                         $("#student_phone").val(data["phone"]);
                         $("#student_id").val(data["id"]);
-                        
+                        $('.table-column').hide();
+                        $('#notes_table, #payments_table, #attendance_table, #books_table, #courses_table, #follow_up_table').DataTable().ajax.url("{{route('post.empty.array')}}").load();
+                        $('.report-btn').prop("checked", false);
                         window.history.replaceState('', '{{$site_settings->name}}' + ' | ' + data["text"] + "Report" , '{{route("show.student.report")}}/' + data['id']);
                         $(".reports-details").show();
                     });
