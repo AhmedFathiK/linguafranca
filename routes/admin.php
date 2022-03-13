@@ -229,9 +229,12 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
     Route::prefix('admincp/leads')->group(function () {
         Route::post('/lead-phone/{search}', [LeadsController::class, 'getLeadByPhoneOrName'])->name('get.lead.by.phone');
         Route::get('/', [LeadsController::class, 'index'])->name('view.leads');
+        Route::get('/follow-up/{lead}', [LeadsController::class, 'followUp'])->name('follow.up.lead');
+        Route::post('/follow-up/{lead}', [LeadsController::class, 'addLeadActivity'])->name('add.lead.follow.up.activity');
+        Route::post('/follow-up-report/{lead}', [LeadsController::class, 'showReportAjax'])->name('lead.follow.up.report.ajax');
         Route::post('/ajax', [LeadsController::class, 'showLeadsAjax'])->name('view.leads.ajax');
         Route::post('/', [LeadsController::class, 'store'])->name('store.lead');
-        Route::patch('/{user}', [LeadsController::class, 'update'])->name('update.lead');
+        Route::patch('/{lead}', [LeadsController::class, 'update'])->name('update.lead');
     });
     ################################# End Leads #############################################
 

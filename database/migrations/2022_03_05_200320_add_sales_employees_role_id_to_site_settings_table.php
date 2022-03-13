@@ -14,7 +14,7 @@ class AddSalesEmployeesRoleIdToSiteSettingsTable extends Migration
     public function up()
     {
         Schema::table('site_settings', function (Blueprint $table) {
-            $table->unsignedInteger("sales_employees_role_id");
+            $table->unsignedInteger("sales_employees_role_id")->after("leads_role_id");
         });
     }
 
@@ -26,7 +26,7 @@ class AddSalesEmployeesRoleIdToSiteSettingsTable extends Migration
     public function down()
     {
         Schema::table('site_settings', function (Blueprint $table) {
-            //
+            $table->dropColumn("sales_employees_role_id");
         });
     }
 }

@@ -149,6 +149,45 @@ class UsersController extends Controller
     }
     
     /**
+     * Get salesmen for ajax calls.
+     *
+     * @return an array of user's data
+     */
+    public function getSalesManByPhoneOrName($search)
+    {
+        $term = trim($search);
+        if($term){
+            $site_settings = $this->site_settings;
+            $students = User::select('id', 'first_name', 'surname', 'suspended', 'phone1', 'role_id')
+                            ->where(function ($query) use($site_settings)
+                            {
+                                $query->where('role_id', $site_settings->sales_employees_role_id);
+                            })
+                            ->Where(function ($query) use($term)
+                            {
+                                //if search has value by user, filter the results
+                                if($term != "undefined"){
+                                    $query->where('phone1', 'like', "%$term%")
+                                        ->orWhere(DB::raw('concat(first_name, " ", surname)'), 'like', "%$term%");
+                                }
+                            })
+                            ->where("suspended", 0)
+                            ->get();
+            $ajax_data=array();
+            if(count($students) > 0){
+                foreach ($students as $student) {
+                    $ajax_data[] = array(
+                        "id"=>$student->id, 
+                        "text"=> $student->fullName,
+                        "phone"=> $student->phone1
+                    );
+                }
+            }
+            return json_encode($ajax_data);
+        }
+    }    
+    
+    /**
      * Get user simple data by phone number for ajax call.
      *
      * @return an array of user's data
@@ -196,7 +235,6 @@ class UsersController extends Controller
             return ["error" => "You don't have enough permissions to perform this action."];
         }
         ############################### <validation of the form fields> ############################
-            $hasAbility['assign_roles']= hasAbility('assign_roles');
             $rules = $this->getRules('follow_up');
             $messages = $this->getMessages('follow_up');
             $validator = Validator::make($request->all(), $rules,$messages);
@@ -334,54 +372,55 @@ class UsersController extends Controller
         if(!hasAbility(['add_users'])){
             abort(403);
         }
-        try{
-            ############################### <validation of the form fields> ############################
-                $site_settings = $this->site_settings;
-                
-                $hasAbility['assign_roles']= hasAbility('assign_roles');
-                if($hasAbility['assign_roles']){
-                    $info['validate_role'] = true;
-                    if ($request->password){
-                        $info['password_required'] = true;
-                    }else{
-                        $request->password = "12345678";
-                    }
+        ############################### <validation of the form fields> ##########################
+            $site_settings = $this->site_settings;
                     
-                    $rules = $this->getRules('storeAndUpdate', $info);
-                    $role = Role::findOrFail($request->role);
-                }else{//if the current logged user doesn't have the ability to assign roles, the new user will be with "lead" role
-                    $rules = $this->getRules('storeAndUpdate');
-                    $role = Role::findOrFail($site_settings->leads_role_id);
+            $hasAbility['assign_roles']= hasAbility('assign_roles');
+            if($hasAbility['assign_roles']){
+                $info['validate_role'] = true;
+                if ($request->password){
+                    $info['password_required'] = true;
+                }else{
+                    $request->password = "12345678";
                 }
-
                 
-                $messages = $this->getMessages('storeAndUpdate');
-                $validator = Validator::make($request->all(), $rules,$messages);
-                if($validator->fails()){
-                    return $validator->errors();
-                }
+                $rules = $this->getRules('storeAndUpdate', $info);
+                $role = Role::findOrFail($request->role);
+            }else{//if the current logged user doesn't have the ability to assign roles, the new user will be with "lead" role
+                $rules = $this->getRules('storeAndUpdate');
+                $role = Role::findOrFail($site_settings->leads_role_id);
+            }
 
-                //check if the user messed up with the form to assign a superior role to a new user
-                if($role->authority <= userDetails('logged', "role")['authority']){
-                    return ["error"=> "You can't assign a superior or equal role to yours to other users."];
-                }
-                //check if the email address exists to another user
-                if (User::where('email', '=', $request->email)->count() > 0){
-                    return ["error"=> "There is another user with the same email address."];
-                }
-                //check if the main phone number exists to another user
-                if (User::where('phone1', '=', $request->phone1)->count() > 0){
-                    return ["error"=> "There is another user with the same main phone number."];
-                }
-                //check if the national id exists to another user
-                if (User::where('national_id', '=', $request->national_id)->count() > 0 and $request->national_id != null){
-                    return ["error"=> "There is another user with the same national ID."];
-                }
-                //check if the main phone number is the same as the alternative one
-                if ( $request->phone1 == $request->phone2){
-                    return ["error"=> "The main phone number should be different from the alternative one."];
-                }
-            ##############################</validation of the form fields>############################
+            
+            $messages = $this->getMessages('storeAndUpdate');
+            $validator = Validator::make($request->all(), $rules,$messages);
+            if($validator->fails()){
+                return $validator->errors();
+            }
+
+            //check if the user messed up with the form to assign a superior role to a new user
+            if($role->authority <= userDetails('logged', "role")['authority']){
+                return ["error"=> "You can't assign a superior or equal role to yours to other users."];
+            }
+            //check if the email address exists to another user
+            if (User::where('email', '=', $request->email)->count() > 0){
+                return ["error"=> "There is another user with the same email address."];
+            }
+            //check if the main phone number exists to another user
+            if (User::where('phone1', '=', $request->phone1)->count() > 0){
+                return ["error"=> "There is another user with the same main phone number."];
+            }
+            //check if the national id exists to another user
+            if (User::where('national_id', '=', $request->national_id)->count() > 0 and $request->national_id != null){
+                return ["error"=> "There is another user with the same national ID."];
+            }
+            //check if the main phone number is the same as the alternative one
+            if ( $request->phone1 == $request->phone2){
+                return ["error"=> "The main phone number should be different from the alternative one."];
+            }
+        ##############################</validation of the form fields>############################
+        try{
+            
                 
             ############################## <inserting the user data> ################################
                 $user= new User;

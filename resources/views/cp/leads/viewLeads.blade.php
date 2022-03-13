@@ -49,6 +49,7 @@
                                         <th class="searchable" style="width: 20%">Name</th>
                                         <th class="searchable" style="width: 15%">State</th>
                                         <th class="searchable">Phone number</th>
+                                        <th class="searchable">Sales Employee</th>
                                         <th class="searchable">National ID</th>
                                         <th class="searchable">University</th>
                                         <th class="searchable">Faculty</th>
@@ -60,14 +61,14 @@
                                             <th  class="padding-10"><button id="reset_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search Name" type="text"></th>
                                             <th class="searchable padding-10">
-                                                <select class="form-control selectpicker">
-                                                    <option label="Select"></option>
+                                                <select class="form-control" id="state_filter">
                                                     <option value="new">New</option>
-                                                    <option label="active">Active</option>
-                                                    <option label="dead">Dead</option>
+                                                    <option value="active">Active</option>
+                                                    <option value="dead">Dead</option>
                                                 </select>
                                             </th>
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search Phone Number" type="text"></th>
+                                            <th class="searchable padding-10"><input class="form-control" placeholder="Search Employee" type="text"></th>
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search National ID" type="text" ></th>
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search University" type="text" ></th>
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search Faculty" type="text" ></th>
@@ -85,6 +86,7 @@
                                         <th class="searchable" style="width: 20%">Name</th>
                                         <th class="searchable" style="width: 15%">State</th>
                                         <th class="searchable">Phone number</th>
+                                        <th class="searchable">Sales Employee</th>
                                         <th class="searchable">National ID</th>
                                         <th class="searchable">University</th>
                                         <th class="searchable">Faculty</th>
@@ -102,7 +104,7 @@
 
         @if($hasAbility["supervise_leads"])
             <div class="modal fade" id="addAndEditModal" tabindex="-1" role="dialog" aria-hidden="true">
-                <form  id="addAndEditUserForm" action="{{route('store.lead')}}" method="post">
+                <form  id="addAndEditForm" action="{{route('store.lead')}}" method="post">
                     @method('POST')
                     @csrf
                     <div class="modal-dialog">
@@ -128,6 +130,21 @@
                                             <label for="sales_employee">Sales Employee:</label>
                                             <select name="sales_employee" id="sales_employee" class="form-control">
 
+                                            </select>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <label for="course">Sales Course:</label>
+                                            <select name="course" id="course" class="form-control">
+
+                                            </select>
+                                        </div>
+                                        <div class="col-6 form-group" id="state_col">
+                                            <label for="state">State:</label>
+                                            <select name="state" id="state" class="selectpicker">
+                                                <option value="new">New</option>
+                                                <option value="active">Active</option>
+                                                <option value="dead">Dead</option>
+                                                <option value="done">Done</option>
                                             </select>
                                         </div>
                                         <div class="col-6 form-group">
@@ -171,260 +188,325 @@
 @endsection
 @section('js')
 
-        <script>
-            $(document).ready(function () {
-                //{{--############################# <tables_options> #############################--}}
-                    var table = $('#leads').DataTable({
-                        orderCellsTop: true,
-                        "processing": true,
-                        "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],
-                        fixedHeader: true,
-                        "searching": true,
-                        "order": [[ 1, "asc" ]],
-                        autoWidth: false,
-                        ajax:{
-                            url:"{{route('view.leads.ajax')}}",
-                            dataSrc: "",
-                            data:{
-                                "_token": "{{csrf_token()}}"
-                            },
-                            type:"post"
-                        },
-                        responsive: {
-                            details: {
-                                type: 'column'
-                            }
-                        },
-                        "createdRow": function( row, data, dataIndex ) {
-                            
-                        },
-                        "columns":[{
-                                data: 'id',
-                                render: function(data, type, row) {
-                                    return "";
-                                }
-                            },
-                            {
-                                data: 'id',
-                                render: function ( data, type, row ) {
-                                    var buttons = ''
-                                                @if ($hasAbility["supervise_leads"])
-                                                    +'<a data-userid="'+data+'" data-process="edit" data-toggle="modal" data-target="#addAndEditModal" href="javascript:void(0)" title="Edit The Course">'+
-                                                        '<span class="fa-stack" style="vertical-align: top;">'+
-                                                            '<i class="fas fa-circle fa-stack-2x"></i>'+
-                                                            '<i  class="fas fa-edit fa-stack-1x"></i>'+
-                                                        '</span>'+
-                                                    '</a> '
-                                                @endif
-                                                @if ($hasAbility["supervise_leads"])
-                                                    +'<a href="javascript:void(0)" data-toggle="modal" data-target="#suspendUserModal" data-userid="'+data+'" title="Suspend the user">'+
-                                                        '<span class="fa-stack" style="vertical-align: top;">'+
-                                                            '<i class="fas fa-circle fa-stack-2x"></i>'+
-                                                            '<i class="fas fa-user-slash fa-stack-1x"></i>'+
-                                                        '</span>'+
-                                                    '</a>'
-                                                @endif;
-                                    return buttons;
-                                },
-                                
-                                title: 'Actions', 
-                            },
-                            {
-                                data: 'fullname',
-                                title: 'Name',
-                                className: "text-nowrap",
-                            },
-                            {
-                                data: 'state',
-                                title: 'State',
-                            },
-                            {
-                                data: 'phone1',
-                                title: 'Phone number'
-                            },
-                            {
-                                data: 'national_id',
-                                title: 'National ID'
-                            },
-                            {
-                                data: 'university',
-                                title: 'University'
-                            },
-                            {
-                                data: 'faculty',
-                                title: 'Faculty'
-                            },
-                            {
-                                data: 'address',
-                                title: 'Address'
-                            }
-                        ],
-                        "columnDefs": [
-                                        {
-                                className: 'dtr-control',
-                                orderable: false,
-                                targets: 0
-                            },
-                            {
-                                "targets": [1],
-                                "searchable": false,
-                                "sortable":true,
-                            },
-                            {
-                                "targets": [7,8],
-                                "visible": false,
-                            }
-                        ],
-                        buttons: ['excel', 'pdf', 'colvis' ],
-                        "initComplete": function() {
-                            $(".table-buttons").append(table.buttons().container());
-                        },
-                        drawCallback: function () {
-                            
-                            $("#leads thead tr:eq(1) th").each(function( index ){
-                                $(this).attr("style",$("#leads thead tr:eq(0)").find("th:eq("+index+")").attr("style"));
-                            })
-                            
-                        }
-                    });            
-                    $('#leads thead tr:eq(1) th').each(function(i) {
-                        $(this).css({"text-align":"center", "padding":"12px"});
-                        $('input, select', this).on('keyup change clear', function() {
-                            if (table.column(i).search() !== this.value) {
-                                table
-                                    .column(i)
-                                    .search(this.value)
-                                    .draw();
-                            }
-                        });
-                    });
-
-                    //hide search header row columns on resize
-                    table.on( 'responsive-resize', function ( e, datatable, columns ) {
-                        var count = columns.reduce( function (a, b, index) {
-                        $("#leads thead tr:eq(1) th:eq("+index+")").attr("style",$("#leads thead tr:eq(1)").prev().find("th:eq("+index+")").attr("style"));
-                        return b === false ? a+1 : a;
-                        }, 0 );
-                    } );
-                    $(document).on("click", "#refresh_table", function () {
-                        $('.dataTable thead select').val(null).trigger("change");
-                        $('.searchable input').val(null).trigger("change");
-                        table.search('').draw();
-                        table.columns('').search('').ajax.reload();
-                    })
-                    //reset table thead search inputs
-                    $("#reset_table_search").click(function(){
-                        $('.dataTable thead select2').val(null).trigger("change");
-                        $('.searchable input').val(null).trigger("change");
-                    });
-                //{{--############################# </tables_options> #############################--}}
-                @if($hasAbility["supervise_leads"])
-                //{{--############################# <submit_user_data> #############################--}}
-                    $("#addAndEditUserForm").submit(function(e){
-                        e.preventDefault();
-                        var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
-                        var formData = new FormData(this);
-                        /* {{--change the text of the submit button--}} */
-                        submitButton.prop( 'disabled', true );
-                        var buttonText = submitButton.text();
-                        submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-                        //{{--submit user data--}}
-                        $.ajax({
-                            url: $(this).attr('action'),
-                            type: "post",
-                            data: formData,
-                            contentType:false,
-                            processData:false,
-                            success: function (Messages) {
-                                for (var key in Messages) {
-                                    console.log("success");
-                                    if (key == "success"){//{{--if there is no error--}}
-                                        toastr.success(Messages[key]);
-                                        submitButton.prop( 'disabled', false );
-                                        submitButton.html(buttonText);
-                                        $("#closeAddAndEditModal").click();
-                                        $('#users').DataTable().ajax.reload(null, false);
-                                    }else if (key == "error") {//{{--if there is a handeled error--}}
-                                        toastr.error(Messages[key]);
-                                        submitButton.prop( 'disabled', false );
-                                        submitButton.html(buttonText);
-                                    }else {//{{--if there is another validation error or an unhandeled one--}}
-                                        toastr.error(Messages[key]);
-                                        submitButton.prop( 'disabled', false );
-                                        submitButton.html(buttonText);
-                                    }
-                                }
-                            },
-                            error:function (Messages) {
-                                toastr.error("Failed to create the user.");
-                                submitButton.prop( 'disabled', false );
-                                submitButton.html(buttonText);
-                            }
-
-                        });
-                    });
-                    $('#addAndEditModal').on('show.bs.modal', function(event) {
-                        var button  = $(event.relatedTarget) // Button that triggered the modal
-                        var process = button.data('process') // Extract info from data-* attributes
-                        var user_id = button.data('userid'); // Extract info from data-* attributes
-                        // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
-                        // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
-                        var modal = $(this)
-                        var row = $("#user_" + user_id);
-                        if (process == "new"){
-                            modal.find('form').attr('action', '/admincp/users');
-                            modal.find('input[name="_method"]').val('POST');
-                            $("#AddAndEditModalLabel").html('Add a new user');
-                            $("#first_name").val("");
-                            $("#surname").val("");
-                            $("#email").val("");
-                            $("#role").empty().trigger('change');
-                            $("#phone1").val("");
-                            $("#phone2").val("");
-                            $("#address").val("");
-                            $("#university").val("");
-                            $("#faculty").val("");
-                            $("#national_id").val("");
-                            $("#AddAndEditModalSubmitBtn").html("create");
-                            $("#password").attr("required", "required");
-                            $("#password_confirmation").attr("required", "required");
-                            
-                        }else if(process == "edit"){
-                            var user_first_name     = row.data('first_name');
-                            var user_surname        = row.data('surname');
-                            var user_email          = $("#user_"+ user_id + " td:eq(5)").html();
-                            var user_role_id        = row.data('role');
-                            var user_role_name      = $("#user_"+ user_id + " td:eq(3)").html();
-                            var user_phone               = $("#user_"+ user_id + " td:eq(4)").html();
-                            var user_alt_phone           = row.data('alt_phone');
-                            var user_address        = $("#user_"+ user_id + " td:eq(9)").html();
-                            var user_university     = $("#user_"+ user_id + " td:eq(7)").html();
-                            var user_faculty        = $("#user_"+ user_id + " td:eq(8)").html();
-                            var user_national_id    = $("#user_"+ user_id + " td:eq(6)").html();
-                            modal.find('form').attr('action', '/admincp/users/' + user_id);
-                            modal.find('input[name="_method"]').val('PATCH');
-                            $("#AddAndEditModalLabel").html('Edit a user');
-                            $("#first_name").val(user_first_name);
-                            $("#surname").val(user_surname);
-                            $("#email").val(user_email);
-                            $("#role").empty().trigger('change');
-                            $("#role").append('<option value="'+ user_role_id + '">'+ user_role_name +'</option>').val(user_role_id).trigger('change');
-                            $("#phone1").val(user_phone);
-                            $("#phone2").val(user_alt_phone);
-                            $("#address").val(user_address);
-                            $("#university").val(user_university);
-                            $("#faculty").val(user_faculty);
-                            $("#national_id").val(user_national_id);
-                            $("#AddAndEditModalSubmitBtn").html("Update");
-                            $("#password").removeAttr("required");
-                            $("#password_confirmation").removeAttr("required");
-                        }
-                    })
-                //{{--############################# </submit_user_data> #############################--}}
-                @endif
+    <script>
+        $(document).ready(function () {
+            $("#state_filter").select2({
+                theme: 'bootstrap4',
+                placeholder: "Select State",
+                allowClear: true,
             });
+            //{{--initialize courses select2 in the new-course modal--}}
+            $("#course").select2({
+                theme: 'bootstrap4',
+                placeholder: "Select A Course",
+                allowClear: true,
+                minimumInputLength: 2,
+                dropdownParent: "#addAndEditModal",
+                ajax: {
+                    url: function (params) {
+                        if(params.term == null){
+                            return '/admincp/courses/ajax/undefined/completed';
+                        }else{
+                            var term = params.term.trim();
+                            if(term == ""){
+                                return '/admincp/courses/ajax/undefined/completed';
+                            }else{
+                                return '/admincp/courses/ajax/'+ term +'/completed';
+                            }
+                        }
+                    },
+                    type:"get",
+                    processResults:function(response){
+                        return {results: response}
+                    },
+                    delay:250
+                }
+            });
+            //{{--############################# <SalesMenSelect> #############################--}}
+                $("#sales_employee").select2({
+                    theme: 'bootstrap4',
+                    placeholder: "Select An Employee",
+                    allowClear: true,
+                    dropdownParent: $("#addAndEditModal"),
+                    ajax: {
+                        url: function (params) {
+                            if(params.term == null){
+                                return '/admincp/users/sales-employee-search/undefined';
+                            }else{
+                                var term = params.term.trim();
+                                if(term == ""){
+                                    return '/admincp/users/sales-employee-search/undefined';
+                                }else{
+                                    return '/admincp/users/sales-employee-search/'+ term;
+                                }
+                            }
+                        },
+                        type:"post",
+                        data:{"_token":"{{csrf_token()}}"},
+                        processResults:function(response){
+                            return {results: JSON.parse(response)}
+                        },
+                        delay:250
+                    }
+                });
+            //{{--############################# </SalesMenSelect> #############################--}}
 
-        </script>
+            //{{--############################# <tables_options> #############################--}}
+                var table = $('#leads').DataTable({
+                    orderCellsTop: true,
+                    "processing": true,
+                    "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],
+                    fixedHeader: true,
+                    "searching": true,
+                    "order": [[ 1, "asc" ]],
+                    autoWidth: false,
+                    ajax:{
+                        url:"{{route('view.leads.ajax')}}",
+                        dataSrc: "",
+                        data:{
+                            "_token": "{{csrf_token()}}"
+                        },
+                        type:"post"
+                    },
+                    responsive: {
+                        details: {
+                            type: 'column'
+                        }
+                    },
+                    "createdRow": function( row, data, dataIndex ) {
+                        $(row).attr( 'id', "lead_" + data['id'] );
+                    },
+                    "columns":[{
+                            data: 'id',
+                            render: function(data, type, row) {
+                                return "";
+                            }
+                        },
+                        {
+                            data: 'id',
+                            render: function ( data, type, row ) {
+                                var buttons = ''
+                                    @if ($hasAbility["supervise_leads"])
+                                        +'<a data-leadid="'+data+'" data-process="edit" data-toggle="modal" data-target="#addAndEditModal" href="javascript:void(0)" title="Edit The Course">'+
+                                            '<span class="fa-stack" style="vertical-align: top;">'+
+                                                '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                '<i  class="fas fa-edit fa-stack-1x"></i>'+
+                                            '</span>'+
+                                        '</a> '
+                                    @endif
+                                return buttons;
+                            },
+                            
+                            title: 'Actions', 
+                        },
+                        {
+                            data: 'fullname',
+                            title: 'Name',
+                            render: function ( data, type, row ) {
+                                var follow_up_link = ''+
+                                    '<a href="leads/follow-up/' + row['id'] + '" title="Follow Up">'+
+                                        data+ 
+                                    '</a>';
+                                return follow_up_link;
+                            },
+                            className: "text-nowrap",
+                        },
+                        {
+                            data: 'state',
+                            title: 'State',
+                        },
+                        {
+                            data: 'phone1',
+                            title: 'Phone number'
+                        },
+                        {
+                            data: 'sales_employee.fullname',
+                            title: 'Sales Employee',
+                            defaultContent: "Not Set"
+                        },
+                        {
+                            data: 'national_id',
+                            title: 'National ID'
+                        },
+                        {
+                            data: 'university',
+                            title: 'University'
+                        },
+                        {
+                            data: 'faculty',
+                            title: 'Faculty'
+                        },
+                        {
+                            data: 'address',
+                            title: 'Address'
+                        }
+                    ],
+                    "columnDefs": [
+                                    {
+                            className: 'dtr-control',
+                            orderable: false,
+                            targets: 0
+                        },
+                        {
+                            "targets": [1],
+                            "searchable": false,
+                            "sortable":true,
+                        },
+                        {
+                            "targets": [6,7,8,9],
+                            "visible": false,
+                        }
+                    ],
+                    buttons: ['excel', 'pdf', 'colvis' ],
+                    "initComplete": function() {
+                        $(".table-buttons").append(table.buttons().container());
+                        $("#state_filter").val("new").trigger("change");
+                    },
+                    drawCallback: function () {
+                        
+                        $("#leads thead tr:eq(1) th").each(function( index ){
+                            $(this).attr("style",$("#leads thead tr:eq(0)").find("th:eq("+index+")").attr("style"));
+                        })
+                        
+                    }
+                });            
+                $('#leads thead tr:eq(1) th').each(function(i) {
+                    $(this).css({"text-align":"center", "padding":"12px"});
+                    $('input, select', this).on('keyup change clear', function() {
+                        if (table.column(i).search() !== this.value) {
+                            table
+                                .column(i)
+                                .search(this.value)
+                                .draw();
+                        }
+                    });
+                });
+
+                //hide search header row columns on resize
+                table.on( 'responsive-resize', function ( e, datatable, columns ) {
+                    var count = columns.reduce( function (a, b, index) {
+                    $("#leads thead tr:eq(1) th:eq("+index+")").attr("style",$("#leads thead tr:eq(1)").prev().find("th:eq("+index+")").attr("style"));
+                    return b === false ? a+1 : a;
+                    }, 0 );
+                } );
+                $(document).on("click", "#refresh_table", function () {
+                    $('.dataTable thead select').val(null).trigger("change");
+                    $('.searchable input').val(null).trigger("change");
+                    table.search('').draw();
+                    table.columns('').search('').ajax.reload();
+                })
+                //reset table thead search inputs
+                $("#reset_table_search").click(function(){
+                    $('.dataTable thead select2').val(null).trigger("change");
+                    $('.searchable input').val(null).trigger("change");
+                });
+            //{{--############################# </tables_options> #############################--}}
+
+            
+            
+            @if($hasAbility["supervise_leads"])
+            //{{--############################# <submit_user_data> #############################--}}
+                $("#addAndEditForm").submit(function(e){
+                    e.preventDefault();
+                    var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                    var formData = new FormData(this);
+                    /* {{--change the text of the submit button--}} */
+                    submitButton.prop( 'disabled', true );
+                    var buttonText = submitButton.text();
+                    submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                    //{{--submit user data--}}
+                    $.ajax({
+                        url: $(this).attr('action'),
+                        type: "post",
+                        data: formData,
+                        contentType:false,
+                        processData:false,
+                        success: function (Messages) {
+                            for (var key in Messages) {
+                                console.log("success");
+                                if (key == "success"){//{{--if there is no error--}}
+                                    toastr.success(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                    $("#closeAddAndEditModal").click();
+                                    $('#leads').DataTable().ajax.reload(null, false);
+                                }else if (key == "error") {//{{--if there is a handeled error--}}
+                                    toastr.error(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }else {//{{--if there is another validation error or an unhandeled one--}}
+                                    toastr.error(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }
+                            }
+                        },
+                        error:function (Messages) {
+                            toastr.error("Failed to create the user.");
+                            submitButton.prop( 'disabled', false );
+                            submitButton.html(buttonText);
+                        }
+
+                    });
+                });
+                $('#addAndEditModal').on('show.bs.modal', function(event) {
+                    var button  = $(event.relatedTarget) // Button that triggered the modal
+                    var process = button.data('process') // Extract info from data-* attributes
+                    var lead_id = button.data('leadid'); // Extract info from data-* attributes
+                    // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
+                    // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
+                    var modal = $(this)
+                    var row =   table.row( button.closest("tr") );
+                    var row_data =   row.data();
+
+                    if (process == "new"){
+                        modal.find('form').attr('action', "{{route('store.lead')}}");
+                        modal.find('input[name="_method"]').val('POST');
+                        modal.find('form').trigger('reset');
+                        $("#state_col").hide();
+                        $("#sales_employee").val(null).trigger("change");
+                        $("#sales_employee").html("");
+                        $("#course").val(null).trigger("change");
+                        $("#course").html("");
+                        $("#AddAndEditModalLabel").html('Add a new lead');
+                        $("#AddAndEditModalSubmitBtn").html("Create");
+                        
+                    }else if(process == "edit"){
+                        modal.find('form').attr('action', '/admincp/leads/' + lead_id);
+                        modal.find('input[name="_method"]').val('PATCH');
+                        $("#state_col").show();
+                        $("#state").val(row_data["state"].toLowerCase()).trigger("change");
+                        $("#AddAndEditModalLabel").html('Edit a lead');
+                        if(row_data['sales_employee']){
+                            $("#sales_employee").append("<option value='" + row_data['sales_employee']['id'] + "'>" + row_data['sales_employee']['fullname'] + "</option>");
+                            $("#sales_employee").val(row_data['sales_employee']['id']).trigger("change");
+                        }else{
+                            $("#sales_employee").val(null).trigger("change");
+                            $("#sales_employee").html("");
+                        }
+                        if(row_data['course']){
+                            $("#course").append("<option value='" + row_data['course']['id'] + "'>" + row_data['course']['name'] + "</option>");
+                            $("#course").val(row_data['course']['id']).trigger("change");
+                        }else{
+                            $("#course").val(null).trigger("change");
+                            $("#course").html("");
+                        }
+                        $("#first_name").val(row_data["first_name"]);
+                        $("#surname").val(row_data["surname"]);
+                        $("#phone1").val(row_data["phone1"]);
+                        $("#phone2").val(row_data["phone2"]);
+                        $("#address").val(row_data["address"]);
+                        $("#university").val(row_data["university"]);
+                        $("#faculty").val(row_data["faculty"]);
+                        $("#national_id").val(row_data["national id"]);
+                        $("#AddAndEditModalSubmitBtn").html("Update");
+                    }
+                })
+            //{{--############################# </submit_user_data> #############################--}}
+            @endif
+        });
+
+    </script>
     
 @endsection
 {{-- @section('body-classes',

@@ -1057,37 +1057,6 @@
                 //{{--############################# </get_main_reports> #############################--}} 
                 
                 //{{--############################# <issue_books> #############################--}}
-                    /* $(".report-btn").click(function(e) {
-                        var report = $(this).data("report");
-                        var student_id = $("#students_search").val();
-                        switch(report){
-                            case "notes":
-                                $('.table-column').hide();
-                                $('#notes_table_column').show();
-                                $('#notes_table').DataTable().ajax.url("/admincp/users/report/notes/student/"  + student_id).load();
-                            break;
-                            case "payments":
-                                $('.table-column').hide();
-                                $('#payments_table_column').show();
-                                $('#payments_table').DataTable().ajax.url("/admincp/users/report/payments/student/"  + student_id).load();
-                            break;
-                            case "attendance":
-                                $('.table-column').hide();
-                                $('#attendance_table_column').show();
-                                $('#attendance_table').DataTable().ajax.url("/admincp/users/report/attendance/student/"  + student_id).load();
-                            break;
-                            case "books":
-                                $('.table-column').hide();
-                                $('#books_table_column').show();
-                                $('#books_table').DataTable().ajax.url("/admincp/users/report/books/student/"  + student_id).load();
-                            break;
-                            case "foll":
-                                $('.table-column').hide();
-                                $('#books_table_column').show();
-                                $('#books_table').DataTable().ajax.url("/admincp/users/report/books/student/"  + student_id).load();
-                            break;
-                        }
-                    }) */
                      // modal of books issuance
                     $(document).on('show.bs.modal','#issueBookMadal', function (event) {
                         var button = $(event.relatedTarget); // Button that triggered the modal

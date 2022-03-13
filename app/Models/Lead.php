@@ -15,6 +15,11 @@ class Lead extends Model
     {
         return $this->belongsTo(User::class, 'sales_employee_id');
     }
+
+    public function course()
+    {
+        return $this->belongsTo(Course::class, 'course_id');
+    }
     
     /**
      * Get the user's full name.

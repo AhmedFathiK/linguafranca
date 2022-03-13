@@ -157,8 +157,8 @@
                                             <label for="sales_employees_role">Sales Employees Role</label>
                                             <select name="sales_employees_role" id="sales_employees_role" class="form-control" required>
                                                 <option label="Select A Role"></option>
-                                                @if($site_settings->sales_employees_role_id)
-                                                    <option value="{{$site_settings->sales_empoyees_role->id}}" selected>{{$site_settings->sales_empoyees_role->name}}</option>
+                                                @if($site_settings->sales_employees_role)
+                                                    <option value="{{$site_settings->sales_employees_role->id}}" selected>{{$site_settings->sales_employees_role->name}}</option>
                                                 @endif
                                             </select> 
                                         </div>

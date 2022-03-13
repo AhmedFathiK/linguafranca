@@ -52,7 +52,9 @@ class Sidebar extends Component
             "view_questions",
             "view_quizzes",
             "view_books",
-            "update_site_settings"
+            "update_site_settings",
+            "follow_up_leads",
+            "supervise_leads"
             ],
             "get_all"
         );
