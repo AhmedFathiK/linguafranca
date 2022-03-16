@@ -39,4 +39,13 @@ class Lead extends Model
     {
         return "{$this->first_name} {$this->surname}";
     } 
+
+    public function getUpdatedAtAttribute($value)
+    {
+        return date("d M, Y", strtotime($value));
+    }
+    public function getCreatedAtAttribute($value)
+    {
+        return date("d M, Y", strtotime($value));
+    }
 }

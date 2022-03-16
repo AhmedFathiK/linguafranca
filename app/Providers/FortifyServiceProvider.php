@@ -7,10 +7,13 @@ use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
 use App\Models\SiteSetting;
+use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Fortify;
 
 class FortifyServiceProvider extends ServiceProvider
@@ -48,6 +51,18 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::loginView(function () {
             $site_settings = SiteSetting::first();
             return view('auth.login', compact('site_settings'));
+        });
+
+        Fortify::authenticateUsing(function (Request $request) {
+            $user = User::where('email', $request->email)->first();
+            if ($user && Hash::check($request->password, $user->password)) {
+                if($user->suspended == "1"){
+                    throw ValidationException::withMessages([
+                        Fortify::username() => "Account is suspended",
+                    ]);
+                }
+                return $user;
+            }
         });
     }
 }

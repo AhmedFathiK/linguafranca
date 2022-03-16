@@ -114,7 +114,6 @@
                     </a>
                     <ul class="slide-menu">
                         <li><a href="{{ route('view.leads') }}" class="slide-item">Leads Listing</a></li>
-                        <li><a href="javascript:void(0)" class="slide-item">Follow Up</a></li>
                     </ul>
                 </li>
             @endif

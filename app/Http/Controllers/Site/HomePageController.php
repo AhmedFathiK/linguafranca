@@ -79,13 +79,14 @@ class HomePageController extends Controller
                 //get all the active groups of this instructor
                 $all_active_groups = Group::with("course") 
                 ->get();
-                return  view('instructors.home', compact("todays_groups", "role", "all_active_groups"));
+                return  view('employees.home', compact("todays_groups", "role", "all_active_groups"));
 
             }else{// home page of any other user (so we will check permissions)
                 
                 $role = "other";
                 $hasAbility->view_groups = hasAbility("view_groups");
                 $todays_groups = null;
+                $all_active_groups = null;
                 if (hasAbility("view_groups")) {
                     $todays_groups =   Group::has("todays_session")
                                             ->with("course")
@@ -96,7 +97,7 @@ class HomePageController extends Controller
                                                 ->where("state", "active")
                                                 ->get();
                 }
-                return  view('instructors.home', compact("hasAbility", "todays_groups", "role", "all_active_groups"));
+                return  view('employees.home', compact("hasAbility", "todays_groups", "role", "user", "site_settings", "all_active_groups"));
             }
             
             

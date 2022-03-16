@@ -64,6 +64,7 @@
                                                 <select class="form-control" id="state_filter">
                                                     <option value="new">New</option>
                                                     <option value="active">Active</option>
+                                                    <option value="done">Done</option>
                                                     <option value="dead">Dead</option>
                                                 </select>
                                             </th>
@@ -143,8 +144,8 @@
                                             <select name="state" id="state" class="selectpicker">
                                                 <option value="new">New</option>
                                                 <option value="active">Active</option>
-                                                <option value="dead">Dead</option>
                                                 <option value="done">Done</option>
+                                                <option value="dead">Dead</option>
                                             </select>
                                         </div>
                                         <div class="col-6 form-group">

@@ -6,6 +6,7 @@ return [
         'general' => [
             'use_cp'                        => 'Use Control Panel',
             'update_site_settings'          => 'Update Site Settings',
+            'view_dashboard_stats'          => 'View Dashboard Stats',
         ],
         'users' => [
             'view_users'                    => 'View Users',

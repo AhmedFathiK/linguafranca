@@ -6,6 +6,7 @@ use App\Models\Course;
 use App\Models\CoursesUser;
 use App\Models\Group;
 use App\Models\GroupsTimeline;
+use App\Models\Lead;
 use App\Models\Receipt;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Role;
@@ -453,7 +454,7 @@ class UsersController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function add_student(Request $request, User $lead = null)
+    public function add_student(Request $request, Lead $lead = null)
     {
         //check permissions
         if(!hasAbility(['add_users'])){
@@ -461,46 +462,13 @@ class UsersController extends Controller
         }
         try{
             ############################### <validation of the form fields> ############################   
-                //if there's an id for a lead in the link, so I will add it 
-                if($lead){
-                    $request->role = $lead->role_id;
-                    $rules = $this->getRules('add_student',['lead'=> true]);
-                }else{
-                    $rules = $this->getRules('add_student');
-                }
+                $rules = $this->getRules('add_student');
                 $messages = $this->getMessages('add_student');
                 $validator = Validator::make($request->all(), $rules,$messages);
                 if($validator->fails()){
                     return $validator->errors();
                 }
-                if(!$lead){//if the process is adding and not updating so I will check if the data exists to any other user
-                    //check if the email address exists (when adding a new user)
-                    if (User::where('email', '=', $request->email)->count() > 0){
-                        return ["error"=> "There is another user with the same email address."];
-                    }
-                    //check if the main phone number exists to another user
-                    if (User::where('phone1', '=', $request->phone1)->count() > 0){
-                        return ["error"=> "There is another user with the same main phone number."];
-                    }
-                    //check if the national id exists to another user
-                    if (User::where('national_id', '=', $request->national_id)->count() > 0 and $request->national_id != null){
-                        return ["error"=> "There is another user with the same national ID."];
-                    }
-                }else{//if the process is updating a 'lead' user into a student, so I will check if the data exists to another user (discluding the lead user)
-                    
-                    //check if the email address exists (when adding a new user)
-                    if (User::where('email', '=', $request->email)->where('id', '!=', $lead->id)->count() > 0){
-                        return ["error"=> "There is another user with the same email address."];
-                    }
-                    //check if the main phone number exists to another user
-                    if (User::where('phone1', '=', $request->phone1)->where('id', '!=', $lead->id)->count() > 0){
-                        return ["error"=> "There is another user with the same main phone number."];
-                    }
-                    //check if the national id exists to another user
-                    if (User::where('national_id', '=', $request->national_id)->where('id', '!=', $lead->id)->count() > 0 and $request->national_id != null){
-                        return ["error"=> "There is another user with the same national ID."];
-                    }
-                }
+
                 //check if the main phone number is the same as the alternative one
                 if ( $request->phone1 == $request->phone2){
                     return ["error"=> "The main phone number should be different from the alternative one."];
@@ -508,12 +476,7 @@ class UsersController extends Controller
             ##############################</validation of the form fields>############################
         
             ############################## <inserting the user data> ################################
-                //check if a user is a lead and the process is to make it a student
-                if($lead){
-                    $student= $lead;
-                }else{
-                    $student= new User;
-                }   
+                $student= new User;
                 $student->first_name    = $request->first_name;
                 $student->surname       = $request->surname;
                 $student->password      = Hash::make($request->password);
@@ -528,11 +491,11 @@ class UsersController extends Controller
                 $student->creator_id    = session()->get('user');
                 $student->updated_by    = session()->get('user');
                 $student->save();
-                if($lead){
-                    return ["success" => "The lead has become a student successfully."];
-                }else{
-                    return ["success" => "The student was created successfully."];
-                }
+
+                $lead->state = "done";
+                $lead->done_date = now();
+                $lead->save();
+                return ["success" => "The student was created successfully."];
             ############################## </inserting the user data> ################################
         }catch(\Exception $ex){
             return ["error"=> $ex->getMessage()];
@@ -780,30 +743,16 @@ class UsersController extends Controller
                 $rules = [
                         'first_name'    => 'required|min:3|max:20',
                         'surname'       => 'required|min:3|max:20',
-                        'email'         => 'required|email|max:255',
-                        'phone1'        => 'required|numeric',
+                        'email'         => 'required|email|max:255|unique:users,email',
+                        'phone1'        => 'required|numeric|unique:users,phone1',
                         'phone2'        => 'nullable|numeric',
                         'address'       => 'max:255',
                         'university'    => 'max:255',
                         'faculty'       => 'max:255',
-                        'national_id'   => 'max:255',
+                        'national_id'   => 'max:255|nullable|sometimes|unique:users,national_id',
+                        'password'      => 'required|confirmed|min:8',
                 ];
-                //check if the user was registered before, to check whether the user is lead
-                if(array_key_exists("lead",$info)){
-                    if($info['lead']){
-                        $rules['role'] = [
-                            Rule::exists('user', 'id')->where(function($query){
-                                $query->where('role_id', '=', $this->site_settings->leads_role_id);
-                            })
-                        ];
-                        //don't require password if the student was a lead as the password would be already set
-                        $rules['password'] = 'nullable|confirmed|min:8';
-                    }else{
-                        //require password if the student is new and wasn't a lead
-                        $rules['password'] = 'required|confirmed|min:8';
-                    }
-                    
-                }
+                
                 return $rules;
             break;
         }
@@ -876,10 +825,12 @@ class UsersController extends Controller
                     'email.required'        => "Please enter the email address.",
                     'email.email'           => "This isn't a valid email address.",
                     'email.max'             => "The given email address is too long.",
+                    'email.unique'          => "There is another user with the same email address.", 
                     'address.required'      => "Please enter the address",
                     'address.max'           => "The address should be maximum 255 characters.",
                     'phone1.required'       => "Please enter the main phone number.",
                     'phone1.numeric'        => "The main phone number is invalid.", 
+                    'phone1.unique'         => "There is another user with the same main phone.", 
                     'phone2.required'       => "Please enter the alternative phone number.",
                     'phone2.numeric'        => "The alternative phone number is invalid.", 
                     'university.required'   => "Please enter the student's university.",
@@ -889,6 +840,7 @@ class UsersController extends Controller
                     'national_id.required'  => "Please enter the student's national id.",
                     'national_id.max'       => "The national id is too long.",
                     'national_id.numeric'   => "The national id is not valid.",
+                    'national_id.unique'    => "There is another user with the same national id.",
                     'role.required'         => "Please select a role.",
                     'role.min'              => "The selected role is not valid.",
                     'role.max'              => "The selected role is not valid.",

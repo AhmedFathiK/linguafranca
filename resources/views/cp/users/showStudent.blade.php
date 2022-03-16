@@ -71,7 +71,7 @@
                                 <div class="form-group">
                                     <label>Search by student's name or phone number</label>
                                     <select id="students_search" class="form-control">
-                                        @if ($user and !isLead($user))
+                                        @if ($user)
                                             <option value="{{$user->id}}">{{$user->fullName}}</option>
                                         @endif
                                     </select>
@@ -201,7 +201,7 @@
         </div>
         @if($hasAbility["add_users"] and $hasAbility["assign_roles"])
             <div class="modal fade" id="add_student_modal" tabindex="-1" role="dialog" aria-hidden="true">
-                <form  id="add_student" action="@if($user) {{route('add.student', ['lead' => $user])}} @else {{route('add.student')}} @endif" method="post">
+                <form  id="add_student" action="{{route('add.student')}}" method="post">
                     @method('POST')
                     @csrf
                     <div class="modal-dialog">
@@ -215,95 +215,56 @@
                             <div class="modal-body">
                                 <div class="container-fluid">
                                     <div class="row">
+                                        <div class="col-12 form-group">
+                                            <label>Get Lead</label>
+                                            <select id="leads_search" class="form-control">
+                                                
+                                            </select>
+                                        </div>
                                         <div class="col-6 form-group">
                                             <Label for="first_name">First Name: </Label>
-                                            @if ($user and isLead($user))
-                                                <input name="first_name" id="first_name" type="text" value="{{$user->first_name}}" class="form-control" placeholder="Enter the first name." required="required">
-                                            @else
-                                                <input name="first_name" id="first_name" type="text" class="form-control" placeholder="Enter the first name." required="required">
-                                            @endif
+                                            <input name="first_name" id="first_name" type="text" class="form-control" placeholder="Enter the first name." required="required">
                                         </div>
                                         <div class="col-6 form-group">
                                             <label for="surname">Surname: </label>
-                                            @if ($user and isLead($user))
-                                                <input name="surname" id="surname" type="text" value="{{$user->surname}}" class="form-control" placeholder="Enter the surname." required="required">
-                                            @else
-                                                <input name="surname" id="surname" type="text" class="form-control" placeholder="Enter the surname." required="required">
-                                            @endif
-                                        </div>
-                                        <div class="col-6 form-group">
-                                            <label for="address">Address:</label>
-                                            @if ($user and isLead($user))
-                                                <input name="address" id="address" type="text" value="{{$user->address}}" class="form-control" placeholder="Enter the student's address.">
-                                            @else
-                                                <input name="address" id="address" type="text" class="form-control" placeholder="Enter the student's address.">
-                                            @endif
+                                            <input name="surname" id="surname" type="text" class="form-control" placeholder="Enter the surname." required="required">
                                         </div>
                                         <div class="col-6 form-group">
                                             <label for="email">Email Address: </label>
-                                            @if ($user and isLead($user))
-                                                <input name="email" id="email" type="email" value="{{$user->email}}" class="form-control" placeholder="Enter the email address." required="required">
-                                            @else
-                                                <input name="email" id="email" type="email" class="form-control" placeholder="Enter the email address." required="required">
-                                            @endif
+                                            <input name="email" id="email" type="email" class="form-control" placeholder="Enter the email address." required="required">
                                         </div>
                                         <div class="col-6 form-group">
-                                            @if ($user)
-                                                <label for="password">Password:</label>
-                                                <input name="password" id="password" type="password" class="form-control" placeholder="Enter the password.">
-                                            @else
-                                                <label for="password">Password: </label>
-                                                <input name="password" id="password" type="password" class="form-control" placeholder="Enter the password." required="required">
-                                            @endif
+                                            <label for="password">Password: </label>
+                                            <input name="password" id="password" type="password" class="form-control" placeholder="Enter the password." required="required">
                                         </div>
                                         <div class="col-6 form-group">
-                                            @if ($user)
-                                                <label for="password_confirmation">Confirm Password:</label>
-                                                <input name="password_confirmation" id="password_confirmation" type="password" class="form-control" placeholder="Repeat the password.">
-                                            @else
-                                                <label for="password_confirmation">Confirm Password:</label>
-                                                <input name="password_confirmation" id="password_confirmation" type="password" class="form-control" placeholder="Repeat the password." required="required">
-                                            @endif
+                                            <label for="password_confirmation">Confirm Password:</label>
+                                            <input name="password_confirmation" id="password_confirmation" type="password" class="form-control" placeholder="Repeat the password." required="required">
                                         </div>
                                         <div class="col-6 form-group">
                                             <label for="phone1">Phone Number: </label>
-                                            @if ($user and isLead($user))
-                                                <input name="phone1" id="phone1" type="text" value="{{$user->phone1}}" class="form-control" placeholder="Enter the main phone number." required="required">
-                                            @else
-                                                <input name="phone1" id="phone1" type="text" class="form-control" placeholder="Enter the main phone number." required="required">
-                                            @endif
+                                            <input name="phone1" id="phone1" type="text" class="form-control" placeholder="Enter the main phone number." required="required">
                                         </div>
                                         <div class="col-6 form-group">
                                             <label for="phone2">Alternative Phone Number:</label>
-                                            @if ($user and isLead($user))
-                                                <input name="phone2" id="phone2" type="text" value="{{$user->phone2}}" class="form-control" placeholder="Enter an alternative phone number.">
-                                            @else
-                                                <input name="phone2" id="phone2" type="text" class="form-control" placeholder="Enter an alternative phone number.">
-                                            @endif
+                                            <input name="phone2" id="phone2" type="text" class="form-control" placeholder="Enter an alternative phone number.">
+                                        </div>
+                                        
+                                        <div class="col-6 form-group">
+                                            <label for="address">Address:</label>
+                                            <input name="address" id="address" type="text" class="form-control" placeholder="Enter the student's address.">
                                         </div>
                                         <div class="col-6 form-group">
                                             <label for="university">University:</label>
-                                            @if ($user and isLead($user))
-                                                <input name="university" id="university" type="text" value="{{$user->university}}" class="form-control" placeholder="Enter the student's university.">
-                                            @else
-                                                <input name="university" id="university" type="text" class="form-control" placeholder="Enter the student's university.">
-                                            @endif
+                                            <input name="university" id="university" type="text" class="form-control" placeholder="Enter the student's university.">
                                         </div>
                                         <div class="col-6 form-group">
                                             <label for="faculty">Faculty:</label>
-                                            @if ($user and isLead($user))
-                                                <input name="faculty" id="faculty" type="text" value="{{$user->faculty}}" class="form-control" placeholder="Enter the student's faculty name.">
-                                            @else
-                                                <input name="faculty" id="faculty" type="text" class="form-control" placeholder="Enter the student's faculty name.">
-                                            @endif
+                                            <input name="faculty" id="faculty" type="text" class="form-control" placeholder="Enter the student's faculty name.">
                                         </div>
                                         <div class="col-6 form-group">
                                             <label for="national_id">Student's National ID:</label>
-                                            @if ($user and isLead($user))
-                                                <input name="national_id" id="national_id" type="text" value="{{$user->national_id}}" class="form-control" placeholder="Enter the student's national ID.">
-                                            @else
-                                                <input name="national_id" id="national_id" type="text" class="form-control" placeholder="Enter the student's national ID.">
-                                            @endif
+                                            <input name="national_id" id="national_id" type="text" class="form-control" placeholder="Enter the student's national ID.">
                                         </div>
                                     </div>
                                 </div>
@@ -955,7 +916,50 @@
 
                     });
                 })
-
+                //{{--############################# <initialize_the_select2_leads> #############################--}}
+                    $("#leads_search").select2({
+                        theme: 'bootstrap4',
+                        placeholder: "Select A Lead",
+                        allowClear: true,
+                        dropdownParent: "#add_student_modal",
+                        minimumInputLength: 4,
+                        ajax: {
+                                url: function (params) {
+                                    return '/admincp/leads/lead-search/' + params.term;
+                                },
+                                type:"post",
+                                data:{"_token":"{{csrf_token()}}"},
+                                processResults:function(response){
+                                    return {results: JSON.parse(response)}
+                                },
+                                delay:250
+                        }
+                    });
+                    $('#leads_search').on('select2:select', function (e) {
+                        student_data = e.params.data;
+                        $("#first_name").val(student_data["first_name"]);
+                        $("#surname").val(student_data["surname"]);
+                        $("#address").val(student_data["address"]);
+                        $("#university").val(student_data["university"]);
+                        $("#faculty").val(student_data["faculty"]);
+                        $("#phone1").val(student_data["phone1"]);
+                        $("#phone2").val(student_data["phone2"]);
+                        $("#national_id").val(student_data["national_id"]);
+                        $("#add_student").attr("action", student_data["add_student_link"]);
+                    });
+                    $('#leads_search').on('select2:clear', function (e) {
+                        var data = e.params.data;
+                        $("#add_student").attr("action", "{{route('add.student')}}");
+                        $("#first_name").val("");
+                        $("#surname").val("");
+                        $("#address").val("");
+                        $("#address").val("");
+                        $("#university").val("");
+                        $("#faculty").val("");
+                        $("#add_student").attr("action", "{{route('add.student')}}");
+                    });
+                //{{--############################# </initialize_the_select2_leads> #############################--}}
+                
                 //{{--############################# <initialize_the_select2> #############################--}}
                     $("#students_search").select2({
                         theme: 'bootstrap4',
@@ -1008,6 +1012,8 @@
                             var button = $(event.relatedTarget); // Button that triggered the modal
                             var modal = $(this);
                             modal.find('form').trigger('reset');
+                            $("#leads_search").html("");
+                            $("#leads_search").val(null).trigger("change");
                         })
                         $("#add_student").submit(function (e) {
                             e.preventDefault();

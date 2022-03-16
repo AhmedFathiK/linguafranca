@@ -77,20 +77,27 @@ class LeadsController extends Controller
         $term = trim($search);
         if($term){
             $site_settings = $this->site_settings;
-            $students = Lead::Where(function ($query) use($term)
+            $leads = Lead::Where(function ($query) use($term)
                             {
                                 $query->where('phone1', 'like', "%$term%")
                                 ->orWhere(DB::raw('concat(first_name, " ", surname)'), 'like', "%$term%");
                             })
-                            ->paginate(4);
+                            ->limit(4)
+                            ->get();
             $ajax_data=array();
-            if(count($students) > 0){
-                foreach ($students as $student) {
+            if(count($leads) > 0){
+                foreach ($leads as $lead) {
                     $ajax_data[] = array(
-                        "id"=>$student->id, 
-                        "text"=> $student->fullName,
-                        "phone"=> $student->phone1,
-                        "points" => $student->points
+                        "id"=>$lead->id, 
+                        "text"=> $lead->fullName,
+                        "first_name"=> $lead->first_name,
+                        "surname"=> $lead->surname,
+                        "phone1"=> $lead->phone1,
+                        "phone2" => $lead->phone2,
+                        "national_id" => $lead->national_id,
+                        "university" => $lead->university,
+                        "faculty" => $lead->faculty,
+                        "add_student_link" => route('add.student', ['lead' => $lead->id])
                     );
                 }
             }

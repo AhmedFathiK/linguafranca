@@ -227,7 +227,7 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
     
     ################################### Leads ###############################################
     Route::prefix('admincp/leads')->group(function () {
-        Route::post('/lead-phone/{search}', [LeadsController::class, 'getLeadByPhoneOrName'])->name('get.lead.by.phone');
+        Route::post('/lead-search/{search}', [LeadsController::class, 'getLeadByPhoneOrName'])->name('get.lead.by.phone');
         Route::get('/', [LeadsController::class, 'index'])->name('view.leads');
         Route::get('/follow-up/{lead}', [LeadsController::class, 'followUp'])->name('follow.up.lead');
         Route::post('/follow-up/{lead}', [LeadsController::class, 'addLeadActivity'])->name('add.lead.follow.up.activity');

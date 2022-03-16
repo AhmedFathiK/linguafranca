@@ -29,6 +29,17 @@
 												<h5 class="font-weight-semibold mb-4">{{__('login.sign_in_to_carry_on_your_learning_journey')}}</h5>
 												<form action="{{ route('login') }}" method="POST">
                                                     @csrf
+													@if ($errors->any())
+														<div class="errors">
+															<div class="alert alert-danger mg-b-0" role="alert">
+																<button aria-label="Close" class="close" data-dismiss="alert" type="button">
+																<span aria-hidden="true">&times;</span></button>
+																@foreach ($errors->all() as $error)
+																	<span>{{ $error }}</span>
+																@endforeach
+															</div>
+														</div>
+													@endif
 													<div class="form-group">
 														<label>Email</label> 
                                                         <input id="email" type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" required autocomplete="email" autofocus>

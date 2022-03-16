@@ -10,8 +10,8 @@
 				<div class="breadcrumb-header justify-content-between">
 					<div class="left-content">
 						<div>
-						  	<h2 class="main-content-title tx-24 mg-b-1 mg-b-lg-1">Hi, welcome back!</h2>
-						  	<p class="mg-b-0">Statistics monitoring dashboard.</p>
+							<h2 class="main-content-title tx-24 mg-b-1 mg-b-lg-1">Dashboard</h2>
+							<p class="mg-b-0">Statistics monitoring dashboard.</p>
 						</div>
 					</div>
 					<div class="main-dashboard-header-right">
@@ -34,122 +34,131 @@
 				<!-- /breadcrumb -->
 @endsection
 @section('content')
-				<!-- row -->
-				<div class="row row-sm">
-					<div class="col-xl-3 col-lg-6 col-md-6 col-xm-12">
-						<div class="card overflow-hidden sales-card bg-primary-gradient">
-							<div class="pl-3 pt-3 pr-3 pb-2 pt-0">
-								<div class="">
-									<h6 class="mb-3 tx-12 text-white">NEW ENROLMENTS THIS WEEK</h6>
-								</div>
-								<div class="pb-0 mt-0">
-									<div class="d-flex">
+				@if($hasAbility["view_dashboard_stats"])
+					<!-- row -->
+					<div class="row row-sm">
+							<div class="col-xl-3 col-lg-6 col-md-6 col-xm-12">
+								<div class="card overflow-hidden sales-card bg-primary-gradient">
+									<div class="pl-3 pt-3 pr-3 pb-2 pt-0">
 										<div class="">
-											<h4 class="tx-20 font-weight-bold mb-1 text-white">{{$stats->new_enrolments_this_week}}</h4>
-											<p class="mb-0 tx-12 text-white op-7">Compared to last week</p>
+											<h6 class="mb-3 tx-12 text-white">NEW ENROLMENTS THIS WEEK</h6>
 										</div>
-										@if(($stats->new_enrolments_this_week - $stats->new_enrolments_last_week) >= 0)
-											<span class="float-right my-auto m{{themeRTL("l")}}-auto">
-												<i class="fas fa-arrow-circle-up text-white"></i>
-												<span class="text-white op-7"> +{{$stats->new_enrolments_this_week - $stats->new_enrolments_last_week}}</span>
-											</span>
-										@else
-											<span class="float-right my-auto ml-auto">
-												<i class="fas fa-arrow-circle-down text-white"></i>
-												<span class="text-white op-7"> -{{$stats->new_enrolments_this_week - $stats->new_enrolments_last_week}}</span>
-											</span>
-										@endif
+										<div class="pb-0 mt-0">
+											<div class="d-flex">
+												<div class="">
+													<h4 class="tx-20 font-weight-bold mb-1 text-white">{{$stats->new_enrolments_this_week}}</h4>
+													<p class="mb-0 tx-12 text-white op-7">Compared to last week</p>
+												</div>
+												@if(($stats->new_enrolments_this_week - $stats->new_enrolments_last_week) >= 0)
+													<span class="float-right my-auto m{{themeRTL("l")}}-auto">
+														<i class="fas fa-arrow-circle-up text-white"></i>
+														<span class="text-white op-7"> +{{$stats->new_enrolments_this_week - $stats->new_enrolments_last_week}}</span>
+													</span>
+												@else
+													<span class="float-right my-auto m{{themeRTL("l")}}-auto">
+														<i class="fas fa-arrow-circle-down text-white"></i>
+														<span class="text-white op-7"> -{{$stats->new_enrolments_this_week - $stats->new_enrolments_last_week}}</span>
+													</span>
+												@endif
+											</div>
+										</div>
 									</div>
+									<span id="compositeline" class="pt-1">{{$stats->last_14_days_enrolments_by_day}}</span>
 								</div>
 							</div>
-							<span id="compositeline" class="pt-1">{{$stats->last_14_days_enrolments_by_day}}</span>
-						</div>
-					</div>
-					<div class="col-xl-3 col-lg-6 col-md-6 col-xm-12">
-						<div class="card overflow-hidden sales-card bg-danger-gradient">
-							<div class="pl-3 pt-3 pr-3 pb-2 pt-0">
-								<div class="">
-									<h6 class="mb-3 tx-12 text-white">NET INCOME THIS MONTH</h6>
-								</div>
-								<div class="pb-0 mt-0">
-									<div class="d-flex">
+							<div class="col-xl-3 col-lg-6 col-md-6 col-xm-12">
+								<div class="card overflow-hidden sales-card bg-danger-gradient">
+									<div class="pl-3 pt-3 pr-3 pb-2 pt-0">
 										<div class="">
-											<h4 class="tx-20 font-weight-bold mb-1 text-white">{{$stats->net_income_this_month}} EGP</h4>
-											
-												<p class="mb-0 tx-12 text-white op-7">
-													@if ($stats->net_income_last_month == 0)
-														Last month income was zero
-													@else
-														Compared to last month
-													@endif
-												</p>
-											
+											<h6 class="mb-3 tx-12 text-white">NET INCOME THIS MONTH</h6>
 										</div>
-										@if ($stats->net_income_last_month != 0)
-											@if ($stats->net_income_change_percentage >= 0)
-												<span class="float-right my-auto m{{themeRTL("l")}}-auto">
-													<i class="fas fa-arrow-circle-up text-white"></i>
-													<span class="text-white op-7"> +{{$stats->net_income_change_percentage}}%</span>
-												</span>
-											@else
+										<div class="pb-0 mt-0">
+											<div class="d-flex">
+												<div class="">
+													<h4 class="tx-20 font-weight-bold mb-1 text-white">{{$stats->net_income_this_month}} EGP</h4>
+													
+														<p class="mb-0 tx-12 text-white op-7">
+															@if ($stats->net_income_last_month == 0)
+																Last month income was zero
+															@else
+																Compared to last month
+															@endif
+														</p>
+													
+												</div>
+												@if ($stats->net_income_last_month != 0)
+													@if ($stats->net_income_change_percentage >= 0)
+														<span class="float-right my-auto m{{themeRTL("l")}}-auto">
+															<i class="fas fa-arrow-circle-up text-white"></i>
+															<span class="text-white op-7"> +{{$stats->net_income_change_percentage}}%</span>
+														</span>
+													@else
+														<span class="float-right my-auto m{{themeRTL("l")}}-auto">
+															<i class="fas fa-arrow-circle-down text-white"></i>
+															<span class="text-white op-7"> {{$stats->net_income_change_percentage}}%</span>
+														</span>
+													@endif
+												@endif
+											</div>
+										</div>
+									</div>
+									<span id="compositeline2" class="pt-1">{{$stats->last_30_days_dates_with_net_income}}</span>
+								</div>
+							</div>
+							<div class="col-xl-3 col-lg-6 col-md-6 col-xm-12">
+								<div class="card overflow-hidden sales-card bg-success-gradient">
+									<div class="pl-3 pt-3 pr-3 pb-2 pt-0">
+										<div class="">
+											<h6 class="mb-3 tx-12 text-white">NEW LEADS THIS MONTH</h6>
+										</div>
+										<div class="pb-0 mt-0">
+											<div class="d-flex">
+												<div class="">
+													<h4 class="tx-20 font-weight-bold mb-1 text-white">{{$stats->new_leads_this_month}}</h4>
+													<p class="mb-0 tx-12 text-white op-7">Compared to last month</p>
+												</div>
+												@if(($stats->new_leads_this_month - $stats->new_leads_last_month) >= 0)
+													<span class="float-right my-auto m{{themeRTL("l")}}-auto">
+														<i class="fas fa-arrow-circle-up text-white"></i>
+														<span class="text-white op-7"> +{{$stats->new_leads_this_month - $stats->new_leads_last_month}}</span>
+													</span>
+												@else
+													<span class="float-right my-auto m{{themeRTL("l")}}-auto">
+														<i class="fas fa-arrow-circle-up text-white"></i>
+														<span class="text-white op-7"> -{{$stats->new_leads_this_month - $stats->new_leads_last_month}}</span>
+													</span>
+												@endif
+											</div>
+										</div>
+									</div>
+									<span id="compositeline3" class="pt-1">{{$stats->last_30_days_leads_by_day}}</span>
+								</div>
+							</div>
+							{{-- <div class="col-xl-3 col-lg-6 col-md-6 col-xm-12">
+								<div class="card overflow-hidden sales-card bg-warning-gradient">
+									<div class="pl-3 pt-3 pr-3 pb-2 pt-0">
+										<div class="">
+											<h6 class="mb-3 tx-12 text-white">PRODUCT SOLD</h6>
+										</div>
+										<div class="pb-0 mt-0">
+											<div class="d-flex">
+												<div class="">
+													<h4 class="tx-20 font-weight-bold mb-1 text-white">$4,820.50</h4>
+													<p class="mb-0 tx-12 text-white op-7">Compared to last week</p>
+												</div>
 												<span class="float-right my-auto m{{themeRTL("l")}}-auto">
 													<i class="fas fa-arrow-circle-down text-white"></i>
-													<span class="text-white op-7"> {{$stats->net_income_change_percentage}}%</span>
+													<span class="text-white op-7"> -152.3</span>
 												</span>
-											@endif
-										@endif
-									</div>
-								</div>
-							</div>
-							<span id="compositeline2" class="pt-1">{{$stats->last_30_days_dates_with_net_income}}</span>
-						</div>
-					</div>
-					{{-- <div class="col-xl-3 col-lg-6 col-md-6 col-xm-12">
-						<div class="card overflow-hidden sales-card bg-success-gradient">
-							<div class="pl-3 pt-3 pr-3 pb-2 pt-0">
-								<div class="">
-									<h6 class="mb-3 tx-12 text-white">TOTAL EARNINGS</h6>
-								</div>
-								<div class="pb-0 mt-0">
-									<div class="d-flex">
-										<div class="">
-											<h4 class="tx-20 font-weight-bold mb-1 text-white">$7,125.70</h4>
-											<p class="mb-0 tx-12 text-white op-7">Compared to last week</p>
+											</div>
 										</div>
-										<span class="float-right my-auto m{{themeRTL("l")}}-auto">
-											<i class="fas fa-arrow-circle-up text-white"></i>
-											<span class="text-white op-7"> 52.09%</span>
-										</span>
 									</div>
+									<span id="compositeline4" class="pt-1">5,9,5,6,4,12,18,14,10,15,12,5,8,5,12,5,12,10,16,12</span>
 								</div>
-							</div>
-							<span id="compositeline3" class="pt-1">5,10,5,20,22,12,15,18,20,15,8,12,22,5,10,12,22,15,16,10</span>
-						</div>
+							</div> --}}
 					</div>
-					<div class="col-xl-3 col-lg-6 col-md-6 col-xm-12">
-						<div class="card overflow-hidden sales-card bg-warning-gradient">
-							<div class="pl-3 pt-3 pr-3 pb-2 pt-0">
-								<div class="">
-									<h6 class="mb-3 tx-12 text-white">PRODUCT SOLD</h6>
-								</div>
-								<div class="pb-0 mt-0">
-									<div class="d-flex">
-										<div class="">
-											<h4 class="tx-20 font-weight-bold mb-1 text-white">$4,820.50</h4>
-											<p class="mb-0 tx-12 text-white op-7">Compared to last week</p>
-										</div>
-										<span class="float-right my-auto m{{themeRTL("l")}}-auto">
-											<i class="fas fa-arrow-circle-down text-white"></i>
-											<span class="text-white op-7"> -152.3</span>
-										</span>
-									</div>
-								</div>
-							</div>
-							<span id="compositeline4" class="pt-1">5,9,5,6,4,12,18,14,10,15,12,5,8,5,12,5,12,10,16,12</span>
-						</div>
-					</div> --}}
-				</div>
-				<!-- row closed -->
+					<!-- row closed -->
+				@endif
 {{-- 
 				<!-- row opened -->
 				<div class="row row-sm">

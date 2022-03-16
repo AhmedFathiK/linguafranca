@@ -111,12 +111,16 @@
     </style>
 @endsection
 @section('page-header')
-{{-- <div class="breadcrumb-header justify-content-between">
-    <div class="my-auto">
+<div class="breadcrumb-header justify-content-between">
+    <div class="left-content">
+        <div>
+            <h2 class="main-content-title tx-24 mg-b-1 mg-b-lg-1">Hi, welcome back!</h2>
+            <p class="mg-b-0">Home Page.</p>
+        </div>
     </div>
     <div class="d-flex my-xl-auto right-content"> 
     </div>
-</div> --}}
+</div>
 @endsection
 @section('content')
     <main class="content-container">
@@ -155,37 +159,85 @@
                                 </div>
                             </div>
                         </div> --}}
-                        <div class="col-12">
-                            <div class="card widget groups-widget">
-                                <div class="card-header">
-                                    <div class="header-items">
-                                        <ul class="nav nav-tabs card-header-tabs">
-                                            @if ($role == 'instructor' or $hasAbility->view_groups)
+                        @if($hasAbility->view_groups or $user->role_id == $site_settings->instructors_role_id)
+                            <div class="col-12">
+                                <div class="card widget groups-widget">
+                                    <div class="card-header">
+                                        <div class="header-items">
+                                            <ul class="nav nav-tabs card-header-tabs">
+                                                @if ($role == 'instructor' or $hasAbility->view_groups)
+                                                    <li class="nav-item">
+                                                        <a class="nav-link active" href="#today_groups" data-toggle="tab">
+                                                            Today's Groups <span
+                                                                class="badge badge-info">{{ $todays_groups->count() }}</span>
+                                                        </a>
+                                                    </li>
+                                                @endif
+
                                                 <li class="nav-item">
-                                                    <a class="nav-link active" href="#today_groups" data-toggle="tab">
-                                                        Today's Groups <span
-                                                            class="badge badge-info">{{ $todays_groups->count() }}</span>
+                                                    <a class="nav-link" href="#active_groups" data-toggle="tab">
+                                                        All Active Groups <span
+                                                            class="badge badge-info">{{ $all_active_groups->count() }}</span>
                                                     </a>
                                                 </li>
-                                            @endif
+                                            </ul>
+                                            <a href="#"><i class="fas fa-ellipsis-v"></i></a>
+                                        </div>
 
-                                            <li class="nav-item">
-                                                <a class="nav-link" href="#active_groups" data-toggle="tab">
-                                                    All Active Groups <span
-                                                        class="badge badge-info">{{ $all_active_groups->count() }}</span>
-                                                </a>
-                                            </li>
-                                        </ul>
-                                        <a href="#"><i class="fas fa-ellipsis-v"></i></a>
                                     </div>
-
-                                </div>
-                                <div class="card-body">
-                                    <div class="tab-content">
-                                        @if ($role == 'instructor' or $hasAbility->view_groups)
-                                            <div class="row tab-pane active m-0" id="today_groups">
-                                                    @if ($todays_groups->count() > 0)
-                                                        @foreach ($todays_groups as $group)
+                                    <div class="card-body">
+                                        <div class="tab-content">
+                                            @if ($role == 'instructor' or $hasAbility->view_groups)
+                                                <div class="row tab-pane active m-0" id="today_groups">
+                                                        @if ($todays_groups->count() > 0)
+                                                            @foreach ($todays_groups as $group)
+                                                            <div class="col-12 col-sm-6 col-xl-4">
+                                                                <div class="course-card">
+                                                                    <div class="course-card-header"
+                                                                        style="background-image: url('{{ $group->course->image }}');">
+                                                                        <span class="course-settings">
+                                                                            <i class="fas fa-cog"></i>
+                                                                        </span>
+                                                                    </div>
+                                                                    <div class="course-card-body custom-scroll">
+                                                                        {{ $group->name }}
+                                                                    </div>
+                                                                    <div class="course-card-footer">
+                                                                        <div>
+                                                                            <a href="{{ route('site.group.members', ['group' => $group->id]) }}"
+                                                                                title="Students">
+                                                                                <i class="fas fa-users"></i>
+                                                                            </a>
+                                                                        </div>
+                                                                        <div>
+                                                                            <a href="{{ route('site.group.stats', ['group' => $group->id]) }}"
+                                                                                title="Statistics">
+                                                                                <i class="fas fa-chart-line"></i>
+                                                                            </a>
+                                                                        </div>
+                                                                        <div>
+                                                                            <a href="{{ route('site.group.quizzes', ['group' => $group->id]) }}"
+                                                                                title="Assesments">
+                                                                                <i class="fas fa-file-alt"></i>
+                                                                            </a>
+                                                                        </div>
+                                                                        <div>
+                                                                            <a href="{{ route('site.course.instructor.additions', ['course' => $group->course_id]) }}" title="Course">
+                                                                                <i class="fab fa-buffer"></i>
+                                                                            </a>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            @endforeach
+                                                        @else
+                                                            There are no groups' sessions today.
+                                                        @endif
+                                                </div>
+                                            @endif
+                                            <div class="row tab-pane m-0 {{!$role == 'instructor' and !$hasAbility->view_groups ? 'active' : ''}}" id="active_groups">
+                                                @if ($all_active_groups->count() > 0)
+                                                    @foreach ($all_active_groups as $group)
                                                         <div class="col-12 col-sm-6 col-xl-4">
                                                             <div class="course-card">
                                                                 <div class="course-card-header"
@@ -224,64 +276,17 @@
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        @endforeach
-                                                    @else
-                                                        There are no groups' sessions today.
-                                                    @endif
+                                                    @endforeach
+                                                @else
+                                                    There are no groups.
+                                                @endif
                                             </div>
-                                        @endif
-                                        <div class="row tab-pane m-0 {{!$role == 'instructor' and !$hasAbility->view_groups ? 'active' : ''}}" id="active_groups">
-                                            @if ($all_active_groups->count() > 0)
-                                                @foreach ($all_active_groups as $group)
-                                                    <div class="col-12 col-sm-6 col-xl-4">
-                                                        <div class="course-card">
-                                                            <div class="course-card-header"
-                                                                style="background-image: url('{{ $group->course->image }}');">
-                                                                <span class="course-settings">
-                                                                    <i class="fas fa-cog"></i>
-                                                                </span>
-                                                            </div>
-                                                            <div class="course-card-body custom-scroll">
-                                                                {{ $group->name }}
-                                                            </div>
-                                                            <div class="course-card-footer">
-                                                                <div>
-                                                                    <a href="{{ route('site.group.members', ['group' => $group->id]) }}"
-                                                                        title="Students">
-                                                                        <i class="fas fa-users"></i>
-                                                                    </a>
-                                                                </div>
-                                                                <div>
-                                                                    <a href="{{ route('site.group.stats', ['group' => $group->id]) }}"
-                                                                        title="Statistics">
-                                                                        <i class="fas fa-chart-line"></i>
-                                                                    </a>
-                                                                </div>
-                                                                <div>
-                                                                    <a href="{{ route('site.group.quizzes', ['group' => $group->id]) }}"
-                                                                        title="Assesments">
-                                                                        <i class="fas fa-file-alt"></i>
-                                                                    </a>
-                                                                </div>
-                                                                <div>
-                                                                    <a href="{{ route('site.course.instructor.additions', ['course' => $group->course_id]) }}" title="Course">
-                                                                        <i class="fab fa-buffer"></i>
-                                                                    </a>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                @endforeach
-                                            @else
-                                                There are no groups.
-                                            @endif
+                                            
                                         </div>
-                                        
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                        
+                        @endif
                     </div>
                 </div>
             </div>
