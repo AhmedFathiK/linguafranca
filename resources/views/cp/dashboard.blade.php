@@ -36,6 +36,7 @@
 @section('content')
 				<!-- row -->
 				<div class="row row-sm">
+					{{-- New Enrolments --}}
 					<div class="col-xl-3 col-lg-6 col-md-6 col-xm-12">
 						<div class="card overflow-hidden sales-card bg-primary-gradient">
 							<div class="pl-3 pt-3 pr-3 pb-2 pt-0">
@@ -65,6 +66,7 @@
 							<span id="compositeline" class="pt-1">{{$stats->last_14_days_enrolments_by_day}}</span>
 						</div>
 					</div>
+					{{-- Net Income --}}
 					<div class="col-xl-3 col-lg-6 col-md-6 col-xm-12">
 						<div class="card overflow-hidden sales-card bg-danger-gradient">
 							<div class="pl-3 pt-3 pr-3 pb-2 pt-0">
