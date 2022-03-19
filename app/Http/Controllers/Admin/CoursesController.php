@@ -515,6 +515,7 @@ class CoursesController extends Controller
                 $receipt->remaining = $remaining;
                 $receipt->creator_id = session()->get("user");
                 $receipt->updated_by = session()->get("user");
+                $receipt->branch_id  = session()->get('used_branch');
                 $receipt->save();
 
                 //add the transaction
@@ -530,6 +531,7 @@ class CoursesController extends Controller
                 $transaction->type          = "course_enrollment";
                 $transaction->creator_id    = session()->get("user");
                 $transaction->updated_by    = session()->get("user");
+                $transaction->branch_id     = session()->get('used_branch');
                 $transaction->save();
 
 
@@ -641,6 +643,7 @@ class CoursesController extends Controller
                     $receipt->remaining     = $price - $request->paid_money;
                     $receipt->creator_id    = session()->get('user');
                     $receipt->updated_by    = session()->get('user');
+                    $receipt->branch_id     = session()->get('used_branch');
                     $receipt->save();
 
                     //add the transaction
@@ -653,6 +656,7 @@ class CoursesController extends Controller
                     $transaction->receipt_id    = $receipt->id;
                     $transaction->creator_id    = session()->get('user');
                     $transaction->updated_by    = session()->get('user');
+                    $transaction->branch_id     = session()->get('used_branch');
                     $transaction->save();
 
                     //the link of the receipt to be printed
@@ -747,6 +751,7 @@ class CoursesController extends Controller
                         $receipt->remaining     = $price - $request->paid_money;
                         $receipt->creator_id    = session()->get('user');
                         $receipt->updated_by    = session()->get('user');
+                        $receipt->branch_id     = session()->get('used_branch');
                         $receipt->save();
 
                         //add the transaction
@@ -759,6 +764,7 @@ class CoursesController extends Controller
                         $transaction->receipt_id    = $receipt->id;
                         $transaction->creator_id    = session()->get('user');
                         $transaction->updated_by    = session()->get('user');
+                        $transaction->branch_id     = session()->get('used_branch');
                         $transaction->save();
 
                         //the link of the receipt to be printed

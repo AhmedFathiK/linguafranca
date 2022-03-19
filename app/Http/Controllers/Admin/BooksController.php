@@ -182,6 +182,7 @@ class BooksController extends Controller
                 $receipt->remaining     = $book->price - $request->paid_money;
                 $receipt->creator_id    = session()->get('user');
                 $receipt->updated_by    = session()->get('user');
+                $receipt->branch_id     = session()->get('used_branch');
                 $receipt->save();
                 
                 if($request->paid_money>0){
@@ -195,6 +196,7 @@ class BooksController extends Controller
                     $transaction->receipt_id    =   $receipt->id;
                     $transaction->creator_id    = session()->get('user');
                     $transaction->updated_by    = session()->get('user');
+                    $transaction->branch_id     = session()->get('used_branch');
                     $transaction->save();
                 }
 

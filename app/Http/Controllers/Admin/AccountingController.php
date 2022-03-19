@@ -38,7 +38,8 @@ class AccountingController extends Controller
             'manual_transactions' => 0,
         ];
         $transactions = FinancialTransaction::whereDate('created_at', '=', $date)
-                                            ->where('confirmed', '=', '1')
+                                            ->where('confirmed', '1')
+                                            ->where('branch_id', session()->get("used_branch"))
                                             ->get();
         foreach ($transactions as  $transaction) {
             //sum report data fron the transaction details
@@ -94,7 +95,8 @@ class AccountingController extends Controller
             $date = date("Y-m-d", strtotime(now()));
         }
         $transactions = FinancialTransaction::whereDate('created_at', '=', $date)
-                                            ->where('confirmed', '=', '1')
+                                            ->where('confirmed', '1')
+                                            ->where('branch_id', session()->get("used_branch"))
                                             ->get();
         return $transactions;
     }
@@ -111,13 +113,15 @@ class AccountingController extends Controller
             abort(403);
         }
         try {
-            $hasAbility["add_expenses"] = hasAbility("edit_expenses");
-            $hasAbility["edit_expenses"] = hasAbility("edit_expenses");
-            $hasAbility["delete_expenses"] = hasAbility("delete_expenses"); 
-            $hasAbility["add_expenses_categories"] = hasAbility("add_expenses_categories");
-            $hasAbility["edit_expenses_categories"] = hasAbility("edit_expenses_categories");
-            $hasAbility["delete_expenses_categories"] = hasAbility("delete_expenses_categories");
-            
+            $permissions = [
+                "add_expenses",
+                "edit_expenses",
+                "delete_expenses",
+                "add_expenses_categories",
+                "edit_expenses_categories",
+                "delete_expenses_categories",
+            ];
+            $hasAbility = hasAbility($permissions, "get_all");
             return view("cp.accounting.expenses", compact('hasAbility'));
         } catch (\Exception $ex) {
             return ['error' => $ex->getMessage()];
@@ -142,13 +146,15 @@ class AccountingController extends Controller
             if ($from and $to){
                 $expenses = Expense::wheredate("created_at", ">=", $from)
                                     ->wheredate("created_at", "<=", $to)
+                                    ->where('branch_id', session()->get("used_branch"))
                                     ->with("creator:id,first_name,surname,suspended")
                                     ->with("updated_user:id,first_name,surname,suspended")
                                     ->with("category")
                                     ->with("transaction")
                                     ->get();
             }else{
-                $expenses = Expense::with("creator:id,first_name,surname,suspended")
+                $expenses = Expense::where('branch_id', session()->get("used_branch"))
+                                    ->with("creator:id,first_name,surname,suspended")
                                     ->with("updated_user:id,first_name,surname,suspended")
                                     ->with("category")
                                     ->with("transaction")
@@ -204,9 +210,10 @@ class AccountingController extends Controller
 
             ##############################<inserting_expense_details>############################
             $expense = new Expense;
-            $expense->category_id = $request->expense_category;
-            $expense->creator_id     = session()->get('user');
-            $expense->updated_by     = session()->get('user');
+            $expense->category_id       = $request->expense_category;
+            $expense->creator_id        = session()->get('user');
+            $expense->updated_by        = session()->get('user');
+            $expense->branch_id         = session()->get('used_branch');
             $expense->save();
             ##############################</inserting_expense_details>############################
 
@@ -223,6 +230,7 @@ class AccountingController extends Controller
             $transaction->type          = "expense";
             $transaction->creator_id    = session()->get("user");
             $transaction->updated_by    = session()->get("user");
+            $transaction->branch_id     = session()->get('used_branch');
             $transaction->save();
             ##############################</inserting_transaction_details>############################ 
             $response["success"] = "The expense was added successfully.";

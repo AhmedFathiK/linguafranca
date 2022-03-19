@@ -92,6 +92,7 @@ class HomePageController extends Controller
                     $todays_groups =   Group::has("todays_session")
                                             ->with("course")
                                             ->where("state", "active")
+                                            ->where("branch_id", session()->get("used_branch"))
                                             ->get();
                     //get all the active groups of all the instructors
                     $all_active_groups = Group::with("course") 

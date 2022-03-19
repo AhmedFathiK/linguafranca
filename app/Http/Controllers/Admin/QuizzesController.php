@@ -444,6 +444,7 @@ class QuizzesController extends Controller
             $receipt->remaining = $quiz->price - $request->paid_money;
             $receipt->creator_id = session()->get("user");
             $receipt->updated_by = session()->get("user");
+            $receipt->branch_id     = session()->get('used_branch');
             $receipt->save();
 
             $transaction = new FinancialTransaction;
@@ -454,6 +455,7 @@ class QuizzesController extends Controller
             $transaction->confirmed     = 1;
             $transaction->creator_id    = session()->get("user");
             $transaction->updated_by    = session()->get("user");
+            $transaction->branch_id     = session()->get('used_branch');
             $transaction->save();
 
             $student_quiz = new StudentsQuiz;

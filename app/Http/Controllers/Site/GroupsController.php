@@ -402,9 +402,16 @@ class GroupsController extends Controller
             //get overall learning strength by dividing the sum of vocab and grammar strengths by 2
             $group->students_overall_vocab_and_grammar_strength = round(($student_course->course_vocab_strength + $student_course->course_grammar_rules_strength) / 2, 2);
         }
+
+        //make sure the group has users or division by zero error will pop up
+        if($group->users->count() > 0){
+            $group->students_vocab_strength = round($group->students_vocab_strength / $group->users->count(), 2);
+            $group->students_grammar_strength = round($group->students_grammar_strength / $group->users->count(), 2);
+        }else{
+            $group->students_vocab_strength = 0;
+            $group->students_grammar_strength = 0;
+        }
         
-        $group->students_vocab_strength = round($group->students_vocab_strength / $group->users->count(), 2);
-        $group->students_grammar_strength = round($group->students_grammar_strength / $group->users->count(), 2);
         $group->students_overall_vocab_and_grammar_strength = round(($group->students_vocab_strength + $group->students_grammar_strength) / 2, 2);
         ###################</Get_data_For_Progress_Chart_And_Jquery_Knob> ###################
 

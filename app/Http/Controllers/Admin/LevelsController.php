@@ -112,6 +112,7 @@ class LevelsController extends Controller
                     $receipt->remaining = $receipt->cost - $receipt->paid;
                     $receipt->creator_id = session()->get("user");
                     $receipt->updated_by = session()->get("user");
+                    $receipt->branch_id     = session()->get('used_branch');
                     $receipt->save();
                 
                     //add the transaction
@@ -123,20 +124,22 @@ class LevelsController extends Controller
                     $transaction->receipt_id    = $receipt->id;
                     $transaction->creator_id    = session()->get("user");
                     $transaction->updated_by    = session()->get("user");
+                    $transaction->branch_id     = session()->get('used_branch');
                     $transaction->save();
 
                     //add a transaction for the converted points money
                     if($converted_money["success"]){
                         $converted_money_transaction = new FinancialTransaction;
-                        $transaction->amount        = $converted_money["success"];
-                        $transaction->description   = "Converted Money";
-                        $transaction->in_out        = "Opt-out";
-                        $transaction->confirmed     = "1";
-                        $transaction->type          = "student_process";
-                        $transaction->receipt_id    = $receipt->id;
-                        $transaction->creator_id    = session()->get("user");
-                        $transaction->updated_by    = session()->get("user");
-                        $transaction->save();
+                        $converted_money_transaction->amount        = $converted_money["success"];
+                        $converted_money_transaction->description   = "Converted Money";
+                        $converted_money_transaction->in_out        = "Opt-out";
+                        $converted_money_transaction->confirmed     = "1";
+                        $converted_money_transaction->type          = "student_process";
+                        $converted_money_transaction->receipt_id    = $receipt->id;
+                        $converted_money_transaction->creator_id    = session()->get("user");
+                        $converted_money_transaction->updated_by    = session()->get("user");
+                        $converted_money_transaction->branch_id     = session()->get('used_branch');
+                        $converted_money_transaction->save();
                         $user->student->points -= $request->converted_money * $site_settings->currency_to_coins;
                         $user->student->save();
                         

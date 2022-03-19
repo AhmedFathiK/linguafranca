@@ -124,6 +124,7 @@ class ReceiptsController extends Controller
             $new_receipt->course_id             =   $receipt->course_id;
             $new_receipt->voucher               =   '0';
             $new_receipt->remaining             =   '0';
+            $new_receipt->branch_id             = session()->get('used_branch');
             $new_receipt->creator_id            =   session()->get("user");
             $new_receipt->updated_by            =   session()->get("user");
             $new_receipt->save();
@@ -143,6 +144,7 @@ class ReceiptsController extends Controller
             $transaction->receipt_id    = $receipt->id;
             $transaction->confirmed     = "1";
             $transaction->type          = "installment";
+            $transaction->branch_id     = session()->get('used_branch');
             $transaction->creator_id    = session()->get("user");
             $transaction->updated_by    = session()->get("user");
             $transaction->save();
@@ -165,6 +167,7 @@ class ReceiptsController extends Controller
                 "receipt_link" => route("print.receipt", ["receipt"=> $new_receipt->id])
             ];
         }catch(\Exception $ex){
+            return ['error' => $ex->getMessage()];
             //roll back changes
             #1 reset receipt to the old values
             $receipt->remaining = $current_remaining;
