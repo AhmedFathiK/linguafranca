@@ -62,7 +62,7 @@ class VocabController extends Controller
             $hasAbility['edit_dictionaries']=hasAbility('edit_dictionaries');
             $hasAbility['extend_dictionaries']=hasAbility('extend_dictionaries');
             if (!$hasAbility['edit_dictionaries'] && !$hasAbility['extend_dictionaries']){
-                return ["error" => "You don't have sufficient permissions to perform this action"];
+                return ["error" => "You don't have sufficient permissions to perform this action."];
             }
 
             $word = new Vocab;
@@ -135,7 +135,7 @@ class VocabController extends Controller
             $hasAbility['edit_dictionaries']=hasAbility('edit_dictionaries');
             $hasAbility['extend_dictionaries']=hasAbility('extend_dictionaries');
             if (!$hasAbility['edit_dictionaries'] && !$hasAbility['extend_dictionaries']){
-                return ["error" => "You don't have sufficient permissions to perform this action"];
+                return ["error" => "You don't have sufficient permissions to perform this action."];
             }elseif (!$hasAbility['edit_dictionaries'] && $hasAbility['extend_dictionaries']) {
                 if($word->native == 0 and $word->creator_id != session()->get("user")){
                     return ["error" => "Word Not Found."];

@@ -29,6 +29,20 @@
                     <span class="mb-0 text-muted">{{$logged_user->role->name}}</span>
                 </div>
             </div>
+            @if($branches->count() > 0)
+                <div class="pd-10">
+                    <label for="used_branch">Used Branch:</label>
+                    <select id="used_branch" class="form-control" onchange="location = this.value;">
+                        @foreach($branches as $branch)
+                            @if($branch->selected)
+                                <option value="{{$branch->id}}" selected>{{$branch->name}}</option>
+                            @else
+                                <option value="{{route("change.branch", ['branch'=> $branch->id])}}">{{$branch->name}}</option>
+                            @endif
+                        @endforeach
+                    </select>
+                </div>
+            @endif
         </div>
         <ul class="side-menu">
             @if ($hasAbility['use_cp'])

@@ -40,7 +40,7 @@ class GroupsController extends Controller
         }
         try {
             //View all the groups if the user has the ability to view them 
-            $groups         =  Group::with('creator')->with('course')->with('instructor')->orderBy('id', 'ASC')->get();
+            $groups         =  Group::with('creator')->with('course')->with('instructor')->orderBy('id', 'ASC')->where("branch_id", session()->get("used_branch"))->get();
             $courses        =  Course::select('id', 'name')
                 ->with('levels:id,name,course_id')
                 ->orderBy('id', 'ASC')
@@ -78,6 +78,11 @@ class GroupsController extends Controller
         if (!hasAbility(['view_groups_students'])) {
             abort(403);
         }
+
+        //avoid accesssing groups of branches that are different from the used one
+        if($group->branch_id != session()->get("used_branch")){
+            abort(404);
+        }
         return view('cp.groups.showGroupInfo', compact("group"));
     }
 
@@ -91,6 +96,10 @@ class GroupsController extends Controller
         //check if the user has the ability to view the groups' users
         if (!hasAbility(['view_groups_students'])) {
             abort(403);
+        }
+        //avoid accesssing groups of branches that are different from the used one
+        if($group->branch_id != session()->get("used_branch")){
+            abort(404);
         }
         try {
             $group_students = CoursesUser::where("group_id", "=", $group->id)
@@ -148,6 +157,7 @@ class GroupsController extends Controller
             $group->last_attendance   = "0";
             $group->state               = $request->group_state;
             $group->creator_id   = session()->get('user');
+            $group->branch_id   = session()->get('used_branch');
             $group->save();
             $groupdata = Group::with('creator')
                 ->with('instructor')
@@ -176,8 +186,7 @@ class GroupsController extends Controller
         if (!hasAbility(['change_student_course_level'])) {
             abort(403);
         }
-        try {
-            ############################### <validation of the form fields> ############################
+        ############################### <validation of the form fields> ############################
             $rules = $this->getRules('ChangeStudentCourseGroup', [
                 "user_enrolment" =>  $user, //Pass the user enrolment details with the rules
                 "group_id"  =>  $request->group, //to check if the selected group belongs to the course
@@ -208,7 +217,7 @@ class GroupsController extends Controller
             if($user->group_id == $request->group){
                 return ["error" => "The student is already in this group."];
             }
-            $group = Group::find($request->group);
+            $group = Group::find($request->group)->where("branch_id", session()->get("used_branch"));
             if($group){
                 if($user->level->level_order < $group->level->level_order){
                     return ["error" => "The group's level is ahead of the student's level."];
@@ -216,9 +225,11 @@ class GroupsController extends Controller
             }else{
                 return ["error" => "The selected group doesn't exist."];
             }
-            
-            ##############################</validation of the form fields>############################
+        
+        ##############################</validation of the form fields>############################
 
+        try {
+            
             ##############################<Update_the_data>############################
             //get the current group to use it in the rollback process if an error happened
             $current_group = $user->group_id;
@@ -233,21 +244,17 @@ class GroupsController extends Controller
             if ($type == "paid") {
                 //check the price in the settings
                 if ($site_settings->change_group_price > 0) { // if the price of the process is greater than 0, a receipt will be made and its link will be returned 
-                    /* //prevent 0 paid when the process is not free
-                    if ($request->paid_money == 0) {
-                        return ["error" => "Paid money can't be \"0\"."];
-                    } */
-                    
                     //add the receipt
-                    $receipt->student_id = $user->user_id;
-                    $receipt->title = 'Changed group of "' . $user->course->name . '" course.';
-                    $receipt->course_id = $user->course_id;
-                    $receipt->cost = $site_settings->change_level_price;
-                    $receipt->paid = $request->paid_money;
-                    $receipt->voucher = 0;
-                    $receipt->remaining = $receipt->cost - $receipt->paid;
-                    $receipt->creator_id = session()->get("user");
-                    $receipt->updated_by = session()->get("user");
+                    $receipt->student_id        = $user->user_id;
+                    $receipt->title             = 'Changed group of "' . $user->course->name . '" course.';
+                    $receipt->course_id         = $user->course_id;
+                    $receipt->cost              = $site_settings->change_level_price;
+                    $receipt->paid              = $request->paid_money;
+                    $receipt->voucher           = 0;
+                    $receipt->remaining         = $receipt->cost - $receipt->paid;
+                    $receipt->creator_id        = session()->get("user");
+                    $receipt->updated_by        = session()->get("user");
+                    $receipt->branch_id         = session()->get("used_branch");
                     $receipt->save();
 
                     //add the transaction
@@ -259,6 +266,8 @@ class GroupsController extends Controller
                     $transaction->receipt_id    = $receipt->id;
                     $transaction->creator_id    = session()->get("user");
                     $transaction->updated_by    = session()->get("user");
+                    $transaction->branch_id     = session()->get("used_branch");
+
                     $transaction->save();
 
                     $response["success"] = "The student's group was changed sucessfully.";
@@ -315,7 +324,7 @@ class GroupsController extends Controller
     {
         //check if the user has the ability to view the groups
         if (!hasAbility(['view_groups'])) {
-            abort(403);
+            return ["error" => "You don't have sufficient permissions to perform this action."];
         }
         try {
             $ajax_data = array();
@@ -328,6 +337,7 @@ class GroupsController extends Controller
                                     ->with('timeline:group_id,day')
                                     ->with('course:id,name')
                                     ->where('name', 'like', "%$search%")
+                                    ->where("branch_id", session()->get("used_branch"))
                                     ->limit(4)
                                     ->get();
                 foreach ($groups as $selected_group) {
@@ -368,6 +378,7 @@ class GroupsController extends Controller
                 ->with('level')
                 ->with('timeline:group_id,day')
                 ->with('course:id,name')
+                ->where("branch_id", session()->get("used_branch"))
                 ->get();
                 foreach($todays_groups as $todays_group){
                     //get group days text to show them in the details in the view

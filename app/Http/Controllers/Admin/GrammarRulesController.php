@@ -25,7 +25,7 @@ class GrammarRulesController extends Controller
         ];
         $hasAbility     =   hasAbility($permissions, "get_all");
         if (!$hasAbility['extend_dictionaries'] && !$hasAbility['extend_dictionaries']){
-            return ["error" => "You don't have sufficient permissions to perform this action"];
+            return ["error" => "You don't have sufficient permissions to perform this action."];
         }
         return view('cp.grammar.viewGrammarRules', compact('hasAbility', 'dictionary'));
     }

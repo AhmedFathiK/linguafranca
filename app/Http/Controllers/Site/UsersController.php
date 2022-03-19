@@ -61,7 +61,7 @@ class UsersController extends Controller
     {
         if(!hasAbility("edit_users")){
             if ($user->id != session()->get("user")) {
-                return ["error" => "You don't have enough permissions to perform this action."];
+                return ["error" => "You don't have sufficient permissions to perform this action."];
             }
         }
         
@@ -108,7 +108,7 @@ class UsersController extends Controller
     {
         if(!hasAbility("edit_users")){
             if ($user->id != session()->get("user")) {
-                return ["error" => "You don't have enough permissions to perform this action."];
+                return ["error" => "You don't have sufficient permissions to perform this action."];
             }
         }
         $rules = $this->getRules('update_profile');

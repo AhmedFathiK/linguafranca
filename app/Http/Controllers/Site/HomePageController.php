@@ -77,7 +77,8 @@ class HomePageController extends Controller
                                         ->where("state", "active")
                                         ->get();
                 //get all the active groups of this instructor
-                $all_active_groups = Group::with("course") 
+                $all_active_groups = Group::with("course")
+                ->where("instructor_id", $user->id)
                 ->get();
                 return  view('employees.home', compact("todays_groups", "role", "all_active_groups"));
 

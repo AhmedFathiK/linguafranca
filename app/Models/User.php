@@ -79,4 +79,17 @@ class User extends Authenticatable
         return "{$this->first_name} {$this->surname}";
     }    
 
+    public function setSwitchableBranchesAttribute($value)
+    {
+        $this->attributes['switchable_branches'] = json_encode($value);
+    }
+    public function getSwitchableBranchesAttribute($value)
+    {
+        $value =  json_decode($value);
+        if(is_array($value)){
+            return $value;
+        }
+        return [];
+    }
+
 }

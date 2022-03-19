@@ -10,6 +10,7 @@ use App\Models\SiteSetting;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -55,11 +56,20 @@ class FortifyServiceProvider extends ServiceProvider
 
         Fortify::authenticateUsing(function (Request $request) {
             $user = User::where('email', $request->email)->first();
+            $site_settings = SiteSetting::first();
             if ($user && Hash::check($request->password, $user->password)) {
                 if($user->suspended == "1"){
                     throw ValidationException::withMessages([
                         Fortify::username() => "Account is suspended",
                     ]);
+                }
+                //setting the session for the current selected branch
+                if($user->used_branch){
+                    session()->put('used_branch',$user->used_branch);
+                }else{
+                    session()->put('used_branch',$site_settings->default_branch);
+                    $user->used_branch = $site_settings->default_branch;
+                    $user->save();
                 }
                 return $user;
             }

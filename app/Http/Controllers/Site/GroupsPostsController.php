@@ -211,7 +211,7 @@ class GroupsPostsController extends Controller
         //check permissions
         if($comment->creator_id != $user_id and $group->instructor_id != $user_id){
             if(!hasAbility("edit_foreign_group_posts")){
-                return ["You don't have enough permissions to perform this action."];
+                return ["You don't have sufficient permissions to perform this action."];
             }
         }
         ############################### <validation-of-the-form-fields> ############################
@@ -343,7 +343,7 @@ class GroupsPostsController extends Controller
         //check permissions
         if($comment->creator_id != $user_id and $group->instructor_id != $user_id){
             if(!hasAbility("edit_foreign_group_posts")){
-                return ["You don't have enough permissions to perform this action."];
+                return ["You don't have sufficient permissions to perform this action."];
             }
         }
         try {

@@ -36,11 +36,14 @@ class GroupsTimelineController extends Controller
         if (!hasAbility(['edit_group_timeline'])) {
             abort(403);
         }
-        try {
-            ############################### <validation of the form fields> ############################
+        ############################### <validation of the form fields> ############################
             $rules = $this->getRules('AddGroupDays');
             $messages = $this->getMessages('AddGroupDays');
             $validator = Validator::make($request->all(), $rules, $messages);
+            //avoid accesssing groups of branches that are different from the used one
+            if($group->branch_id != session()->get("used_branch")){
+                return ["error"=> "Group doesn't exist."];
+            }
             if ($validator->fails()) {
                 return $validator->errors();
             }
@@ -53,7 +56,9 @@ class GroupsTimelineController extends Controller
             if (strtotime($request->time_from) >= strtotime($request->time_to)) {
                 return ['error' => 'The starting time is ahead of or equal to the ending time.'];
             }
-            ##############################</validation of the form fields>############################
+        ##############################</validation of the form fields>############################
+        try {
+            
             $group_day = new GroupsDay;
             $group_day->group_id    = $group->id;
             $group_day->group_day   = $request->groupdayspicker;
@@ -85,10 +90,14 @@ class GroupsTimelineController extends Controller
     {
         //check if the user has the ability to edit the groups timeline
         if (!hasAbility(['edit_group_timeline'])) {
-            abort(403);
+            return ["error" => "You don't have sufficient permissions to perform this action."];
         }
         if ($day->group->id != $group->id) {
-            abort(404);
+            return ["error"=> "Group doesn't exist."];
+        }
+        //avoid accesssing groups of branches that are different from the used one
+        if($group->branch_id != session()->get("used_branch")){
+            return ["error"=> "Group doesn't exist."];
         }
         try {
             $day->delete();
@@ -114,7 +123,10 @@ class GroupsTimelineController extends Controller
         if (!hasAbility(['edit_group_timeline'])) {
             abort(403);
         }
-
+        //avoid accesssing groups of branches that are different from the used one
+        if($group->branch_id != session()->get("used_branch")){
+            abort(404);
+        }
         try {
             //update group's level and session
             $group->update_level_and_session;
@@ -143,7 +155,11 @@ class GroupsTimelineController extends Controller
     {
         //check if the user has the ability to edit the groups timeline
         if (!hasAbility(['edit_group_timeline'])) {
-            abort(403);
+            return ["error" => "You don't have sufficient permissions to perform this action."];
+        }
+        //avoid accesssing groups of branches that are different from the used one
+        if($group->branch_id != session()->get("used_branch")){
+            return ["error"=> "Group doesn't exist."];
         }
         try {
             //update group's level and session
@@ -182,6 +198,10 @@ class GroupsTimelineController extends Controller
         }
         if($group->state != "Active"){
             return ["error"=> "This group is not active."];
+        }
+        //avoid accesssing groups of branches that are different from the used one
+        if($group->branch_id != session()->get("used_branch")){
+            return ["error"=> "Group doesn't exist."];
         }
         try {
             //update group's level and session
@@ -471,10 +491,7 @@ class GroupsTimelineController extends Controller
         if ($session->group_id != $group->id) {
             abort(404);
         }
-        try {
-            //update group's level and session
-            $group->update_level_and_session;
-            ############################### <validation of the form fields> ############################
+        ############################### <validation of the form fields> ############################
             $rules = $this->getRules('AddAndUpdateTimelineDays', ['course_id' => $group->course->id]);
             $messages = $this->getMessages('AddAndUpdateTimelineDays');
             $validator = Validator::make($request->all(), $rules, $messages);
@@ -494,8 +511,11 @@ class GroupsTimelineController extends Controller
             if (strtotime($request->timelinedayfrom) >= strtotime($request->timelinedayto)) {
                 return ['error' => 'The starting time is ahead of or equal to the ending time.'];
             }
-            ##############################</validation of the form fields>############################
-
+        ##############################</validation of the form fields>############################
+        try {
+            //update group's level and session
+            $group->update_level_and_session;
+            
             //get the days of the group to loop through
             $days = $group->days;
             $selectedWeekDay = date("l", strtotime($request->timelineday));

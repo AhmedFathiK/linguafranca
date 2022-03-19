@@ -202,13 +202,13 @@ class LeadsController extends Controller
         $hasAbility = hasAbility(["follow_up_leads", "supervise_leads"], "get_all");
         //check permissions
         if(!$hasAbility['follow_up_leads'] and !$hasAbility['supervise_leads']){
-            return ["error" => "You don't have enough permissions to perform this action."];
+            return ["error" => "You don't have sufficient permissions to perform this action."];
         }
 
         //it will throw 404 in case the lead is not assigned to the current user (unless a supervisor)
         if(!$hasAbility['supervise_leads']){
             if($lead->sales_employee_id != session()->get("user")){
-                return ["error" => "You don't have enough permissions to perform this action."];
+                return ["error" => "You don't have sufficient permissions to perform this action."];
             }
         }
         ############################### </check_permissions> ############################
@@ -254,13 +254,13 @@ class LeadsController extends Controller
         $hasAbility = hasAbility(["follow_up_leads", "supervise_leads"], "get_all");
         //check permissions
         if(!$hasAbility['follow_up_leads'] and !$hasAbility['supervise_leads']){
-            return ["error" => "You don't have enough permissions to perform this action."];
+            return ["error" => "You don't have sufficient permissions to perform this action."];
         }
 
         //it will throw 404 in case the lead is not assigned to the current user (unless a supervisor)
         if(!$hasAbility['supervise_leads']){
             if($lead->sales_employee_id != session()->get("user")){
-                return ["error" => "You don't have enough permissions to perform this action."];
+                return ["error" => "You don't have sufficient permissions to perform this action."];
             }
         }
         ############################### </check_permissions> ############################

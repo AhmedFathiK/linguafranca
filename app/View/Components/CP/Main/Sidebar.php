@@ -2,14 +2,17 @@
 
 namespace App\View\Components\CP\Main;
 
+use App\Models\Branch;
 use App\Models\SiteSetting;
 use App\Models\User;
+use Hamcrest\Arrays\IsArray;
 use Illuminate\View\Component;
 
 class Sidebar extends Component
 {
     public $site_settings;
     public $logged_user;
+    public $branches;
     /**
      * Create a new component instance.
      *
@@ -22,6 +25,13 @@ class Sidebar extends Component
         if($this->logged_user){
             if($this->logged_user->suspended == 1){
                 redirect(route("logout"));
+            }
+        }
+        
+        $this->branches = Branch::whereIn("id", $this->logged_user->switchable_branches)->get();
+        foreach ($this->branches as $branch) {
+            if($branch->id == session()->get("used_branch")){
+                $branch->selected = true;
             }
         }
     }

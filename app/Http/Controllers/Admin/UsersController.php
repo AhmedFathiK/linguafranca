@@ -233,7 +233,7 @@ class UsersController extends Controller
     {
         //check permissions
         if(!hasAbility(['follow_up'])){
-            return ["error" => "You don't have enough permissions to perform this action."];
+            return ["error" => "You don't have sufficient permissions to perform this action."];
         }
         ############################### <validation of the form fields> ############################
             $rules = $this->getRules('follow_up');
@@ -268,7 +268,7 @@ class UsersController extends Controller
     {
         //check permissions
         if(!hasAbility(['view_student_reports'])){
-            return ["error" => "You don't have enough permissions to perform this action."];
+            return ["error" => "You don't have sufficient permissions to perform this action."];
         }
         return $follow_ups = UsersFollowUp::where("user_id", $user->id)->with("creator")->get();
         

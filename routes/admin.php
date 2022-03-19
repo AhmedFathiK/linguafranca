@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\ReceiptsController;
 use App\Http\Controllers\Admin\VocabController;
 use App\Http\Controllers\Admin\VouchersController;
 use App\Http\Controllers\Admin\BooksController;
+use App\Http\Controllers\Admin\BranchesController;
 use App\Http\Controllers\Admin\GrammarRulesController;
 use App\Http\Controllers\Admin\LeadsController;
 use App\Http\Controllers\Admin\SiteSettingsController;
@@ -225,6 +226,13 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
     });
     ################################# End Users #############################################
     
+    ################################### Branches ###############################################
+    Route::prefix('admincp/branches')->group(function () {
+        Route::get('/change-branch/{branch}', [BranchesController::class, 'changeBranch'])->name('change.branch');
+        
+    });
+    ################################### End Branches ###########################################
+
     ################################### Leads ###############################################
     Route::prefix('admincp/leads')->group(function () {
         Route::post('/lead-search/{search}', [LeadsController::class, 'getLeadByPhoneOrName'])->name('get.lead.by.phone');

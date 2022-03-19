@@ -16,6 +16,8 @@ class CreateBranchesTable extends Migration
         Schema::create('branches', function (Blueprint $table) {
             $table->id();
             $table->string("name");
+            $table->integer("creator_id");
+            $table->integer("updated_by");
             $table->timestamps();
         });
     }

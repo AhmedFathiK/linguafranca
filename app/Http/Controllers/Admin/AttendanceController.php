@@ -61,6 +61,10 @@ class AttendanceController extends Controller
         if (!hasAbility(['view_groups_attendance'])) {
             abort(403);
         }
+        //avoid accesssing groups of branches that are different from the used one
+        if($group->branch_id != session()->get("used_branch")){
+            abort(404);
+        }
         try {
             //update group's level and session
             $group->update_level_and_session;
@@ -109,7 +113,11 @@ class AttendanceController extends Controller
     {
         //check if the user has the ability to view the attendance
         if (!hasAbility(['view_groups_attendance'])) {
-            abort(403);
+            return ["error" => "You don't have sufficient permissions to perform this action."];
+        }
+        //avoid accesssing groups of branches that are different from the used one
+        if($group->branch_id != session()->get("used_branch")){
+            abort(404);
         }
         try {
             //update group's level and session
@@ -148,7 +156,11 @@ class AttendanceController extends Controller
     {
         //check if the user has the ability to view the attendance
         if (!hasAbility(['take_groups_attendance'])) {
-            abort(403);
+            return ["error" => "You don't have sufficient permissions to perform this action."];
+        }
+        //avoid accesssing groups of branches that are different from the used one
+        if($group->branch_id != session()->get("used_branch")){
+            abort(404);
         }
         //check if the user has ability
         if(!hasAbility('edit_old_attendance') and date("Y-m-d", strtotime($day)) != date("Y-m-d")){
@@ -222,7 +234,11 @@ class AttendanceController extends Controller
     {
         //check if the user has the ability to view the attendance
         if (!hasAbility(['take_groups_attendance'])) {
-            abort(403);
+            return ["error" => "You don't have sufficient permissions to perform this action."];
+        }
+        //avoid accesssing groups of branches that are different from the used one
+        if($group->branch_id != session()->get("used_branch")){
+            abort(404);
         }
         try {
             //update group's level and session

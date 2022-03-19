@@ -3,6 +3,11 @@
 return [
 
     'permissions' => [
+        'branches' => [
+            'edit_branches'                 =>  'Edit Branches',
+            'manage_branches'               =>  'Manage Branches',
+            'change_student_branches'       =>  'Change Student Branch',
+        ],
         'general' => [
             'use_cp'                        => 'Use Control Panel',
             'update_site_settings'          => 'Update Site Settings',
