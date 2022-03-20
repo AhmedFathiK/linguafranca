@@ -82,7 +82,7 @@
                                 </div>
                                 <div class="col-12 col-md-3 right-column">
                                     <div class="form-group">
-                                        <label>Show comments? {{$quiz->show_comments}}</label>
+                                        <label>Show comments?</label>
                                         <div class="custom-control custom-radio custom-control">
                                             @if($quiz->show_comments == "1")
                                                 <input name="show_comments" id="show_comments_1" type="radio" required="required" class="custom-control-input" value="1" checked>
@@ -233,10 +233,10 @@
                                             <label for="should_answer_all_right_0" class="custom-control-label">No</label>
                                         </div>
                                     </div>
-                                    @if (hasAbility('edit_quizzes'))
+                                    @if ($hasAbility['edit_quizzes'])
                                         <div class="form-group">
                                             <label>Native site quiz?</label>
-                                            <p class="text-danger">If you set it to native, all its quizzes will turn native.</p>
+                                            <p class="text-danger">If you set it to native, all its questions will turn native.</p>
                                             <div class="custom-control custom-radio custom-control">
                                                 @if($quiz->native == "1")
                                                     <input name="native_site_quiz" id="native_site_quiz_1" type="radio" required="required" class="custom-control-input" value="1" checked>

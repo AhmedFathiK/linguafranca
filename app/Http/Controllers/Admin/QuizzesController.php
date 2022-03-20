@@ -192,12 +192,13 @@ class QuizzesController extends Controller
      */
     public function edit(Quiz $quiz)
     {
+        $hasAbility = hasAbility(["edit_quizzes", "extend_quizzes"], "get_all");
         //check permissions
-        if(!hasAbility(['edit_quizzes']) ){
-            if(!hasAbility(['extend_quizzes'])){
+        if(!$hasAbility['edit_quizzes']){
+            if(!$hasAbility['extend_quizzes']){
                 abort(403);
             }else{
-                if($quiz->creator_id != session()->get('user')){
+                if($quiz->creator_id != session()->get('user') or $quiz->native == "1"){
                     abort(403);
                 }
             }
@@ -222,7 +223,7 @@ class QuizzesController extends Controller
         //load quiz course
         $quiz->load("course");
         
-        return view('cp.quizzes.editQuiz', compact('quiz', 'quizzes'));
+        return view('cp.quizzes.editQuiz', compact('quiz', 'quizzes', 'hasAbility'));
     }
 
     /**
@@ -234,18 +235,23 @@ class QuizzesController extends Controller
      */
     public function update(Request $request, Quiz $quiz)
     {
+        $hasAbility = hasAbility(["edit_quizzes", "extend_quizzes"], "get_all");
         //check permissions
-        if(!hasAbility(['edit_quizzes']) ){
-            if(!hasAbility(['extend_quizzes'])){
-                abort(403);
+        if(!$hasAbility['edit_quizzes']){
+            if(!$hasAbility['extend_quizzes']){
+                return ["error" => "You don't have sufficient permissions to perform this action."];
             }else{
-                if($quiz->creator_id != session()->get('user')){
-                    abort(403);
+                if($quiz->creator_id != session()->get('user') or $quiz->native == "1"){
+                    return ["error" => "You don't have sufficient permissions to perform this action."];
                 }
             }
         }
         ############################### <validation of the form fields> ############################
-        $rules = $this->getRules('storeAndUpdate');
+        $validation_info = [];
+        if($hasAbility['edit_quizzes']){//check if the user has enough permissions to change native quiz state
+            $validation_info["required_native_field"] = true;
+        }
+        $rules = $this->getRules('storeAndUpdate', $validation_info);
         $messages = $this->getMessages('storeAndUpdate');
         $validator = Validator::make($request->all(), $rules,$messages);
         if($validator->fails()){
@@ -298,7 +304,6 @@ class QuizzesController extends Controller
                     Question::whereIn("id", $quiz_questions_ids)->update(['native' => 1]);
                 };
                 $quiz->native = $request->native_site_quiz;
-                
             }
             $quiz->limited_time = round($request->limited_time,0 , PHP_ROUND_HALF_DOWN) * 60;
             $quiz->save();
@@ -497,7 +502,7 @@ class QuizzesController extends Controller
      * @param    $methodName
      * @return \Illuminate\Http\Response
      */
-    protected function getRules($methodName){
+    protected function getRules($methodName, $info = []){
         switch($methodName){
             case "storeAndUpdate":
                 $yesOrNo = array('0', '1');
@@ -516,8 +521,10 @@ class QuizzesController extends Controller
                     'show_statistics'           =>  'required|in:' . implode(',', $yesOrNo),
                     'show_answers'              =>  'required|in:' . implode(',', $yesOrNo),
                     'should_answer_all_right'   =>  'required|in:' . implode(',', $yesOrNo),
-                    'native_site_quiz'          =>  'required|in:' . implode(',', $yesOrNo),
                 ];
+                if(array_key_exists("required_native_field", $info)){
+                    $rules["native_site_quiz"]  = 'required|in:' . implode(',', $yesOrNo);
+                }
                 return $rules;
             break;
         }

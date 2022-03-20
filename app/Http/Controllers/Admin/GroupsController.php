@@ -217,17 +217,17 @@ class GroupsController extends Controller
             if($user->group_id == $request->group){
                 return ["error" => "The student is already in this group."];
             }
-            $group = Group::find($request->group)->where("branch_id", session()->get("used_branch"));
+            $group = Group::where("branch_id", session()->get("used_branch"))->where("id", $request->group)->first();
             if($group){
                 if($user->level->level_order < $group->level->level_order){
                     return ["error" => "The group's level is ahead of the student's level."];
-                }
+                }    
             }else{
                 return ["error" => "The selected group doesn't exist."];
             }
         
         ##############################</validation of the form fields>############################
-
+            
         try {
             
             ##############################<Update_the_data>############################
@@ -248,7 +248,7 @@ class GroupsController extends Controller
                     $receipt->student_id        = $user->user_id;
                     $receipt->title             = 'Changed group of "' . $user->course->name . '" course.';
                     $receipt->course_id         = $user->course_id;
-                    $receipt->cost              = $site_settings->change_level_price;
+                    $receipt->cost              = $site_settings->change_group_price;
                     $receipt->paid              = $request->paid_money;
                     $receipt->voucher           = 0;
                     $receipt->remaining         = $receipt->cost - $receipt->paid;

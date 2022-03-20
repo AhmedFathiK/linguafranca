@@ -71,13 +71,13 @@
                                             <a href="{{route('show.quiz', ['quiz'=> $quiz->id])}}">
                                                 <i style="color: dodgerblue;" class="fas fa-eye fa-2x"></i>
                                             </a>
-                                            @if ($hasAbility['edit_quizzes'] or $hasAbility['extend_quizzes'] and $quiz->creator_id == session()->get('user'))
+                                            @if ($hasAbility['edit_quizzes'] or $hasAbility['extend_quizzes'] and $quiz->creator_id == session()->get('user') and $quiz->native != 1)
                                                 <a href="{{route('edit.quiz', ['quiz'=> $quiz->id])}}">
                                                     <i style="color: rgb(73, 192, 89); " class="fas fa-edit fa-2x"></i>
                                                 </a>
                                             @endif
 
-                                            @if ($hasAbility['delete_quizzes'] or $hasAbility['extend_quizzes'] and $quiz->creator_id == session()->get('user'))
+                                            @if ($hasAbility['delete_quizzes'] or $hasAbility['extend_quizzes'] and $quiz->creator_id == session()->get('user') and $quiz->native != 1)
                                             <a href="javascript:void(0)" data-toggle="modal" data-target="#deleteModal" data-quizid="{{$quiz['id']}}">
                                                 <i style="color: red;" class="fas fa-trash-alt fa-2x"></i>
                                             </a>
