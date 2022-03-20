@@ -295,14 +295,16 @@ class CoursesController extends Controller
                 }
                 $lesson->get_quizzes = $quizzes;
             }
-            
-            //load instructor Addition
-            $instructor_additions = InstructorsLessonsAddition::where("instructor_id", $user_course->group->instructor->id)
-                                                        ->where("lesson_id", $lesson->id)
-                                                        ->first();
-            if($instructor_additions){
-                $lesson->instructor_additions = $instructor_additions;
+            if($user_course->group->instructor){
+                //load instructor Addition
+                $instructor_additions = InstructorsLessonsAddition::where("instructor_id", $user_course->group->instructor->id)
+                ->where("lesson_id", $lesson->id)
+                ->first();
+                if($instructor_additions){
+                    $lesson->instructor_additions = $instructor_additions;
+                }
             }
+            
 
             //check if the student studied this lesson
             if ($user_course->studied_lessons->contains("id", $lesson->id)) {

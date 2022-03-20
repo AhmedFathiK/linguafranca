@@ -159,7 +159,7 @@
                                 </div>
                             </div>
                         </div> --}}
-                        @if($hasAbility->view_groups or $user->role_id == $site_settings->instructors_role_id)
+                        @if($user->role_id == $site_settings->instructors_role_id or $hasAbility->view_groups )
                             <div class="col-12">
                                 <div class="card widget groups-widget">
                                     <div class="card-header">

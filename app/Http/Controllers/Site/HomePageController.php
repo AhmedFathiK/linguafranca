@@ -80,7 +80,7 @@ class HomePageController extends Controller
                 $all_active_groups = Group::with("course")
                 ->where("instructor_id", $user->id)
                 ->get();
-                return  view('employees.home', compact("todays_groups", "role", "all_active_groups"));
+                return  view('employees.home', compact("todays_groups", "role", "all_active_groups", "hasAbility", "user", "site_settings"));
 
             }else{// home page of any other user (so we will check permissions)
                 
