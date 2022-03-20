@@ -232,7 +232,7 @@
                                         </div>
                                     </div>
                                     <div class="row level-lessons" id="level{{$level->id}}_lessons">
-                                        @foreach ($level->lessons as $lesson)
+                                        @foreach ($level->lessons_shown_to_students as $lesson)
                                             @if ($lesson->locked)
                                                 <div class="col-12 level-lesson" style="background-image: url('{{$lesson->image}}'); background-size:100% 100%;">
                                                     <div class="row">

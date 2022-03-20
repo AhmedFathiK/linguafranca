@@ -1,6 +1,6 @@
-@extends('layouts.master')
+@extends('layouts.admin-master')
 
-@section('head')
+@section('css')
     <style>
         .quiz-wrapper {
             max-width: 1600px;
@@ -389,7 +389,7 @@
                                     <div class="progress rounded-button margin-bottom-5 centered"
                                         style="height: 15px; width:80%; display: none; position:relative;">
                                         <span
-                                            style="position: absolute;top: 6px;font-size: 14px;right: 49%; font-weight:bolder;"></span>
+                                            style="position: absolute;top: -2px;font-size: 14px;right: 49%; font-weight:bolder;"></span>
                                         <div id="progress_bar" class="progress-bar" role="progressbar" style="width: 0%;"
                                             aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
                                     </div>
@@ -433,7 +433,7 @@
     <!-- /.content -->
 @endsection
 
-@section('js-codes')
+@section('js')
     <script>
         $(document).ready(function() {
             @if ($quiz->currentReservation)

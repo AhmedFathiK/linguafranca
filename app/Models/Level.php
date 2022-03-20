@@ -15,6 +15,10 @@ class Level extends Model
         return $this->hasMany(Lesson::class)->orderBy('id','ASC');
     } 
     
+    public function lessons_shown_to_students(){
+        return $this->hasMany(Lesson::class)->where("state", "public")->orderBy('id','ASC');
+    }
+
     public function test(){
         return $this->hasOne(Quiz::class,"id", "exam");
     }

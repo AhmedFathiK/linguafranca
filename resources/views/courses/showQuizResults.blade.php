@@ -16,7 +16,7 @@
     @endif
 
     @if ($quiz->addon_marks > 0 and $student_quiz->addon_marks === null)
-        <p class="text-danger text-bold">This isn't your final result. You'll be notified once your instructor fini add. Once
+        <p class="text-danger text-bold">This isn't your final result. You'll be notified once your instructor has finshed adding you marks. Once
             finished, you will get a notification.</p>
         <hr>
     @endif

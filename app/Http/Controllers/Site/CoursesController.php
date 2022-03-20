@@ -87,7 +87,7 @@ class CoursesController extends Controller
                             break;
                         }
                         //check locked lessons
-                        foreach ($level->lessons as $lesson) {
+                        foreach ($level->lessons_shown_to_students as $lesson) {
                             if($lesson->unlocked_by){//check if the lesson is locked by a quiz or more
                                 if($lesson->pass_all_quizzes == 1){//check if the student has to pass all the quizzes locking the lessons
                                     $lesson->locked = false;//lock checker
@@ -145,7 +145,7 @@ class CoursesController extends Controller
                         break;
                     }
                     //check locked lessons
-                    foreach ($level->lessons as $lesson) {
+                    foreach ($level->lessons_shown_to_students as $lesson) {
                         if($lesson->unlocked_by){//check if the lesson is locked by a quiz or more
                             if($lesson->pass_all_quizzes == 1){//check if the student has to pass all the quizzes locking the lessons
                                 $lesson->locked = false;//lock checker
@@ -202,6 +202,9 @@ class CoursesController extends Controller
      */
     public function showLesson(Course $course, Lesson $lesson)
     {
+        if($lesson->state != "public"){
+            abort(404);
+        }
         // check if the student is enrolled into this course
         $user_id = session()->get("user");
         $user_course = CoursesUser::with("group")

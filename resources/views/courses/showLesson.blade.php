@@ -171,11 +171,11 @@
                         <div class="text-center">
                             @if ($lesson->studied)
                                 <button id="study" class="btn  btn-secondary btn-3d" disabled>
-                                    <span class="h3">Studied</span>
+                                    <span class="label">Studied</span>
                                 </button>
                             @else
                                 <button id="study" class="btn  btn-primary btn-3d">
-                                    <span class="h3">Set As Studied</span>
+                                    <span class="label">Set As Studied</span>
                                 </button>
                             @endif
                             
