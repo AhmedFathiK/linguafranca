@@ -233,6 +233,15 @@
                                                 <div class="col-6">
                                                     <p>Points: {{$student_course->points}}</p>
                                                 </div>
+                                                <div class="col-12">
+                                                    <p>Timings: 
+                                                        <ul>
+                                                            @foreach($student_course->group->days as $day)
+                                                                <li>{{$day->group_day . ": " . $day->time_from}}</li>
+                                                            @endforeach
+                                                        </ul>
+                                                    </p>
+                                                </div>
                                             </div>
                                         </div>
                                         

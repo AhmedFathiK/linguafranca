@@ -29,6 +29,7 @@ class HomePageController extends Controller
                 $role = "student";
                 $student_courses = CoursesUser::with("course")
                                                 ->with("max_level")
+                                                ->with("group")
                                                 ->where("user_id", $user->id)
                                                 ->where("state", "!=", "expelled")
                                                 ->get();
