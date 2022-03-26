@@ -128,37 +128,7 @@
             <div class="col-12 col-lg-8 col-xl-9">
                 <div class="widgets">
                     <div class="row">
-                        {{-- <div class="col-12">
-                            <div class="card widget">
-                                <div class="card-header">
-                                    <div class="header-items">
-                                        <div class="h4 margin-bottom-0">Welcome</div>
-                                        <a href="#"><i class="fas fa-ellipsis-v"></i></a>
-                                    </div>
-                                </div>
-                                <div class="card-body">
-                                    <div class="owl-carousel owl-theme widget-carousel">
-                                        <div class="item">
-                                            <div class="row">
-                                                <div class="col-12 col-md-6 item-content">
-                                                    slide 1
-                                                </div>
-                                                <div class="col-12 col-md-6 item-img">
-                                                    <img src="https://dummyimage.com/400x300/a8a5a8/fff">
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="item">
-                                            <div class="row">
-                                                <div class="col-12 item-content">
-                                                    slide 2
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div> --}}
+                        
                         @if($user->role_id == $site_settings->instructors_role_id or $hasAbility->view_groups )
                             <div class="col-12">
                                 <div class="card widget groups-widget">
@@ -383,31 +353,9 @@
 @endsection
 
 @section('js')
-    <script src="{{ url('/') }}/public/plugins/owlcarousel/owl.carousel.min.js"></script>
     <script>
         $(document).ready(function() {
-            $('.owl-carousel').owlCarousel({
-                center: true,
-                loop: true,
-                autoplay: true,
-                autoplayHoverPause: true,
-                margin: 10,
-                animateOut: true,
-                items: 1
-            });
-
-            // The Calender
-            $('#calendar').datetimepicker({
-                format: 'L',
-                inline: true
-            })
-            // jQuery UI sortable for the todo list
-            $('.todo-list').sortable({
-                placeholder: 'sort-highlight',
-                handle: '.handle',
-                forcePlaceholderSize: true,
-                zIndex: 999999
-            })
+            
         })
     </script>
 
