@@ -22,7 +22,7 @@ class MainHeader extends Component
             'en' => "English",
             'ar' => "Arabic"
         ];
-        $this->logged_user      = User::with("role:id,name")->with("notifications")->find(session()->get("user"));
+        $this->logged_user      = User::with("role:id,name")->find(session()->get("user"));
         $this->current_user_locale = [
             'slug' => $this->logged_user->locale,
             'name' =>$this->locales[$this->logged_user->locale]

@@ -1572,13 +1572,13 @@ class StudentsQuizzesController extends Controller
             $notification = new Notification;
             $notification->sender_id        =   $group->instructor_id;
             $notification->receiver_id      =   $student_quiz->student_id;
-            $notification_data["link"]      =   route("site.show.quiz", ["course" => $student_quiz->quiz->course_id, "quiz" => $student_quiz->quiz->id]);
+            $notification_data["link"]      =   route("site.show.quiz", ["course" => $student_quiz->quiz->course_id, "quiz" => $student_quiz->quiz->id], false);
             if ($first_time_mark_added) {
                 $notification_data["msg"] = "Your final result of {$student_quiz->quiz->name} quiz is ready.";
             } else {
                 $notification_data["msg"] = "Your mark of {$student_quiz->quiz->name} quiz has been modified.";
             }
-            $notification->data     = json_encode($notification_data);
+            $notification->data     = $notification_data;
             $notification->save();
         } catch (\Exception $ex) {
             return ["error" => "Something went wrong on notifying the student."];

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\NotificationsController;
 use App\Http\Controllers\Site\CoursesController;
 use App\Http\Controllers\Site\GroupsController;
 use App\Http\Controllers\Site\GroupsPostsController;
@@ -58,7 +59,15 @@ Route::get('/', [HomePageController::class, 'index'])->name('main');
 
 Route::group(['middleware' => ['auth']], function ()
 {
-    
+    ################################### Notifications ###########################################
+    Route::prefix('notifications')->group(function () {
+        Route::post('/ajax/{action?}', [NotificationsController::class, 'loadNotificationsAjax'])->name('get.notifications.ajax');
+        Route::patch('/update-general-settings', [NotificationsController::class, 'updateGeneralSettings'])->name('update.general.settings');
+        Route::patch('/update-financials', [NotificationsController::class, 'updateFinancials'])->name('update.financials.settings');
+        Route::patch('/update-fundamental-roles', [NotificationsController::class, 'updateFundamentalRoles'])->name('update.fundamental.roles');
+    });
+    ################################# End Notifications #########################################
+
     ####################################### Users ########################################
     Route::get('profile/{user?}', [UsersController::class, 'profile'])->name('site.user.profile');
     Route::patch('profile/{user?}', [UsersController::class, 'updateProfileData'])->name('site.update.user.profile');

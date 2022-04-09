@@ -548,8 +548,14 @@ th.searchable input {
 }
 .notifyimg {
     max-height: 40px;
+    max-width: 40px;
 }
 
+.notifyimg img{
+    height: 100%;
+    width: 100%;
+    border-radius: 50%;
+}
 /*################## End Theme Modifications ##################*/
 
 /*################## Plugins Modifications ##################*/

@@ -64,6 +64,17 @@ Route::get('/rollback', function () {
     return "All is done";
 });
 
+Route::get('/addnotification', function () {
+    $notification = new Notification;
+    $notification->sender_id        =   14;
+    $notification->receiver_id      =   session()->get("user");
+    $notification_data["msg"] = "Test notification.". rand(0,10);
+    $notification_data["link"] = "javascript:void(0)";
+    $notification->data     = $notification_data;
+    $notification->save();
+    return "All is done";
+});
+
 Route::get('fill-courses', function () {
     $courses    = 20;
     $levels     = 1;
@@ -133,7 +144,7 @@ Route::get('/test', function (Request $request) {
     //المنصورة ث بنات $start = 1647491; $end = 1648356;
     //جيهات $start = 1649503; $end = 1650008;
     
-    /* for($i = 1649200; $i <= 1649497; $i++){
+    for($i = 1649200; $i <= 1649201; $i++){
         $url = 'https://natega.elwatannews.com/Home/Result';
 
         $data = array('seating_no' => $i);
@@ -174,7 +185,7 @@ Route::get('/test', function (Request $request) {
         }else{
             echo $i . "<br>";
         }
-    } */
+    }
 
     //print_r($result);
     /* return json_decode("[]");

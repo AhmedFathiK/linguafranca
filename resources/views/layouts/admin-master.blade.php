@@ -56,6 +56,114 @@
         @include('layouts.models')
         @include('layouts.footer')
         @include('layouts.footer-scripts')
+        <script>
+            $(document).ready(function () {
+                //load notifications on page load
+                $.ajax({
+                    url:"{{route('get.notifications.ajax', ['action'=> 'recent'])}}",
+                    type:"post",
+                    data:{
+                        "_token": '{{csrf_token()}}'
+                    },
+                    success:function(items){
+                        appendNotifications(items);
+                    } ,
+                    error: function(XMLHttpRequest, textStatus, errorThrown) {
+                        toastr.error("Failed to load notifications.");
+                        $( 'button[type=submit], input[type=submit]' ).prop( 'disabled', false );
+                        $( 'button[type=submit], input[type=submit]' ).html("Update" );
+                    } 
+                })
+
+                //view notifications
+                $(".main-header-notification .nav-link").click(function () {
+                    if($(this).closest(".main-header-notification").hasClass("show")){                        
+                        $.ajax({
+                            url:"{{route('get.notifications.ajax', ['action'=> 'set_as_viewed'])}}",
+                            type:"post",
+                            data:{
+                                "_token": '{{csrf_token()}}',
+                                "last_fetched_notification_id": last_notification_id
+                            },
+                            success:function(items){
+                                appendNotifications(items);
+                                $("#unviewed_notifications_pulse").hide();
+                            } ,
+                            error: function(XMLHttpRequest, textStatus, errorThrown) {
+                                toastr.error("Failed to load notifications.");
+                                $( 'button[type=submit], input[type=submit]' ).prop( 'disabled', false );
+                                $( 'button[type=submit], input[type=submit]' ).html("Update" );
+                            } 
+                        })
+                    }
+                });
+
+                function load_unseen_notification() {
+                    $.ajax({
+                        url:"{{route('get.notifications.ajax', ['action' => 'unviewed'])}}",
+                        type:"post",
+                        data:{
+                            "_token": '{{csrf_token()}}',
+                            "last_fetched_notification_id": last_notification_id
+                        },
+                        success:function(response){
+                            appendNotifications(response['notifications']);
+                        } ,
+                        error: function(XMLHttpRequest, textStatus, errorThrown) {
+                            toastr.error("Failed to load notifications.");
+                            $( 'button[type=submit], input[type=submit]' ).prop( 'disabled', false );
+                            $( 'button[type=submit], input[type=submit]' ).html("Update" );
+                        } 
+                    });
+                }
+
+                var last_notification_id = 0;
+                function appendNotifications(items) {
+                    for (var key in items) {
+                        var item = "";
+                        var unread = "";
+                        var item_id = items[key]["id"];
+                        last_notification_id = item_id;
+                        var link = items[key]["data"]["link"];
+                        var sender_id = items[key]['sender_id'];
+                        var sender_avatar = items[key]['sender']['avatar'];
+                        var msg = items[key]["data"]['msg'];
+                        var time_elabsed = items[key]["time_elapsed"];
+                        if (items[key]["unread"] == 1){
+                            unread = "unread";
+                        }
+                        if (!items[key]["viewed"]){
+                            $("#unviewed_notifications_pulse").show();
+                        }
+                        item = "" + 
+                        "<a class='d-flex p-3 border-bottom notification-item " + unread + "' href='" + link + "' data-item='" + item_id + "'>";
+                                if(sender_id == 0){
+                                    item += '<div class="notifyimg bg-primary">'+
+                                        '<i class="fas fa-robot text-white"></i>'+
+                                    '</div>';
+                                }else{
+                                    item += '<div class="notifyimg img bg-primary">'+
+                                        '<img  src="' + sender_avatar +'" alt="">'+
+                                    '</div>'
+                                }
+                                item += '<div class="ml-3">'+
+                                    '<h5 class="notification-label mb-1">' + msg + '</h5>'+
+                                    '<div class="notification-subtext"> ' + time_elabsed + '</div>'+
+                                '</div>'+
+                                '<div class="ml-auto" >'+
+                                    '<i class="las la-angle-right text-right text-muted"></i>'+
+                                '</div>'+
+                        '</a>';
+                        $(".main-notification-list").prepend(item);
+                    }
+                }
+
+                //check for new notifications every 5 seconds
+                setInterval(function(){
+                    load_unseen_notification();
+                }, 5000);
+            });
+        </script>
     </div>
 </body>
 

@@ -51,7 +51,7 @@ class User extends Authenticatable
         return $this->hasMany(GroupsTimeline::class,'instructor_id')->orderBy("id", "ASC");
     }
     public function notifications(){
-        return $this->hasMany(Notification::class,'receiver_id')->orderBy("id", "ASC")->limit(50);
+        return $this->hasMany(Notification::class,'receiver_id')->where("viewed", 1)->with("sender")->orderBy("id", "ASC")->limit(50);
     }
     /**
      * Capitalize user's name.
