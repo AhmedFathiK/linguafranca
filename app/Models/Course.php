@@ -17,6 +17,9 @@ class Course extends Model
     }
     public function levels(){
         return $this->hasMany(Level::class)->orderBy('id','ASC');
+    }    
+    public function packages(){
+        return $this->hasMany(CoursesPackage::class)->orderBy('id','ASC');
     }
     public function students(){
         return $this->hasMany(CoursesUser::class)->orderBy('id','ASC');

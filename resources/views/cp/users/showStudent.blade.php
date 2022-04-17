@@ -2148,7 +2148,7 @@
                                 dropdownParent: "#reserve_exam_modal",
                                 ajax: {
                                     url: function () {
-                                        return '/admincp/quizzes/paid-quizzes/course/' + data["course_id"];
+                                        return '/admincp/quizzes/paid/course/' + data["course_id"];
                                     },
                                     type:"post",
                                     data:{"_token":"{{csrf_token()}}"},

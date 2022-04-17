@@ -38,22 +38,40 @@ class BooksController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function getBooksByAjax(Course $course = null)
+    public function getBooksByAjax($course = null, $search = "undefined")
     {
         if (!hasAbility("view_books")){
             abort(403);
         }
         if($course){
-            $books = Book::with('creator:id,first_name,surname')
+            if($search and $search != "undefined"){
+                $books = Book::where('course_id', $course)
+                ->where("name", "like", "%$search%")
+                ->with('creator:id,first_name,surname')
+                ->with('updated_user:id,first_name,surname')
+                ->with('course:id,name')
+                ->get();
+            }else{
+                $books = Book::where('course_id', $course)
+                    ->with('creator:id,first_name,surname')
                     ->with('updated_user:id,first_name,surname')
                     ->with('course:id,name')
-                    ->where('course_id', '=', $course)
                     ->get();
+            }
+            
         }else{
-            $books = Book::with('creator:id,first_name,surname')
-                    ->with("updated_user:id,first_name,surname")
-                    ->with("course:id,name")
-                    ->get();
+            if($search and $search != "undefined"){
+                $books = Book::where("name", "like", "%$search%")
+                        ->with('creator:id,first_name,surname')
+                        ->with("updated_user:id,first_name,surname")
+                        ->with("course:id,name")
+                        ->get();
+            }else{
+                $books = Book::with('creator:id,first_name,surname')
+                        ->with("updated_user:id,first_name,surname")
+                        ->with("course:id,name")
+                        ->get();
+            }
         }
         
         foreach ($books as $book) {

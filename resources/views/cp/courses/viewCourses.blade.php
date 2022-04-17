@@ -41,7 +41,7 @@
 <div class="breadcrumb-header justify-content-between">
     <div class="my-auto">
         <div class="d-flex">
-            <h4 class="content-title mb-0 my-auto">{{isset($type) ? ucfirst($type) : 'Users'}}</h4><span class="text-muted mt-1 tx-13 mr-2 mb-0">/ Listing</span>
+            <h4 class="content-title mb-0 my-auto">Courses</h4><span class="text-muted mt-1 tx-13 mr-2 mb-0">/ Listing</span>
         </div>
     </div>
     <div class="d-flex my-xl-auto right-content">
@@ -343,7 +343,7 @@
                             render: function ( data, type, row ) {
                                 var buttons = ''
                                             @if ($hasAbility["view_courses_levels"])
-                                                +'<a href="{{route("show.course")}}/' + data + '" title="Course Levels">'+
+                                                +'<a href="' + row['link'] + '" title="Course Levels">'+
                                                     '<span class="fa-stack" style="vertical-align: top;">'+
                                                         '<i class="fas fa-circle fa-stack-2x"></i>'+
                                                         '<i  class="fas fa-list fa-stack-1x"></i>'+

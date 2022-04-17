@@ -44,6 +44,75 @@ class QuizzesController extends Controller
     }
 
     /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function GetQuizzesAjax($course, $type = "all",$search = "undefined")
+    {
+        //check permissions
+        if(!hasAbility(['view_quizzes'])){
+            return ["error" => "You don't have sufficient permissions to perform this action."];
+        }
+        
+        switch ($type) {
+            case 'paid':
+                switch ($search) {
+                    case 'undefined':
+                        $quizzes = Quiz::where("course_id", $course)->where("price", ">", 0)->where("native", 1)
+                        ->get();
+                    break;
+                    
+                    default:
+                        $quizzes = Quiz::where("course_id", $course)
+                        ->where("price", ">", 0)
+                        ->where("native", 1)
+                        ->where("name", "like", "%$search%")
+                        ->get();
+                    break;
+                }
+                
+            break;
+            case 'free':
+                switch ($search) {
+                    case 'undefined':
+                        $quizzes = Quiz::where("course_id", $course)->where("price", 0)->where("native", 1)
+                        ->get();
+                    break;
+                    
+                    default:
+                        $quizzes = Quiz::where("course_id", $course)
+                        ->where("price", 0)
+                        ->where("native", 1)
+                        ->where("name", "like", "%$search%")
+                        ->get();
+                    break;
+                }
+            break;
+            
+            default:
+            switch ($search) {
+                case 'undefined':
+                    $quizzes = Quiz::where("course_id", $course)->where("native", 1)
+                    ->get();
+                break;
+                
+                default:
+                    $quizzes = Quiz::where("course_id", $course)
+                    ->where("native", 1)
+                    ->where("name", "like", "%$search%")
+                    ->get();
+                break;
+            }
+            break;
+        }
+        
+        foreach ($quizzes as $quiz) {
+            $quiz->text = $quiz->name;
+        }
+        return $quizzes;
+    }
+    /**
      * Show the form for creating a new resource.
      *
      * @return \Illuminate\Http\Response
@@ -390,22 +459,6 @@ class QuizzesController extends Controller
         ####################### </insert_question_into_quiz> #######################
     }
 
-    /**
-     * Add a question to a quiz.
-     *
-     * @param  \App\Models\Quiz  $quiz
-     * @return \Illuminate\Http\Response
-     */
-    public function getPaidQuizzesAjax(Course $course)
-    {
-        $quizzes = Quiz::where("price", ">", 0)
-                        ->where("course_id", $course->id)
-                        ->get();
-        foreach ($quizzes as $quiz) {
-            $quiz->text = $quiz->name;
-        }
-        return $quizzes;
-    }
     /**
      * Add a question to a quiz.
      *

@@ -66,6 +66,7 @@ return [
         'courses' => [
             'view_courses'                  => 'View Courses',
             'view_courses_levels'           => 'View Courses Levels',
+            'manage_courses_packages'       => 'Manage Courses Packages',
             'add_courses'                   => 'Add Courses',
             'edit_courses'                  => 'Edit Courses',
             'delete_courses'                => 'Delete Courses',

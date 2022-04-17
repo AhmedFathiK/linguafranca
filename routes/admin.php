@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\VocabController;
 use App\Http\Controllers\Admin\VouchersController;
 use App\Http\Controllers\Admin\BooksController;
 use App\Http\Controllers\Admin\BranchesController;
+use App\Http\Controllers\Admin\CoursesPackagesController;
 use App\Http\Controllers\Admin\GrammarRulesController;
 use App\Http\Controllers\Admin\LeadsController;
 use App\Http\Controllers\Admin\SiteSettingsController;
@@ -47,7 +48,7 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
     ###################################### Quizzes #######################################
     Route::group(['prefix' => 'admincp/quizzes'], function () {
         Route::get('/', [QuizzesController::class, 'index'])->name('view.quizzes');
-        Route::post('/paid-quizzes/course/{course}', [QuizzesController::class, 'getPaidQuizzesAjax'])->name('get.paid.quizzes.ajax');
+        Route::post('/course/{course}/{type}/{search?}', [QuizzesController::class, 'getQuizzesAjax'])->name('get.quizzes.ajax');
         Route::post('/reserve-quiz/{quiz?}', [QuizzesController::class, 'reserveQuiz'])->name('reserve.quiz');
         Route::get('/create', [QuizzesController::class, 'create'])->name('create.quiz');
         Route::post('/', [QuizzesController::class, 'store'])->name('store.quiz');
@@ -110,17 +111,26 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
 
     ###################################### Courses #######################################
     Route::group(['prefix' => 'admincp/courses'], function () {
-        Route::post('/levels', [CoursesController::class, 'getLevels'])->name('get.levels');
         Route::get('/', [CoursesController::class, 'index'])->name('view.courses');
         Route::get('/ajax/{search?}/{state?}', [CoursesController::class, 'viewCoursesAjax'])->name('view.courses.ajax');
+        Route::get('/{course?}/levels', [CoursesController::class, 'showCourseLevels'])->name('show.course.levels');
+        Route::post('/{course}/levels/ajax/{search?}', [CoursesController::class, 'getCourseLevelsAjax'])->name('get.course.levels.ajax');
+
         Route::post('/ajax/student/{user}/{search?}', [CoursesController::class, 'viewStudentCoursesAjax'])->name('view.student.courses.ajax');
         Route::post('/', [CoursesController::class, 'store'])->name('store.course');
-        Route::get('/{course?}', [CoursesController::class, 'show'])->name('show.course');
+        
         Route::post('/{course}/enroll/{user}', [CoursesController::class, 'enrolment'])->name('enroll.course.user');
         Route::post('/postpone/{type}/user/{user?}', [CoursesController::class, 'postponeUserCourse'])->name('postpone.course.user');
         Route::patch('/rejoin/user/{user?}', [CoursesController::class, 'reJoinCourse'])->name('rejoin.course.user');
         Route::patch('/{course}', [CoursesController::class, 'update'])->name('update.course');
         Route::delete('/{course?}', [CoursesController::class, 'destroy'])->name('delete.course');
+
+        //packages
+        Route::post('/{course?}/packages/ajax/{excluded_package?}/{search?}', [CoursesPackagesController::class, 'getCoursePackagesAjax'])->name('get.course.packages.ajax');
+        Route::get('/{course?}/packages', [CoursesPackagesController::class, 'index'])->name('show.course.packages');
+        Route::post('/{course?}/package', [CoursesPackagesController::class, 'store'])->name('store.course.package');
+        Route::patch('/{course?}/package/{package?}', [CoursesPackagesController::class, 'update'])->name('update.course.package');
+        Route::delete('/{course?}/package/{package?}', [CoursesPackagesController::class, 'destroy'])->name('delete.course.package');
     });
     ###################################### End Courses #######################################
 
@@ -286,7 +296,7 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
     ################################### Books ###############################################
     Route::prefix('admincp/books')->group(function () {
         Route::get('/', [BooksController::class, 'index'])->name('view.books');
-        Route::post('/ajax/{course?}', [BooksController::class, 'getBooksByAjax'])->name('view.books.ajax');
+        Route::post('/ajax/{course?}/{search?}', [BooksController::class, 'getBooksByAjax'])->name('view.books.ajax');
         Route::post('/', [BooksController::class, 'store'])->name('store.book');
         Route::post('/sell/{book}/to/{student}', [BooksController::class, 'sell'])->name('sell.book');
         Route::patch('/issue/{book}/to/{user}', [BooksController::class, 'issue'])->name('issue.book');

@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
+use App\Models\CoursesPackage;
 use App\Models\CoursesUser;
 use App\Models\File;
 use App\Models\FinancialTransaction;
+use App\Models\Level;
 use App\Models\PostponedCoursesUser;
 use App\Models\User;
 use App\Models\Quiz;
@@ -130,6 +132,7 @@ class CoursesController extends Controller
                     $course->levelsCount = count($course->levels);
                     $course->studentsCount = count($course->students);
                     $course->text = $course->name;
+                    $course->link = route("show.course.levels", ["course" => $course->id]);
 
                     if($course->levels){
                         foreach ($course->levels as $level) {
@@ -277,12 +280,12 @@ class CoursesController extends Controller
     }
 
     /**
-     * Display the specified resource.
+     * Show the levels of a specified course.
      *
      * @param  \App\Models\course  $course
      * @return \Illuminate\Http\Response
      */
-    public function show(course $course)
+    public function showCourseLevels(Course $course)
     {
         //check if the user has the ability to edit any courses
         if (!hasAbility(['view_courses_levels'])){
@@ -306,7 +309,31 @@ class CoursesController extends Controller
             }
         }
         $hasAbility['edit_courses'] = hasAbility('edit_courses');
-        return view('cp.courses.showCourse', compact('course', 'quizzes','hasAbility')); 
+        return view('cp.courses.viewCourseLevels', compact('course', 'quizzes','hasAbility')); 
+    }    
+    
+    /**
+     * Show the levels of a specified course.
+     *
+     * @param  \App\Models\course  $course
+     * @return \Illuminate\Http\Response
+     */
+    public function getCourseLevelsAjax(Course $course, $search = "undefined")
+    {
+        //check if the user has the ability to edit any courses
+        if (!hasAbility(['view_courses_levels'])){
+            return ["You don't have sufficient permissions to perform this action."]; 
+        }
+        if($search == "undefined" or $search == ""){
+            $levels = Level::where("course_id", $course->id)->get();
+        }else{
+            $levels = Level::where("course_id", $course->id)->where("name", "like", "%$search%")->get();
+        }
+
+        foreach ($levels as  $level) {
+            $level->text = $level->name;
+        }
+        return $levels;
     }
 
     /**
@@ -409,6 +436,7 @@ class CoursesController extends Controller
      */
     public function enrolment(Request $request, course $course, User $user)
     {
+        //TODO: make the enrolment process work with DB transactions
         //check if the user has the ability to delete any course
         if(!hasAbility(['enroll_courses_students'])){
             abort(403);
@@ -417,9 +445,7 @@ class CoursesController extends Controller
         if($user->suspended == "1"){
             return ["error" => "The selected user is suspended."];
         }
-                    ############################ <validation of the form fields> #########################
-
-        try{
+        ############################ <validation of the form fields> #########################
             $rules = $this->getRules('enrolment');
             $messages = $this->getMessages('enrolment');
             $validator = Validator::make($request->all(), $rules,$messages);
@@ -459,12 +485,7 @@ class CoursesController extends Controller
             if($user_course>0){
                 return ["error" => "The user is already enrolled on this course."];
             }
-        }catch (\Exception $ex){
-
-            return ["error" => $ex->getMessage()];
-            return ["error" => "Validation Error!"];
-        }
-                    ######################## </validation of the form fields> ##############################
+        ######################## </validation of the form fields> ##############################
 
         try{
             $course_user = new CoursesUser;

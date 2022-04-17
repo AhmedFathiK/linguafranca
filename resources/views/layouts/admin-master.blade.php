@@ -159,9 +159,9 @@
                 }
 
                 //check for new notifications every 5 seconds
-                setInterval(function(){
+                /* setInterval(function(){
                     load_unseen_notification();
-                }, 5000);
+                }, 5000); */
             });
         </script>
     </div>
