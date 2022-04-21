@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
+use App\Models\Book;
 use App\Models\Course;
 use App\Models\CoursesPackage;
 use App\Models\CoursesUser;
@@ -13,10 +14,14 @@ use App\Models\User;
 use App\Models\Quiz;
 use App\Models\Receipt;
 use App\Models\SiteSetting;
+use App\Models\StudentsCoursesPackage;
+use App\Models\StudentsQuiz;
 use App\Models\StudentsReport;
+use App\Models\UsersBook;
 use App\Models\Voucher;
 use Doctrine\DBAL\Types\Type;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
@@ -48,10 +53,14 @@ class CoursesController extends Controller
         }
         //put the abilities in an array in order not to use the function "hasAbility" a lot 
         //and reduce queries especially in loops
-        $hasAbility['edit_courses']             = hasAbility('edit_courses');
-        $hasAbility['add_courses']              = hasAbility('add_courses');
-        $hasAbility['delete_courses']           = hasAbility('delete_courses');
-        $hasAbility['view_courses_levels']      = hasAbility('view_courses_levels');
+        $permissions = [
+            "edit_courses",
+            "add_courses",
+            "delete_courses",
+            "view_courses_levels",
+            "manage_courses_packages",
+        ];
+        $hasAbility             = hasAbility($permissions, "get_all");
         return view('cp.courses.viewCourses', compact('hasAbility'));
     }
     
@@ -74,6 +83,7 @@ class CoursesController extends Controller
                         $courses  =    Course::with('updated_user:id,first_name,surname')
                         ->with('creator:id,first_name,surname')
                         ->with('levels')
+                        ->with('packages')
                         ->with('students')
                         ->get();
                     break;
@@ -81,6 +91,7 @@ class CoursesController extends Controller
                         $courses  =    Course::with('updated_user:id,first_name,surname')
                         ->with('creator:id,first_name,surname')
                         ->with('levels')
+                        ->with('packages')
                         ->with('students')
                         ->where('state', '=', 'In Progress')
                         ->get();
@@ -89,6 +100,7 @@ class CoursesController extends Controller
                         $courses  =    Course::with('updated_user:id,first_name,surname')
                         ->with('creator:id,first_name,surname')
                         ->with('levels')
+                        ->with('packages')
                         ->with('students')
                         ->where('state', '=', 'Completed')
                         ->get();
@@ -100,6 +112,7 @@ class CoursesController extends Controller
                         $courses  =    Course::with('updated_user:id,first_name,surname')
                         ->with('creator:id,first_name,surname')
                         ->with('levels')
+                        ->with('packages')
                         ->with('students')
                         ->where('name', 'like', "%$search%")
                         ->get();
@@ -108,6 +121,7 @@ class CoursesController extends Controller
                         $courses  =    Course::with('updated_user:id,first_name,surname')
                         ->with('creator:id,first_name,surname')
                         ->with('levels')
+                        ->with('packages')
                         ->with('students')
                         ->where('state', '=', 'In Progress')
                         ->where('name', 'like', "%$search%")
@@ -117,6 +131,7 @@ class CoursesController extends Controller
                         $courses  =    Course::with('updated_user:id,first_name,surname')
                         ->with('creator:id,first_name,surname')
                         ->with('levels')
+                        ->with('packages')
                         ->with('students')
                         ->where('state', '=', 'Completed')
                         ->where('name', 'like', "%$search%")
@@ -137,6 +152,12 @@ class CoursesController extends Controller
                     if($course->levels){
                         foreach ($course->levels as $level) {
                             $level->text = $level->name; // for select2
+                        }
+                    }
+
+                    if($course->packages){
+                        foreach ($course->packages as $package) {
+                            $package->text = $package->name; // for select2
                         }
                     }
                 }
@@ -436,7 +457,6 @@ class CoursesController extends Controller
      */
     public function enrolment(Request $request, course $course, User $user)
     {
-        //TODO: make the enrolment process work with DB transactions
         //check if the user has the ability to delete any course
         if(!hasAbility(['enroll_courses_students'])){
             abort(403);
@@ -446,7 +466,7 @@ class CoursesController extends Controller
             return ["error" => "The selected user is suspended."];
         }
         ############################ <validation of the form fields> #########################
-            $rules = $this->getRules('enrolment');
+            $rules = $this->getRules('enrolment', ["course_id"=> $course->id]);
             $messages = $this->getMessages('enrolment');
             $validator = Validator::make($request->all(), $rules,$messages);
             if($validator->fails()){
@@ -477,54 +497,82 @@ class CoursesController extends Controller
                         $remaining = $course->price - ($request->paid_money + $voucher->discount);
                     }
                 }
+            }else{
+                $voucher = null;
             }
-            //check if the user exists on the same course
-            $user_course = CoursesUser::where("course_id", "=", $course->id)
+            //check if the user exists on the same course to determine whether to create a new course
+            //reservation or just buy a new package
+            $course_user = CoursesUser::where("course_id", "=", $course->id)
                                         ->where("user_id", "=", $user->id)
-                                        ->count();
-            if($user_course>0){
-                return ["error" => "The user is already enrolled on this course."];
-            }
+                                        ->first();
         ######################## </validation of the form fields> ##############################
-
-        try{
-            $course_user = new CoursesUser;
-            $receipt = new Receipt;
-            $transaction = new FinancialTransaction;
-
-            //enroll the user
-            $course_user->course_id = $course->id;
-            $course_user->user_id = $user->id;
-            if($request->voucher){
-                $course_user->voucher_id = $voucher->id;
+        
+        ################################  <course_package_validation> #####################################
+            //check if the package must have a specific preceeding package
+            $package = CoursesPackage::find($request->course_package);
+            if(!$package){
+                return ["error" => "Package not found"];
             }
-            $course_user->original_price = $course->price;
-            if($request->voucher){
-                $course_user->price_after_voucher = $course->price - $voucher->discount;
+        ################################  </course_package_validation> #####################################
+
+        ################################  <add_update_course_user> #####################################
+            if(!$course_user){
+                //in case the student is new to the course, his info will be of a normal new enrolment
+                $course_user = new CoursesUser;
+                $course_user->level_id = $package->starting_level_id;
+                $course_user->creator_id = session()->get("user");
+                $course_user->course_id = $course->id;
+                $course_user->user_id = $user->id;
+                $course_user->absence_times = 0;
+                $course_user->group_id = null;
+                $course_user->state = "waiting_group";
+
+                //check the package that should preceed this one
+                if($package->preceeding_package_id){
+                    return ["error" => 'Student should have "' . $package->preceeding_pacakge->name . '" before enrolling into this pacakge.'];
+                }
             }else{
-                $course_user->price_after_voucher = $course->price;
-            }
-            $course_user->paid = $request->paid_money;
-            $course_user->absence_times = 0;
-            $course_user->state = "waiting_group";
-            $course_user->level_id = $course->first_level->id;
-            //setting the default value of max_user_level if there wasn't any chosen level
-            if($course_user->max_user_level = $request->max_user_level){
-                $course_user->max_user_level = $request->max_user_level;
-            }else{
-                $course_user->max_user_level = 0;
-            }
+                //in case the student was already enrolled, we'll check if the option to change 
+                //his current level to the new package starting level is active
+                if($request->change_level_to_package_starting_level){
+                    $course_user->level_id = $package->starting_level_id;
+                    $course_user->group_id = null;
+                    $course_user->state = "waiting_group";
+                }
 
-            $course_user->creator_id = session()->get("user");
+                //check the package that should preceed this one
+                if($package->preceeding_package_id and $package->preceeding_package_id != $course_user->package_id){
+                    return ["error" => "This package can't follow the current one"];
+                }
+            }
+            $course_user->package_id = $package->id;
+            $course_user->max_user_level = $package->ending_level_id;
             $course_user->updated_by = session()->get("user");
-            $course_user->save();
+        ################################  </add_update_course_user> #####################################
 
-            if ($course->price > 0){
-                //add the receipt
+        ################################  <student_course_package> #####################################
+            //add student course package 
+            $student_package = new StudentsCoursesPackage;
+            $student_package->package_id = $package->id;
+            $student_package->user_id = $user->id;
+            $student_package->original_price = $package->price;
+            $student_package->level_change_price_system = $request->level_change_price_system;
+            if($request->voucher){
+                $student_package->voucher_id = $voucher->id;
+                $student_package->price_after_voucher = $package->price - $voucher->discount;
+            }else{
+                $student_package->price_after_voucher = $package->price;
+            }
+        ################################  </student_course_package> #####################################
+
+        ######################### <Receipt_and_financial_transaction> ######################################
+            if ($package->price > 0){
+                //add the receipt        
+                $receipt = new Receipt;
                 $receipt->student_id = $user->id;
                 $receipt->title = 'Enrolment to "' . $course->name . '" course.';
                 $receipt->course_id = $course->id;
-                $receipt->cost = $course->price;
+                $receipt->cost = $package->price;
                 $receipt->paid = $request->paid_money;
                 if($request->voucher){
                     $receipt->voucher_code = $request->voucher;
@@ -537,40 +585,98 @@ class CoursesController extends Controller
                 $receipt->creator_id = session()->get("user");
                 $receipt->updated_by = session()->get("user");
                 $receipt->branch_id  = session()->get('used_branch');
-                $receipt->save();
+                
 
-                //add the transaction
+                //add the transaction        
+                $transaction = new FinancialTransaction;
                 if($request->voucher){
-                    $transaction->amount        = $course_user->price_after_voucher;
+                    $transaction->amount        = $student_package->price_after_voucher;
                 }else{
-                    $transaction->amount        = $course_user->original_price;
+                    $transaction->amount        = $student_package->original_price;
                 }
                 $transaction->description   = "Course Enrollment";
                 $transaction->in_out        = "Opt-in";
-                $transaction->receipt_id    = $receipt->id;
                 $transaction->confirmed     = "1";
                 $transaction->type          = "course_enrollment";
                 $transaction->creator_id    = session()->get("user");
                 $transaction->updated_by    = session()->get("user");
                 $transaction->branch_id     = session()->get('used_branch');
-                $transaction->save();
+            }
+        ########################### </Receipt_and_financial_transaction> ###################################
 
+        ########################### <add_note_to_student_reports> ###################################
+            //add a note of the enrolment into the student's report
+            $student_report_note = new StudentsReport;
+            $student_report_note->student_id = $user->id;
+            $student_report_note->course_id  = $course_user->course->id;
+            $student_report_note->level_id   = $course_user->level_id;
+            $student_report_note->notes      = 'Enrolled in "'. $course_user->course->name . '" with package: "' . $package->name . '"';
+            $student_report_note->creator_id = session()->get("user");
+            $student_report_note->updated_by = session()->get("user");
+        ########################### </add_note_to_student_reports> ###################################
+
+        ########################### <reserving_package_books_and_exams> ###################################
+            //exams
+            $exams = [];
+            foreach ($package->exams as $exam) {
+                $exams[] = [
+                    'student_id' => $user->id,
+                    'quiz_id' => $exam->id,
+                    'score' => 0,
+                    'passed' => -1,
+                    'paid' => 1,
+                    'creator_id' => session()->get("user"),
+                    'updated_by' => session()->get("user"),
+                ];
+            }
+
+            //exams
+            $books = [];
+            foreach ($package->books as $book) {
+                $books[] = [
+                    'student_id' => $user->id,
+                    'book_id' => $book->id,
+                    'issued' => 0,
+                    'creator_id' => session()->get("user"),
+                    'updated_by' => session()->get("user"),
+                ];
+            }
+
+        ########################### </reserving_package_books_and_exams> ###################################
+
+        
+        try{
+            //do all the insertion inside a database transaction so that it can be rolled back on error
+            DB::transaction(function () use($receipt, $transaction, $package, $request, $exams, $books, $student_report_note, $course_user, $voucher, $student_package)
+            {
+                $course_user->save();
+                $receipt->save();
+
+                //financial transaction
+                $transaction->receipt_id    = $receipt->id;
+                $transaction->save();
 
                 //add +1 to the voucher usage times
                 if($request->voucher){
                     $voucher->times_used = $voucher->times_used + 1;
                     $voucher->save();
                 }
-            }
-            //add a note of the enrolment into the student's report
-            $student_report_note = new StudentsReport;
-            $student_report_note->student_id = $user->id;
-            $student_report_note->course_id  = $course_user->course->id;
-            $student_report_note->level_id   = $course_user->level_id;
-            $student_report_note->notes      = 'Enrolled in "'. $course_user->course->name . '"';
-            $student_report_note->creator_id = session()->get("user");
-            $student_report_note->updated_by = session()->get("user");
-            $student_report_note->save();
+
+                $student_package->save();
+                $student_report_note->save();
+
+                //exams
+                if(count($exams) > 0){
+                    StudentsQuiz::insert($exams);
+                }
+
+                //books
+                if(count($books) > 0){
+                    UsersBook::insert($books);
+                    Book::whereIn("id", collect($books)->pluck("id"))->decrement("copies_number",1);
+                }
+                
+            });
 
             $response["success"] =  "The user was enrolled successfully.";
             if($course->price > 0){
@@ -578,16 +684,8 @@ class CoursesController extends Controller
             }
             return $response;
         }catch (\Exception $ex){
-            //roll back any changes in case of an error
-            if($course_user->id){
-                $course_user->delete();
-            }
-            $student_report_note->delete();
-            if($course->price > 0){
-                $receipt->delete();
-                $transaction->delete();
-            }
-            //return ['error' => $ex->getMessage()];
+            throw $ex;
+            return ['error' => $ex->getMessage()];
             return ['error' => 'Something went wrong.'];
         }
     }
@@ -872,9 +970,19 @@ class CoursesController extends Controller
                 return $rules;
             break;
             case "enrolment":
+                $level_change_price_systems = [
+                    'system_price',
+                    'course_price'
+                ];
                 $rules = [
-                    'course'   => 'required|exists:courses,id',
-                    'paid_money'    => 'required|numeric|min:0',
+                    'course'                    => 'required|exists:courses,id',
+                    'paid_money'                => 'required|numeric|min:0',
+                    'course_package'            =>  [
+                                                        "required",
+                                                        Rule::exists("courses_packages", "id")->where("course_id", $info["course_id"])
+                                                    ],
+                    'level_change_price_system' => Rule::in($level_change_price_systems),
+                    'voucher'                   => 'nullable|sometimes|exists:vouchers,code'
                 ];
                 return $rules;
             break;

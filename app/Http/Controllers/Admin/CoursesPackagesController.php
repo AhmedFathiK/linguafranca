@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\CoursesPackage;
+use App\Models\Level;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -86,6 +87,15 @@ class CoursesPackagesController extends Controller
         if($validator->fails()){
             return $validator->errors();                    
         }
+        $starting_level = Level::find($request->starting_level);
+        $ending_level = Level::find($request->ending_level);
+        if(!$starting_level or !$ending_level){
+            return ["error" => "The levels you selected might have been deleted."];
+        }
+        if($starting_level->level_order > $ending_level->level_order){
+            return ["error" => "The starting level can't be ahead of the ending level."];
+        }
+        $package_levels_count = ($ending_level->level_order - $starting_level->level_order) + 1; //+1 is to include the starting level
         ##############################</validation of the form fields>############################
         $package = new CoursesPackage;
         $package->name = $request->package_name;        
@@ -93,6 +103,7 @@ class CoursesPackagesController extends Controller
         $package->books = $request->books;
         $package->exams = $request->exams;
         $package->level_price = $request->level_price;
+        $package->price = $request->level_price * $package_levels_count;
         $package->starting_level_id = $request->starting_level;
         $package->ending_level_id = $request->ending_level;
         $package->preceeding_package = $request->pre_package;
@@ -134,14 +145,27 @@ class CoursesPackagesController extends Controller
         if($request->pre_package == $package->id){
             return ["error" => "Choose a different preceeding package."];
         }
+
+        $starting_level = Level::find($request->starting_level);
+        $ending_level = Level::find($request->ending_level);
+
+        if(!$starting_level or !$ending_level){
+            return ["error" => "The levels you selected might have been deleted."];
+        }
+        if($starting_level->level_order > $ending_level->level_order){
+            return ["error" => "The starting level can't be ahead of the ending level."];
+        }
+        $package_levels_count = ($ending_level->level_order - $starting_level->level_order) + 1; //+1 is to include the starting level
+
         ##############################</validation of the form fields>############################
         $package->name = $request->package_name;        
         $package->books = $request->books;
         $package->exams = $request->exams;
         $package->level_price = $request->level_price;
+        $package->price = $request->level_price * $package_levels_count;
         $package->starting_level_id = $request->starting_level;
         $package->ending_level_id = $request->ending_level;
-        $package->preceeding_package = $request->pre_package;
+        $package->preceeding_package_id = $request->pre_package;
         $package->updated_by = session()->get("user");
 
         try {

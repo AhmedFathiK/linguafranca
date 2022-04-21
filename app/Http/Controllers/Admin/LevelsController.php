@@ -88,30 +88,28 @@ class LevelsController extends Controller
                 return ["error" => "The requested points are greater than needed."];
             }
         ##############################</validation of the form fields>############################
+        $current_level_data = Level::find($user->level_id);
+        $new_level_data = Level::find($user->level_id);
 
-        //get the current level to use it in the rollback process if an error happened
-        $current_level = $user->level_id;
-
+        //1- change level
         $user->level_id = $request->level;
-        
-        
-        //check if the process needs money, so I add a receipt and a transaction
-        $receipt  = new Receipt;
-        $transaction = new FinancialTransaction;
 
-        //add a note of the action into the student's report
+
+
+        //2- add a note of the action into the student's report
         $student_report_note = new StudentsReport;
         $student_report_note->student_id = $user->student->id;
         $student_report_note->course_id  = $user->course->id;
         $student_report_note->group_id  = $user->group_id;
         $student_report_note->level_id   = $user->level_id;
-        $old_level_data = Level::find($current_level);
-        $student_report_note->notes      = "Changed " . $user->course->name . " course's level from ". $old_level_data->name . " to ". $user->level->name;
+        $student_report_note->notes      = "Changed " . $user->course->name . " course's level from ". $current_level_data->name . " to ". $new_level_data->name;
         $student_report_note->creator_id = session()->get("user");
         $student_report_note->updated_by = session()->get("user");
-                
+        
+        //3- check if the process needs money, so I add a receipt and a transaction
         if($site_settings->change_level_price > 0){
-            
+            $receipt  = new Receipt;
+            $transaction = new FinancialTransaction;  
             //add the receipt
             $receipt->student_id = $user->user_id;
             $receipt->title = 'Changed level of "' . $user->course->name . '" course.';
@@ -145,7 +143,6 @@ class LevelsController extends Controller
                 $converted_money_transaction->creator_id    = session()->get("user");
                 $converted_money_transaction->updated_by    = session()->get("user");
                 $converted_money_transaction->branch_id     = session()->get('used_branch');
-                
             }
 
             try {
@@ -175,9 +172,6 @@ class LevelsController extends Controller
                 return ["error"=> "Something went wrong."];
             }
             
-
-            
-            
             $response["student_points"] = $user->student->points;
             $response["success"] = "The student's level was changed sucessfully.";
             $response["receipt_link"] = route("print.receipt", ["receipt" => $receipt->id]);
@@ -192,7 +186,6 @@ class LevelsController extends Controller
             
             $response["success"] = "The student's level was changed sucessfully.";
         }
-                
 
         return $response;
     }

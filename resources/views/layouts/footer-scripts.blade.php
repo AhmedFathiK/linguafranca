@@ -47,7 +47,7 @@
 @endif
 @if ($bs_switch)
      <!-- Bootstrap Switch -->
-    <script src="{{ URL::asset('public/plugins/bootstrap-switch/js/bootstrap-switch.min.js') }}"></script>
+    <script src="{{ URL::asset('public/assets/plugins/bootstrap-switch/js/bootstrap-switch.min.js') }}"></script>
 @endif
 @if ($uploader)
     <!--Internal Fileuploads js-->

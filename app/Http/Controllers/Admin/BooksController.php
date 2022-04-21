@@ -241,31 +241,32 @@ class BooksController extends Controller
      * @param  \App\Models\Book  $book
      * @return \Illuminate\Http\Response
      */
-    public function issue(Request $request, Book $book, User $user)
+    public function issue(Book $book, User $user)
     {
         //check permissions
         if(!hasAbility(['issue_books'])){
             abort(403);
         }
-        try{
-            ############################## <the_book_isssuance_data> ################################
+        ############################## <the_book_isssuance_data> ################################
             $student_book               =  UsersBook::where("student_id", "=", $user->id)
-                                                    ->where("book_id", "=", $book->id)
-                                                    ->where("issued", "=", "0")
-                                                    ->first();
-            
+            ->where("book_id", "=", $book->id)
+            ->where("issued", "=", "0")
+            ->first();
+
             if($student_book){
-                $current_issuance_state = $student_book->issued; //for rollback in case of error
-                $student_book->issued      = "1";
-                $student_book->updated_by = session()->get("user");
-                $student_book->save();
+            $current_issuance_state = $student_book->issued; //for rollback in case of error
+            $student_book->issued      = "1";
+            $student_book->updated_by = session()->get("user");
+            $student_book->save();
             }else{
-                return ["error" => "Book not found for selected student."];
+            return ["error" => "Book not found for selected student."];
             }
+
+        ############################# </the_book_isssuance_data> #################################
+        return ["success" =>   "The book was issued successfully."];
+
+        try{
             
-            ############################# </the_book_isssuance_data> #################################
-            $response["success"]    =   "The book was issued successfully.";
-            return $response;
         }catch(\Exception $ex){
             $student_book->issued      = $current_issuance_state;
             $student_book->save();

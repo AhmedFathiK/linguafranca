@@ -22,7 +22,7 @@ class CreateCoursesPackagesTable extends Migration
             $table->integer("level_price");
             $table->integer("starting_level_id");
             $table->integer("ending_level_id");
-            $table->integer("preceeding_package")->nullable();
+            $table->integer("preceeding_package_id")->nullable();
             $table->integer("creator_id");
             $table->integer("updated_by");
 

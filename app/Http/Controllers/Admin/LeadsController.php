@@ -82,6 +82,7 @@ class LeadsController extends Controller
                                 $query->where('phone1', 'like', "%$term%")
                                 ->orWhere(DB::raw('concat(first_name, " ", surname)'), 'like', "%$term%");
                             })
+                            ->where("state", "active")
                             ->limit(4)
                             ->get();
             $ajax_data=array();
@@ -278,7 +279,7 @@ class LeadsController extends Controller
      */
     public function update(Request $request, Lead $lead)
     {
-         ############################### <validation of the form fields> ############################
+        ############################### <validation of the form fields> ############################
             
             //check if the main phone number exists to another lead
             if (Lead::where('phone1', '=', $request->phone1)->where("id", "!=", $lead->id)->count() > 0){

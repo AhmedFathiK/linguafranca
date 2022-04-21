@@ -239,7 +239,7 @@ function getVoucher($code, $info)
                     ->first();
     ######################## <validation> ############################
     if (!$voucher){
-        return ["error" => "This voucher doesn't exist." . $code];
+        return ["error" => "This voucher doesn't exist."];
     }
     //check if the course id is passed to this function (for only me, programatically, in case I forgot)
     if(!$info->course){

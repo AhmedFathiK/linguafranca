@@ -342,11 +342,19 @@
                             data: 'id',
                             render: function ( data, type, row ) {
                                 var buttons = ''
+                                            @if ($hasAbility["manage_courses_packages"])
+                                                +'<a href="' + row['link'] + '" title="Course Levels">'+
+                                                    '<span class="fa-stack" style="vertical-align: top;">'+
+                                                        '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                        '<i class="fas fa-layer-group fa-stack-1x"></i>'+
+                                                    '</span>'+
+                                                '</a>'
+                                            @endif
                                             @if ($hasAbility["view_courses_levels"])
                                                 +'<a href="' + row['link'] + '" title="Course Levels">'+
                                                     '<span class="fa-stack" style="vertical-align: top;">'+
                                                         '<i class="fas fa-circle fa-stack-2x"></i>'+
-                                                        '<i  class="fas fa-list fa-stack-1x"></i>'+
+                                                        '<i class="fas fa-sort-amount-down-alt fa-stack-1x"></i>'+
                                                     '</span>'+
                                                 '</a>'
                                             @endif

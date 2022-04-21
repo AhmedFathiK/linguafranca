@@ -1,4 +1,4 @@
-@extends('layouts.admin-master',['datatable' => true, 'datepicker'=> true])
+@extends('layouts.admin-master',['datatable' => true, 'datepicker'=> true, 'bs_switch'=> true])
 @section('css')
     <style>
         .row.options-row {
@@ -302,25 +302,36 @@
                                             </select>
                                         </div>                                            
                                         <div class="col-6 form-group">
-                                            <Label for="max_user_level">Max Level:</Label>
-                                            <select id="max_user_level" name="max_user_level" class="form-control">
-                                                <option label="Select A Level"></option>
+                                            <Label for="course_package">Package:</Label>
+                                            <select id="course_package" name="course_package" class="form-control" required>
+                                                <option label="Select A Package"></option>
                                                 
                                             </select>
                                         </div>
-                                        <div class="col-6 form-group">
+                                        <div class="col-6 form-group new-course-details">
+                                            <Label for="level_change_price_system">Level Change Price System:</Label>
+                                            <select id="level_change_price_system" name="level_change_price_system" class="form-control selectpicker">
+                                                <option value="system_price">System Price</option>
+                                                <option value="course_price">Course Price</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-6 form-group new-course-details">
+                                            <label for="change_level_to_package_starting_level">Change Level To Package Starting Level</label>
+                                            <input id="change_level_to_package_starting_level" name="change_level_to_package_starting_level" type="checkbox" data-bootstrap-switch data-off-color="danger" data-on-color="success" data-on-text="Yes" data-off-text="No">
+                                        </div>
+                                        <div class="col-6 form-group new-course-details">
                                             <Label for="course_price_course_modal">Price:</Label>
                                             <input id="course_price_course_modal" type="text" class="form-control" readonly>
+                                        </div>
+                                        <div class="col-6 form-group new-course-details">
+                                            <Label for="discount_money_course_modal">Discount:</Label>
+                                            <input id="discount_money_course_modal" value="0" type="text" class="form-control" readonly>
                                         </div>
                                         <div class="col-6 form-group new-course-details">
                                             <Label for="paid_money_course_modal">Paid:</Label>
                                             <input name="paid_money" id="paid_money_course_modal" value="0" min="0" type="number" class="form-control" required>
                                         </div>
                                         <div class="col-6 form-group new-course-details">
-                                            <Label for="discount_money_course_modal">Discount:</Label>
-                                            <input id="discount_money_course_modal" value="0" type="text" class="form-control" readonly>
-                                        </div>
-                                        <div class="col-12 form-group new-course-details">
                                             <Label for="remaining_money_course_modal">Remaining:</Label>
                                             <input name="remaining_money" id="remaining_money_course_modal" type="text" class="form-control" readonly>
                                         </div>
@@ -1063,6 +1074,14 @@
 
                 @if($hasAbility["enroll_courses_students"])
                     //{{--############################# <new_course> ##################################--}}
+                        
+
+                        //{{--fill out the package price on selecting--}}
+                        $('#course_package').on('select2:select', function (e) {
+                            var data = e.params.data;
+                            $("#course_price_course_modal").val(data["price"]);
+                        });
+
                         //{{--initialize courses select2 in the new-course modal--}}
                         $("#new_courses").select2({
                             theme: 'bootstrap4',
@@ -1090,25 +1109,23 @@
                                 delay:250
                             }
                         });
-
+                        
                         //{{--fill out the form data on selecting--}}
                         $('#new_courses').on('select2:select', function (e) {
-                            var data = e.params.data;
-                            $("#course_price_course_modal").val(data["price"]);
+                            data = e.params.data;
                             $("#discount_money_course_modal").val("0");
                             $("#paid_money_course_modal").val("0");
                             $("#use_voucher_course_modal").val("");
                             $(".new-course-details").show();
-                            $('#max_user_level').empty();
-                            console.log(data);
-                            $("#max_user_level").select2({
+                            $('#course_package').empty();
+                            $("#course_package").select2({
                                 theme: 'bootstrap4',
-                                placeholder: "Select A Level",
+                                placeholder: "Select A Package",
                                 allowClear: true,
                                 dropdownParent: "#new_course_modal",
-                                data: data['levels']
+                                data: data['packages']
                             });
-                            $('#max_user_level').val(null).trigger("change");
+                            $('#course_package').val(null).trigger("change");
                             calcRemainingCourseModal();
                         });
 
@@ -1116,7 +1133,7 @@
                         $('#new_courses').on('select2:clear', function (e) {
                             $("#course_price_course_modal").val("");
                             $(".new-course-details").hide();
-                            $('#max_user_level').val(null).empty();
+                            $('#course_package').val(null).empty();
                         });
 
                         //{{--clear the form data on modal show--}}
@@ -1126,6 +1143,7 @@
                             modal.find('form').trigger('reset');
                             $(".new-course-details").hide();
                             $('#new_courses').val(null).trigger('change');
+                            $('#course_package').val(null).trigger('change');
                         })
                         //{{--calc the remaining money on input in the paid field--}}
                         $(document).on("input", "#paid_money_course_modal", function() {
@@ -1176,8 +1194,7 @@
 
                         //{{--submit the course data--}}
                         $("#new_course").submit(function (e) {
-                            e.preventDefault();
-                            
+                            //e.preventDefault();
                             var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
                             var formData = new FormData(this);
                             /* {{--change the text of the submit button--}} */
@@ -1188,7 +1205,7 @@
                             var student= $("#students_search").val();
                             $(this).attr("action", "/admincp/courses/"+course+"/enroll/"+student);
                             //{{--submit day data--}}
-                            $.ajax({
+                            /* $.ajax({
                                 url: "/admincp/courses/"+course+"/enroll/"+student,
                                 type: "post",
                                 data: formData,
@@ -1221,7 +1238,7 @@
                                     submitButton.html(buttonText);
                                 }
 
-                            });
+                            }); */
                         });
                         
                         //{{--function o calculate the remaining money--}}

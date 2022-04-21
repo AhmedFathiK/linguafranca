@@ -14,7 +14,7 @@ class AddPackageIdToCoursesUsersTable extends Migration
     public function up()
     {
         Schema::table('courses_users', function (Blueprint $table) {
-            $table->unsignedInteger("package_id");
+            $table->unsignedInteger("package_id")->after("voucher_id");
         });
     }
 

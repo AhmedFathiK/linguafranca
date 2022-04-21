@@ -262,6 +262,7 @@ class VouchersController extends Controller
             return ["error" => "There is something wrong with the selected course."];
 
         }
+        return $voucher;
     }
 
         /**

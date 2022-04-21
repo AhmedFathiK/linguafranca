@@ -31,7 +31,7 @@ class CoursesPackage extends Model
         return $exams;
     }
     public function preceeding_package(){
-        return $this->hasOne(CoursesPackage::class, "id", "preceeding_package");
+        return $this->hasOne(CoursesPackage::class, "id", "preceeding_package_id");
     }    
     public function starting_level(){
         return $this->hasOne(Level::class, "id", "starting_level_id");

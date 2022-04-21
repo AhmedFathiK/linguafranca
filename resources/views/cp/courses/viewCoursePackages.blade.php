@@ -136,7 +136,7 @@
                         </div>
                         <div class="modal-body">
                             <span style="font-size: 25px;">Are you sure you want to delete "<span id="package_name_delete_modal"></span>"?</span><br>
-                            <small class="text-danger">This action is unrecoverable</small><br>
+                            <small class="text-danger">This action is irreversable</small><br>
                             <div class="form-group">
                                 <Label for="password">Confirm your password:</Label>
                                 <input name="password" id="password" type="password" class="form-control" required/>
