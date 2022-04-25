@@ -524,7 +524,6 @@
                                 '_method': 'DELETE'
                                 },
                             success: function(Messages){
-                                console.log(Messages);
                                 for (var key in Messages) {
                                     if (key == "success"){//{{--if there is no error--}}
                                         toastr.success(Messages[key]);

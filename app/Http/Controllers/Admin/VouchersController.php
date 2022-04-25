@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Course;
+use App\Models\CoursesPackage;
 use App\Models\CoursesUser;
 use App\Models\SiteSetting;
 use App\Models\User;
@@ -252,14 +253,14 @@ class VouchersController extends Controller
     {
         $voucher = getVoucher($code, $request);
         if(array_key_exists("discount", $voucher)){
-            $course = Course::find($request->course);
-            if($course){
-                if($course->price >= $voucher["discount"]){
+            $course_package = CoursesPackage::find($request->course_package);
+            if($course_package){
+                if($course_package->price >= $voucher["discount"]){
                     return $voucher;
                 }
                 return ["error" => "The voucher can't be greater than the price of the course."];
             }
-            return ["error" => "There is something wrong with the selected course."];
+            return ["error" => "Please select the package."];
 
         }
         return $voucher;

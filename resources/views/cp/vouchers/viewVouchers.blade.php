@@ -520,7 +520,6 @@
                             contentType:false,
                             processData:false,
                             success: function (Messages) {
-                                console.log(Messages);
                                 for (var key in Messages) {
                                     if (key == "success"){//{{--if there is no error--}}
                                         toastr.success(Messages[key]);

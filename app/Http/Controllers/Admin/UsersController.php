@@ -296,14 +296,7 @@ class UsersController extends Controller
                     abort(404);
                 }
             }
-            //get the completed courses to show them for enrollment
-            $courses= Course::select("id", "name", "price")
-                            ->where('state', '=', 'completed')
-                            ->get();
-            //prepare to show them in select2
-            foreach ($courses as  $course) {
-                $course->text = $course->name;
-            }
+            
             $hasAbility = hasAbility(
                 [
                     'assign_roles',
@@ -321,7 +314,7 @@ class UsersController extends Controller
                 "get_all"
             );
             
-            return view("cp.users.showStudent", compact('user', 'courses', 'hasAbility','site_settings'));
+            return view("cp.users.showStudent", compact('user', 'hasAbility','site_settings'));
     }
 
     /**

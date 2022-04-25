@@ -14,6 +14,12 @@ class CoursesUser extends Model
     public function creator(){
         return $this->belongsTo(User::class, "creator_id");
     }
+    public function course_package(){
+        return $this->belongsTo(CoursesPackage::class);
+    }
+    public function student_package(){
+        return $this->belongsTo(StudentsCoursesPackage::class);
+    }
     public function updated_user(){
         return $this->belongsTo(User::class, "updated_by");
     }

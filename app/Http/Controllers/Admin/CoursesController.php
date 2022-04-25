@@ -189,16 +189,19 @@ class CoursesController extends Controller
             //return error if the user doesn't have the ability to view courses
             abort(403);
         }
+        $site_settings = $this->site_settings;
         try{
             if($search == "undefined"){
                 $studentCourses  =    CoursesUser::with('course')
                                     ->where('user_id', '=', $user->id)
+                                    ->with("student_package")
                                     ->get();
             }else{
                 $studentCourses  =    CoursesUser::leftJoin('courses', function($join){
                                                         $join->on('courses.id', '=', 'courses_users.course_id');
                                                     })
                                                     ->with('course')
+                                                    ->with("student_package")
                                                     ->where('user_id', '=', $user->id)
                                                     ->where('courses.name', 'like', "%$search%")
                                                     ->get([
@@ -238,6 +241,14 @@ class CoursesController extends Controller
                         }
                     }
                     
+                    switch ($studentCourse->student_package->level_change_price_system) {
+                        case 'system_price':
+                            $studentCourse->process_price = $site_settings->change_level_price;
+                        break; 
+                        case 'course_price':
+                            $studentCourse->process_price = $studentCourse->course->level_price;
+                        break;
+                    }
                 }
                 
             }
@@ -277,9 +288,9 @@ class CoursesController extends Controller
             $course = new Course;
             ############################## <inserting the course data> ################################
             $course->name                   = $request->course_name;
-            $course->price                  = $request->price;
             $course->description            = $request->description;
             $course->level_time             = $request->level_time;
+            $course->level_price            = $request->level_price;
             $course->max_absence_times      = $request->max_absence_times;
             $course->max_absence_in_a_row   = $request->max_absence_in_a_row;
             $course->max_apology_times      = $request->max_apology_times;
@@ -383,10 +394,10 @@ class CoursesController extends Controller
 
             ############################## <inserting the course data> ################################
                 $course->name                   = $request->course_name;
-                $course->price                  = $request->price;
                 $course->description            = $request->description;
                 $course->state                  = $request->state;
                 $course->level_time             = $request->level_time;
+                $course->level_price            = $request->level_price;
                 $course->max_absence_times      = $request->max_absence_times;
                 $course->max_absence_in_a_row   = $request->max_absence_in_a_row;
                 $course->max_apology_times      = $request->max_apology_times;
@@ -465,6 +476,14 @@ class CoursesController extends Controller
         if($user->suspended == "1"){
             return ["error" => "The selected user is suspended."];
         }
+        ################################  <course_package_validation> #####################################
+            //check if the package must have a specific preceeding package
+            $package = CoursesPackage::find($request->course_package);
+            if(!$package){
+                return ["error" => "Package not found"];
+            }
+        ################################  </course_package_validation> #####################################
+
         ############################ <validation of the form fields> #########################
             $rules = $this->getRules('enrolment', ["course_id"=> $course->id]);
             $messages = $this->getMessages('enrolment');
@@ -473,10 +492,10 @@ class CoursesController extends Controller
                 return $validator->errors();
             }
             //prevent minus remaining
-            if($request->paid > $course->price){
+            if($request->paid > $package->price){
                 return ["error" => "Remaining money can't be below 0."];
             }else{
-                $remaining = $course->price - $request->paid_money;
+                $remaining = $package->price - $request->paid_money;
             }
             
             //check if the user has a voucher
@@ -491,10 +510,10 @@ class CoursesController extends Controller
                 }else{//get data of the voucher
                     $voucher = Voucher::where("code", '=', $request->voucher)->first();
                     //prevent minus remaining
-                    if($request->paid_money + $voucher->discount > $course->price){
+                    if($request->paid_money + $voucher->discount > $package->price){
                         return ["error" => "Remaining money can't be below 0."];
                     }else{
-                        $remaining = $course->price - ($request->paid_money + $voucher->discount);
+                        $remaining = $package->price - ($request->paid_money + $voucher->discount);
                     }
                 }
             }else{
@@ -507,13 +526,7 @@ class CoursesController extends Controller
                                         ->first();
         ######################## </validation of the form fields> ##############################
         
-        ################################  <course_package_validation> #####################################
-            //check if the package must have a specific preceeding package
-            $package = CoursesPackage::find($request->course_package);
-            if(!$package){
-                return ["error" => "Package not found"];
-            }
-        ################################  </course_package_validation> #####################################
+        
 
         ################################  <add_update_course_user> #####################################
             if(!$course_user){
@@ -649,13 +662,12 @@ class CoursesController extends Controller
             //do all the insertion inside a database transaction so that it can be rolled back on error
             DB::transaction(function () use($receipt, $transaction, $package, $request, $exams, $books, $student_report_note, $course_user, $voucher, $student_package)
             {
-                $course_user->save();
-                $receipt->save();
-
-                //financial transaction
-                $transaction->receipt_id    = $receipt->id;
-                $transaction->save();
-
+                //financials
+                if ($package->price > 0){
+                    $receipt->save();
+                    $transaction->receipt_id    = $receipt->id;
+                    $transaction->save();
+                }
                 //add +1 to the voucher usage times
                 if($request->voucher){
                     $voucher->times_used = $voucher->times_used + 1;
@@ -663,6 +675,8 @@ class CoursesController extends Controller
                 }
 
                 $student_package->save();
+                $course_user->student_package_id = $student_package->id;
+                $course_user->save();
                 $student_report_note->save();
 
                 //exams
@@ -679,7 +693,7 @@ class CoursesController extends Controller
             });
 
             $response["success"] =  "The user was enrolled successfully.";
-            if($course->price > 0){
+            if($package->price > 0){
                 $response["receipt_link"] = route("print.receipt", ["receipt"=> $receipt->id]);
             }
             return $response;

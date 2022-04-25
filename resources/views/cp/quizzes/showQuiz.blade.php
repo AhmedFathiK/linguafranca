@@ -163,7 +163,6 @@
                                 submitButton.prop( 'disabled', false );
                                 submitButton.html('Add');
                             }else if(key == "error"){
-                                console.log(key)
                                 toastr.error(Messages[key]);
                                 submitButton.prop('disabled', false);
                                 submitButton.html(buttonHtml);

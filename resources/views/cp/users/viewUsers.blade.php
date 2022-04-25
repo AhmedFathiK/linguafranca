@@ -467,7 +467,6 @@
                             processData:false,
                             success: function (Messages) {
                                 for (var key in Messages) {
-                                    console.log("success");
                                     if (key == "success"){//{{--if there is no error--}}
                                         toastr.success(Messages[key]);
                                         submitButton.prop( 'disabled', false );

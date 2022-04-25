@@ -477,7 +477,6 @@
                 e.stopPropagation();
                 var menu = $(this).find(".popup-menu");
                 $(".popup-menu").not(menu).hide();
-                console.log(menu.is(":visible"));
                 if ($(this).find(".popup-menu").is(":visible")) {
                     $(this).find(".popup-menu").hide();
                 } else {

@@ -79,7 +79,6 @@
                         toastr.success(response);
                     },
                     error: function(response){
-                        console.log(response);
                         toastr.error("Failed to update.");
                         $("#state").html('');
                     }

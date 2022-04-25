@@ -135,7 +135,7 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
     ###################################### End Courses #######################################
 
     ###################################### Levels ###########################################
-    Route::patch('admincp/courses/change-student-level/{user?}', [LevelsController::class, 'ChangeStudentCourseLevel'])->name('change.student.course.level');
+    Route::patch('admincp/courses/change-student-level/{course_user?}', [LevelsController::class, 'ChangeStudentCourseLevel'])->name('change.student.course.level');
     Route::group(['prefix' => 'admincp/courses/{course}/levels'], function () {
         Route::post('/', [LevelsController::class, 'store'])->name('store.level');
         Route::patch('/{level}', [LevelsController::class, 'update'])->name('update.level');

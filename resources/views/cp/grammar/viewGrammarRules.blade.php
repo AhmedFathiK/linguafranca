@@ -211,7 +211,7 @@
                             }
                         },
                         "createdRow": function( row, data, dataIndex ) {
-                            console.log(data);
+                            
                         },
                         "columns":[
                             {
@@ -287,7 +287,6 @@
                                 rows.nodes().each(function(r) {
                                     r.style.display = collapsed ? 'none' : '';
                                 });
-                                console.log(group);
                                 return $('<tr/>')
                                     .append('<td colspan="4">' + group +
                                         ' <span class="toggle-arrow"></span></td>')
@@ -433,7 +432,6 @@
                             contentType:false,
                             processData:false,
                             success: function (Messages) {
-                                console.log(Messages);
                                 for (var key in Messages) {
                                     if (key == "success"){//{{--if there is no error--}}
                                         toastr.success(Messages[key]);

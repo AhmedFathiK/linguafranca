@@ -15,6 +15,7 @@ class AddLevelPriceToCoursesUsersTable extends Migration
     {
         Schema::table('courses_users', function (Blueprint $table) {
             $table->integer("level_price")->default(0)->after("level_id");
+            $table->integer("student_package_id")->after("level_price");
         });
     }
 
@@ -27,6 +28,7 @@ class AddLevelPriceToCoursesUsersTable extends Migration
     {
         Schema::table('courses_users', function (Blueprint $table) {
             $table->dropColumn("level_price");
+            $table->dropColumn("student_package_id");
         });
     }
 }

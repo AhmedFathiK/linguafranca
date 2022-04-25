@@ -9,6 +9,7 @@ use App\Models\FinancialTransaction;
 use App\Models\Level;
 use App\Models\Receipt;
 use App\Models\SiteSetting;
+use App\Models\StudentsCoursesPackage;
 use App\Models\StudentsReport;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -42,7 +43,7 @@ class LevelsController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function ChangeStudentCourseLevel(Request $request, CoursesUser $user)
+    public function ChangeStudentCourseLevel(Request $request, CoursesUser $course_user)
     {
         //check permissions
         if(!hasAbility(['change_student_course_level'])){
@@ -50,11 +51,11 @@ class LevelsController extends Controller
         }
         ############################### <validation of the form fields> ############################
             $rules = $this->getRules('ChangeStudentCourseLevel', [
-                "user_enrolment" =>  $user,//Pass the user enrolment details with the rules
+                "user_enrolment" =>  $course_user,//Pass the user enrolment details with the rules
                 "level_id"  =>  $request->level, //to check if the selected level belongs to the course
             ]);
             //push the user id in the request so that it can be checked and validatedif it is suspended
-            $request->user = $user->id;
+            $request->user = $course_user->id;
             $messages = $this->getMessages('ChangeStudentCourseLevel');
             $validator = Validator::make($request->all(), $rules,$messages);
             if($validator->fails()){
@@ -65,56 +66,72 @@ class LevelsController extends Controller
                 return ["error" => "The paid money is more than the cost."];
             }
             //check if the user is expelled
-            if($user->state == "expelled"){
+            if($course_user->state == "expelled"){
                 return ["error" => "The student is expelled."];
             }
-            if($user->state == "postponed"){
+            if($course_user->state == "postponed"){
                 return ["error" => "The student's course is posponed."];
             }
-            if($user->state == "finished"){
+            if($course_user->state == "finished"){
                 return ["error" => "The student's finished the course."];
             }
-            if($user->state != "active" and $user->state != "waiting_group"){
+            if($course_user->state != "active" and $course_user->state != "waiting_group"){
                 return ["error" => "The student is not active."];
             }
-            if($user->level_id == $request->level){
+            if($course_user->level_id == $request->level){
                 return ["error" => "The student is already on this level."];
             }
-            $converted_money = convert_money($user->student, $request->converted_money);
+            $converted_money = convert_money($course_user->student, $request->converted_money);
             if(!array_key_exists("success", $converted_money)){
                 return $converted_money;
             }
+
+            $course = $course_user->course;
+            $course_package = $course_user->course_package;
+            $student_package = $course_user->student_package;
+            switch ($student_package->level_change_price_system) {
+                case 'system_price':
+                    $process_price = $site_settings->change_level_price;
+                break; 
+                case 'system_price':
+                    $process_price = $course->level_price;
+                break;
+            }
             if($converted_money["success"] > $site_settings->change_level_price){
-                return ["error" => "The requested points are greater than needed."];
+                return ["error" => "The requested money are greater than needed."];
+            }
+
+            $current_level_data = Level::find($course_user->level_id);
+            $new_level_data = Level::find($course_user->level_id);
+
+            if($course_package->ending_level->level_order < $new_level_data->level_order){
+                return ["error" => "The selected level is ahead of the ending level of the student current course package."];
             }
         ##############################</validation of the form fields>############################
-        $current_level_data = Level::find($user->level_id);
-        $new_level_data = Level::find($user->level_id);
-
         //1- change level
-        $user->level_id = $request->level;
+        $course_user->level_id = $request->level;
 
 
 
         //2- add a note of the action into the student's report
         $student_report_note = new StudentsReport;
-        $student_report_note->student_id = $user->student->id;
-        $student_report_note->course_id  = $user->course->id;
-        $student_report_note->group_id  = $user->group_id;
-        $student_report_note->level_id   = $user->level_id;
-        $student_report_note->notes      = "Changed " . $user->course->name . " course's level from ". $current_level_data->name . " to ". $new_level_data->name;
+        $student_report_note->student_id = $course_user->student->id;
+        $student_report_note->course_id  = $course_user->course->id;
+        $student_report_note->group_id  = $course_user->group_id;
+        $student_report_note->level_id   = $course_user->level_id;
+        $student_report_note->notes      = "Changed " . $course_user->course->name . " course's level from ". $current_level_data->name . " to ". $new_level_data->name;
         $student_report_note->creator_id = session()->get("user");
         $student_report_note->updated_by = session()->get("user");
         
         //3- check if the process needs money, so I add a receipt and a transaction
-        if($site_settings->change_level_price > 0){
+        if($process_price > 0){
             $receipt  = new Receipt;
             $transaction = new FinancialTransaction;  
             //add the receipt
-            $receipt->student_id = $user->user_id;
-            $receipt->title = 'Changed level of "' . $user->course->name . '" course.';
-            $receipt->course_id = $user->course_id;
-            $receipt->cost = $site_settings->change_level_price;
+            $receipt->student_id = $course_user->user_id;
+            $receipt->title = 'Changed level of "' . $course_user->course->name . '" course.';
+            $receipt->course_id = $course_user->course_id;
+            $receipt->cost = $process_price;
             $receipt->paid = $request->paid_money + $request->converted_money;
             $receipt->voucher = 0;
             $receipt->remaining = $receipt->cost - $receipt->paid;
@@ -147,7 +164,7 @@ class LevelsController extends Controller
 
             try {
                 //do all the insertion inside a database transaction so that it can be rolled back on error
-                DB::transaction(function () use($receipt, $transaction, $converted_money_transaction, $converted_money, $request, $user, $site_settings, $student_report_note)
+                DB::transaction(function () use($receipt, $transaction, $converted_money_transaction, $converted_money, $request, $course_user, $site_settings, $student_report_note)
                 {
                     //receipt
                     $receipt->save();
@@ -155,14 +172,14 @@ class LevelsController extends Controller
                     //main transaction
                     $transaction->receipt_id    = $receipt->id;
                     $transaction->save();
-                    $user->save();
+                    $course_user->save();
 
                     //converted money
                     if($converted_money["success"]){
                         $converted_money_transaction->receipt_id    = $receipt->id;
                         $converted_money_transaction->save();
-                        $user->student->points -= $request->converted_money * $site_settings->currency_to_coins;
-                        $user->student->save();
+                        $course_user->student->points -= $request->converted_money * $site_settings->currency_to_coins;
+                        $course_user->student->save();
                     }
 
                     //student report
@@ -172,20 +189,32 @@ class LevelsController extends Controller
                 return ["error"=> "Something went wrong."];
             }
             
-            $response["student_points"] = $user->student->points;
+            $response["student_points"] = $course_user->student->points;
             $response["success"] = "The student's level was changed sucessfully.";
             $response["receipt_link"] = route("print.receipt", ["receipt" => $receipt->id]);
             
         }else{
             try {
-                //student report
-                $student_report_note->save();
+                //course_user
+                //do all the insertion inside a database transaction so that it can be rolled back on error
+                DB::transaction(function () use($course_user, $student_report_note)
+                {
+                    //save level change
+                    $course_user->save();
+
+                    //student report
+                    $student_report_note->save();
+                });
+
+                
             } catch (\Exception $ex) {
                 return ["error"=> "Something went wrong."];
             }
             
             $response["success"] = "The student's level was changed sucessfully.";
         }
+    
+        
 
         return $response;
     }

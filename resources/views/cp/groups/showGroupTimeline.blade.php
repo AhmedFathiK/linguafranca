@@ -807,7 +807,6 @@
                                 toastr.error(Messages[key]);
                                 submitButton.prop( 'disabled', false );
                                 submitButton.html(buttonText);
-                                console.log(Messages[key]);
                             }
                         }
                     },
@@ -846,7 +845,6 @@
                                 submitButton.html(buttonText);
                             }else if(key != "success" && key != "error"){//{{--if there is another validation error or an unhandeled one--}}
                                 toastr.error(Messages[key]);
-                                console.log(Messages[key]);
                                 submitButton.prop( 'disabled', false );
                                 submitButton.html(buttonText);
                             }

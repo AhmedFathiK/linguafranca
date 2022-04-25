@@ -141,7 +141,7 @@ class ReceiptsController extends Controller
             $transaction->description   = 'Installment For "'. $receipt->title . '"';
             $transaction->amount        = $new_receipt->paid;
             $transaction->in_out        = "Opt-in";
-            $transaction->receipt_id    = $receipt->id;
+            $transaction->receipt_id    = $new_receipt->id;
             $transaction->confirmed     = "1";
             $transaction->type          = "installment";
             $transaction->branch_id     = session()->get('used_branch');

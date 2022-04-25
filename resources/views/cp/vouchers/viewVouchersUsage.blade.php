@@ -251,7 +251,6 @@
                                     .search(this.value)
                                     .draw();
                             }
-                            console.log(i);
                         });
                     });
                     

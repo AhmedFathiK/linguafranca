@@ -15,7 +15,6 @@ class AddPriceToCoursesPackagesTable extends Migration
     {
         Schema::table('courses_packages', function (Blueprint $table) {
             $table->integer("price")->default("0")->after("level_price");
-            $table->integer("level_change_price_system")->after("price");
         });
     }
 
@@ -28,7 +27,6 @@ class AddPriceToCoursesPackagesTable extends Migration
     {
         Schema::table('courses_packages', function (Blueprint $table) {
             $table->dropColumn("price");
-            $table->dropColumn("level_change_price_system");
         });
     }
 }

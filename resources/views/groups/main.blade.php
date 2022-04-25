@@ -524,8 +524,6 @@
                                 }
                             },
                             error: function(response) {
-                                console.log(data);
-                                console.log(response);
                                 toastr.error("Failed to complete the process.");
                                 error();
                             }
@@ -533,7 +531,6 @@
                     }, 500);
                 },
                 upvoteComment: function(data, success, error) {
-                    console.log(data);
                     setTimeout(function() {
                         data["_token"] = "{{ csrf_token() }}";
                         $.ajax({
@@ -555,8 +552,6 @@
                                 }
                             },
                             error: function(response) {
-                                console.log(data);
-                                console.log(response);
                                 toastr.error("Failed to complete the process.");
                                 error();
                             }
@@ -576,7 +571,6 @@
                 e.stopPropagation();
                 var menu = $(this).find(".popup-menu");
                 $(".popup-menu").not(menu).hide();
-                console.log(menu.is(":visible"));
                 if ($(this).find(".popup-menu").is(":visible")) {
                     $(this).find(".popup-menu").hide();
                 } else {

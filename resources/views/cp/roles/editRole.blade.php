@@ -89,7 +89,6 @@
                 contentType: false,
                 processData:false,
                 success:function(Messages){
-                    console.log(Messages);
                     for (var key in Messages) {
                         if (Messages[key]== "The role was updated successfully."){
                             toastr.success(Messages[key]);

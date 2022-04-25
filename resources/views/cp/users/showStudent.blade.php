@@ -1168,6 +1168,7 @@
                                         "_token": "{{csrf_token()}}",
                                         "user_id":$("#student_id").val(),
                                         "course": $("#new_courses").val(),
+                                        "course_package": $("#course_package").val(),
                                         },
                                     success: function (Messages) {
                                         for (var key in Messages) {
@@ -1205,7 +1206,7 @@
                             var student= $("#students_search").val();
                             $(this).attr("action", "/admincp/courses/"+course+"/enroll/"+student);
                             //{{--submit day data--}}
-                            /* $.ajax({
+                            $.ajax({
                                 url: "/admincp/courses/"+course+"/enroll/"+student,
                                 type: "post",
                                 data: formData,
@@ -1228,7 +1229,6 @@
                                             toastr.error(Messages[key]);
                                             submitButton.prop( 'disabled', false );
                                             submitButton.html(buttonText);
-                                            console.log(Messages[key]);
                                         }
                                     }
                                 },
@@ -1238,7 +1238,7 @@
                                     submitButton.html(buttonText);
                                 }
 
-                            }); */
+                            });
                         });
                         
                         //{{--function o calculate the remaining money--}}
@@ -1389,6 +1389,8 @@
                         $('#course_level_modal').on('select2:select', function (e) {
                             var data = e.params.data;
                             $('#level_level_modal').val(null).empty();
+                            $("#cost_change_level_modal").val(data["process_price"]);
+                            calcRemainingChange_levelModal();
                             $("#level_level_modal").select2({
                                 theme: 'bootstrap4',
                                 placeholder: "Select A Level",
@@ -1649,7 +1651,6 @@
                         //{{--fill out the form data on selecting--}}
                         $('#course_change_group_modal').on('select2:select', function (e) {
                             var data = e.params.data;
-                            console.log(data);
                             $('#group_change_group_modal').val(null).empty();
                             $("#group_change_group_modal").select2({
                                 theme: 'bootstrap4',
@@ -1854,7 +1855,6 @@
                             var paid = $("#paid_money_postpone_student_course_modal").val();
                             var price = $("#cost_postpone_student_course_modal").val() * $("#days_postpone_student_course_modal").val();
                             var remaining = price-paid;
-                            console.log(remaining);
                             if(remaining < 0){
                                 $("#remaining_money_postpone_student_course_modal").val(0);
                                 $("#paid_money_postpone_student_course_modal").val(price);

@@ -192,10 +192,6 @@
                                             <input name="course_name" id="course_name" type="text" class="form-control" required>
                                         </div> 
                                         <div class="col-6 form-group">
-                                            <Label for="price">Price:</Label>
-                                            <input name="price" id="price" value="0" min="0" type="number" class="form-control" required>
-                                        </div>
-                                        <div class="col-6 form-group">
                                             <label>Image:<span style="font-size: smaller">it's preferred to be round-shaped.</span></label>
                                             <input name="image" class="form-control-file" type="file" onchange="readURL(this);" accept="image/png, image/jpeg">
                                         </div>
@@ -225,6 +221,10 @@
                                         <div class="col-6 form-group">
                                             <Label for="level_time">Level Hours:</Label>
                                             <input name="level_time" id="level_time" value="1" min="1" type="number" class="form-control" required>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <Label for="level_price">Level Price:</Label>
+                                            <input name="level_price" id="level_price" value="0" min="0" type="number" class="form-control" required>
                                         </div>
                                         <div class="col-6 form-group" id="state_select">
                                             <Label for="state">State:</Label>
@@ -416,8 +416,8 @@
                             title: 'Level Hours'
                         },
                         {
-                            data: 'price',
-                            title: 'Price'
+                            data: 'level_price',
+                            title: 'Level Price'
                         },
                         {
                             data: 'studentsCount',
