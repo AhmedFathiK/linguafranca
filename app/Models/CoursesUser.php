@@ -20,6 +20,9 @@ class CoursesUser extends Model
     public function student_package(){
         return $this->belongsTo(StudentsCoursesPackage::class);
     }
+    public function branch(){
+        return $this->belongsTo(Branch::class);
+    }
     public function updated_user(){
         return $this->belongsTo(User::class, "updated_by");
     }

@@ -111,19 +111,23 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
 
     ###################################### Courses #######################################
     Route::group(['prefix' => 'admincp/courses'], function () {
+        //courses page
         Route::get('/', [CoursesController::class, 'index'])->name('view.courses');
         Route::get('/ajax/{search?}/{state?}', [CoursesController::class, 'viewCoursesAjax'])->name('view.courses.ajax');
         Route::get('/{course?}/levels', [CoursesController::class, 'showCourseLevels'])->name('show.course.levels');
         Route::post('/{course}/levels/ajax/{search?}', [CoursesController::class, 'getCourseLevelsAjax'])->name('get.course.levels.ajax');
-
-        Route::post('/ajax/student/{user}/{search?}', [CoursesController::class, 'viewStudentCoursesAjax'])->name('view.student.courses.ajax');
-        Route::post('/', [CoursesController::class, 'store'])->name('store.course');
-        
-        Route::post('/{course}/enroll/{user}', [CoursesController::class, 'enrolment'])->name('enroll.course.user');
-        Route::post('/postpone/{type}/user/{user?}', [CoursesController::class, 'postponeUserCourse'])->name('postpone.course.user');
-        Route::patch('/rejoin/user/{user?}', [CoursesController::class, 'reJoinCourse'])->name('rejoin.course.user');
         Route::patch('/{course}', [CoursesController::class, 'update'])->name('update.course');
         Route::delete('/{course?}', [CoursesController::class, 'destroy'])->name('delete.course');
+        Route::post('/', [CoursesController::class, 'store'])->name('store.course');
+
+        //student options page
+        Route::post('/ajax/student/{user}/{search?}', [CoursesController::class, 'viewStudentCoursesAjax'])->name('view.student.courses.ajax');
+        Route::post('/{course}/enroll/{user}', [CoursesController::class, 'enrolment'])->name('enroll.course.user');
+        Route::patch('/students/change-course-branch', [CoursesController::class, 'ChangeStudentCourseBranch'])->name('change.course.user.branch');
+        Route::post('/postpone/{type}/user/{user?}', [CoursesController::class, 'postponeUserCourse'])->name('postpone.course.user');
+        Route::patch('/rejoin/user/{user?}', [CoursesController::class, 'reJoinCourse'])->name('rejoin.course.user');
+
+        
 
         //packages
         Route::post('/{course?}/packages/ajax/{excluded_package?}/{search?}', [CoursesPackagesController::class, 'getCoursePackagesAjax'])->name('get.course.packages.ajax');
@@ -199,7 +203,7 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::get('/{role}', [RoleController::class, 'show'])->name('show.role');
         Route::get('/{role}/edit', [RoleController::class, 'edit'])->name('edit.role');
         Route::patch('/{role}', [RoleController::class, 'update'])->name('update.role');
-        Route::delete('/{role}', [RoleController::class, 'destroy'])->name('delete.role');
+        Route::delete('/{role?}', [RoleController::class, 'destroy'])->name('delete.role');
         Route::post('/get-role-users', [RoleController::class, 'getRoleUsers'])->name('get.role.users');
     });
 
@@ -238,8 +242,9 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
     
     ################################### Branches ###############################################
     Route::prefix('admincp/branches')->group(function () {
+        Route::post('/ajax/{search?}', [BranchesController::class, 'getBranchesAjax'])->name('view.branches.ajax');
         Route::get('/change-branch/{branch}', [BranchesController::class, 'changeBranch'])->name('change.branch');
-        
+
     });
     ################################### End Branches ###########################################
 

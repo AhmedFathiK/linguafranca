@@ -97,11 +97,12 @@ class SiteSettingsController extends Controller
             ##############################</validation of the form fields>############################
             
             ############################## <Updating_the_settings> ################################
-            $settings                           = $this->site_settings;
-            $settings->change_group_price       = $request->group_change_price;
-            $settings->change_level_price       = $request->level_change_price;
-            $settings->day_postpone_price       = $request->student_day_postpone_price;
-            $settings->currency_to_coins        = $request->currency_to_coins;
+            $settings                               = $this->site_settings;
+            $settings->change_group_price           = $request->group_change_price;
+            $settings->change_level_price           = $request->level_change_price;
+            $settings->day_postpone_price           = $request->student_day_postpone_price;
+            $settings->change_course_branch_price   = $request->change_course_branch_price;
+            $settings->currency_to_coins            = $request->currency_to_coins;
             $settings->save();
             ############################# </Updating_the_settings> #################################
 
@@ -190,6 +191,7 @@ class SiteSettingsController extends Controller
                     'group_change_price'            =>  'required|numeric|min:0',
                     'level_change_price'            =>  'required|numeric|min:0',
                     'student_day_postpone_price'    =>  'required|numeric|min:0',
+                    'change_course_branch_price'    =>  'required|numeric|min:0',
                     'currency_to_coins'             =>  'required|numeric|min:1',
                 ];
                 return $rules;

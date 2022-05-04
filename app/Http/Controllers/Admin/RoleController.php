@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Role;
+use App\Models\SiteSetting;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 class RoleController extends Controller
 {
@@ -36,14 +38,27 @@ class RoleController extends Controller
         }
         ################ </Get the roles the user can assign to the others> #####################
         if($search == "undefined"){
-            $roles = Role::orderBy('authority', 'DESC')
-                    ->where('authority' , '>', userDetails('logged', "role")['authority']) //filter: remove the superior roles from the query
-                    ->get();
+            //allow only the super Admin to edit his own role but the other are not allowed to do so
+            if(userDetails('logged','role')['authority']==1){
+                $roles   =  Role::orderBy('authority', 'ASC')
+                ->get();
+            }else{
+                $roles   =  Role::orderBy('authority', 'ASC')
+                ->where('authority', '>', userDetails('logged','role')['authority']) //filter: remove the superior roles from the query
+                ->get();
+            }
         }else{
-            $roles = Role::orderBy('authority', 'DESC')
-                    ->where('authority' , '>', userDetails('logged', "role")['authority']) //filter: remove the superior roles from the query
-                    ->where('name', 'like', "%$search%") //filter: search for select2
-                    ->get();
+            if(userDetails('logged','role')['authority']==1){
+                $roles   =  Role::orderBy('authority', 'ASC')
+                ->where('name', 'like', "%$search%") //filter: search for select2
+                ->get();
+            }else{
+                $roles = Role::orderBy('authority', 'DESC')
+                ->where('authority' , '>', userDetails('logged', "role")['authority']) //filter: remove the superior roles from the query
+                ->where('name', 'like', "%$search%") //filter: search for select2
+                ->get();
+            }
+            
         }
         
         foreach($roles as $role){
@@ -249,9 +264,51 @@ class RoleController extends Controller
      * @param  \App\Models\Role  $role
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Role $role)
+    public function destroy(Request $request, Role $role)
     {
-        //
+        //check permissions
+        if(!hasAbility(['delete_roles'])){
+            return ["error" => "You don't have sufficient permissions to perform this action."];
+        }
+
+        $rules = $this->getRules("delete");
+        $messages= [];
+        $validator = validator::make($request->all(),$rules,$messages);
+        if($validator->fails()){
+            return $validator->errors();
+        }
+
+        //check user's password confirmation
+        $userData =  user::findOrFail(session()->get("user"));
+        if (!$userData) return ["error"=> "Your account seems to be deleted."];
+        //if the password is correct, check if the user is suspended
+        if (Hash::check($request->password, $userData->password)){
+            if($userData->suspended){
+                return ["error"=> "Your account is suspended."];
+            }
+        }else{
+            return ["error"=> "Wrong Password."];
+        }
+
+        //check if there is any user with this role
+        $role_users_count = User::where("role_id", $role->id)->count();
+        if ($role_users_count > 0){
+            return ["error" => "Unassign this role from all users."];
+        }
+
+        //check if the role is on of the fundamental roles
+        $fundamental_roles_ids = collect(SiteSetting::select("students_role_id", "instructors_role_id", "sales_employees_role_id")->first())->values()->toArray();
+        
+        if (in_array($role->id, $fundamental_roles_ids)){
+            return ["error" => "Remove this role from the fundamental roles in the settings."];
+        }
+        try {
+            $role->delete();
+            return ["success" => "Role deleted successfully."];
+        } catch (\Exception $ex) {
+            //return ['error' => $ex->getMessage()];
+            return ['error' => 'Something went wrong.'];
+        }
     }
 
     /**
@@ -320,6 +377,12 @@ class RoleController extends Controller
                     'name'          => 'required',
                     'permissions'   => 'required|array|min:1',
                 ];
+            break;
+            case "delete":
+                $rules = [
+                    'password'   => 'required'
+                ];
+                return $rules;
             break;
         }
         

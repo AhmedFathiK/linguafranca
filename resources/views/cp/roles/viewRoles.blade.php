@@ -2,8 +2,9 @@
 @section('css')
     <style>
         .actionsIcons{
-            text-align: center;
-            min-width:140px;
+            width: 70px !important;
+            max-width: 70px !important;
+            padding: 5px !important;
         }
         td{
             text-align: center;
@@ -20,10 +21,12 @@
         </div>
     </div>
     <div class="d-flex my-xl-auto right-content">
-        
+        <div class="pr-1 mb-3 mb-xl-0">
+            <button type="button" id="refresh_table" class="btn btn-warning  btn-icon mr-2"><i class="mdi mdi-refresh"></i></button>
+        </div>
         <div class="pr-1 mb-3 mb-xl-0">
             @if (userDetails('logged','role')['authority'] == 1)
-                <a class="btn btn-warning" href="{{route('update.roles.authority')}}">
+                <a class="btn btn-danger" href="{{route('update.roles.authority')}}">
                     Edit role authority
                 </a>
             @endif
@@ -45,58 +48,20 @@
             <div class="col-12">
                 <div class="card">
                     <div class="card-body table-responsive">
-                        <table id="roles" class="table table-bordered table-striped dataTable">
+                        <table id="roles" class="table table-bordered table-striped">
                             <thead>
                                 <tr>
-                                    <th>#</th>
-                                    <th class="searchable">Name</th>
-                                    <th class="searchable">Permissions</th>
                                     <th>Actions</th>
+                                    <th class="searchable">Name</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 
-                                @foreach ($roles as $role)
-                                    <tr id="role_{{$role['id']}}">
-                                        <td>{{ $loop->iteration }}</td>
-                                        <td>{{ $role['name'] }}</td>
-                                        
-                                        
-                                        <td>
-                                            <ul class="tags_list">
-                                                
-                                            @foreach ($role->permissions as  $permission)
-                                                <li>{{$permission}}</li>
-                                            @endforeach  
-                                            
-                                            </ul>
-                                        </td>
-                                        <td class="actionsIcons">
-                                            <a href="{{route('show.role', ['role' => $role['id']])}}">
-                                                <i style="color: dodgerblue;" class="fas fa-eye fa-2x"></i>
-                                            </a>
-                                            @if ($hasAbility['edit_roles'])
-                                            <a href="{{route('edit.role', ['role' => $role['id']])}}">
-                                                <i style="color: rgb(73, 192, 89); " class="fas fa-edit fa-2x"></i>
-                                            </a>
-                                            @endif
-                                            @if ($hasAbility['delete_roles'])
-                                            <a href="javascript:void(0)" data-toggle="modal" data-target="#deleteModal" data-roleid="{{$role['id']}}">
-                                                <i style="color: red;" class="fas fa-trash-alt fa-2x"></i>
-                                            </a>
-                                            @endif
-                                        </td>
-                                    </tr>
-
-                                @endforeach
-
                             </tbody>
                             <tfoot>
                                 <tr>
-                                    <th>#</th>
-                                    <th class="searchable">Name</th>
-                                    <th class="searchable">Permissions</th>
                                     <th>Actions</th>
+                                    <th class="searchable">Name</th>
                                 </tr>
                             </tfoot>
                         </table>
@@ -107,61 +72,169 @@
             </div>
         </div>
         <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="exampleModalLabel">Delete</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-                    <div class="modal-body">
-                    Are you sure you want to delete the role?
-                    </div>
-                    <div class="modal-footer">
-                        <button id="close_modal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+            <form method="POST" >
+                @method('DELETE')
+                @csrf
+                <div class="modal-dialog" role="document">              
+                    <div class="modal-content">
                         <form method="POST" >
-                            @method('DELETE')
-                            @csrf
-                            <input type="hidden" id="role_id" name="role_id">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="exampleModalLabel">Delete</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <span style="font-size: 25px;">Are you sure you want to delete the role?</span><br>
+                            <small class="text-danger">You first have to change the role of each user having this role before you can delete it. It won't be deleted if it is one of the fundamental roles.</small><br>
+                            <div class="form-group">
+                                <Label for="password">Confirm your password:</Label>
+                                <input name="password" id="password" type="password" class="form-control"/>
+                            </div> 
+                        </div>
+                        <div class="modal-footer">
+                            <button id="closeDeleteModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                            <input type="hidden" id="delete_role_id" name="delete_role_id">
                             <button id="confirm_deletion" type="button" class="btn btn-danger" onclick="delete_role()">Delete</button>
-                        </form>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </form>
         </div>
     </div><!-- /.container-fluid -->
     <!-- /.content -->
 @endsection
 @section('js')
     <script>
+        $(document).ready(function () {
+            //{{--############################# <tables_options> #############################--}}
+                var table = $('#roles').DataTable({
+                    orderCellsTop: true,
+                    "processing": true,
+                    "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],
+                    fixedHeader: true,
+                    "searching": true,
+                    "order": [[ 0, "asc" ]],
+                    autoWidth: false,
+                    ajax:{
+                        url:"{{route('view.roles.ajax')}}",
+                        dataSrc: "",
+                        type:"POST",
+                        data: {
+                            "_token": '{{csrf_token()}}'
+                        }
+                    },
+                    "columns":[
+                            {
+                            data: 'id',
+                            render: function ( data, type, row ) {
+                                var buttons = ''
+                                            @if ($hasAbility["edit_roles"])
+                                                +'<a data-roleid="'+data+'" href="roles/' + data +'/edit" title="Edit The Role">'+
+                                                    '<span class="fa-stack" style="vertical-align: top;">'+
+                                                        '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                        '<i  class="fas fa-edit fa-stack-1x"></i>'+
+                                                    '</span>'+
+                                                '</a> '
+                                            @endif
+                                            @if ($hasAbility["delete_roles"])
+                                                +'<a href="javascript:void(0)" data-toggle="modal" data-target="#deleteModal" data-roleid="'+data+'" title="Delete The Role">'+
+                                                    '<span class="fa-stack" style="vertical-align: top;">'+
+                                                        '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                        '<i class="fas fa-trash-alt fa-stack-1x"></i>'+
+                                                    '</span>'+
+                                                '</a>'
+                                            @endif;
+                                return buttons;
+                            },
+                            className: "actionsIcons",
+                            title: 'Actions', 
+                        },
+                        {
+                            data: 'name',
+                            title: 'Name'
+                        }
+                    ],
+                    "columnDefs": [
+                        {
+                                className: 'dtr-control',
+                                orderable: false,
+                                targets: 0
+                        },
+                        {
+                            "targets": [0],
+                            "searchable": false,
+                            "sortable":true,
+                        },
+                    ]
+                });
+                $('#courses thead tr:eq(1) th').each(function(i) {
+                    $(this).css({"text-align":"center", "padding":"12px"});
+
+                    $('input, select', this).on('keyup change', function() {
+                        if (table.column(i).search() !== this.value) {
+                            table
+                                .column(i)
+                                .search(this.value)
+                                .draw();
+                        }
+                    });
+                });
+                //refresh ajax and reset table filters
+                $(document).on("click", "#refresh_table", function () {
+                    $('.dataTable thead select').val(null).trigger("change");
+                    $('.searchable input').val(null).trigger("change");
+                    table.search('').draw();
+                    table.columns('').search('').ajax.reload();
+                })
+            //{{--############################# </tables_options> #############################--}}
+
+        });
+
+
         $('#deleteModal').on('show.bs.modal', function (event) {
-            var button = $(event.relatedTarget) // Button that triggered the modal
-            var role_id = button.data('roleid') // Extract info from data-* attributes
+            var button = $(event.relatedTarget); // Button that triggered the modal
+            var role_id = button.data('roleid');// Extract info from data-* attributes
             // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
             // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
-            var modal = $(this)
-            modal.find('.modal-footer #role_id').val(role_id)
-            modal.find('form').attr('action', '/admincp/roles/' + role_id)
+            var modal = $(this);
+            modal.find('.modal-footer #delete_role_id').val(role_id);
+            modal.find('form').attr('action', '/admincp/roles/' + role_id);
         })
         function delete_role(){
-            $( 'button[type=submit], input[type=submit]' ).prop( 'disabled', true );
-			$( 'button[type=submit], input[type=submit]' ).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-
+            var submitButton = $("#confirm_deletion");
+            submitButton.prop( 'disabled', true );
+            var buttonText = submitButton.text();
+            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+            
             $.ajax({
-                url:"/admincp/roles/" + $("#role_id").val(),
+                url:"/admincp/roles/" + $("#delete_role_id").val(),
                 type: 'post',
                 data: {
                     '_token':'{{csrf_token()}}',
-                    '_method': 'DELETE'
+                    '_method': 'DELETE',
+                    'password': $("#password").val()
                     },
-                success: function(response){
-                    var rowID = $("#role_id").val()
-                    $("#close_modal").click();
-                    $('#role_'+rowID).fadeOut('slow', function(){
-                        var table = $('#roles').DataTable();
-                        table.row('#role_'+rowID).remove().draw();
-                    }); 
+                success: function(Messages){
+                    for (var key in Messages) {
+                        console.log(Messages);
+
+                        if (key == "success"){//{{--if there is no error--}}
+                            toastr.success(Messages[key]);
+                            submitButton.prop( 'disabled', false );
+                            submitButton.html(buttonText);
+                            $("#closeDeleteModal").click();
+                            $('#roles').DataTable().ajax.reload(null, false);
+                        }else if (key == "error") {//{{--if there is a handeled error--}}
+                            toastr.error(Messages[key]);
+                            submitButton.prop( 'disabled', false );
+                            submitButton.html(buttonText);
+                        }else if(key != "success" && key != "error" && key != "data"){//{{--if there is another validation error or an unhandeled one--}}
+                            toastr.error(Messages[key]);
+                            submitButton.prop( 'disabled', false );
+                            submitButton.html(buttonText);
+                        }
+                    }
                 }
             });
         }

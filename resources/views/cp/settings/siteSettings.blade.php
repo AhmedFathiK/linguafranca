@@ -196,6 +196,10 @@
                                             <input id="student_day_postpone_price" step="any" name="student_day_postpone_price" type="number" min="0" value="{{$site_settings->day_postpone_price}}" class="form-control" required>                                    
                                         </div>
                                         <div class="col-12 form-group">
+                                            <label for="change_course_branch_price">Change Course Branch Cost</label>
+                                            <input id="change_course_branch_price" step="any" name="change_course_branch_price" type="number" min="0" value="{{$site_settings->change_course_branch_price}}" class="form-control" required>                                    
+                                        </div>
+                                        <div class="col-12 form-group">
                                             <label for="currency_to_coins">1 Currency unit = ... Site Coins</label>
                                             <input id="currency_to_coins" name="currency_to_coins"  type="number" min="1" value="{{$site_settings->currency_to_coins}}" class="form-control" required>                                    
                                         </div>

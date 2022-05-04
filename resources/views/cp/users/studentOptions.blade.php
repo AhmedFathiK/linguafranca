@@ -1,25 +1,36 @@
 @extends('layouts.admin-master',['datatable' => true, 'datepicker'=> true, 'bs_switch'=> true])
 @section('css')
     <style>
-        .row.options-row {
+        .main-options-cat {
+            margin: 5px 0;
+        }
+        .options-row {
             box-shadow: -4px 4px 10px 6px #ccc;
-            padding-bottom: 12px;
             height: 100%;
-            margin: 0 5px;
-            font-weight:bold ;
+            font-weight: bold;
             color: rgb(40, 38, 153);
+            display: flex;
+            justify-content: space-between;
+            border: 1px dashed;
+        }
+        .options-buttons{
+            display: flex;
+            justify-content: flex-start;
+            justify-items: center;
+            padding: 10px;
+            flex-wrap: wrap;
         }
         button.btn.option-button {
             background-color: white;
             border: 1px solid rgb(40, 38, 153);
-            margin-top: 12px;
             color: rgb(40, 38, 153);
             font-weight: bold;
             height: 25px;
             padding: 3px;
             font-size: 12px;
-            margin-right: 3px;
             float: right;
+            margin: 1px 1px;
+            white-space: nowrap;
         }
         button.btn.option-button:hover {
             background-color: rgb(40, 38, 153);
@@ -27,8 +38,7 @@
             color: white;
         }
         .options-row-title{
-            margin-top: 12px;
-            padding-left: 20px;
+            padding: 12px 20px;
         }
         .main-col-options-row{
             margin: 10px 0; 
@@ -120,74 +130,78 @@
                                     @endif
                                 </div>
                             </div>
-                            <div class="col-12 col-lg-6 main-col-options-row">
-                                <div class="row options-row"> 
-                                    <div class="col-3 text-left options-row-title">
+                            <div class="col-12 col-lg-6 main-options-cat">
+                                <div class="options-row"> 
+                                    <div class="text-left options-row-title">
                                         Courses
                                     </div>
-                                    <div class="col-9" dir="rtl">
-                                        @if($hasAbility["change_student_course_level"])
-                                            <button class="btn option-button" data-toggle="modal" data-target="#change_level_modal">Change Level <i class="fas fa-exchange-alt"></i></button>
+                                    <div class="options-buttons">
+                                        @if($hasAbility["enroll_courses_students"])
+                                            <button type="button" class="btn option-button" data-toggle="modal" data-target="#new_course_modal">New Course <i class="fas fa-plus"></i></button>
                                         @endif
                                         @if($hasAbility["edit_reciepts"])
-                                            <button class="btn option-button" data-toggle="modal" data-target="#installment_modal">Installment <i class="fas fa-money-check"></i></button>
+                                            <button type="button" class="btn option-button" data-toggle="modal" data-target="#installment_modal">Installment <i class="fas fa-money-check"></i></button>
                                         @endif
-                                        @if($hasAbility["enroll_courses_students"])
-                                            <button class="btn option-button" data-toggle="modal" data-target="#new_course_modal">New Course <i class="fas fa-plus"></i></button>
+                                        @if($hasAbility["change_student_course_level"])
+                                            <button type="button" class="btn option-button" data-toggle="modal" data-target="#change_level_modal">Change Level <i class="fas fa-exchange-alt"></i></button>
                                         @endif
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-12 col-lg-6 main-col-options-row">
-                                <div class="row options-row "> 
-                                    <div class="col-3 col-sm-4 text-left options-row-title">
+                            <div class="col-12 col-lg-6 main-options-cat">
+                                <div class="options-row"> 
+                                    <div class="text-left options-row-title">
                                         Items
                                     </div>
-                                    <div class="col-9 col-sm-8" dir="rtl">
-                                        @if($hasAbility['reserve_student_exam'])
-                                            <button class="btn option-button" data-toggle="modal" data-target="#reserve_exam_modal">Exams <i class="fas fa-file-alt"></i></button>
-                                        @endif
-                                        <button class="btn option-button disabled">Certificates <i class="fas fa-graduation-cap"></i></button>
+                                    <div class="options-buttons">
                                         @if($hasAbility['issue_books'])
-                                            <button class="btn option-button" data-toggle="modal" data-target="#books_modal">Books <i class="fas fa-book"></i></button>
+                                            <button type="button" class="btn option-button" data-toggle="modal" data-target="#books_modal">Books <i class="fas fa-book"></i></button>
+                                        @endif
+                                        <button type="button" class="btn option-button disabled">Certificates <i class="fas fa-graduation-cap"></i></button>
+                                        @if($hasAbility['reserve_student_exam'])
+                                            <button type="button" class="btn option-button" data-toggle="modal" data-target="#reserve_exam_modal">Exams <i class="fas fa-file-alt"></i></button>
                                         @endif
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-12 col-lg-6 main-col-options-row">
-                                <div class="row options-row "> 
-                                    <div class="col-3 col-sm-4 text-left options-row-title">
+                            <div class="col-12 col-lg-6 main-options-cat">
+                                <div class="options-row"> 
+                                    <div class="text-left options-row-title">
                                         Changes
                                     </div>
-                                    <div class="col-9 col-sm-8" dir="rtl">
+                                    <div class="options-buttons">
+                                        @if($hasAbility['change_student_course_branch'])
+                                            <button type="button" class="btn option-button" data-toggle="modal" data-target="#change_student_course_branch">Change Branch <i class="fas fa-exchange-alt"></i></button>
+                                        @endif
+                                        
                                         @if($hasAbility['rejoin_student_course'])
-                                            <button class="btn option-button" data-toggle="modal" data-target="#rejoin_student_course">Re-Join <i class="fas fa-reply"></i></button>
+                                            <button type="button" class="btn option-button" data-toggle="modal" data-target="#rejoin_student_course">Re-Join <i class="fas fa-reply"></i></button>
                                         @endif
 
                                         @if($hasAbility['postpone_student_course'])
-                                            <button class="btn option-button" data-toggle="modal" data-target="#postpone_student_course">Postpone <i class="fas fa-user-clock"></i></button>
+                                            <button type="button" class="btn option-button" data-toggle="modal" data-target="#postpone_student_course">Postpone <i class="fas fa-user-clock"></i></button>
                                         @endif
 
                                         @if($hasAbility['change_student_course_group'])
-                                            <button class="btn option-button" data-toggle="modal" data-target="#change_group">Change Group <i class="fas fa-exchange-alt"></i></button>
+                                            <button type="button" class="btn option-button" data-toggle="modal" data-target="#change_group">Change Group <i class="fas fa-exchange-alt"></i></button>
                                         @endif
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-12 col-lg-6 main-col-options-row">
-                                <div class="row options-row"> 
-                                    <div class="col-3 col-sm-4 text-left options-row-title">
+                            <div class="col-12 col-lg-6 main-options-cat">
+                                <div class="options-row"> 
+                                    <div class="text-left options-row-title">
                                         Free Stuff
                                     </div>
-                                    <div class="col-9 col-sm-8" dir="rtl">
+                                    <div class="options-buttons">
                                         @if($hasAbility['follow_up'])
-                                            <button class="btn option-button" data-toggle="modal" data-target="#follow_up_modal">Follow Up <i class="fas fa-cash-register"></i></button>
+                                            <button type="button" class="btn option-button" data-toggle="modal" data-target="#follow_up_modal">Follow Up <i class="fas fa-cash-register"></i></button>
                                         @endif
                                         @if($hasAbility['postpone_student_course'])
-                                            <button class="btn option-button" data-toggle="modal" data-target="#free_postpone_student_course">Postpone <i class="fas fa-user-clock"></i></button>
+                                            <button type="button" class="btn option-button" data-toggle="modal" data-target="#free_postpone_student_course">Postpone <i class="fas fa-user-clock"></i></button>
                                         @endif
                                         @if($hasAbility['change_student_course_group'])
-                                            <button class="btn option-button" data-toggle="modal" data-target="#free_change_group">Change/Join Group <i class="fas fa-exchange-alt"></i></button>
+                                            <button type="button" class="btn option-button" data-toggle="modal" data-target="#free_change_group">Change/Join Group <i class="fas fa-exchange-alt"></i></button>
                                         @endif
                                     </div>
                                 </div>
@@ -449,12 +463,12 @@
                                             <input name="paid_money" id="paid_money_change_level_modal" value="0" min="0" type="number" class="form-control" required>
                                         </div>
                                         <div class="col-4 form-group level-details">
-                                            <Label for="student_points_level_modal">Wanted Money:</Label>
-                                            <input id="student_points_level_modal" class="form-control" type="number" min="0" value="0">
+                                            <Label for="requested_money_level_modal">Wanted Money:</Label>
+                                            <input id="requested_money_level_modal" class="form-control" type="number" min="0" value="0">
                                         </div>
                                         <div class="col-3 form-group level-details">
-                                            <Label for="student_points_converter_level_modal">Pay:</Label>
-                                            <button id="student_points_converter_level_modal" class="btn btn-secondary" type="button">Convert</button>
+                                            <Label for="requested_money_converter_level_modal">Pay:</Label>
+                                            <button id="requested_money_converter_level_modal" class="btn btn-secondary" type="button">Convert</button>
                                         </div>
                                         <div class="col-5 form-group level-details">
                                             <Label for="converted_money_level_modal">Converted Money:</Label>
@@ -532,6 +546,73 @@
                 </form>
             </div>
         @endif
+        @if($hasAbility['change_student_course_branch'])
+            {{--change group free of charge--}}
+            <div class="modal fade" id="change_student_course_branch" tabindex="-1" role="dialog" aria-hidden="true">
+                <form  id="change_student_course_branch_form" action="#" method="post">
+                    @method('PATCH')
+                    @csrf
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="ChangeCourseBranchModalLabel">Change student's course branch</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="container-fluid">
+                                    <div class="row">
+                                        <div class="col-12 form-group">
+                                            <Label for="course_change_course_branch_modal">Course:</Label>
+                                            <select id="course_change_course_branch_modal" name="course" class="form-control" required>
+                                                <option label="Select A Course"></option>
+                                                
+                                            </select>
+                                        </div>
+                                        <div class="col-12 form-group">
+                                            <Label for="">Branch:</Label>
+                                            <select id="branch_change_course_branch_modal" name="branch" class="form-control" required>
+                                                <option label="Select A Branch"></option>
+                                                
+                                            </select>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <Label for="cost_change_course_branch_modal">Process Cost:</Label>
+                                            <input id="cost_change_course_branch_modal" value="{{$site_settings->change_course_branch_price}}" type="text" class="form-control" readonly>
+                                        </div> 
+                                        <div class="col-6 form-group">
+                                            <Label for="paid_money_change_course_branch_modal">Paid:</Label>
+                                            <input name="paid_money" id="paid_money_change_course_branch_modal" value="0" min="0" type="number" class="form-control">
+                                        </div>
+                                        <div class="col-4 form-group">
+                                            <Label for="requested_money_change_course_branch_modal">Wanted Money:</Label>
+                                            <input id="requested_money_change_course_branch_modal" class="form-control" type="number" min="0" value="0">
+                                        </div>
+                                        <div class="col-3 form-group">
+                                            <Label for="requested_money_converter_change_course_branch_modal">Pay:</Label>
+                                            <button id="requested_money_converter_change_course_branch_modal" class="btn btn-secondary" type="button">Convert</button>
+                                        </div>
+                                        <div class="col-5 form-group">
+                                            <Label for="converted_money_change_course_branch_modal">Converted Money:</Label>
+                                            <input id="converted_money_change_course_branch_modal" name="converted_money" value="0" class="form-control" type="text" readonly>
+                                        </div>
+                                        <div class="col-12 form-group">
+                                            <Label for="remaining_money_change_course_branch_modal">Remaining:</Label>
+                                            <input name="remaining_money" id="remaining_money_change_course_branch_modal" value="{{$site_settings->change_course_branch_price}}" type="text" class="form-control" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="closeChangeCourseBranchModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button id="ChangeCourseBranchSubmitBtn" type="submit" class="btn btn-primary">Update</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        @endif 
         @if($hasAbility['change_student_course_group'])
             {{--change group free of charge--}}
             <div class="modal fade" id="free_change_group" tabindex="-1" role="dialog" aria-hidden="true">
@@ -1195,7 +1276,7 @@
 
                         //{{--submit the course data--}}
                         $("#new_course").submit(function (e) {
-                            //e.preventDefault();
+                            e.preventDefault();
                             var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
                             var formData = new FormData(this);
                             /* {{--change the text of the submit button--}} */
@@ -1481,13 +1562,13 @@
                             }
                         }
 
-                        $(document).on("click", "#student_points_converter_level_modal", function () {
-                            var submitButton = $("#student_points_converter_level_modal");
+                        $(document).on("click", "#requested_money_converter_level_modal", function () {
+                            var submitButton = $("#requested_money_converter_level_modal");
                             submitButton.prop( 'disabled', true );
                             var buttonText = submitButton.text();
                             submitButton.html( '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
                             $.ajax({
-                                url: "{{route('points.converter')}}/" + $("#students_search").val() + "/" + $("#student_points_level_modal").val(),
+                                url: "{{route('points.converter')}}/" + $("#students_search").val() + "/" + $("#requested_money_level_modal").val(),
                                 type: "post",
                                 data: {
                                     "process": "level_change",
@@ -1522,6 +1603,168 @@
                     //{{--############################# </Levels> ##################################--}}
                 @endif
 
+                @if($hasAbility['change_student_course_branch'])
+                    //{{--############################# <change_student_course_branch> ##################################--}}
+                        $("#course_change_course_branch_modal").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select A Course",
+                            allowClear: true,
+                            dropdownParent: "#change_student_course_branch",
+                            ajax: {
+                                    url: function () {
+                                        return '/admincp/courses/ajax/student/' + $("#student_id").val();
+                                    },
+                                    type:"post",
+                                    data:{"_token":"{{csrf_token()}}"},
+                                    processResults:function(response){
+                                        return {results: response}
+                                    },
+                                    delay:250
+                            }
+                        });
+
+                        //{{--fill out the form data on selecting--}}
+                        $('#course_change_course_branch_modal').on('select2:select', function (e) {
+                            var data = e.params.data;
+                            $("#branch_change_course_branch_modal").html('<option value="' + data['branch_id'] +'" selected>'+ data['branch']['name'] + '</option>').trigger('change');
+                        });
+
+                        //{{--initialize branches select2 in the change_student_course_branch modal--}}
+                        $("#branch_change_course_branch_modal").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select A Branch",
+                            allowClear: true,
+                            dropdownParent: "#change_student_course_branch",
+                            ajax: {
+                                url: function (params) {
+                                    if(params.term == null){
+                                        return '{{route("view.branches.ajax", ["search"=> "undefined"])}}';
+                                    }else{
+                                        var term = params.term.trim();
+                                        if(term == ""){
+                                            return '{{route("view.branches.ajax", ["search"=> "undefined"])}}';
+                                        }else{
+                                            return '{{route("view.branches.ajax")}}/' + term;
+                                        }
+                                    }
+                                },
+                                type:"post",
+                                data:{"_token":"{{csrf_token()}}"},
+                                processResults:function(response){
+                                    return {results: response}
+                                },
+                                delay:250
+                            }
+                        });
+                        
+                        //{{--calc the remaining money on input in the paid field--}}
+                        $(document).on("input", "#paid_money_change_course_branch_modal", function() {
+                            calcRemainingChange_Course_BranchModal();
+                        });
+                        
+                        //{{--Submit new chosen branch--}}
+                        $("#change_student_course_branch_form").submit(function (e) {
+                            e.preventDefault();
+                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                            var formData = new FormData(this);
+                            /* {{--change the text of the submit button--}} */
+                            submitButton.prop( 'disabled', true );
+                            var buttonText = submitButton.text();
+                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                            $(this).attr("action", "{{route('change.course.user.branch')}}");
+                            //{{--submit day data--}}
+                            $.ajax({
+                                url: "{{route('change.course.user.branch')}}",
+                                type: "post",
+                                data: formData,
+                                contentType:false,
+                                processData:false,
+                                success: function (Messages) {
+                                    for (var key in Messages) {
+                                        if (key == "success"){//{{--if there is no error--}}
+                                            toastr.success(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                            $("#closeChangeCourseBranchModal").click();
+                                        }else if (key == "error") {//{{--if there is a handeled error--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }else if (key == "receipt_link") {//{{--print receipt if existed--}}
+                                            $("#print_receipt").attr("src", Messages['receipt_link']);
+                                            $("#closeChangeCourseBranchModal").click();
+                                        }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }
+                                    }
+                                },
+                                error:function (Messages) {
+                                    toastr.error("Process Failed!");
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }
+
+                            });
+                        });
+                        
+                        //{{--function to calculate the remaining money--}}
+                        function calcRemainingChange_Course_BranchModal() {
+                            var paid = $("#paid_money_change_course_branch_modal").val();
+                            var price = $("#cost_change_course_branch_modal").val();
+                            var converted_money = $("#converted_money_change_course_branch_modal").val();
+                            var remaining = price-paid - converted_money;
+                            if(remaining <= 0){
+                                $("#remaining_money_change_course_branch_modal").val(0);
+                                $("#paid_money_change_course_branch_modal").val(price - converted_money);
+                            }else{
+                                $("#remaining_money_change_course_branch_modal").val(remaining);
+                            }
+
+                        }
+
+                        $(document).on("click", "#requested_money_converter_change_course_branch_modal", function () {
+                            var submitButton = $("#requested_money_converter_change_course_branch_modal");
+                            submitButton.prop( 'disabled', true );
+                            var buttonText = submitButton.text();
+                            submitButton.html( '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                            $.ajax({
+                                url: "{{route('points.converter')}}/" + $("#students_search").val() + "/" + $("#requested_money_change_course_branch_modal").val(),
+                                type: "post",
+                                data: {
+                                    "process": "branch_change",
+                                    "_token": "{{csrf_token()}}"
+                                },
+                                success: function (Messages) {
+                                    for (var key in Messages) {
+                                        if (key == "success"){//{{--if there is no error--}}
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                            $("#converted_money_change_course_branch_modal").val(Messages[key]);
+                                            calcRemainingChange_Course_BranchModal();
+                                        }else if (key == "error") {//{{--if there is a handeled error--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }
+                                    }
+                                },
+                                error:function (Messages) {
+                                    toastr.error("Process Failed!");
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }
+
+                            });
+                        })
+                    //{{--############################# </change_student_course_branch> ##################################--}}
+                @endif 
+                
                 @if($hasAbility['change_student_course_group'])
                     //{{--############################# <Free_change_group> ##################################--}}
                         //{{--initialize free_change_group select2 in the free_change_groups modal--}}
@@ -1575,10 +1818,6 @@
                             $('#group_free_change_group_modal').val(null).trigger('change');
                             $('#group_free_change_group_modal').val(null).empty();
                         })
-                        //{{--calc the remaining money on input in the paid field--}}
-                        $(document).on("input", "#paid_money_change_level_modal", function() {
-                            calcRemainingChange_levelModal();
-                        }); 
                         //{{--Submit new chosen group--}}
                         $("#free_group_change_form").submit(function (e) {
                             e.preventDefault();
@@ -1732,7 +1971,7 @@
 
                             });
                         });
-                        //{{--function to calculate the remaining money of level modal--}}
+                        //{{--function to calculate the remaining money--}}
                         function calcRemainingChange_GroupModal() {
                             var paid = $("#paid_money_change_group_modal").val();
                             var price = $("#cost_change_group_modal").val();

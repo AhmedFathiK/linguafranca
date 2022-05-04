@@ -305,6 +305,7 @@ class UsersController extends Controller
                     'edit_reciepts',
                     'change_student_course_level',
                     'change_student_course_group',
+                    'change_student_course_branch',
                     'postpone_student_course',
                     'rejoin_student_course',
                     'issue_books',
@@ -314,7 +315,7 @@ class UsersController extends Controller
                 "get_all"
             );
             
-            return view("cp.users.showStudent", compact('user', 'hasAbility','site_settings'));
+            return view("cp.users.studentOptions", compact('user', 'hasAbility','site_settings'));
     }
 
     /**
@@ -613,6 +614,12 @@ class UsersController extends Controller
         switch ($request->process) {
             case 'level_change':
                 if($converted_money["success"] > $site_settings->change_level_price){
+                    return ["error" => "The requested points are greater than needed."];
+                }
+            break;
+            
+            case 'branch_change':
+                if($converted_money["success"] > $site_settings->change_course_branch_price){
                     return ["error" => "The requested points are greater than needed."];
                 }
             break;

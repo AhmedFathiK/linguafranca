@@ -62,9 +62,7 @@ class LevelsController extends Controller
                 return $validator->errors();
             }
             $site_settings = SiteSetting::first();
-            if($request->paid_money > $site_settings->change_level_price){
-                return ["error" => "The paid money is more than the cost."];
-            }
+
             //check if the user is expelled
             if($course_user->state == "expelled"){
                 return ["error" => "The student is expelled."];
@@ -75,15 +73,17 @@ class LevelsController extends Controller
             if($course_user->state == "finished"){
                 return ["error" => "The student's finished the course."];
             }
-            if($course_user->state != "active" and $course_user->state != "waiting_group"){
-                return ["error" => "The student is not active."];
-            }
+            
             if($course_user->level_id == $request->level){
                 return ["error" => "The student is already on this level."];
             }
+
             $converted_money = convert_money($course_user->student, $request->converted_money);
             if(!array_key_exists("success", $converted_money)){
                 return $converted_money;
+            }
+            if($request->paid_money + $converted_money["success"] > $site_settings->change_level_price){
+                return ["error" => "The paid money is more than the cost."];
             }
 
             $course = $course_user->course;
@@ -96,9 +96,6 @@ class LevelsController extends Controller
                 case 'system_price':
                     $process_price = $course->level_price;
                 break;
-            }
-            if($converted_money["success"] > $site_settings->change_level_price){
-                return ["error" => "The requested money are greater than needed."];
             }
 
             $current_level_data = Level::find($course_user->level_id);
@@ -132,8 +129,7 @@ class LevelsController extends Controller
             $receipt->title = 'Changed level of "' . $course_user->course->name . '" course.';
             $receipt->course_id = $course_user->course_id;
             $receipt->cost = $process_price;
-            $receipt->paid = $request->paid_money + $request->converted_money;
-            $receipt->voucher = 0;
+            $receipt->paid = $request->paid_money + $converted_money["success"];
             $receipt->remaining = $receipt->cost - $receipt->paid;
             $receipt->creator_id = session()->get("user");
             $receipt->updated_by = session()->get("user");
@@ -150,7 +146,7 @@ class LevelsController extends Controller
             $transaction->branch_id     = session()->get('used_branch');
 
             //add a transaction for the converted points money
-            if($converted_money["success"]){
+            if($converted_money["success"] > 0){
                 $converted_money_transaction = new FinancialTransaction;
                 $converted_money_transaction->amount        = -$converted_money["success"];
                 $converted_money_transaction->description   = "Converted Money";
@@ -175,7 +171,7 @@ class LevelsController extends Controller
                     $course_user->save();
 
                     //converted money
-                    if($converted_money["success"]){
+                    if($converted_money["success"]>0){
                         $converted_money_transaction->receipt_id    = $receipt->id;
                         $converted_money_transaction->save();
                         $course_user->student->points -= $request->converted_money * $site_settings->currency_to_coins;
@@ -186,6 +182,7 @@ class LevelsController extends Controller
                     $student_report_note->save();
                 });
             } catch (\Exception $ex) {
+                //return ["error"=> $ex->getMessage()];
                 return ["error"=> "Something went wrong."];
             }
             
@@ -208,6 +205,7 @@ class LevelsController extends Controller
 
                 
             } catch (\Exception $ex) {
+                //return ["error"=> $ex->getMessage()];
                 return ["error"=> "Something went wrong."];
             }
             

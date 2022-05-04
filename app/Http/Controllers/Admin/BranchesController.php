@@ -21,28 +21,53 @@ class BranchesController extends Controller
     }
 
     /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function getBranchesAjax($search = "undefined")
+    {
+        if(!hasAbility("view_branches")){
+            return ["error" => "You don't have sufficient permissions to perform this action."];
+        }
+        if($search == "undefined"){
+            $branches = Branch::all();
+        }else{
+            $branches = Branch::where("name", "like", "%$search%")->get();
+        }
+
+        
+        foreach ($branches as $branch) {
+            $branch->text = $branch->name;
+        }
+        return $branches;
+    }
+
+    /**
      * Change user used branch.
      *
      * @return \Illuminate\Http\Response
      */
-    public function changeBranch($branch)
+    public function changeBranch(Branch $branch)
     {
         $user = User::find(session()->get("user"));
         $site_settings = SiteSetting::first();
         //if the branch can be accessed by the user
-        if(in_array($branch, $user->switchable_branches)){
-            session()->put("used_branch", $branch);
-            $user->used_branch = $branch;
+        if(in_array($branch->id, $user->switchable_branches)){
+            session()->put("used_branch", $branch->id);
+            $user->used_branch = $branch->id;
             $user->save();
             return redirect()->back();
         }
 
         //if the branch cannot be accessed by the user, the default branch will be used
-        session()->put("used_branch", $site_settings->default_branch);
-        $user->used_branch = $site_settings->default_branch;
-        $user->save();
+        if(!session()->has("used_branch")){
+            session()->put("used_branch", $site_settings->default_branch);
+            $user->used_branch = $site_settings->default_branch;
+            $user->save();
+        }
+        
         return redirect()->back();
-
     }
 
     /**

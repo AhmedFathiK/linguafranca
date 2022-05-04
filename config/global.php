@@ -4,9 +4,9 @@ return [
 
     'permissions' => [
         'branches' => [
-            'edit_branches'                 =>  'Edit Branches',
-            'manage_branches'               =>  'Manage Branches',
-            'change_student_branches'       =>  'Change Student Branch',
+            'view_branches'                 =>  'View Branches',
+            'edit_branches'                 =>  'Edit Branches', // a person who can create, update, or delete branches
+            'manage_branches'               =>  'Manage Branches', //for branch managers
         ],
         'general' => [
             'use_cp'                        => 'Use Control Panel',
@@ -33,9 +33,10 @@ return [
             'enroll_courses_students'       => 'Enroll Courses Students',
             'change_student_course_level'   => 'Change Student\'s course level',
             'change_student_course_group'   => 'Change Student\'s course group',
+            'change_student_course_branch'  => 'Change Student\'s course branch',
             'postpone_student_course'       => 'Postpone Student\'s course group',
             'rejoin_student_course'         => 'Rejoin a student to a course',
-            'view_student_reports'           => 'View Student Reports',
+            'view_student_reports'          => 'View Student Reports',
             'edit_student_report'           => 'Edit Student Report',
             'delete_student_report'         => 'Delete Student Report',
             'reserve_student_exam'          => 'Reserve Exams To student'

@@ -36,8 +36,10 @@ class AccountingController extends Controller
             'books' => 0,
             'offers' => 0,
             'manual_transactions' => 0,
+            'converted_money' => 0,
+            'outgoing' => 0,
         ];
-        $transactions = FinancialTransaction::whereDate('created_at', '=', $date)
+        $transactions = FinancialTransaction::whereDate('created_at', $date)
                                             ->where('confirmed', '1')
                                             ->where('branch_id', session()->get("used_branch"))
                                             ->get();
@@ -66,15 +68,29 @@ class AccountingController extends Controller
                     $page_data['manual_transactions'] += $transaction->amount;
                 break;
             }
-            //get all income (Opt-in)
+            //sum all income (Opt-in)
             if($transaction->in_out == "Opt-in"){
                 $page_data['income'] += $transaction->amount;
-            }elseif($transaction->in_out == "Opt-out"){
-                $page_data['expenses'] += $transaction->amount;
             }
+            
+            //sum all outgoing (Opt-out)
+            if($transaction->in_out == "Opt-out"){
+                $page_data['outgoing'] += $transaction->amount;
+            }
+
+            //sum all the converted money
+            if($transaction->in_out == "Opt-out" and $transaction->description == "Converted Money"){
+                $page_data['converted_money'] += $transaction->amount;
+            }
+            
             //check if the transaction has a receipt (not manual)
-            if($transaction->receipt){
+            if($transaction->receipt_id){
                 $page_data['vouchers'] += $transaction->receipt->voucher;
+            }
+            
+            //sum all the expenses
+            if($transaction->expense_id){
+                $page_data['expenses'] += $transaction->amount;
             }
         }
         return view("cp.accounting.dailyReport", compact('page_data', 'date'));
@@ -94,9 +110,10 @@ class AccountingController extends Controller
         if (!$date){
             $date = date("Y-m-d", strtotime(now()));
         }
-        $transactions = FinancialTransaction::whereDate('created_at', '=', $date)
+        $transactions = FinancialTransaction::whereDate('created_at', $date)
                                             ->where('confirmed', '1')
                                             ->where('branch_id', session()->get("used_branch"))
+                                            ->orderBy("id", "ASC")
                                             ->get();
         return $transactions;
     }

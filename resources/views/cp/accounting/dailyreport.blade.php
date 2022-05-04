@@ -59,16 +59,18 @@
                                     <input class="form-control" value="{{$page_data['income']}} EGP" readonly disabled>
                                 </div>
                             </div>
+                            
                             <div class="col-12 col-sm-4">
                                 <div class="form-group">
-                                    <label>Expenses</label>
-                                    <input class="form-control" value="{{$page_data['expenses']}} EGP" readonly disabled>
+                                    <label>Outgoing</label>
+                                    <input class="form-control" value="{{$page_data['outgoing']}} EGP" readonly disabled>
                                 </div>
                             </div>
+                            
                             <div class="col-12 col-sm-4">
                                 <div class="form-group">
                                     <label>Net Income</label>
-                                    <input class="form-control" value="{{$page_data['income'] - $page_data['expenses']}} EGP" readonly disabled>
+                                    <input class="form-control" value="{{$page_data['income'] + $page_data['outgoing']}} EGP" readonly disabled>
                                 </div>
                             </div>
                             <div class="col-12"><h3>Details</h3></div>
@@ -76,6 +78,12 @@
                                 <div class="form-group">
                                     <label>New Enrollments</label>
                                     <input class="form-control" value="{{$page_data['enrollments']}} EGP" readonly disabled>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-4">
+                                <div class="form-group">
+                                    <label>Expenses</label>
+                                    <input class="form-control" value="{{$page_data['expenses']}} EGP" readonly disabled>
                                 </div>
                             </div>
                             <div class="col-12 col-sm-4">

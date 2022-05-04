@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Book;
+use App\Models\Branch;
 use App\Models\Course;
 use App\Models\CoursesPackage;
 use App\Models\CoursesUser;
@@ -192,9 +193,10 @@ class CoursesController extends Controller
         $site_settings = $this->site_settings;
         try{
             if($search == "undefined"){
-                $studentCourses  =    CoursesUser::with('course')
-                                    ->where('user_id', '=', $user->id)
+                $studentCourses  =    CoursesUser::where('user_id', '=', $user->id)
+                                    ->with('course')
                                     ->with("student_package")
+                                    ->with("branch")
                                     ->get();
             }else{
                 $studentCourses  =    CoursesUser::leftJoin('courses', function($join){
@@ -202,6 +204,7 @@ class CoursesController extends Controller
                                                     })
                                                     ->with('course')
                                                     ->with("student_package")
+                                                    ->with("branch")
                                                     ->where('user_id', '=', $user->id)
                                                     ->where('courses.name', 'like', "%$search%")
                                                     ->get([
@@ -229,6 +232,10 @@ class CoursesController extends Controller
 
                     //prepare the groups names for select2
                     if(count($studentCourse->course->groups)>0){
+                        $studentCourse->course->groups->filter(function ($item)
+                        {
+                            return $item->branch_id == session()->get("used_branch");
+                        });
                         foreach ($studentCourse->course->groups as $group) {
                             $group->text = $group->name;
                         }
@@ -521,8 +528,8 @@ class CoursesController extends Controller
             }
             //check if the user exists on the same course to determine whether to create a new course
             //reservation or just buy a new package
-            $course_user = CoursesUser::where("course_id", "=", $course->id)
-                                        ->where("user_id", "=", $user->id)
+            $course_user = CoursesUser::where("course_id", $course->id)
+                                        ->where("user_id", $user->id)
                                         ->first();
         ######################## </validation of the form fields> ##############################
         
@@ -837,6 +844,7 @@ class CoursesController extends Controller
         }
     }    
     
+    
     /**
      * Postpone User Course until a specific date.
      *
@@ -952,6 +960,158 @@ class CoursesController extends Controller
             //return ["error"=> $ex->getMessage()];
             return ["error"=> "Something went wrong."];
         }
+    }    
+    
+    /**
+     * Postpone User Course until a specific date.
+     *
+     * @param  \App\Models\course  $course
+     * @return \Illuminate\Http\Response
+     */
+    public function ChangeStudentCourseBranch(Request $request)
+    {
+        //check if the logged user has the ability to postpone students courses
+        if (!hasAbility(['change_student_course_branch'])){
+            return ["error" => "You don't have sufficient permissions to perform this action."];
+        }
+        
+        $student_course = CoursesUser::findOrFail($request->course);
+        $branch = Branch::findOrFail($request->branch);
+        $site_settings = $this->site_settings;
+        ############################### <validation of the form fields> ############################
+            $rules = $this->getRules('change_course_branch');
+            $messages = $this->getMessages('change_course_branch');
+            $validator = Validator::make($request->all(), $rules,$messages);
+            if($validator->fails()){
+                return $validator->errors();
+            }
+            if($student_course->student->state == "suspended"){
+                return ["error" => "This user is suspended."];
+            }
+            //check course state to disallow any actions if the user in not active
+            if($student_course->state == "expelled"){
+                return ["error" => "The student is expelled."];
+            }
+            if($student_course->state == "postponed"){
+                return ["error" => "The student's course is posponed."];
+            }
+            if($student_course->state == "finished"){
+                return ["error" => "The student's finished the course."];
+            }
+            
+
+            //check the minus remaining
+            $converted_money = convert_money($student_course->student, $request->converted_money);
+            if(!array_key_exists("success", $converted_money)){
+                return $converted_money;
+            }
+            $price                  = $site_settings->change_course_branch_price;
+            if($request->paid_money + $converted_money["success"] > $price){
+                return ["error" => "The paid money is more than the cost."];
+            }
+
+            //Check if the branch didn't change
+            if($student_course->branch_id == $branch->id){
+                return ["error" => "The course is already in this branch."];
+            }
+        ##############################</validation of the form fields>############################
+
+        //add a note of the action into the student's report
+        $student_report_note = new StudentsReport;
+        $student_report_note->student_id = $student_course->student->id;
+        $student_report_note->course_id  = $student_course->course->id;
+        $student_report_note->group_id  = $student_course->group_id;
+        $student_report_note->level_id   = $student_course->level_id;
+        $student_report_note->notes      = "Changed \"" . $student_course->course->name . "\" branch to " . $branch->name . ".";
+        $student_report_note->creator_id = session()->get("user");
+        $student_report_note->updated_by = session()->get("user");
+        
+        //change course branch and remove the user from the group
+        $student_course->branch_id  = $branch->id;
+        $student_course->group_id   = null;
+        $student_course->state   = "waiting_group";
+
+        //check if the process needs a transaction and a receipt
+        if($site_settings->change_course_branch_price > 0){
+            //add the receipt
+            $receipt                = new Receipt;
+            $receipt->student_id    = $student_course->user_id;
+            $receipt->course_id     = $student_course->course_id;
+            $receipt->title         = "Changed the course(". $student_course->course->name .") branch.";
+            $receipt->cost          = $site_settings->change_course_branch_price;
+            $receipt->paid          = $request->paid_money + $converted_money["success"];
+            $receipt->remaining     = $price - $receipt->paid;
+            $receipt->creator_id    = session()->get('user');
+            $receipt->updated_by    = session()->get('user');
+            $receipt->branch_id     = session()->get('used_branch');
+            
+
+            //add the transaction
+            $transaction = new FinancialTransaction;
+            $transaction->amount        = $request->paid_money;
+            $transaction->description   = "Course Branch Change";
+            $transaction->in_out        = "Opt-in";
+            $transaction->type          = "student_process";
+            $transaction->confirmed     = "1";
+            $transaction->creator_id    = session()->get('user');
+            $transaction->updated_by    = session()->get('user');
+            $transaction->branch_id     = session()->get('used_branch');
+
+            //add a transaction for the converted points money
+            if($converted_money["success"] > 0){
+                $converted_money_transaction = new FinancialTransaction;
+                $converted_money_transaction->amount        = -$converted_money["success"];
+                $converted_money_transaction->description   = "Converted Money";
+                $converted_money_transaction->in_out        = "Opt-out";
+                $converted_money_transaction->confirmed     = "1";
+                $converted_money_transaction->type          = "student_process";
+                $converted_money_transaction->creator_id    = session()->get("user");
+                $converted_money_transaction->updated_by    = session()->get("user");
+                $converted_money_transaction->branch_id     = session()->get('used_branch');
+            }
+
+            try {
+                DB::transaction(function () use($student_report_note, $student_course, $receipt, $transaction, $site_settings, $converted_money, $converted_money_transaction, $request)
+                {
+                    $student_report_note->save();
+                    $student_course->save();
+
+                    $receipt->save();
+                    $transaction->receipt_id    = $receipt->id;
+                    $transaction->save();
+                    
+                    //converted money
+                    if($converted_money["success"]){
+                        $converted_money_transaction->receipt_id    = $receipt->id;
+                        $converted_money_transaction->save();
+                        $student_course->student->points -= $request->converted_money * $site_settings->currency_to_coins;
+                        $student_course->student->save();
+                    }
+
+                });
+            } catch (\Exception $ex) {
+                //return ["error"=> $ex->getMessage()];
+                return ["error"=> "Something went wrong."];
+            }
+            
+
+            //the link of the receipt to be printed
+            $response["receipt_link"] = route("print.receipt", ["receipt"=> $receipt->id]);
+        }else{
+            try {
+                DB::transaction(function () use($student_report_note, $student_course)
+                {
+                    $student_report_note->save();
+                    $student_course->save();
+                });
+            } catch (\Exception $ex) {
+                //return ["error"=> $ex->getMessage()];
+                return ["error"=> "Something went wrong."];
+            }
+        }
+        $response["success"] = "The branch changed successfully.";
+
+        return $response;
     }
 
     /**
@@ -1025,6 +1185,14 @@ class CoursesController extends Controller
                 ];
                 return $rules;
             break;
+            case "change_course_branch":
+                $rules = [
+                    'paid_money'        => 'required|numeric|min:0',
+                    'course'            => 'required|numeric|exists:courses_users,id',
+                    'branch'            => 'required|numeric|exists:branches,id'
+                ];
+                return $rules;
+            break;
             default:
                 return [];
             break;
@@ -1076,6 +1244,16 @@ class CoursesController extends Controller
             case "postpone_user_course":
                 return $messages = [
                     'password.required'  => 'Please confirm the password.'
+                ];
+            break;
+            case "rejoin_course":
+                return $messages = [
+                    
+                ];
+            break;
+            case "change_course_branch":
+                return $messages = [
+                    
                 ];
             break;
             default:
