@@ -146,6 +146,7 @@ class LevelsController extends Controller
             $transaction->branch_id     = session()->get('used_branch');
 
             //add a transaction for the converted points money
+            $converted_money_transaction = null;
             if($converted_money["success"] > 0){
                 $converted_money_transaction = new FinancialTransaction;
                 $converted_money_transaction->amount        = -$converted_money["success"];
@@ -182,7 +183,7 @@ class LevelsController extends Controller
                     $student_report_note->save();
                 });
             } catch (\Exception $ex) {
-                //return ["error"=> $ex->getMessage()];
+                return ["error"=> $ex->getMessage()];
                 return ["error"=> "Something went wrong."];
             }
             

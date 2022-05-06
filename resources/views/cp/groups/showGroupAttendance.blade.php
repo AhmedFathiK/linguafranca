@@ -268,9 +268,8 @@
                     $("#state").val(data["state"]);
                     $("#level").val(data["level"]);
                     $("#group_session").val(data["session"]);
-
-                    $('#filter_date').datetimepicker('enabledDates', data["generated_sessions"])
-                    $('#attendance_date').datetimepicker('enabledDates', data["generated_sessions"])
+                    $('#filter_date').datetimepicker('enabledDates', data["generated_sessions"]);
+                    $('#attendance_date').datetimepicker('enabledDates', data["generated_sessions"]);
 
                     //{{--change url--}}
                     window.history.replaceState('', '{{$site_settings->name}}' + ' | ' + data["text"] + "Options" , '/admincp/groups/'+ data['id'] +'/attendance');
@@ -288,6 +287,8 @@
                     window.history.replaceState('', '{{$site_settings->name}}' + ' | ' + "Groups Attendance" , '{{route("show.groups.attendance", ["ajax"=> null])}}');
                     $('#group_users').DataTable().ajax.url("{{route('post.empty.array')}}").load();
                     $(".group-related-field").hide();
+                    $('#filter_date').datetimepicker('enabledDates', ["1996-10-10"]);
+                    $('#attendance_date').datetimepicker('enabledDates', ["1996-10-10"]);
                 });
                 @if($group)
                     $('#course_group').val("{{$group->id}}").trigger("change");
@@ -300,12 +301,17 @@
                     format: 'YYYY-MM-DD',
                     @if($group)
                         enabledDates: {!!json_encode($generated_sessions)!!}
+                    @else
+                        enabledDates: ["1996-10-10"]
                     @endif
                 });
+                
                 $('#attendance_date').datetimepicker({
                     format: 'YYYY-MM-DD',
                     @if($group)
                         enabledDates: {!!json_encode($generated_sessions)!!}
+                    @else
+                        enabledDates: ["1996-10-10"]
                     @endif
                 });
             //{{--############################# </initialize_tempusdominus-datetime-picker> #############################--}}

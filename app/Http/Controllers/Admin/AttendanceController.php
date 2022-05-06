@@ -185,30 +185,55 @@ class AttendanceController extends Controller
 
             if(count($sessions) == 1){//Now everything is OK because there is only one session of the same day to the same group
                 //check if any attendace was generated for the same group today
-                $selected_day_attendance = Attendance::where('session_id', '=', $sessions[0]->id)
+                $selected_day_attendance = Attendance::where('session_id', $sessions[0]->id)
                                                 ->get();
-                if(count($selected_day_attendance)>0){
-                    return ['error' => 'The attendace has been already generated on this day.']; 
-                }
                 //get group students for attendance
                 $group->attendanceStudents = $group->attendanceStudents;
+
                 //check if there's any student in the group to generate attendance for
                 if(count($group->attendanceStudents)<1){
                     return ['error' => 'There are no students in this group.']; 
                 }
-                //generating attendane for each student
-                foreach ($group->attendanceStudents as $student) {
-                    $attendance = new Attendance;
-                    $attendance->course_id = $group->course_id;
-                    $attendance->group_id = $group->id;
-                    $attendance->level_id = $group->current_level_id;
-                    $attendance->student_id = $student->user_id;
-                    $attendance->session_id = $sessions[0]->id;
-                    $attendance->day = $attendanceDate;
-                    $attendance->creator_id = session()->get('user');
-                    $attendance->updated_by = session()->get('user');
-                    $attendance->save();
+                
+                //if the attendance was generated before
+                if(count($selected_day_attendance)>0){
+                    //find if there are newly added students to the group after the first generation of the attendance
+                    if(count($selected_day_attendance) == count($group->attendanceStudents)){
+                        return ['error' => 'The attendace has been already generated on this day.']; 
+                    }
+                    
+                    $selected_day_attendance_students_ids_collection = collect($selected_day_attendance)->pluck("student_id")->toArray();
+                    $group_attendance_students_ids_collection = collect($group->attendanceStudents)->pluck("user_id")->toArray();
+                    $new_students_ids = array_diff($group_attendance_students_ids_collection, $selected_day_attendance_students_ids_collection);
+                    //generating attendane for each new student
+                    foreach ($new_students_ids as $student_id) {
+                        $attendance = new Attendance;
+                        $attendance->course_id = $group->course_id;
+                        $attendance->group_id = $group->id;
+                        $attendance->level_id = $group->current_level_id;
+                        $attendance->student_id = $student_id;
+                        $attendance->session_id = $sessions[0]->id;
+                        $attendance->day = $attendanceDate;
+                        $attendance->creator_id = session()->get('user');
+                        $attendance->updated_by = session()->get('user');
+                        $attendance->save();
+                    }
+                }else{
+                    //generating attendane for each student
+                    foreach ($group->attendanceStudents as $student) {
+                        $attendance = new Attendance;
+                        $attendance->course_id = $group->course_id;
+                        $attendance->group_id = $group->id;
+                        $attendance->level_id = $group->current_level_id;
+                        $attendance->student_id = $student->user_id;
+                        $attendance->session_id = $sessions[0]->id;
+                        $attendance->day = $attendanceDate;
+                        $attendance->creator_id = session()->get('user');
+                        $attendance->updated_by = session()->get('user');
+                        $attendance->save();
+                    }
                 }
+                
                 return ['success' => 'The attendance was generated successfully.'];
             }elseif (count($sessions) > 1) {//There's something wrong as the same group has more than one session on the same day
                 return ['error' => 'This group has two sessions on the chosen day.'];

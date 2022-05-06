@@ -543,6 +543,7 @@ class CoursesController extends Controller
                 $course_user->creator_id = session()->get("user");
                 $course_user->course_id = $course->id;
                 $course_user->user_id = $user->id;
+                $course_user->branch_id = session()->get("used_branch");
                 $course_user->absence_times = 0;
                 $course_user->group_id = null;
                 $course_user->state = "waiting_group";

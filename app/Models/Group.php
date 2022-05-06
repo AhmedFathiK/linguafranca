@@ -27,18 +27,18 @@ class Group extends Model
     //get students that are not expelled and are at the same level of the group
     //or lower (not students with higher level to avoid making other students who are waiting for the group absent) 
     public function getAttendanceStudentsAttribute(){
-        $all_group_users =  CoursesUser::where("group_id", "=", $this->id)
-                                        ->where("state", "=", "active")
+        $all_group_students_courses =  CoursesUser::where("group_id", $this->id)
+                                        ->where("state", "active")
                                         ->with("student:id,first_name,surname")
                                         ->with("level")
                                         ->with("group")
                                         ->get();
         $users = [];
-        foreach ($all_group_users as $group_user) {
-            $group_level_order = $group_user->group->level->level_order;
-            $user_level_order = $group_user->level->level_order;
-            if ($user_level_order <= $group_level_order and $group_user->state != "expelled"){
-                $users[] = $group_user;
+        foreach ($all_group_students_courses as $student_course) {
+            $group_level_order = $student_course->group->level->level_order;
+            $student_level_order = $student_course->level->level_order;
+            if ($student_level_order <= $group_level_order){
+                $users[] = $student_course;
             }
         }
         return $users;
@@ -90,7 +90,7 @@ class Group extends Model
     public function getUpdateLevelAndSessionAttribute(){
         #1 get the group's level session of the most recent date of maximum today, not after today
         $last_session = GroupsTimeline::whereDate('day', '<=', date("Y-m-d"))
-        ->where('group_id', '=', $this->id)
+        ->where('group_id', $this->id)
         ->orderBy('day', 'desc')
         ->with('level')
         ->first();
@@ -104,7 +104,7 @@ class Group extends Model
             ->with('level')
             ->count();
             #3 update the group's data
-            $this->current_level_id = $last_session->level->id;
+            $this->current_level_id = $last_session->level_id;
             $this->session = $taken_sessions_of_current_level;
             $this->save();
             #4 update the level of the group's studnets (with same level or below)

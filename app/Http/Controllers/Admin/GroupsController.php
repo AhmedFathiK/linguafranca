@@ -217,6 +217,8 @@ class GroupsController extends Controller
             if($user->group_id == $request->group){
                 return ["error" => "The student is already in this group."];
             }
+            
+            //make sure the selected group is in the same branch
             $group = Group::where("branch_id", session()->get("used_branch"))->where("id", $request->group)->first();
             if($group){
                 if($user->level->level_order < $group->level->level_order){
@@ -403,7 +405,7 @@ class GroupsController extends Controller
                     //put all groups generated timeline in one array for datepicker filter
                     if($todays_group->timeline){
                         foreach ($todays_group->timeline as $session) {
-                            $ajax_data["generated_sessions"][] = $session->day;
+                            $ajax_data[count($ajax_data)-1]["generated_sessions"][] = date("Y-m-d", strtotime($session->day));
                         }
                     }
                 }
