@@ -16,7 +16,7 @@ class AddTimeFieldsToStudentsQuizzesTable extends Migration
         Schema::table('students_quizzes', function (Blueprint $table) {
             $table->dateTime("started_at")->after("paid")->nullable();
             $table->dateTime("finished_at")->after("started_at")->nullable();
-            $table->string("taken_time")->after("max_finishing_time")->nullable();
+            $table->string("taken_time")->after("finished_at")->nullable();
         });
     }
 
