@@ -15,7 +15,7 @@ class AddGrammarRuleAndUpdatedByToQuestionsTable extends Migration
     {
         Schema::table('questions', function (Blueprint $table) {
             $table->string("grammar_rules", 1000)->after("vocab")->nullable();
-            $table->string("audio",500)->after("grammar_rule")->nullable();
+            $table->string("audio",500)->after("grammar_rules")->nullable();
             $table->integer("updated_by")->after("creator_id");
         });
     }
