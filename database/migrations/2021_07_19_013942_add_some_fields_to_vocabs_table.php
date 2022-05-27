@@ -17,12 +17,12 @@ class AddSomeFieldsToVocabsTable extends Migration
             $table->integer("updated_by")->after("creator_id");
             $table->string("example")->after("translation")->nullable();
             $table->string("example_translation")->after("example")->nullable();
-            $table->string("image",1000)->after("example_translation")->nullable();
-            $table->string("audio",1000)->after("image")->nullable();
-            $table->string("example_audio",1000)->after("audio")->nullable();
+            $table->text("image",1000)->after("example_translation")->nullable();
+            $table->text("audio",1000)->after("image")->nullable();
+            $table->text("example_audio",1000)->after("audio")->nullable();
             //changes
             $table->string('wordtype')->nullable()->change();
-            $table->string('definition', 10000)->default('No definition available')->nullable()->change();
+            $table->text('definition', 10000)->default('No definition available')->nullable()->change();
             $table->string('translation')->nullable()->change();
         });
     }

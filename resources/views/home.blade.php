@@ -81,24 +81,24 @@
             }
         }
         .header-title-accent {
-        background: linear-gradient(90deg,#637bff 20%,#21c8f6 40%,#637bff 60%,#21c8f6 80%,#637bff);
-        background-size: 200% auto;
-        padding-right: 5px;
-        color: #000;
-        caret-color: #637bff;
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        -webkit-animation: glimmer 5s linear infinite;
-        animation: glimmer 5s linear infinite;
-        animation-duration: 5s;
-        animation-timing-function: linear;
-        animation-delay: 0s;
-        animation-iteration-count: infinite;
-        animation-direction: normal;
-        animation-fill-mode: none;
-        animation-play-state: running;
-        animation-name: glimmer;
-        font-size: 28px;
+            background: linear-gradient(90deg,#637bff 20%,#21c8f6 40%,#637bff 60%,#21c8f6 80%,#637bff);
+            background-size: 200% auto;
+            padding-right: 5px;
+            color: #000;
+            caret-color: #637bff;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            -webkit-animation: glimmer 5s linear infinite;
+            animation: glimmer 5s linear infinite;
+            animation-duration: 5s;
+            animation-timing-function: linear;
+            animation-delay: 0s;
+            animation-iteration-count: infinite;
+            animation-direction: normal;
+            animation-fill-mode: none;
+            animation-play-state: running;
+            animation-name: glimmer;
+            font-size: 28px;
         }
         #header-title-accent:after {
             content: "";
@@ -115,9 +115,9 @@
             left: 4px;
         }
         @-webkit-keyframes blink {
-        0% {background: transparent}
-        50% {background:#21c8f6}
-        100% {background: transparent}
+            0% {background: transparent}
+            50% {background:#21c8f6}
+            100% {background: transparent}
         }
         .no-padding{
             padding: 0;
