@@ -63,6 +63,11 @@ Route::get('/rollback', function () {
     Artisan::call('migrate:rollback');
     return "All is done";
 });
+Route::get('/optimize', function () {
+    Artisan::call('optimize:clear');
+    Artisan::call('view:clear');
+    return "All is done";
+});
 
 Route::get('/addnotification', function () {
     $notification = new Notification;
