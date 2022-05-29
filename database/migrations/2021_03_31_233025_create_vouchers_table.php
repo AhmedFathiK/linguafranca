@@ -17,10 +17,11 @@ class CreateVouchersTable extends Migration
             $table->id();
             $table->string("code");
             $table->string("course_id");
+            $table->integer("targeted_user")->nullable();
             $table->integer("discount");
-            $table->dateTime("expiry_date");
-            $table->integer("max_usage");
-            $table->integer("times_used");
+            $table->dateTime("expiry_date")->nullable();
+            $table->integer("max_usage")->default(0);
+            $table->integer("times_used")->default(0);
             $table->string("type");
             $table->integer("creator_id");
             $table->integer("updated_by");

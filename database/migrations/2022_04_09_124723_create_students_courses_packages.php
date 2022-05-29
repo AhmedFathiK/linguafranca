@@ -17,6 +17,10 @@ class CreateStudentsCoursesPackages extends Migration
             $table->id();
             $table->unsignedInteger("user_id");
             $table->unsignedInteger("package_id");
+            $table->integer("voucher_id")->nullable();
+            $table->integer("original_price");
+            $table->integer("price_after_voucher")->nullable();
+            $table->string("level_change_price_system");
             $table->timestamps();
         });
     }

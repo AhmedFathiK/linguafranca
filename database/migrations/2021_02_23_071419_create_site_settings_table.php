@@ -21,12 +21,18 @@ class CreateSiteSettingsTable extends Migration
             $table->tinyInteger('students_role_id');
             $table->tinyInteger('instructors_role_id');
             $table->integer("leads_role_id");
+            $table->unsignedInteger("sales_employees_role_id");
+            $table->integer("default_branch");
             $table->integer("change_group_price")->default("0");
             $table->integer("change_level_price")->default("0");
             $table->integer("rejoin_course_price")->default("0");
+            $table->integer("change_course_branch_price")->default("0");
+            $table->integer("currency_to_coins")->default(0);
             $table->double("day_postpone_price",10,2)->default("0");
             $table->string("action_after_postpone");
             $table->integer("post_postpone_action_deadline");
+            $table->integer("student_rev_max_items")->default("5")->comment("Student max vocab or grammar rules number of in a quiz for revision");
+            $table->integer("student_rev_max_questions")->default("3");
             $table->timestamps();
         });
     }

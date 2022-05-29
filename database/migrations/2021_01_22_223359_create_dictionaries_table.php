@@ -17,6 +17,7 @@ class CreateDictionariesTable extends Migration
             $table->id();
             $table->string('name');
             $table->string('description',1000)->default('No description');
+            $table->string("audio_api")->comment("this will be used to get words mp3s by replacing {{text}} with the desired text");
             $table->timestamps();
         });
     }

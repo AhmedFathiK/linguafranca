@@ -51,6 +51,10 @@ Route::get('/migrate', function () {
     Artisan::call('migrate',['--force' => true]);
     return "All is done";
 });
+Route::get('/migrate-fresh', function () {
+    Artisan::call('migrate:fresh',['--force' => true]);
+    return "All is done";
+});
 Route::get('/seed', function () {
     Artisan::call('db:seed');
     return "All is done";

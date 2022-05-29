@@ -17,6 +17,8 @@ class CreateGrammarRulesTable extends Migration
             $table->id();
             $table->string("name");
             $table->integer("dictionary_id");
+            $table->tinyInteger("primary_rule")->nullable()->default("0")->comment("main grammar rule category that will be excluded from questions grammar rules.");
+            $table->integer("sub_rule_to")->nullable()->comment("This field is for the primary grammar rule of this sub rule. A sub rule is a rule that comes below a primary one. It can be included as a question grammar rule.");
             $table->timestamps();
         });
     }

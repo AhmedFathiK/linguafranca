@@ -21,6 +21,7 @@ class CreateFinancialTransactionsTable extends Migration
             $table->string("type");
             $table->integer("confirmed");
             $table->integer("receipt_id")->nullable();
+            $table->integer("branch_id");
             $table->integer("expense_id")->nullable();
             $table->integer("creator_id");
             $table->integer("updated_by");

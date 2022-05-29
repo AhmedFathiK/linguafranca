@@ -25,6 +25,7 @@ class CreateGroupsTable extends Migration
             $table->integer('attendance')->default('0');
             $table->integer('last_attendance')->default('0');
             $table->string('state')->default('waiting');
+            $table->integer("branch_id");
             $table->integer('creator_id');
             $table->timestamps();
         });

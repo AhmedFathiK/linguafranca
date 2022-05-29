@@ -18,13 +18,16 @@ class CreateReceiptsTable extends Migration
             $table->integer("student_id");
             $table->string("title");
             $table->integer("course_id");
+            $table->integer("branch_id");
             $table->integer("cost");
             $table->integer("paid");
+            $table->string("voucher_code")->nullable();
             $table->integer("voucher")->default("0");
             $table->integer("remaining");
             $table->integer("creator_id");
             $table->integer("updated_by");
             $table->timestamps();
+            
         });
     }
 

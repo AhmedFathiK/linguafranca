@@ -19,6 +19,8 @@ class CreateStudentsVocabsTable extends Migration
             $table->integer("word_id");
             $table->integer("strength")->default(0);
             $table->tinyInteger("favorite")->default(0)->nullable();
+            $table->string("courses_learned_from")->default("[]")->comment("This is to filter student's learned vocabs by course");
+
             $table->timestamps();
         });
     }

@@ -19,6 +19,7 @@ class CreateStudentsGrammarRulesTable extends Migration
             $table->integer("rule_id");
             $table->integer("strength")->default(0);
             $table->tinyInteger("favorite")->default(0)->nullable();
+            $table->string("courses_learned_from")->default("[]")->comment("This is to filter student's learned grammar rules by course");
             $table->timestamps();
         });
     }

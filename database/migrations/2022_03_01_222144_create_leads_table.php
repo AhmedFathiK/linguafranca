@@ -23,8 +23,14 @@ class CreateLeadsTable extends Migration
             $table->string("university")->nullable();
             $table->string("faculty")->nullable();
             $table->string("national_id")->nullable();
+            $table->unsignedInteger("course_id");
             $table->string("state");
+            $table->dateTime("done_date")->nullable()->default(null);
+            $table->integer("sales_employee_id")->nullable();
             $table->timestamps();
+
+            
+
         });
     }
 

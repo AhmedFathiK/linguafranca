@@ -16,6 +16,7 @@ class CreateExpensesTable extends Migration
         Schema::create('expenses', function (Blueprint $table) {
             $table->id();
             $table->integer("category_id");
+            $table->integer("branch_id");
             $table->integer("creator_id");
             $table->integer("updated_by");
             $table->timestamps();

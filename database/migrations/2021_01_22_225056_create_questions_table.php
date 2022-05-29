@@ -18,6 +18,8 @@ class CreateQuestionsTable extends Migration
             $table->longText('question');
             $table->text('tags', 10000)->nullable()->default('[]');
             $table->text('vocab', 10000)->nullable()->default('[]');
+            $table->string("grammar_rules", 1000)->nullable();
+            $table->string("audio",500)->nullable();
             $table->string('title')->default('Question');
             $table->string('type');
             $table->string('comment_right')->nullable();
@@ -27,6 +29,7 @@ class CreateQuestionsTable extends Migration
             $table->text('answers', 10000)->default("[]");
             $table->tinyInteger('native')->default('0');
             $table->integer('creator_id');
+            $table->integer("updated_by");
             $table->timestamps();
         });
     }

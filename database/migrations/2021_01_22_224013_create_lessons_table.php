@@ -22,10 +22,12 @@ class CreateLessonsTable extends Migration
             $table->string('image',1000)->default('/public/dist/img/no-image-circle.png');
             $table->string('unlocked_by', 1000)->default('[]');
             $table->tinyInteger('pass_all_quizzes')->default('0');
+            $table->integer("course_id");
             $table->integer('level_id');
             $table->integer('lesson_order');
             $table->string('quizzes', 1000)->default('[]');
-            $table->string('vocab', 10000)->default('[]');
+            $table->text('vocab', 10000)->default('[]');
+            $table->string("grammar_rules", 1000)->default("[]");
             $table->integer('creator_id');
             $table->timestamps();
         });

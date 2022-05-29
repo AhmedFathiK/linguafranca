@@ -20,12 +20,12 @@ class CreateCoursesPackagesTable extends Migration
             $table->string("books")->default("[]");
             $table->string("exams")->default("[]");
             $table->integer("level_price");
+            $table->integer("price")->default("0");
             $table->integer("starting_level_id");
             $table->integer("ending_level_id");
             $table->integer("preceeding_package_id")->nullable();
             $table->integer("creator_id");
             $table->integer("updated_by");
-
             $table->timestamps();
         });
     }

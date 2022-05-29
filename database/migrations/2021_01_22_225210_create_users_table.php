@@ -18,7 +18,10 @@ class CreateUsersTable extends Migration
             $table->string('first_name');
             $table->string('surname');
             $table->string('password');
-            $table->string('email');
+            $table->text('two_factor_secret')->nullable();
+            $table->text('two_factor_recovery_codes')->nullable();
+            $table->unique('email');
+            $table->timestamp('email_verified_at')->nullable();
             $table->integer('role_id');
             $table->string("phone1");
             $table->string("phone2")->nullable();
@@ -27,14 +30,24 @@ class CreateUsersTable extends Migration
             $table->string("faculty")->nullable();
             $table->string("national_id")->nullable();
             $table->string('avatar')->default("/public/assets/img/faces/" . rand(1, 434) . ".png");
-            $table->string('language')->default('en');
+            $table->string('locale')->default('en');
+            $table->string("switchable_branches");
+            $table->string("used_branch");
+            $table->integer("points")->default("0")->comment("These points can be exchanged with other things as if they were money");
+            $table->text("bio")->nullable();
+            $table->string("about_me", 500)->nullable();
+            $table->string("facebook_link")->nullable();
+            $table->string("twitter_link")->nullable();
+            $table->string("linkedin_link")->nullable();
             $table->tinyInteger('suspended')->default('0');
             $table->tinyInteger('availability')->default('0');
+            $table->rememberToken();
             $table->integer("creator_id");
             $table->integer("updated_by");
             $table->timestamps();
 
-
+            
+            
         });
     }
 
