@@ -20,7 +20,7 @@ class CreateUsersTable extends Migration
             $table->string('password');
             $table->text('two_factor_secret')->nullable();
             $table->text('two_factor_recovery_codes')->nullable();
-            $table->unique('email');
+            $table->text("email")->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->integer('role_id');
             $table->string("phone1");
