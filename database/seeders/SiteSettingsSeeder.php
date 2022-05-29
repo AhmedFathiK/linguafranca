@@ -21,8 +21,8 @@ class SiteSettingsSeeder extends Seeder
             $SiteSetting->description                       =   "Make fun Learning Languages Online";
             $SiteSetting->allow_register                    =   "0";
             $SiteSetting->instructors_role_id               =   "2";
-            $SiteSetting->students_role_id                  =   "3";
-            $SiteSetting->leads_role_id                     =   "4";
+            $SiteSetting->sales_employees_role_id           =   "3";
+            $SiteSetting->students_role_id                  =   "4";
             $SiteSetting->change_group_price                =   "0";
             $SiteSetting->change_level_price                =   "0";
             $SiteSetting->day_postpone_price                =   "0";
