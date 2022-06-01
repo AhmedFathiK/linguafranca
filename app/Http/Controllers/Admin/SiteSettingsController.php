@@ -31,7 +31,6 @@ class SiteSettingsController extends Controller
         //load roles relations
         $site_settings->instructors_role;
         $site_settings->students_role;
-        $site_settings->leads_role;
         return view('cp.settings.siteSettings', compact('site_settings'));
     }
 
@@ -139,7 +138,6 @@ class SiteSettingsController extends Controller
             $selected_roles = [
                 $request->instructors_role,
                 $request->students_role,
-                $request->leads_role,
                 $request->sales_employees_role,
             ];
             $selected_roles_data = Role::whereIn('id', $selected_roles)->get();
@@ -158,7 +156,6 @@ class SiteSettingsController extends Controller
             $settings                           = $this->site_settings;
             $settings->instructors_role_id      = $request->instructors_role;
             $settings->students_role_id         = $request->students_role;
-            $settings->leads_role_id            = $request->leads_role;
             $settings->sales_employees_role_id  = $request->sales_employees_role;
             $settings->save();
             ############################# </Updating_the_settings> #################################
@@ -200,7 +197,6 @@ class SiteSettingsController extends Controller
                 $rules = [
                     'instructors_role'          =>  'required|numeric|exists:roles,id',
                     'students_role'             =>  'required|numeric|exists:roles,id',
-                    'leads_role'                =>  'required|numeric|exists:roles,id',
                 ];
                 return $rules;
             break;

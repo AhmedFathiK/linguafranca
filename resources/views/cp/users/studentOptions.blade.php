@@ -101,8 +101,7 @@
                             <div class="col-2">
                                 <div class="form-group">
                                     <label>Application ID</label>
-                                    {{--Not to Print user _id if he is a lead, just to make him noticable to the employees--}}
-                                    @if ($user  and !isLead($user))
+                                    @if ($user)
                                         <input id="student_id" class="form-control" value="{{$user->id}}" readonly>
                                     @else
                                         <input id="student_id" class="form-control" value="" readonly>
@@ -978,7 +977,7 @@
             
             $(document).ready(function(){
                 var student_data = null;
-                @if(!$user or isLead($user))
+                @if(!$user)
                     $(".options-row").hide();
                 @endif
 

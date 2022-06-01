@@ -32,7 +32,7 @@
                                 <div class="form-group">
                                     <label>Search by student's name or phone number</label>
                                     <select id="students_search" class="form-control">
-                                        @if ($user and !isLead($user))
+                                        @if ($user)
                                             <option value="{{$user->id}}">{{$user->fullName}}</option>
                                         @endif
                                     </select>
@@ -53,7 +53,7 @@
                                 <div class="form-group">
                                     <label>Application ID</label>
                                     {{--Not to Print user _id if he is a lead, just to make him noticable to the employees--}}
-                                    @if ($user  and !isLead($user))
+                                    @if ($user)
                                         <input id="student_id" class="form-control" value="{{$user->id}}" readonly>
                                     @else
                                         <input id="student_id" class="form-control" value="" readonly>

@@ -20,7 +20,6 @@ class CreateSiteSettingsTable extends Migration
             $table->tinyInteger('allow_register');
             $table->tinyInteger('students_role_id');
             $table->tinyInteger('instructors_role_id');
-            $table->integer("leads_role_id");
             $table->unsignedInteger("sales_employees_role_id");
             $table->integer("default_branch");
             $table->integer("change_group_price")->default("0");

@@ -127,7 +127,6 @@ class UsersController extends Controller
                     #3.1 get user full name to show it in the table
                     $user->name = makeFullName($user);
                     switch ($user->role_id) {
-                        case $site_settings->leads_role_id:
                         case $site_settings->students_role_id:
                             $user->link = [
                                 "text"  =>  $user->name,
@@ -288,11 +287,7 @@ class UsersController extends Controller
             $site_settings = $this->site_settings;
             //check if the user is set or not
             if($user){ //if the user is set, his data will show directly in the view
-                $leadsAndStudents = [
-                    $site_settings->students_role_id,
-                    $site_settings->leads_role_id
-                ];
-                if(!in_array($user->role_id, $leadsAndStudents)){
+                if($user->role_id != $site_settings->students_role_id){
                     abort(404);
                 }
             }
@@ -381,9 +376,9 @@ class UsersController extends Controller
                 
                 $rules = $this->getRules('storeAndUpdate', $info);
                 $role = Role::findOrFail($request->role);
-            }else{//if the current logged user doesn't have the ability to assign roles, the new user will be with "lead" role
+            }else{//if the current logged user doesn't have the ability to assign roles, the new user will be with "student" role
                 $rules = $this->getRules('storeAndUpdate');
-                $role = Role::findOrFail($site_settings->leads_role_id);
+                $role = Role::findOrFail($site_settings->students_role_id);
             }
 
             
@@ -519,8 +514,8 @@ class UsersController extends Controller
                 if($hasAbility['assign_roles']){
                     $info['validate_role'] = true;
                     $role = Role::findOrFail($request->role);
-                }else{//if the current logged user doesn't have the ability to assign roles, the new user will be with "lead" role
-                    $role = Role::findOrFail($site_settings->leads_role_id);
+                }else{//if the current logged user doesn't have the ability to assign roles, the new user will be with "student" role
+                    $role = Role::findOrFail($site_settings->students_role_id);
                 }
                 
                 $info['password_required'] = false; //not required as it's already set before

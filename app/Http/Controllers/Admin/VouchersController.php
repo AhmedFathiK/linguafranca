@@ -79,9 +79,7 @@ class VouchersController extends Controller
             case 'student':
                 $site_settings = SiteSetting::first();
                 $student = User::where("id", $request->student)
-                ->where(function($query) use($site_settings) {
-                    $query->where("role_id", $site_settings->students_role_id)->orWhere("role_id", $site_settings->leads_role_id);
-                })
+                ->where("role_id", $site_settings->students_role_id)
                 ->first();
                 if($student){
                     $voucher->targeted_user = $request->student;
@@ -154,9 +152,7 @@ class VouchersController extends Controller
             case 'student':
                 $site_settings = SiteSetting::first();
                 $student = User::where("id", $request->student)
-                ->where(function($query) use($site_settings) {
-                    $query->where("role_id", $site_settings->students_role_id)->orWhere("role_id", $site_settings->leads_role_id);
-                })
+                ->where("role_id", $site_settings->students_role_id)
                 ->first();
                 if($student){
                     $voucher->targeted_user = $request->student;

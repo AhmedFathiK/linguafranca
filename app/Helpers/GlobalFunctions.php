@@ -197,21 +197,7 @@ function suspendedClass($user){
 }
 
 /**
- * check if the user is a lead.
- *
- * @param    $ID
- * @return array with two elements (name and id)
- */ 
-function isLead($user){
-    $SiteSetting = SiteSetting::first();
-    if($user->role_id == $SiteSetting->leads_role_id){
-        return true;
-    }else{
-        return false;
-    }
-}    
-/**
- * check if the user is a lead.
+ * check if the user is a student.
  *
  * @param    $ID
  * @return array with two elements (name and id)

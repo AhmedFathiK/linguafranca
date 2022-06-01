@@ -145,15 +145,6 @@
                                             </select> 
                                         </div>
                                         <div class="col-12 form-group">
-                                            <label for="leads_role">Leads Role</label>
-                                            <select name="leads_role" id="leads_role" class="form-control" required>
-                                                <option label="Select A Role"></option>
-                                                @if($site_settings->leads_role)
-                                                    <option value="{{$site_settings->leads_role->id}}" selected>{{$site_settings->leads_role->name}}</option>
-                                                @endif
-                                            </select> 
-                                        </div>
-                                        <div class="col-12 form-group">
                                             <label for="sales_employees_role">Sales Employees Role</label>
                                             <select name="sales_employees_role" id="sales_employees_role" class="form-control" required>
                                                 <option label="Select A Role"></option>
@@ -223,7 +214,7 @@
     <script>
         $(document).ready(function () {
             //{{--############################# <initialize_the_select2> #############################--}}
-                $("#instructors_role, #students_role, #leads_role, #sales_employees_role").select2({
+                $("#instructors_role, #students_role, #sales_employees_role").select2({
                     theme: 'bootstrap4',
                     placeholder: "Select A Role",
                     allowClear: true,
