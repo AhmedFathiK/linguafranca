@@ -110,7 +110,7 @@ Route::group(['middleware' => ['auth']], function ()
 
         //->posts
         Route::post('/{group}/posts', [GroupsPostsController::class, 'addPost'])->name('site.add.group.post');
- /*        Route::patch('/{group}/posts/{post}', [GroupsPostsController::class, 'update'])->name('site.update.group.post');
+        /*Route::patch('/{group}/posts/{post}', [GroupsPostsController::class, 'update'])->name('site.update.group.post');
         Route::delete('/{group}/posts/{post}', [GroupsPostsController::class, 'destroy'])->name('site.delete.group.post'); */
         Route::post('/{group}/posts/{post}/comments', [GroupsPostsController::class, 'getComments'])->name('site.get.group.post.comments.ajax');
         Route::post('/{group}/posts/{post}/comment', [GroupsPostsController::class, 'addComment'])->name('site.add.group.post.comment');

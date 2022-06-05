@@ -45,6 +45,13 @@ class Kernel extends ConsoleKernel
         Log::info('Working333');
 
         })->everyTwoMinutes(); */
+        $schedule->call(function () {
+
+            // your schedule code
+            Log::info('Working');
+            
+        })->everyMinute();
+
 
 
     }

@@ -2,6 +2,15 @@
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes
     </IfModule>
+    
+    #Disable index view
+    options -Indexes
+
+    #hide a Specifuc File
+    <Files .env>
+        order allow,deny
+        Deny from all
+    </Files>
 
     RewriteEngine On
 
