@@ -50,6 +50,9 @@ class Kernel extends ConsoleKernel
             // your schedule code
             Log::info('Working');
             Log::channel('single')->info('Your message');
+            $site_settings = SiteSetting::first();
+            $site_settings->currency_to_coins = $site_settings->currency_to_coins + 1;
+            $site_settings->save();
         })->everyMinute();
 
 
