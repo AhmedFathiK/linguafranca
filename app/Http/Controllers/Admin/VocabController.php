@@ -65,6 +65,12 @@ class VocabController extends Controller
                 return ["error" => "You don't have sufficient permissions to perform this action."];
             }
 
+            //avoid adding the same word twice
+            $existing_word = Vocab::where("word", $request->word)->where("wordtype", $request->word_type)->count();
+            if($existing_word > 0){
+                return ["error" => "This word already exists with the same type."];
+            }
+
             $word = new Vocab;
             //check if there is an image to upload
             if($request->file()){
@@ -267,15 +273,33 @@ class VocabController extends Controller
         switch($methodName){
 
             case "storeAndUpdate":
+                $parts_of_speech = [
+                    'adjective',
+                    'noun',
+                    'verb',
+                    'adverb',
+                    'conjunction',
+                    'determiner',
+                    'number',
+                    'ordinal_number',
+                    'preposition',
+                    'predeterminer',
+                    'pronoun',
+                    'prefix',
+                    'suffix',
+                    'exclamation',
+                    'phrase',
+                    'idiom',
+                    'proverb'
+                ];
                 $rules = [
                     'word'                      =>  'required|max:255',
-                    'wordtype'                  =>  'max:255',
+                    'word_type'                  =>  [Rule::in($parts_of_speech)],
                     'definition'                =>  'max:10000',
                     'word_translation'          =>  'max:255',
                     'word_example'              =>  'max:255',
                     'word_example_translation'  =>  'max:255',
                     'image'                     =>  'mimes:jpg,bmp,png|max:200',
-                    
                 ];
                 if(hasAbility('edit_dictionaries')){
                     $rules['state'] =  ['required',Rule::in([0,1])]; 
@@ -295,13 +319,13 @@ class VocabController extends Controller
     protected function getMessages($methodName){
         switch($methodName){
             case "storeAndUpdate":
+                
                 $messages = [
                     'word.required' => 'Please enter the word',
                     'word.max' => 'The word should be maximum 255 characters.',
                     'translation.required' => 'Please enter the translation',
                     'translation.max' => 'The translation should be maximum 255 characters.',
-                    'wordtype.required' => 'Please enter the word type',
-                    'wordtype.max' => 'The wordtype should be maximum 255 characters.',
+                    'word_type.required' => 'Please enter the word type',
                 ];
                 if(hasAbility('edit_dictionaries')){
                     $messages['native.required'] = 'Please select an answer to (Added to dictionary?).'; 

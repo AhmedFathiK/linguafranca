@@ -86,7 +86,7 @@
                                         <form autocomplete="off">
                                             <th></th>
                                             <th class="searchable"><input class="form-control" placeholder="Search Word" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Word Tybe" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Word Type" type="text"></th>
                                             <th class="searchable"><input class="form-control" placeholder="Search Definition" type="text"></th>
                                             <th class="searchable"><input class="form-control" placeholder="Search Translation" type="text"></th>
                                             <th class="searchable"><input class="form-control" placeholder="Search Example" type="text"></th>
@@ -140,7 +140,11 @@
                                                 </div> 
                                                 <div class="col-6 form-group">
                                                     <Label for="word_type">Type:</Label>
-                                                    <input name="word_type" id="word_type" type="text" class="form-control">
+                                                    <select name="word_type" id="word_type" class="selectpicker">
+                                                        @foreach (Config('global.parts_of_speech') as $item)
+                                                            <option value="{{$item}}">{{ucwords($item)}}</option>
+                                                        @endforeach
+                                                    </select>
                                                 </div>
                                                 <div class="col-12 form-group">
                                                     <label for="">Definition:</label>
@@ -420,7 +424,7 @@
                             var example_audio       = $("#word_"+ word_id).data("exampleaudio");
                             $("#vocabForm").find('input[name="_method"]').val("Patch");
                             $("#vocabForm").attr('action', "/admincp/dictionaries/{{$dictionary->id}}/vocab/"+ word_id);
-                            $("#word_type").val(wordtype);
+                            $("#word_type").val(wordtype).trigger("change");
                             $("#word").val(word);
                             $("#word_definition").val(definition);
                             $("#word_translation").val(translation);
