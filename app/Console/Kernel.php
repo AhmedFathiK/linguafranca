@@ -35,25 +35,17 @@ class Kernel extends ConsoleKernel
         $schedule->command('StudentsRevision:ClearUnansweredQuestions')->everyTwoHours();
         $schedule->command('Students:WeakenVocabAndGrammar')->daily();
         $schedule->command('Students:CalcAndRecordProgress')->lastDayOfMonth("23:30");
-    /* 
-        $schedule->call(function () {
+    
+        /* $schedule->call(function () {
 
             $site_settings = SiteSetting::first();
             $site_settings->name = "Top  2";
             $site_settings->save();
             
-        Log::info('Working333');
+            Log::info('Working333');
 
-        })->everyTwoMinutes(); */
-        $schedule->call(function () {
-
-            // your schedule code
-            Log::info('Working');
-            Log::channel('single')->info('Your message');
-            $site_settings = SiteSetting::first();
-            $site_settings->currency_to_coins = $site_settings->currency_to_coins + 1;
-            $site_settings->save();
-        })->everyMinute();
+        })->everyTwoMinutes(); */ 
+   
 
 
 
