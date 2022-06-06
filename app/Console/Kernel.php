@@ -49,7 +49,7 @@ class Kernel extends ConsoleKernel
 
             // your schedule code
             Log::info('Working');
-            
+            Log::channel('single')->info('Your message');
         })->everyMinute();
 
 
