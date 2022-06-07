@@ -3,9 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Course;
 use App\Models\CoursesPackage;
-use App\Models\CoursesUser;
+use App\Models\Receipt;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Models\Voucher;
@@ -207,20 +206,20 @@ class VouchersController extends Controller
     {
         //if filter is enabled
         if($from && $to){
-            $courses_with_voucher = CoursesUser::has("voucher")
+            $receipts_with_voucher = Receipt::has("voucher")
             ->whereDate("created_at", ">=", $from)
             ->whereDate("created_at", "<=", $to)
-            ->with("voucher:id,code")
+            ->with("voucher:id,code,discount")
             ->with("course:id,name")
             ->get();
-            return $courses_with_voucher;
+            return $receipts_with_voucher;
         }
         
-        $courses_with_voucher = CoursesUser::has("voucher")
-            ->with("voucher:id,code")
+        $receipts_with_voucher = Receipt::has("voucher")
+            ->with("voucher:id,code,discount")
             ->with("course:id,name")
             ->get();
-            return $courses_with_voucher;
+            return $receipts_with_voucher;
     }    
     
     /**

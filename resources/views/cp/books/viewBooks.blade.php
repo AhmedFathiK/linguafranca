@@ -36,174 +36,162 @@
         }
     </style>
 @endsection
-@section('content')
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
-        <div class="container-fluid">
-            <div class="row mb-2">
-                <div class="col-sm-6">
-                    <h1 class="m-0">Books</h1>
-                </div><!-- /.col -->
-                <div class="col-sm-6">
-                    <ol class="breadcrumb float-sm-right">
-                        <li class="breadcrumb-item"><a href="{{route('dashboard')}}">Home</a></li>
-                        <li class="breadcrumb-item active">Books</li>
-                    </ol>
-                </div><!-- /.col -->
-                
-            </div><!-- /.row -->
-        </div><!-- /.container-fluid -->
-    </section>
-    <!-- /.content-header -->
-    
-    <!-- Main content -->
-    <section class="content">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">Books Listing</h3>
-                            <div style="float:right;">
-                                @if ($hasAbility['add_books'])
-                                    <button data-toggle="modal" data-target="#bookModal" data-process="new" class="btn rounded-button btn-info"><i class="fas fa-plus"></i> Create a new book</button>
-                                @endif
-                            </div>
-                        </div>
-                        <!-- /.card-header -->
-                        <div class="card-body table-responsive">
-                            <table id="books" class="table table-bordered table-striped">
-                                <thead>
-                                    <tr>
-                                        <th>Actions</th>
-                                        <th class="searchable">Name</th>
-                                        <th class="searchable">Description</th>
-                                        <th class="searchable">Course</th>
-                                        <th class="searchable">Copies</th>
-                                        <th class="searchable">Price</th>
-                                        <th class="searchable">Created By</th>
-                                        <th class="searchable">Updated By</th>
-                                    </tr>
-                                    <tr>
-                                        <form autocomplete="off">
-                                            <th><button id="reset_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Name" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Description" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Copies" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Price" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Created By" type="text"></th>
-                                            <th class="searchable"><input class="form-control"  type="text" placeholder="Search Updated By"></th>
-                                        </form>
-                                    </tr>
-                                    
-                                </thead>
-                                <tbody>
-
-                                </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <th>Actions</th>
-                                        <th class="searchable">Name</th>
-                                        <th class="searchable">Description</th>
-                                        <th class="searchable">Course</th>
-                                        <th class="searchable">Copies</th>
-                                        <th class="searchable">Price</th>
-                                        <th class="searchable">Created By</th>
-                                        <th class="searchable">Updated By</th>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-                        <!-- /.card-body -->
-                    </div>
-                    <!-- /.card -->
-                </div>
+@section('page-header')
+    <div class="breadcrumb-header justify-content-between">
+        <div class="my-auto">
+            <div class="d-flex">
+                <h4 class="content-title mb-0 my-auto">Books</h4><span class="text-muted mt-1 tx-13 mr-2 mb-0">/ Listing </span>
             </div>
-            @if ($hasAbility['delete_books'])
-                <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                    <form method="POST" action="">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="exampleModalLabel">Delete</h5>
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div>
-                                <div class="modal-body">
-                                    <span style="font-size: 25px;">Are you sure you want to delete the book?</span><br>
-                                    <small class="text-danger">All related levels, lessons, transactions, attendance, receipts and enrollments will be permenantly deleted</small><br>
-                                    <div class="form-group">
-                                        <Label for="password">Confirm your password:</Label>
-                                        <input name="password" id="password" type="password" class="form-control"/>
-                                    </div> 
-                                </div>
-                                <div class="modal-footer">
-                                    <button id="closeDeleteModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                    @method('DELETE')
-                                    @csrf
-                                    <input type="hidden" id="book_id" name="book_id">
-                                    <button id="confirm_deletion" type="button" class="btn btn-danger" onclick="delete_book()">Delete</button>
-                                </div>
+        </div>
+        <div class="d-flex my-xl-auto right-content">
+            @if ($hasAbility['add_books'])
+                <button data-toggle="modal" data-target="#bookModal" data-process="new" class="btn rounded-button btn-info"><i class="fas fa-plus"></i> Create a new book</button>
+            @endif
+        </div>
+    </div>
+@endsection
+@section('content')    
+    <!-- Main content -->
+    <div class="container-container">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Books Listing</h3>
+                    </div>
+                    <!-- /.card-header -->
+                    <div class="card-body table-responsive">
+                        <table id="books" class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Actions</th>
+                                    <th class="searchable">Name</th>
+                                    <th class="searchable">Description</th>
+                                    <th class="searchable">Course</th>
+                                    <th class="searchable">Copies</th>
+                                    <th class="searchable">Price</th>
+                                    <th class="searchable">Created By</th>
+                                    <th class="searchable">Updated By</th>
+                                </tr>
+                                <tr>
+                                    <form autocomplete="off">
+                                        <th><button id="reset_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Name" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Description" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Copies" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Price" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Created By" type="text"></th>
+                                        <th class="searchable"><input class="form-control"  type="text" placeholder="Search Updated By"></th>
+                                    </form>
+                                </tr>
+                                
+                            </thead>
+                            <tbody>
+
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th>Actions</th>
+                                    <th class="searchable">Name</th>
+                                    <th class="searchable">Description</th>
+                                    <th class="searchable">Course</th>
+                                    <th class="searchable">Copies</th>
+                                    <th class="searchable">Price</th>
+                                    <th class="searchable">Created By</th>
+                                    <th class="searchable">Updated By</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <!-- /.card-body -->
+                </div>
+                <!-- /.card -->
+            </div>
+        </div>
+        @if ($hasAbility['delete_books'])
+            <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <form method="POST" action="">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="exampleModalLabel">Delete</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <span style="font-size: 25px;">Are you sure you want to delete the book?</span><br>
+                                <small class="text-danger">All related levels, lessons, transactions, attendance, receipts and enrollments will be permenantly deleted</small><br>
+                                <div class="form-group">
+                                    <Label for="password">Confirm your password:</Label>
+                                    <input name="password" id="password" type="password" class="form-control"/>
+                                </div> 
+                            </div>
+                            <div class="modal-footer">
+                                <button id="closeDeleteModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                @method('DELETE')
+                                @csrf
+                                <input type="hidden" id="book_id" name="book_id">
+                                <button id="confirm_deletion" type="button" class="btn btn-danger" onclick="delete_book()">Delete</button>
                             </div>
                         </div>
-                    </form>
-                </div>
-            @endif
-            @if($hasAbility["add_books"])
-                <div class="modal fade" id="bookModal" tabindex="-1" role="dialog" aria-hidden="true">
-                    <form  id="book" action="{{route('store.book')}}" method="post">
-                        @method('POST')
-                        @csrf
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="BookModalLabel">Book</h5>
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="container-fluid">
-                                        <div class="row">
-                                            <div class="col-6 form-group">
-                                                <Label for="book_name">Name:</Label>
-                                                <input name="book_name" id="book_name" type="text" class="form-control" required>
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <Label for="courses">Course:</Label>
-                                                <select id="courses" name="course" class="form-control" required>
-                                                    <option label="Select A Course"></option>
-                                                    
-                                                </select>
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <Label for="price">Book's Price:</Label>
-                                                <input name="price" id="price" value="0" min="0" type="number" class="form-control" required>
-                                            </div>
-                                            <div class="col-6 form-group">
-                                                <Label for="copies">Available Copies:</Label>
-                                                <input name="copies" id="copies" value="0" min="0" type="number" class="form-control" required>
-                                            </div>
-                                            <div class="col-12 form-group">
-                                                <label for="">Description:</label>
-                                                <textarea name="description" id="book_description" class="form-control" maxlength="200" rows="3" placeholder="Enter a description that helps to understand what the content of this book is about."></textarea>
-                                            </div>
+                    </div>
+                </form>
+            </div>
+        @endif
+        @if($hasAbility["add_books"])
+            <div class="modal fade" id="bookModal" tabindex="-1" role="dialog" aria-hidden="true">
+                <form  id="book" action="{{route('store.book')}}" method="post">
+                    @method('POST')
+                    @csrf
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="BookModalLabel">Book</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="container-fluid">
+                                    <div class="row">
+                                        <div class="col-6 form-group">
+                                            <Label for="book_name">Name:</Label>
+                                            <input name="book_name" id="book_name" type="text" class="form-control" required>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <Label for="courses">Course:</Label>
+                                            <select id="courses" name="course" class="form-control" required>
+                                                <option label="Select A Course"></option>
+                                                
+                                            </select>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <Label for="price">Book's Price:</Label>
+                                            <input name="price" id="price" value="0" min="0" type="number" class="form-control" required>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <Label for="copies">Available Copies:</Label>
+                                            <input name="copies" id="copies" value="0" min="0" type="number" class="form-control" required>
+                                        </div>
+                                        <div class="col-12 form-group">
+                                            <label for="">Description:</label>
+                                            <textarea name="description" id="book_description" class="form-control" maxlength="200" rows="3" placeholder="Enter a description that helps to understand what the content of this book is about."></textarea>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="modal-footer">
-                                    <button id="closeBookModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                    <button id="booksubmitBtn" type="submit" class="btn btn-primary" onclick="">Create</button>
-                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="closeBookModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button id="booksubmitBtn" type="submit" class="btn btn-primary" onclick="">Create</button>
                             </div>
                         </div>
-                    </form>
-                </div>
-            @endif
-        </div><!-- /.container-fluid -->
-    </section>
+                    </div>
+                </form>
+            </div>
+        @endif
+    </div><!-- /.container-fluid -->
     <!-- /.content -->
 @endsection
 @section('js')

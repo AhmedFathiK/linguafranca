@@ -104,7 +104,22 @@ class RoleController extends Controller
         if(!hasAbility(['add_roles'])){
             abort(403);
         }
-        //get only the permissions that the current loogedin user have
+        //get logged in user's role info
+        $loggedUserRole = userDetails('logged','role');
+        $loggedUserPermissions = $loggedUserRole['permissions'];
+        $loggedUserAuthority = $loggedUserRole['authority'];
+
+        //permissions to be shown to the user
+        $permissions=[];
+
+        //if the user is the superAdmin, all the permissions will be shown
+        if($loggedUserAuthority == 1){
+            $permissions = config('global.permissions');
+            return view('cp.roles.editRole' , compact('role','permissions'));
+        }
+
+        //if the user is not the super admin
+        //get only the permissions that the current logged-in user(not superAdmin) have
         //to prevent him from granting high permissions to other roles 
         $loggedUserPermissions = collect(userDetails('logged','role')['permissions']);
         //permissions to be shown to the user
@@ -208,7 +223,7 @@ class RoleController extends Controller
             return view('cp.roles.editRole' , compact('role','permissions'));
 
         } catch(\Exception $ex){
-            throw $ex;
+            //throw $ex;
             return ["error"=>"Something went wrong."];
             //return ["error"=>$real_exception_message];
         }

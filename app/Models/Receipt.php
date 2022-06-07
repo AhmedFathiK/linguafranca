@@ -18,6 +18,11 @@ class Receipt extends Model
         return $this->belongsTo(Course::class, 'course_id');
     }
 
+    public function voucher()
+    {
+        return $this->belongsTo(Voucher::class, 'voucher_code', "code");
+    }
+
     public function creator()
     {
         return $this->belongsTo(User::class, 'creator_id');

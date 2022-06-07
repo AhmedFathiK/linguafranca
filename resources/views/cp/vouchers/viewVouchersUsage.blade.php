@@ -103,7 +103,7 @@
                                     <th style="min-width: 70px;">Code</th>
                                     <th class="searchable" style="width: 20%">Course</th>
                                     <th class="searchable" style="width: 15%">Course Price</th>
-                                    <th class="searchable">Price After Voucher</th>
+                                    <th class="searchable">Voucher</th>
                                     <th class="searchable">Date</th>
                                 </tr>
                                 <tr>
@@ -112,8 +112,8 @@
                                         <th class="searchable"><input class="form-control" placeholder="Search Code" type="text"></th>
                                         <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
                                         
-                                        <th class="searchable"><input class="form-control" placeholder="Search Course Price" type="text"></th>
-                                        <th class="searchable"><input class="form-control" placeholder="Search Price After Voucher" type="text" ></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Course Price" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Voucher" type="text" ></th>
                                         
                                         <th class="searchable"><input class="form-control" placeholder="Search Date" type="text" ></th>
                                         
@@ -209,12 +209,12 @@
                                 },
                             },
                             {
-                                data: 'original_price',
-                                title: 'Course Price'
+                                data: 'cost',
+                                title: 'Original Price'
                             },
                             {
-                                data: 'price_after_voucher',
-                                title: 'Price After Voucher'
+                                data: 'voucher.discount',
+                                title: 'Voucher'
                             },
                             
                             {
