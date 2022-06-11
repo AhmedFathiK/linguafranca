@@ -69,7 +69,7 @@ class UsersController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function showUsersAjax($type=null)
+    public function showUsersAjax(Request $request, $type=null)
     {
             //check permissions
             if(!hasAbility(['view_users'])){
@@ -77,6 +77,69 @@ class UsersController extends Controller
             }
             
             $site_settings = $this->site_settings;
+            ####################### Validation ############################
+                //check if the user manipulated datatable page length input to get results more than 100 per page
+                if($request->length > 100){
+                    $request->length = 100;
+                }
+            ###################### End Validation #########################
+
+            ####################### Orderd Info ###########################
+                //default order direction 
+                $order_dir = "asc";
+                switch ($request->order[0]["column"]) {
+                    case '2':
+                        $order_by_field = 'CONCAT_WS(" ", name, lastname)';
+                    break;
+                    case '3':
+                        $order_by_field = "definition";
+                    break;
+                    case '4':
+                        $order_by_field = "translation";
+                    break;
+                    case '5':
+                        $order_by_field = "example";
+                    break;
+                    case '6':
+                        $order_by_field = "example_translation";
+                    break;
+                    default:
+                        $order_by_field = "id";
+                    break;
+                }
+            //change default order direction if datatable sent a direction value
+            if ($request->order[0] and $request->order[0]["dir"]) {
+                $order_dir = $request->order[0]["dir"];
+            }
+        ###################### End Order Info #########################
+
+        #################  <Vocab_Page_with_filter> #####################
+        $global_search_value = $request->search["value"];
+        return $filtered_users = User::select("users.id", "users.first_name", "users.surname", "users.phone1", "users.email", "users.national_id", "users.university", "users.faculty", "users.address", "roles.id", "roles.name")
+            ->leftJoin("roles", function ($join)
+            {
+                $join->where("users.role_id", "roles.id");
+            })
+            ->where(function ($query) use($global_search_value)
+            {
+                $query->where(DB::raw('CONCAT_WS(" ", first_name, surname)'), "like", "%$global_search_value%")
+                ->orWhere(DB::raw('roles.name'), "like", "%$global_search_value%")
+                ->orWhere(DB::raw('users.phone1'), "like", "%$global_search_value%")
+                ->orWhere(DB::raw('users.email'), "like", "%$global_search_value%")
+                ->orWhere(DB::raw('users.national_id'), "like", "%$global_search_value%")
+                ->orWhere(DB::raw('users.university'), "like", "%$global_search_value%")
+                ->orWhere(DB::raw('users.faculty'), "like", "%$global_search_value%")
+                ->orWhere(DB::raw('users.address'), "like", "%$global_search_value%");
+            })
+            ->whereRaw("COALESCE(CONCAT_WS(' ', first_name, surname), '') like '" . $request->columns[2]["search"]["value"] . "%'")
+            ->whereRaw("COALESCE(roles.name, '') like '" . $request->columns[1]["search"]["value"] . "%'")
+            ->skip($request->start)
+            ->take($request->length)
+            ->orderByRaw("$order_by_field $order_dir")
+            ->get();
+        #################  </Vocab_Page_with_filter> #################
+
+        
             #1 define the role id depending on the type
             $role_id = null;
             switch($type){
@@ -426,6 +489,13 @@ class UsersController extends Controller
                 $user->university   = $request->university;
                 $user->faculty      = $request->faculty;
                 $user->national_id  = $request->national_id;
+                if($request->branches){
+                    $user->switchable_branches = $request->branches;
+                    $user->used_branch = $request->branches[0];
+                }else{
+                    $user->switchable_branches = [session()->get("used_branch")];
+                    $user->used_branch = [session()->get("used_branch")];
+                }
                 $user->creator_id   = session()->get('user');
                 $user->updated_by   = session()->get('user');
                 $user->save();
@@ -746,6 +816,7 @@ class UsersController extends Controller
                         'faculty'       => 'max:255',
                         'national_id'   => 'max:255|nullable|sometimes|unique:users,national_id',
                         'password'      => 'required|confirmed|min:8',
+                        'branches'      => 'array|exists:branches,id',
                 ];
                 
                 return $rules;

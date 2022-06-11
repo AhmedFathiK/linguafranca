@@ -144,11 +144,11 @@ class DictionariesController extends Controller
                 $global_search_value = $request->search["value"];
                 $vocabs_filtered_limited  =   Vocab::where(function ($query) use($global_search_value){
                         $query->where("word", "like", "%" . $global_search_value . "%")
-                            ->orwhere("wordtype", "like", "%" . $global_search_value . "%")
-                            ->orwhere("definition", "like", "%" . $global_search_value . "%")
-                            ->orwhere("translation", "like", "%" . $global_search_value . "%")
-                            ->orwhere("example", "like", "%" . $global_search_value . "%")
-                            ->orwhere("example_translation", "like", "%" . $global_search_value . "%");
+                            ->orWhere("wordtype", "like", "%" . $global_search_value . "%")
+                            ->orWhere("definition", "like", "%" . $global_search_value . "%")
+                            ->orWhere("translation", "like", "%" . $global_search_value . "%")
+                            ->orWhere("example", "like", "%" . $global_search_value . "%")
+                            ->orWhere("example_translation", "like", "%" . $global_search_value . "%");
                     })
                     ->whereRaw("COALESCE(vocabs.word,'') like '" . $request->columns[1]["search"]["value"] . "%'")
                     ->whereRaw("COALESCE(vocabs.wordtype,'') like '%" . $request->columns[2]["search"]["value"] . "%'")

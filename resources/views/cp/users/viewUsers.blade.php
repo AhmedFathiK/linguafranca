@@ -184,6 +184,12 @@
                                             <input name="phone1" id="phone1" type="text" class="form-control" placeholder="Enter the main phone number." required field="required field">
                                         </div>
                                         <div class="col-6 form-group">
+                                            <label for="branches">Switchable Branches:</label>
+                                            <select name="branches" id="branches" class="form-control" multiple>
+                                                <option label="Select Branches"></option>
+                                            </select>                                                
+                                        </div>
+                                        <div class="col-6 form-group">
                                             <label for="phone2">Alternative Phone Number:</label>
                                                 <input name="phone2" id="phone2" type="text" class="form-control" placeholder="Enter an alternative phone number.">
                                         </div>
@@ -223,6 +229,33 @@
         <script>
             $(document).ready(function () {
                 //{{--############################# <initialize_the_select2> #############################--}}
+                    $("#branches").select2({
+                        theme: 'bootstrap4',
+                        placeholder: "Select Branches",
+                        allowClear: true,
+                        ajax: {
+                                url: function (params) {
+                                    if(params.term == null){
+                                        return "{{route('view.branches.ajax')}}" + "/undefined";
+                                    }else{
+                                        var term = params.term.trim();
+                                        if(term == ""){
+                                            return "{{route('view.branches.ajax')}}" + "/undefined";
+                                        }else{
+                                            return "{{route('view.branches.ajax')}}" + "/" + term;
+                                        }
+                                    }
+                                    
+                                },
+                                type:"post",
+                                data:{"_token":"{{csrf_token()}}"},
+                                processResults:function(response){
+                                    return {results: response}
+                                },
+                                delay:250
+                        }
+                    });
+
                     $("#role").select2({
                         theme: 'bootstrap4',
                         placeholder: "Select A Role",
@@ -293,6 +326,7 @@
                         "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],
                         fixedHeader: true,
                         "searching": true,
+                        "serverSide": true,
                         "order": [[ 1, "asc" ]],
                         autoWidth: false,
                         ajax:{
@@ -326,22 +360,22 @@
                                 data: 'id',
                                 render: function ( data, type, row ) {
                                     var buttons = ''
-                                                @if ($hasAbility["edit_users"])
-                                                    +'<a data-userid="'+data+'" data-process="edit" data-toggle="modal" data-target="#addAndEditModal" href="javascript:void(0)" title="Edit The Course">'+
-                                                        '<span class="fa-stack" style="vertical-align: top;">'+
-                                                            '<i class="fas fa-circle fa-stack-2x"></i>'+
-                                                            '<i  class="fas fa-edit fa-stack-1x"></i>'+
-                                                        '</span>'+
-                                                    '</a> '
-                                                @endif
-                                                @if ($hasAbility["suspend_users"])
-                                                    +'<a href="javascript:void(0)" data-toggle="modal" data-target="#suspendUserModal" data-userid="'+data+'" title="Suspend the user">'+
-                                                        '<span class="fa-stack" style="vertical-align: top;">'+
-                                                            '<i class="fas fa-circle fa-stack-2x"></i>'+
-                                                            '<i class="fas fa-user-slash fa-stack-1x"></i>'+
-                                                        '</span>'+
-                                                    '</a>'
-                                                @endif;
+                                        @if ($hasAbility["edit_users"])
+                                            +'<a data-userid="'+data+'" data-process="edit" data-toggle="modal" data-target="#addAndEditModal" href="javascript:void(0)" title="Edit The Course">'+
+                                                '<span class="fa-stack" style="vertical-align: top;">'+
+                                                    '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                    '<i  class="fas fa-edit fa-stack-1x"></i>'+
+                                                '</span>'+
+                                            '</a> '
+                                        @endif
+                                        @if ($hasAbility["suspend_users"])
+                                            +'<a href="javascript:void(0)" data-toggle="modal" data-target="#suspendUserModal" data-userid="'+data+'" title="Suspend the user">'+
+                                                '<span class="fa-stack" style="vertical-align: top;">'+
+                                                    '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                    '<i class="fas fa-user-slash fa-stack-1x"></i>'+
+                                                '</span>'+
+                                            '</a>'
+                                        @endif;
                                     return buttons;
                                 },
                                 
