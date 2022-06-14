@@ -47,9 +47,7 @@ class Quiz extends Model
             }
             
         })
-        ->leftJoin('users', function($join){
-            $join->on('quizzes.creator_id', '=', 'users.id');
-        })
+        ->leftJoin('users', 'quizzes.creator_id', '=', 'users.id')
         ->orderByRaw(
             "CASE WHEN quizzes.creator_id = '$user_id' THEN 1 ELSE 2 END ASC"
         )->get();

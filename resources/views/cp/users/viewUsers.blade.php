@@ -65,9 +65,11 @@
                                             @endif
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search Name" type="text"></th>
                                             <th class="searchable padding-10">
-                                                <select id="filter_by_role" class="form-control">
-                                                    <option label="Select A Role"></option>
-                                                </select>
+                                                @if(!$type)
+                                                    <select id="filter_by_role" class="form-control">
+                                                        <option label="Select A Role"></option>
+                                                    </select>
+                                                @endif
                                             </th>
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search Phone Number" type="text"></th>
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search Email" type="text" ></th>
@@ -226,412 +228,410 @@
 @endsection
 @section('js')
 
-        <script>
-            $(document).ready(function () {
-                //{{--############################# <initialize_the_select2> #############################--}}
-                    $("#branches").select2({
-                        theme: 'bootstrap4',
-                        placeholder: "Select Branches",
-                        allowClear: true,
-                        ajax: {
-                                url: function (params) {
-                                    if(params.term == null){
-                                        return "{{route('view.branches.ajax')}}" + "/undefined";
-                                    }else{
-                                        var term = params.term.trim();
-                                        if(term == ""){
-                                            return "{{route('view.branches.ajax')}}" + "/undefined";
-                                        }else{
-                                            return "{{route('view.branches.ajax')}}" + "/" + term;
-                                        }
-                                    }
-                                    
-                                },
-                                type:"post",
-                                data:{"_token":"{{csrf_token()}}"},
-                                processResults:function(response){
-                                    return {results: response}
-                                },
-                                delay:250
-                        }
-                    });
-
-                    $("#role").select2({
-                        theme: 'bootstrap4',
-                        placeholder: "Select A Role",
-                        allowClear: true,
-                        ajax: {
-                                url: function (params) {
-                                    if(params.term == null){
-                                        return "{{route('view.roles.ajax')}}" + "/undefined";
-                                    }else{
-                                        var term = params.term.trim();
-                                        if(term == ""){
-                                            return "{{route('view.roles.ajax')}}" + "/undefined";
-                                        }else{
-                                            return "{{route('view.roles.ajax')}}" + "/" + term;
-                                        }
-                                    }
-                                    
-                                },
-                                type:"post",
-                                data:{"_token":"{{csrf_token()}}"},
-                                processResults:function(response){
-                                    return {results: response}
-                                },
-                                delay:250
-                        }
-                    });
-                    $("#filter_by_role").select2({
-                        theme: 'bootstrap4',
-                        placeholder: "Select A Role",
-                        allowClear: true,
-                        ajax: {
-                                url: function (params) {
-                                    if(params.term == null){
-                                        return "{{route('view.roles.ajax')}}" + "/undefined";
-                                    }else{
-                                        var term = params.term.trim();
-                                        if(term == ""){
-                                            return "{{route('view.roles.ajax')}}" + "/undefined";
-                                        }else{
-                                            return "{{route('view.roles.ajax')}}" + "/" + term;
-                                        }
-                                    }
-                                    
-                                },
-                                type:"post",
-                                data:{"_token":"{{csrf_token()}}"},
-                                processResults:function(response){
-                                    return {
-                                        results :
-                                        response.map(function(item) {
-                                                return {
-                                                    id : item.name,
-                                                    text : item.name
-                                                };
-                                            }
-                                    )};
-                                    //return {results: response}
-                                },
-                                delay:250
-                        }
-                    });
-                //{{--############################# </initialize_the_select2> #############################--}}
-
-                //{{--############################# <tables_options> #############################--}}
-                    var table = $('#users').DataTable({
-                        orderCellsTop: true,
-                        "processing": true,
-                        "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],
-                        fixedHeader: true,
-                        "searching": true,
-                        "serverSide": true,
-                        "order": [[ 1, "asc" ]],
-                        autoWidth: false,
-                        ajax:{
-                            url:"{{route('view.users.ajax', ['type'=>$type])}}",
-                            dataSrc: "",
-                            data:{
-                                "_token": "{{csrf_token()}}"
-                            },
-                            type:"post"
-                        },
-                        responsive: {
-                            details: {
-                                type: 'column'
-                            }
-                        },
-                        "createdRow": function( row, data, dataIndex ) {
-                            $(row).attr( 'id', "user_" + data['id'] );
-                            $(row).attr( 'data-first_name', data['first_name'] );
-                            $(row).attr( 'data-surname', data['surname'] );
-                            $(row).attr( 'data-role', data['role_id'] );
-                            $(row).attr( 'data-alt_phone', data['phone2'] );
-                        },
-                        "columns":[{
-                                data: 'id',
-                                render: function(data, type, row) {
-                                    return "";
+<script>
+    $(document).ready(function () {
+        //{{--############################# <initialize_the_select2> #############################--}}
+            $("#branches").select2({
+                theme: 'bootstrap4',
+                placeholder: "Select Branches",
+                allowClear: true,
+                ajax: {
+                        url: function (params) {
+                            if(params.term == null){
+                                return "{{route('view.branches.ajax')}}" + "/undefined";
+                            }else{
+                                var term = params.term.trim();
+                                if(term == ""){
+                                    return "{{route('view.branches.ajax')}}" + "/undefined";
+                                }else{
+                                    return "{{route('view.branches.ajax')}}" + "/" + term;
                                 }
-                            },
-                            @if($hasAbility["edit_users"] or $hasAbility["suspend_users"])
-                            {
-                                data: 'id',
-                                render: function ( data, type, row ) {
-                                    var buttons = ''
-                                        @if ($hasAbility["edit_users"])
-                                            +'<a data-userid="'+data+'" data-process="edit" data-toggle="modal" data-target="#addAndEditModal" href="javascript:void(0)" title="Edit The Course">'+
-                                                '<span class="fa-stack" style="vertical-align: top;">'+
-                                                    '<i class="fas fa-circle fa-stack-2x"></i>'+
-                                                    '<i  class="fas fa-edit fa-stack-1x"></i>'+
-                                                '</span>'+
-                                            '</a> '
-                                        @endif
-                                        @if ($hasAbility["suspend_users"])
-                                            +'<a href="javascript:void(0)" data-toggle="modal" data-target="#suspendUserModal" data-userid="'+data+'" title="Suspend the user">'+
-                                                '<span class="fa-stack" style="vertical-align: top;">'+
-                                                    '<i class="fas fa-circle fa-stack-2x"></i>'+
-                                                    '<i class="fas fa-user-slash fa-stack-1x"></i>'+
-                                                '</span>'+
-                                            '</a>'
-                                        @endif;
-                                    return buttons;
-                                },
-                                
-                                title: 'Actions', 
-                            },
-                            @endif
-                            {
-                                data: 'link',
-                                render:function (data,type,row) {
-                                    return '<a href="' + data.link + '">'+ data.text +'</a>';
-                                },
-                                title: 'Name',
-                                className: "text-nowrap",
-                            },
-                            {
-                                data: 'role',
-                                title: 'Role',
-                                render: function ( data, type, row ) {
-                                    var text = data.name;
-                                    return text;
-                                },
-                            },
-                            {
-                                data: 'phone1',
-                                title: 'Phone number'
-                            },
-                            {
-                                data: 'email',
-                                title: 'Email'
-                            },
-                            {
-                                data: 'national_id',
-                                title: 'National ID'
-                            },
-                            {
-                                data: 'university',
-                                title: 'University'
-                            },
-                            {
-                                data: 'faculty',
-                                title: 'Faculty'
-                            },
-                            {
-                                data: 'address',
-                                title: 'Address'
                             }
-                        ],
-                        "columnDefs": [
-                                        {
-                                className: 'dtr-control',
-                                orderable: false,
-                                targets: 0
-                            },
-                            {
-                                "targets": [1],
-                                "searchable": false,
-                                "sortable":true,
-                            },
-                            {
-                                "targets": [7,8],
-                                "visible": false,
-                            }
-                        ],
-                        buttons: ['excel', 'pdf', 'colvis' ],
-                        "initComplete": function() {
-                            $(".table-buttons").append(table.buttons().container());
+                            
                         },
-                        drawCallback: function () {
-                            
-                            $("#users thead tr:eq(1) th").each(function( index ){
-                                $(this).attr("style",$("#users thead tr:eq(0)").find("th:eq("+index+")").attr("style"));
-                            })
-                            
-                        }
-                    });            
-                    $('#users thead tr:eq(1) th').each(function(i) {
-                        $(this).css({"text-align":"center", "padding":"12px"});
-                        $('input, select', this).on('keyup change clear', function() {
-                            if (table.column(i).search() !== this.value) {
-                                table
-                                    .column(i)
-                                    .search(this.value)
-                                    .draw();
-                            }
-                        });
-                    });
+                        type:"post",
+                        data:{"_token":"{{csrf_token()}}"},
+                        processResults:function(response){
+                            return {results: response}
+                        },
+                        delay:250
+                }
+            });
 
-                    //hide search header row columns on resize
-                    table.on( 'responsive-resize', function ( e, datatable, columns ) {
-                        var count = columns.reduce( function (a, b, index) {
-                        $("#users thead tr:eq(1) th:eq("+index+")").attr("style",$("#users thead tr:eq(1)").prev().find("th:eq("+index+")").attr("style"));
-                        return b === false ? a+1 : a;
-                        }, 0 );
-                    } );
-                    $(document).on("click", "#refresh_table", function () {
-                        $('.dataTable thead select').val(null).trigger("change");
-                        $('.searchable input').val(null).trigger("change");
-                        table.search('').draw();
-                        table.columns('').search('').ajax.reload();
+            $("#role").select2({
+                theme: 'bootstrap4',
+                placeholder: "Select A Role",
+                allowClear: true,
+                ajax: {
+                        url: function (params) {
+                            if(params.term == null){
+                                return "{{route('view.roles.ajax')}}" + "/undefined";
+                            }else{
+                                var term = params.term.trim();
+                                if(term == ""){
+                                    return "{{route('view.roles.ajax')}}" + "/undefined";
+                                }else{
+                                    return "{{route('view.roles.ajax')}}" + "/" + term;
+                                }
+                            }
+                            
+                        },
+                        type:"post",
+                        data:{"_token":"{{csrf_token()}}"},
+                        processResults:function(response){
+                            return {results: response}
+                        },
+                        delay:250
+                }
+            });
+            @if(!$type)
+            $("#filter_by_role").select2({
+                theme: 'bootstrap4',
+                placeholder: "Select A Role",
+                allowClear: true,
+                ajax: {
+                        url: function (params) {
+                            if(params.term == null){
+                                return "{{route('view.roles.ajax')}}" + "/undefined";
+                            }else{
+                                var term = params.term.trim();
+                                if(term == ""){
+                                    return "{{route('view.roles.ajax')}}" + "/undefined";
+                                }else{
+                                    return "{{route('view.roles.ajax')}}" + "/" + term;
+                                }
+                            }
+                            
+                        },
+                        type:"post",
+                        data:{"_token":"{{csrf_token()}}"},
+                        processResults:function(response){
+                            return {
+                                results :
+                                response.map(function(item) {
+                                        return {
+                                            id : item.name,
+                                            text : item.name
+                                        };
+                                    }
+                            )};
+                            //return {results: response}
+                        },
+                        delay:250
+                }
+            });
+            @endif
+        //{{--############################# </initialize_the_select2> #############################--}}
+
+        //{{--############################# <tables_options> #############################--}}
+            var table = $('#users').DataTable({
+                orderCellsTop: true,
+                "processing": true,
+                "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],
+                fixedHeader: true,
+                "searching": true,
+                "serverSide": true,
+                "order": [[ 1, "asc" ]],
+                autoWidth: false,
+                ajax:{
+                    url:"{{route('view.users.ajax', ['type'=>$type])}}",
+                    dataSrc: "data",
+                    data:{
+                        "_token": "{{csrf_token()}}"
+                    },
+                    type:"post"
+                },
+                responsive: {
+                    details: {
+                        type: 'column'
+                    }
+                },
+                "createdRow": function( row, data, dataIndex ) {
+                    $(row).attr( 'id', "user_" + data['id'] );
+                    $(row).attr( 'data-first_name', data['first_name'] );
+                    $(row).attr( 'data-surname', data['surname'] );
+                    $(row).attr( 'data-role', data['role_id'] );
+                    $(row).attr( 'data-alt_phone', data['phone2'] );
+                },
+                "columns":[{
+                        data: 'id',
+                        render: function(data, type, row) {
+                            return "";
+                        }
+                    },
+                    @if($hasAbility["edit_users"] or $hasAbility["suspend_users"])
+                    {
+                        data: 'id',
+                        render: function ( data, type, row ) {
+                            var buttons = ''
+                                @if ($hasAbility["edit_users"])
+                                    +'<a data-userid="'+data+'" data-process="edit" data-toggle="modal" data-target="#addAndEditModal" href="javascript:void(0)" title="Edit The Course">'+
+                                        '<span class="fa-stack" style="vertical-align: top;">'+
+                                            '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                            '<i  class="fas fa-edit fa-stack-1x"></i>'+
+                                        '</span>'+
+                                    '</a> '
+                                @endif
+                                @if ($hasAbility["suspend_users"])
+                                    +'<a href="javascript:void(0)" data-toggle="modal" data-target="#suspendUserModal" data-userid="'+data+'" title="Suspend the user">'+
+                                        '<span class="fa-stack" style="vertical-align: top;">'+
+                                            '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                            '<i class="fas fa-user-slash fa-stack-1x"></i>'+
+                                        '</span>'+
+                                    '</a>'
+                                @endif;
+                            return buttons;
+                        },
+                        
+                        title: 'Actions', 
+                    },
+                    @endif
+                    {
+                        data: 'link',
+                        render:function (data,type,row) {
+                            return '<a href="' + data.link + '">'+ data.text +'</a>';
+                        },
+                        title: 'Name',
+                        className: "text-nowrap",
+                    },
+                    {
+                        data: 'name',
+                        title: 'Role',
+                    },
+                    {
+                        data: 'phone1',
+                        title: 'Phone number'
+                    },
+                    {
+                        data: 'email',
+                        title: 'Email'
+                    },
+                    {
+                        data: 'national_id',
+                        title: 'National ID'
+                    },
+                    {
+                        data: 'university',
+                        title: 'University'
+                    },
+                    {
+                        data: 'faculty',
+                        title: 'Faculty'
+                    },
+                    {
+                        data: 'address',
+                        title: 'Address'
+                    }
+                ],
+                "columnDefs": [
+                                {
+                        className: 'dtr-control',
+                        orderable: false,
+                        targets: 0
+                    },
+                    {
+                        "targets": [1],
+                        "searchable": false,
+                        "sortable":true,
+                    },
+                    {
+                        "targets": [7,8],
+                        "visible": false,
+                    }
+                ],
+                buttons: ['excel', 'pdf', 'colvis' ],
+                "initComplete": function() {
+                    $(".table-buttons").append(table.buttons().container());
+                },
+                drawCallback: function () {
+                    
+                    $("#users thead tr:eq(1) th").each(function( index ){
+                        $(this).attr("style",$("#users thead tr:eq(0)").find("th:eq("+index+")").attr("style"));
                     })
-                    //reset table thead search inputs
-                    $("#reset_table_search").click(function(){
-                        $('.dataTable thead select2').val(null).trigger("change");
-                        $('.searchable input').val(null).trigger("change");
-                    });
-                //{{--############################# </tables_options> #############################--}}
-                @if($hasAbility["add_users"] or $hasAbility["edit_users"])
-                //{{--############################# <submit_user_data> #############################--}}
-                    $("#addAndEditUserForm").submit(function(e){
-                        e.preventDefault();
-                        var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
-                        var formData = new FormData(this);
-                        /* {{--change the text of the submit button--}} */
-                        submitButton.prop( 'disabled', true );
-                        var buttonText = submitButton.text();
-                        submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-                        //{{--submit user data--}}
-                        $.ajax({
-                            url: $(this).attr('action'),
-                            type: "post",
-                            data: formData,
-                            contentType:false,
-                            processData:false,
-                            success: function (Messages) {
-                                for (var key in Messages) {
-                                    if (key == "success"){//{{--if there is no error--}}
-                                        toastr.success(Messages[key]);
-                                        submitButton.prop( 'disabled', false );
-                                        submitButton.html(buttonText);
-                                        $("#closeAddAndEditModal").click();
-                                        $('#users').DataTable().ajax.reload(null, false);
-                                    }else if (key == "error") {//{{--if there is a handeled error--}}
-                                        toastr.error(Messages[key]);
-                                        submitButton.prop( 'disabled', false );
-                                        submitButton.html(buttonText);
-                                    }else {//{{--if there is another validation error or an unhandeled one--}}
-                                        toastr.error(Messages[key]);
-                                        submitButton.prop( 'disabled', false );
-                                        submitButton.html(buttonText);
-                                    }
-                                }
-                            },
-                            error:function (Messages) {
-                                toastr.error("Failed to create the user.");
+                    
+                }
+            });            
+            $('#users thead tr:eq(1) th').each(function(i) {
+                $(this).css({"text-align":"center", "padding":"12px"});
+                $('input, select', this).on('keyup change clear', function() {
+                    if (table.column(i).search() !== this.value) {
+                        table
+                            .column(i)
+                            .search(this.value)
+                            .draw();
+                    }
+                });
+            });
+
+            //hide search header row columns on resize
+            table.on( 'responsive-resize', function ( e, datatable, columns ) {
+                var count = columns.reduce( function (a, b, index) {
+                $("#users thead tr:eq(1) th:eq("+index+")").attr("style",$("#users thead tr:eq(1)").prev().find("th:eq("+index+")").attr("style"));
+                return b === false ? a+1 : a;
+                }, 0 );
+            } );
+            $(document).on("click", "#refresh_table", function () {
+                $('.dataTable thead select').val(null).trigger("change");
+                $('.searchable input').val(null).trigger("change");
+                table.search('').draw();
+                table.columns('').search('').ajax.reload();
+            })
+            //reset table thead search inputs
+            $("#reset_table_search").click(function(){
+                $('.dataTable thead select2').val(null).trigger("change");
+                $('.searchable input').val(null).trigger("change");
+            });
+        //{{--############################# </tables_options> #############################--}}
+        @if($hasAbility["add_users"] or $hasAbility["edit_users"])
+        //{{--############################# <submit_user_data> #############################--}}
+            $("#addAndEditUserForm").submit(function(e){
+                e.preventDefault();
+                var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                var formData = new FormData(this);
+                /* {{--change the text of the submit button--}} */
+                submitButton.prop( 'disabled', true );
+                var buttonText = submitButton.text();
+                submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                //{{--submit user data--}}
+                $.ajax({
+                    url: $(this).attr('action'),
+                    type: "post",
+                    data: formData,
+                    contentType:false,
+                    processData:false,
+                    success: function (Messages) {
+                        for (var key in Messages) {
+                            if (key == "success"){//{{--if there is no error--}}
+                                toastr.success(Messages[key]);
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html(buttonText);
+                                $("#closeAddAndEditModal").click();
+                                $('#users').DataTable().ajax.reload(null, false);
+                            }else if (key == "error") {//{{--if there is a handeled error--}}
+                                toastr.error(Messages[key]);
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html(buttonText);
+                            }else {//{{--if there is another validation error or an unhandeled one--}}
+                                toastr.error(Messages[key]);
                                 submitButton.prop( 'disabled', false );
                                 submitButton.html(buttonText);
                             }
-
-                        });
-                    });
-                    $('#addAndEditModal').on('show.bs.modal', function(event) {
-                        var button  = $(event.relatedTarget) // Button that triggered the modal
-                        var process = button.data('process') // Extract info from data-* attributes
-                        var user_id = button.data('userid'); // Extract info from data-* attributes
-                        // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
-                        // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
-                        var modal = $(this)
-                        var row = $("#user_" + user_id);
-                        if (process == "new"){
-                            modal.find('form').attr('action', '/admincp/users');
-                            modal.find('input[name="_method"]').val('POST');
-                            $("#AddAndEditModalLabel").html('Add a new user');
-                            $("#first_name").val("");
-                            $("#surname").val("");
-                            $("#email").val("");
-                            $("#role").empty().trigger('change');
-                            $("#phone1").val("");
-                            $("#phone2").val("");
-                            $("#address").val("");
-                            $("#university").val("");
-                            $("#faculty").val("");
-                            $("#national_id").val("");
-                            $("#AddAndEditModalSubmitBtn").html("create");
-                            $("#password").attr("required", "required");
-                            $("#password_confirmation").attr("required", "required");
-                            
-                        }else if(process == "edit"){
-                            var user_first_name     = row.data('first_name');
-                            var user_surname        = row.data('surname');
-                            var user_email          = $("#user_"+ user_id + " td:eq(5)").html();
-                            var user_role_id        = row.data('role');
-                            var user_role_name      = $("#user_"+ user_id + " td:eq(3)").html();
-                            var user_phone               = $("#user_"+ user_id + " td:eq(4)").html();
-                            var user_alt_phone           = row.data('alt_phone');
-                            var user_address        = $("#user_"+ user_id + " td:eq(9)").html();
-                            var user_university     = $("#user_"+ user_id + " td:eq(7)").html();
-                            var user_faculty        = $("#user_"+ user_id + " td:eq(8)").html();
-                            var user_national_id    = $("#user_"+ user_id + " td:eq(6)").html();
-                            modal.find('form').attr('action', '/admincp/users/' + user_id);
-                            modal.find('input[name="_method"]').val('PATCH');
-                            $("#AddAndEditModalLabel").html('Edit a user');
-                            $("#first_name").val(user_first_name);
-                            $("#surname").val(user_surname);
-                            $("#email").val(user_email);
-                            $("#role").empty().trigger('change');
-                            $("#role").append('<option value="'+ user_role_id + '">'+ user_role_name +'</option>').val(user_role_id).trigger('change');
-                            $("#phone1").val(user_phone);
-                            $("#phone2").val(user_alt_phone);
-                            $("#address").val(user_address);
-                            $("#university").val(user_university);
-                            $("#faculty").val(user_faculty);
-                            $("#national_id").val(user_national_id);
-                            $("#AddAndEditModalSubmitBtn").html("Update");
-                            $("#password").removeAttr("required");
-                            $("#password_confirmation").removeAttr("required");
                         }
-                    })
-                //{{--############################# </submit_user_data> #############################--}}
-                @endif
+                    },
+                    error:function (Messages) {
+                        toastr.error("Failed to create the user.");
+                        submitButton.prop( 'disabled', false );
+                        submitButton.html(buttonText);
+                    }
+
+                });
             });
+            $('#addAndEditModal').on('show.bs.modal', function(event) {
+                var button  = $(event.relatedTarget) // Button that triggered the modal
+                var process = button.data('process') // Extract info from data-* attributes
+                var user_id = button.data('userid'); // Extract info from data-* attributes
+                // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
+                // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
+                var modal = $(this)
+                var row = $("#user_" + user_id);
+                if (process == "new"){
+                    modal.find('form').attr('action', '/admincp/users');
+                    modal.find('input[name="_method"]').val('POST');
+                    $("#AddAndEditModalLabel").html('Add a new user');
+                    $("#first_name").val("");
+                    $("#surname").val("");
+                    $("#email").val("");
+                    $("#role").empty().trigger('change');
+                    $("#phone1").val("");
+                    $("#phone2").val("");
+                    $("#address").val("");
+                    $("#university").val("");
+                    $("#faculty").val("");
+                    $("#national_id").val("");
+                    $("#AddAndEditModalSubmitBtn").html("create");
+                    $("#password").attr("required", "required");
+                    $("#password_confirmation").attr("required", "required");
+                    
+                }else if(process == "edit"){
+                    var user_first_name     = row.data('first_name');
+                    var user_surname        = row.data('surname');
+                    var user_email          = $("#user_"+ user_id + " td:eq(5)").html();
+                    var user_role_id        = row.data('role');
+                    var user_role_name      = $("#user_"+ user_id + " td:eq(3)").html();
+                    var user_phone               = $("#user_"+ user_id + " td:eq(4)").html();
+                    var user_alt_phone           = row.data('alt_phone');
+                    var user_address        = $("#user_"+ user_id + " td:eq(9)").html();
+                    var user_university     = $("#user_"+ user_id + " td:eq(7)").html();
+                    var user_faculty        = $("#user_"+ user_id + " td:eq(8)").html();
+                    var user_national_id    = $("#user_"+ user_id + " td:eq(6)").html();
+                    modal.find('form').attr('action', '/admincp/users/' + user_id);
+                    modal.find('input[name="_method"]').val('PATCH');
+                    $("#AddAndEditModalLabel").html('Edit a user');
+                    $("#first_name").val(user_first_name);
+                    $("#surname").val(user_surname);
+                    $("#email").val(user_email);
+                    $("#role").empty().trigger('change');
+                    $("#role").append('<option value="'+ user_role_id + '">'+ user_role_name +'</option>').val(user_role_id).trigger('change');
+                    $("#phone1").val(user_phone);
+                    $("#phone2").val(user_alt_phone);
+                    $("#address").val(user_address);
+                    $("#university").val(user_university);
+                    $("#faculty").val(user_faculty);
+                    $("#national_id").val(user_national_id);
+                    $("#AddAndEditModalSubmitBtn").html("Update");
+                    $("#password").removeAttr("required");
+                    $("#password_confirmation").removeAttr("required");
+                }
+            })
+        //{{--############################# </submit_user_data> #############################--}}
+        @endif
+    });
 
-            @if ($hasAbility['suspend_users'])
-            //{{--############################# <suspend_user> #############################--}}
-                $('#suspendUserModal').on('show.bs.modal', function(event) {
-                                var button = $(event.relatedTarget) // Button that triggered the modal
-                    var user_id = button.data('userid') // Extract info from data-* attributes
-                    // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
-                    // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
-                    var modal = $(this)
-                    modal.find('.modal-footer #user_id').val(user_id)
-                    modal.find('form').attr('action', '/admincp/users/' + user_id)
-                })
+    @if ($hasAbility['suspend_users'])
+    //{{--############################# <suspend_user> #############################--}}
+        $('#suspendUserModal').on('show.bs.modal', function(event) {
+                        var button = $(event.relatedTarget) // Button that triggered the modal
+            var user_id = button.data('userid') // Extract info from data-* attributes
+            // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
+            // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
+            var modal = $(this)
+            modal.find('.modal-footer #user_id').val(user_id)
+            modal.find('form').attr('action', '/admincp/users/' + user_id)
+        })
 
-                function suspend_user() {
-                    $('button[type=submit], input[type=submit]').prop('disabled', true);
-                    $('button[type=submit], input[type=submit]').html(
-                        '<span class="spinner-border spinner-border-sm" user="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>'
-                        );
+        function suspend_user() {
+            $('button[type=submit], input[type=submit]').prop('disabled', true);
+            $('button[type=submit], input[type=submit]').html(
+                '<span class="spinner-border spinner-border-sm" user="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>'
+                );
 
-                    $.ajax({
-                        url: "/admincp/users/" + $("#user_id").val(),
-                        type: 'post',
-                        data: {
-                            '_token': '{{ csrf_token() }}',
-                            '_method': 'DELETE'
-                        },
-                        success: function(response) {
-                            var rowID = $("#user_id").val()
-                            for (var key in response) {
-                                if (key == "success") {
-                                    $("#close_modal").click();
-                                    $('#users').DataTable().ajax.reload(null, false);
-                                    toastr.success(response[key]);
-                                } else {
-                                    toastr.error(response[key]);
-                                }
-                            }
-                        },
-                        error: function() {
+            $.ajax({
+                url: "/admincp/users/" + $("#user_id").val(),
+                type: 'post',
+                data: {
+                    '_token': '{{ csrf_token() }}',
+                    '_method': 'DELETE'
+                },
+                success: function(response) {
+                    var rowID = $("#user_id").val()
+                    for (var key in response) {
+                        if (key == "success") {
+                            $("#close_modal").click();
+                            $('#users').DataTable().ajax.reload(null, false);
+                            toastr.success(response[key]);
+                        } else {
                             toastr.error(response[key]);
                         }
-                    });
+                    }
+                },
+                error: function() {
+                    toastr.error(response[key]);
                 }
-            //{{--############################# </suspend_user> #############################--}}
-            @endif
-        </script>
+            });
+        }
+    //{{--############################# </suspend_user> #############################--}}
+    @endif
+</script>
     
 @endsection
 {{-- @section('body-classes',

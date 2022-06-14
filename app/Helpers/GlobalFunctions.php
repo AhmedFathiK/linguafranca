@@ -33,9 +33,7 @@ function hasAbility($askedPermissions, $mode = "has_all"){
         return false;
     }
     //get the current user's role permisions 
-    $user = User::leftJoin('roles', function($join){
-        $join->on('users.role_id', '=', 'roles.id');
-    })->findOrFail(Auth::id()); 
+    $user = User::select()->leftJoin('roles','users.role_id', '=', 'roles.id')->findOrFail(Auth::id()); 
     $role_permissions= json_decode($user->permissions);
     //activate this to ignore checking permissions if the user is the SuperAdmin
     /* if($user->authority==1){

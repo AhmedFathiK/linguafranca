@@ -45,9 +45,7 @@ class StudentsQuizzesController extends Controller
 
                 //get the student's vocab related to the chosen dictionary
                 $student_vocabs = StudentsVocab::select('students_vocabs.*', 'vocabs.id as wordID', 'vocabs.dictionary_id')
-                    ->leftJoin('vocabs', function ($join) {
-                        $join->on('students_vocabs.word_id', '=', 'vocabs.id');
-                    })
+                    ->leftJoin('vocabs', 'students_vocabs.word_id', '=', 'vocabs.id')
                     ->where("vocabs.dictionary_id", "=", $dictionary->id)
                     ->where("students_vocabs.student_id", "=", $user_id)
                     ->with("vocab")
@@ -122,9 +120,7 @@ class StudentsQuizzesController extends Controller
 
                 ###################### Grammar ################################
                 $student_grammar_rules = StudentsGrammarRule::select('students_grammar_rules.*', 'grammar_rules.id as ruleID', 'grammar_rules.dictionary_id')
-                    ->leftJoin('grammar_rules', function ($join) {
-                        $join->on('students_grammar_rules.rule_id', '=', 'grammar_rules.id');
-                    })
+                    ->leftJoin('grammar_rules', 'students_grammar_rules.rule_id', '=', 'grammar_rules.id')
                     ->where("grammar_rules.dictionary_id", "=", $dictionary->id)
                     ->where("students_grammar_rules.student_id", "=", $user_id)
                     ->with("grammar")
@@ -962,9 +958,7 @@ class StudentsQuizzesController extends Controller
                 $student = User::findOrFail($user_id);
                 //get the student's vocab related to the chosen dictionary
                 $student_vocabs = StudentsVocab::select('students_vocabs.*', 'vocabs.id as wordID', 'vocabs.dictionary_id')
-                    ->leftJoin('vocabs', function ($join) {
-                        $join->on('students_vocabs.word_id', '=', 'vocabs.id');
-                    })
+                    ->leftJoin('vocabs', 'students_vocabs.word_id', '=', 'vocabs.id')
                     ->where("vocabs.dictionary_id", "=", $dictionary->id)
                     ->where("students_vocabs.student_id", "=", $user_id)
                     ->orderBy("students_vocabs.strength", "ASC")
@@ -1096,9 +1090,7 @@ class StudentsQuizzesController extends Controller
                 $student = User::findOrFail($user_id);
                 //get the student's studied grammar rules related to the chosen dictionary
                 $student_grammar_rules = StudentsGrammarRule::select('students_grammar_rules.*', 'grammar_rules.id as ruleID', 'grammar_rules.dictionary_id')
-                    ->leftJoin('grammar_rules', function ($join) {
-                        $join->on('students_grammar_rules.rule_id', '=', 'grammar_rules.id');
-                    })
+                    ->leftJoin('grammar_rules', 'students_grammar_rules.rule_id', '=', 'grammar_rules.id')
                     ->where("grammar_rules.dictionary_id", $dictionary->id)
                     ->where("grammar_rules.primary_rule", 0)
                     ->where("students_grammar_rules.student_id", "=", $user_id)

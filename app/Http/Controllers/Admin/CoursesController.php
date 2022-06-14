@@ -199,9 +199,7 @@ class CoursesController extends Controller
                                     ->with("branch")
                                     ->get();
             }else{
-                $studentCourses  =    CoursesUser::leftJoin('courses', function($join){
-                                                        $join->on('courses.id', '=', 'courses_users.course_id');
-                                                    })
+                $studentCourses  =    CoursesUser::leftJoin('courses', 'courses.id', '=', 'courses_users.course_id')
                                                     ->with('course')
                                                     ->with("student_package")
                                                     ->with("branch")
@@ -333,9 +331,7 @@ class CoursesController extends Controller
         $currentUserID= session()->get('user');
         //get the quizzes for (Adding and editing levels) forms
         $quizzes =  Quiz::select('quizzes.id', 'quizzes.name', 'quizzes.creator_id', 'users.first_name', 'users.surname')
-                    ->leftJoin('users', function($join){
-                        $join->on('quizzes.creator_id', '=', 'users.id');
-                    })
+                    ->leftJoin('users', 'quizzes.creator_id', '=', 'users.id')
                     ->orderByRaw(
                         "CASE WHEN quizzes.creator_id = '$currentUserID' THEN 1 ELSE 2 END ASC"
                     )->get();

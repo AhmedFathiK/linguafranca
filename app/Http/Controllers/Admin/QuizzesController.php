@@ -130,9 +130,7 @@ class QuizzesController extends Controller
         $quizzes =  Quiz::select('quizzes.id', 'quizzes.name', 'quizzes.creator_id', 'users.first_name', 'users.surname')
         ->where('native', '=', '1')
         ->orWhere('quizzes.creator_id', '=', $currentUserID)
-        ->leftJoin('users', function($join){
-            $join->on('quizzes.creator_id', '=', 'users.id');
-        })
+        ->leftJoin('users', 'quizzes.creator_id', '=', 'users.id')
         ->orderByRaw(
             "CASE WHEN quizzes.creator_id = '$currentUserID' THEN 1 ELSE 2 END ASC"
         )->get();
@@ -278,9 +276,7 @@ class QuizzesController extends Controller
         $quizzes =  Quiz::select('quizzes.id', 'quizzes.name', 'quizzes.creator_id', 'users.first_name', 'users.surname')
         ->where('native', '=', '1')
         ->orWhere('quizzes.creator_id', '=', $currentUserID)
-        ->leftJoin('users', function($join){
-            $join->on('quizzes.creator_id', '=', 'users.id');
-        })
+        ->leftJoin('users', 'quizzes.creator_id', '=', 'users.id')
         ->orderByRaw(
             "CASE WHEN quizzes.creator_id = '$currentUserID' THEN 1 ELSE 2 END ASC"
         )->get();

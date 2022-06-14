@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             RolesSeeder::class,
             SiteSettingsSeeder::class,
             SuperAdminSeeder::class,
+            BranchesSeeder::class,
         ]);
     }
 }

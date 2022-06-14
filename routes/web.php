@@ -150,5 +150,5 @@ Route::get('fill-courses', function () {
 
 //test
 Route::get('/test', function (Request $request) {
-    redirect()->route("home");
+
 })->name("test");
