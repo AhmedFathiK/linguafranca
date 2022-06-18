@@ -137,7 +137,7 @@
                 </div>
             </div>
         @endif
-        @if($hasAbility["add_users"] and $hasAbility["edit_users"])
+        @if($hasAbility["add_users"] or $hasAbility["edit_users"])
             <div class="modal fade" id="addAndEditModal" tabindex="-1" role="dialog" aria-hidden="true">
                 <form  id="addAndEditUserForm" action="{{route('store.user')}}" method="post">
                     @method('POST')
@@ -365,7 +365,7 @@
                         render: function ( data, type, row ) {
                             var buttons = ''
                                 @if ($hasAbility["edit_users"])
-                                    +'<a data-userid="'+data+'" data-process="edit" data-toggle="modal" data-target="#addAndEditModal" href="javascript:void(0)" title="Edit The Course">'+
+                                    +'<a data-userid="'+data+'" data-process="edit" data-toggle="modal" data-target="#addAndEditModal" href="javascript:void(0)" title="Edit The User">'+
                                         '<span class="fa-stack" style="vertical-align: top;">'+
                                             '<i class="fas fa-circle fa-stack-2x"></i>'+
                                             '<i  class="fas fa-edit fa-stack-1x"></i>'+

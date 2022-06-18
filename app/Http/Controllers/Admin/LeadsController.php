@@ -58,7 +58,10 @@ class LeadsController extends Controller
             }
             //filter leads if the current user is not a supervisor
             if(!$hasAbility["supervise_leads"]){
-                $leads   =  Lead::where("sales_employee_id", session()->get("user"))->with("sales_employee:id,first_name,surname")->get();
+                $leads   =  Lead::where("sales_employee_id", session()->get("user"))
+                ->with("sales_employee:id,first_name,surname")
+                ->with("course:id,name")
+                ->get();
                 return $leads;
             }
             

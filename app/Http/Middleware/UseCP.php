@@ -19,7 +19,10 @@ class UseCP
     public function handle(Request $request, Closure $next)
     {
         if (!hasAbility('use_cp')){
-            abort(404);
+            if(auth()->user()->role->authority != 1){
+                abort(404);
+            }
+            
         }
         return $next($request);
     }

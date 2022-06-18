@@ -267,7 +267,6 @@
                     $(document).on('show.bs.modal','#expenseModal', function (event) {
                         var button = $(event.relatedTarget); // Button that triggered the modal
                         var modal = $(this);
-                        var row = $("#expense_" + expense_id);
                         if(button.data('process') == "new"){
                             $("#expense").find('input[name="_method"]').val("POST");
                             $("#expense").attr('action', "{{route('store.expense')}}");

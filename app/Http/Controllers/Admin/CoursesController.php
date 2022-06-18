@@ -148,7 +148,8 @@ class CoursesController extends Controller
                     $course->levelsCount = count($course->levels);
                     $course->studentsCount = count($course->students);
                     $course->text = $course->name;
-                    $course->link = route("show.course.levels", ["course" => $course->id]);
+                    $course->levels_link = route("show.course.levels", ["course" => $course->id]);
+                    $course->packages_link = route("show.course.packages", ["course" => $course->id]);
 
                     if($course->levels){
                         foreach ($course->levels as $level) {

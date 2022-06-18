@@ -120,8 +120,9 @@ return [
             'add_expenses_categories'       => 'Add Expenses Categories',
             'edit_expenses_categories'      => 'Edit Expenses Categories',
             'delete_expenses_categories'    => 'Delete Expenses Categories',
-            'add_transactions_manually'     => 'Add Transactions Manually',
-            'confirm_transactions'          => 'Confirm Transactions',
+            'add_transactions'              => 'Add Transactions',
+            'edit_transactions'             => 'Edit Transactions',
+            'delete_transactions'           => 'Delete Transactions',
         ],
     ],
 

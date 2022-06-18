@@ -49,6 +49,7 @@
                                         <th class="searchable" style="width: 20%">Name</th>
                                         <th class="searchable" style="width: 15%">State</th>
                                         <th class="searchable">Phone number</th>
+                                        <th class="searchable">Course</th>
                                         <th class="searchable">Sales Employee</th>
                                         <th class="searchable">National ID</th>
                                         <th class="searchable">University</th>
@@ -69,6 +70,7 @@
                                                 </select>
                                             </th>
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search Phone Number" type="text"></th>
+                                            <th class="searchable padding-10"><input class="form-control" placeholder="Search Course" type="text"></th>
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search Employee" type="text"></th>
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search National ID" type="text" ></th>
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search University" type="text" ></th>
@@ -87,6 +89,7 @@
                                         <th class="searchable" style="width: 20%">Name</th>
                                         <th class="searchable" style="width: 15%">State</th>
                                         <th class="searchable">Phone number</th>
+                                        <th class="searchable">course</th>
                                         <th class="searchable">Sales Employee</th>
                                         <th class="searchable">National ID</th>
                                         <th class="searchable">University</th>
@@ -321,6 +324,14 @@
                             title: 'Phone number'
                         },
                         {
+                            data: 'course',
+                            title: 'course',
+                            render: function ( data, type, row ) {
+                                
+                                return data["name"];
+                            },
+                        },
+                        {
                             data: 'sales_employee.fullname',
                             title: 'Sales Employee',
                             defaultContent: "Not Set"
@@ -354,7 +365,7 @@
                             "sortable":true,
                         },
                         {
-                            "targets": [6,7,8,9],
+                            "targets": [7,8,9,10],
                             "visible": false,
                         }
                     ],
@@ -452,12 +463,9 @@
                 $('#addAndEditModal').on('show.bs.modal', function(event) {
                     var button  = $(event.relatedTarget) // Button that triggered the modal
                     var process = button.data('process') // Extract info from data-* attributes
-                    var lead_id = button.data('leadid'); // Extract info from data-* attributes
                     // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
                     // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
                     var modal = $(this)
-                    var row =   table.row( button.closest("tr") );
-                    var row_data =   row.data();
 
                     if (process == "new"){
                         modal.find('form').attr('action', "{{route('store.lead')}}");
@@ -472,6 +480,9 @@
                         $("#AddAndEditModalSubmitBtn").html("Create");
                         
                     }else if(process == "edit"){
+                        var lead_id = button.data('leadid'); // Extract info from data-* attributes
+                        var row =   table.row( button.closest("tr") );
+                        var row_data =   row.data();
                         modal.find('form').attr('action', '/admincp/leads/' + lead_id);
                         modal.find('input[name="_method"]').val('PATCH');
                         $("#state_col").show();

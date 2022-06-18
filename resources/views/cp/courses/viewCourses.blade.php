@@ -343,7 +343,7 @@
                             render: function ( data, type, row ) {
                                 var buttons = ''
                                             @if ($hasAbility["manage_courses_packages"])
-                                                +'<a href="' + row['link'] + '" title="Course Levels">'+
+                                                +'<a href="' + row['packages_link'] + '" title="Course Packages">'+
                                                     '<span class="fa-stack" style="vertical-align: top;">'+
                                                         '<i class="fas fa-circle fa-stack-2x"></i>'+
                                                         '<i class="fas fa-layer-group fa-stack-1x"></i>'+
@@ -351,7 +351,7 @@
                                                 '</a>'
                                             @endif
                                             @if ($hasAbility["view_courses_levels"])
-                                                +'<a href="' + row['link'] + '" title="Course Levels">'+
+                                                +'<a href="' + row['levels_link'] + '" title="Course Levels">'+
                                                     '<span class="fa-stack" style="vertical-align: top;">'+
                                                         '<i class="fas fa-circle fa-stack-2x"></i>'+
                                                         '<i class="fas fa-sort-amount-down-alt fa-stack-1x"></i>'+

@@ -287,7 +287,9 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
     ################################### Accounting ###############################################
     Route::prefix('admincp/accounting')->group(function () {
         Route::get('/daily-report/{date?}', [AccountingController::class, 'dailyReport'])->name('daily.financial.report');
-        Route::post('daily-report/{date}', [AccountingController::class, 'getDailyReportTransactionsByDateAjax'])->name('get.report.ajax');
+        Route::post('/daily-report/{date}', [AccountingController::class, 'getDailyReportTransactionsByDateAjax'])->name('get.report.ajax');
+        Route::post('/transactions', [AccountingController::class, 'storeTransaction'])->name('store.transaction');
+        Route::patch('/transactions/{transaction}', [AccountingController::class, 'updateTransaction'])->name('update.transaction');
         Route::get('/expenses', [AccountingController::class, 'expenses'])->name('view.expenses');
         Route::post('/expenses/ajax/{from?}/{to?}', [AccountingController::class, 'getExpensesByAjax'])->name('get.expenses.ajax');
         Route::post('/add/expense', [AccountingController::class, 'addExpense'])->name('store.expense');

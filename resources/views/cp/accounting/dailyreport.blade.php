@@ -47,11 +47,17 @@
             <div class="col-12">
                 <div class="card">
                     <div class="card-header">
-                        <h3 class="card-title">Report</h3>
+                        <h3 class="card-title">
+                            Report:
+                            @if ($date)
+                                {{$date}}
+                            @endif
+                        </h3>
                     </div>
                     <!-- /.card-header -->
                     <div class="card-body table-responsive">
                         <h3>Report Information</h3>
+                        
                         <div class="row">
                             <div class="col-12 col-sm-4">
                                 <div class="form-group">
@@ -122,11 +128,25 @@
                                     <input class="form-control" value="{{$page_data['installments']}} EGP" readonly disabled>
                                 </div>
                             </div>
+                            <div class="col-12 col-sm-6">
+                                <div class="form-group">
+                                    <label>Treasury</label>
+                                    <input class="form-control bg-info" value="{{$page_data['treasury']}} EGP" readonly disabled>
+                                </div>
+                            </div>
                         </div>
-                        <table id="users" class="table table-bordered table-striped">
+                        <div class="row mb-1">
+                            <div class="col-12 col-md-6" id="table_btns"></div>
+                            <div class="col-12 col-md-6 d-flex justify-content-end">
+                                <button data-toggle="modal" data-target="#addAndEditModal" data-process="new" class="btn btn-info"><i class="fas fa-plus"></i> Add Transaction</button>
+                            </div>
+                        </div>
+                        <table id="transactions" class="table table-bordered table-striped">
                             <thead>
                                 <tr>
                                     <th></th>
+                                    <th class="searchable"></th>
+                                    <th class="searchable"></th>
                                     <th class="searchable"></th>
                                     <th class="searchable"></th>
                                     <th class="searchable"></th>
@@ -139,6 +159,8 @@
                                         <th class="searchable"><input class="form-control" placeholder="Search In/Out" type="text"></th>
                                         <th class="searchable"><input class="form-control" placeholder="Search Phone Number" type="text"></th>
                                         <th class="searchable"><input class="form-control" placeholder="Search Email" type="text" ></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Confirmed" type="text" ></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Created At" type="text" ></th>
                                     </form>
                                 </tr>
                             </thead>
@@ -153,6 +175,66 @@
                 <!-- /.card -->
             </div>
         </div>
+        @if ($hasAbility['add_transactions'] or $hasAbility['edit_transactions'])
+        <div class="modal fade" id="addAndEditModal" tabindex="-1" role="dialog" aria-hidden="true">
+            <form  id="transaction" action="" method="post">
+                @method('POST')
+                @csrf
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="transactionModalLabel">Add A Transaction</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="container-fluid">
+                                <div class="row">
+                                    <div class="col-12 form-group">
+                                        <Label for="amount">Amount:</Label>
+                                        <input type="number" name="amount" id="amount" value="0" required="required" class="form-control">
+                                    </div>
+                                    @if($hasAbility["edit_transactions"])
+                                        <div class="col-12 form-group">
+                                            <Label for="confirmation">Confirmed:</Label>
+                                            <select class="form-control" name="confirmed" id="confirmation">
+                                                <option value="1" selected>Yes</option>
+                                                <option value="0">No</option>
+                                            </select>
+                                        </div>
+                                    @endif
+                                    @if($hasAbility["edit_transactions"])
+                                        <div class="col-12 form-group">
+                                            <Label for="transaction_branch">Branch:</Label>
+                                            <select class="form-control" name="branch" id="transaction_branch">
+                                                @foreach ($page_data["branches"] as $branch)
+                                                    @if ($branch->id == session()->get("used_branch"))
+                                                        <option value="{{$branch->id}}" selected>{{$branch->name}}</option>
+                                                    @else
+                                                        <option value="{{$branch->id}}">{{$branch->name}}</option>
+                                                    @endif
+                                                    
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    @endif
+                                    <div class="col-12 form-group">
+                                        <Label for="description">Description:</Label>
+                                        <textarea name="description" id="description" maxlength="200" class="form-control"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button id="closeTransactionModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                            <button id="transactionSubmit" type="submit" class="btn btn-primary" onclick="">Add</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    @endif
     </div><!-- /.container-fluid -->
     <!-- /.content -->
 @endsection
@@ -161,7 +243,7 @@
         <script>
             $(document).ready(function () {
                 //{{--############################# <tables_options> #############################--}}
-                    var table = $('#users').DataTable({
+                    var table = $('#transactions').DataTable({
                         orderCellsTop: true,
                         "processing": true,
                         "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],
@@ -178,13 +260,34 @@
                             type:"post"
                         },
                         "createdRow": function( row, data, dataIndex ) {
-                            $(row).attr( 'id', "user_" + data['id'] );
-                            $(row).attr( 'data-first_name', data['first_name'] );
-                            $(row).attr( 'data-surname', data['surname'] );
-                            $(row).attr( 'data-role', data['role_id'] );
-                            $(row).attr( 'data-alt_phone', data['phone2'] );
+                            $(row).attr( 'id', "transaction_" + data['id'] );
                         },
                         "columns":[
+                            {
+                                data: 'id',
+                                render: function ( data, type, row ) {
+                                    var buttons = ''
+                                        @if ($hasAbility["edit_transactions"])
+                                            +'<a data-transactionid="'+data+'" data-process="edit" data-toggle="modal" data-target="#addAndEditModal" href="javascript:void(0)" title="Edit The Course">'+
+                                                '<span class="fa-stack" style="vertical-align: top;">'+
+                                                    '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                    '<i  class="fas fa-edit fa-stack-1x"></i>'+
+                                                '</span>'+
+                                            '</a> '
+                                        @endif
+                                        @if ($hasAbility["delete_transactions"])
+                                            +'<a href="javascript:void(0)" data-toggle="modal" data-target="#suspendUserModal" data-transactionid="'+data+'" title="Suspend the user">'+
+                                                '<span class="fa-stack" style="vertical-align: top;">'+
+                                                    '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                    '<i class="fas fa-trash fa-stack-1x"></i>'+
+                                                '</span>'+
+                                            '</a>'
+                                        @endif;
+                                    return buttons;
+                                },
+                                className: "actionsIcons",
+                                title: 'Actions', 
+                            },
                             {
                                 data: 'type',
                                 title: 'Type'
@@ -201,6 +304,17 @@
                             {
                                 data: 'amount',
                                 title: 'Value'
+                            },
+                            {
+                                data: 'confirmed',
+                                title: 'Confirmed',
+                                render: function ( data, type, row ) {
+                                    if(data == 1){
+                                        return '<div class="form-check"><input class="form-check-input  position-static" type="checkbox" checked disabled></div>';
+                                    }else{
+                                        return '<div class="form-check"><input class="form-check-input  position-static" type="checkbox" disabled></div>';
+                                    }
+                                }
                             },
                             {
                                 data: 'created_at',
@@ -220,11 +334,12 @@
                         ],
                         buttons: ['excel', 'pdf', 'colvis' ],
                         "initComplete": function() {
-                            table.buttons().container().appendTo('.dataTables_wrapper .col-md-6:eq(0)');
+                            //table.buttons().container().appendTo('.dataTables_wrapper .col-md-6:eq(0)');
+                            table.buttons().container().appendTo('#table_btns');
                         },
                     });            
-                    table.buttons().container().appendTo('.dataTables_wrapper .col-md-6:eq(0)');
-                    $('#users thead tr:eq(1) th').each(function(i) {
+                    table.buttons().container().appendTo('#table_btns');
+                    $('#transactions thead tr:eq(1) th').each(function(i) {
                         $(this).css({"text-align":"center", "padding":"12px"});
                         $('input, select', this).on('keyup change clear', function() {
                             if (table.column(i).search() !== this.value) {
@@ -236,6 +351,83 @@
                         });
                     });
                 //{{--############################# </tables_options> #############################--}}
+
+                 //{{--show the modal for edit or adding processes--}}
+                @if($hasAbility['add_transactions'] or $hasAbility['edit_transactions'])
+                    // modal of adding and editing an transaction
+                    $(document).on('show.bs.modal','#addAndEditModal', function (event) {
+                        var button = $(event.relatedTarget); // Button that triggered the modal
+                        var modal = $(this);
+                        var button  = $(event.relatedTarget) // Button that triggered the modal
+                        var process = button.data('process') // Extract info from data-* attributes
+                        if(process == "new"){
+                            $("#transaction").find('input[name="_method"]').val("POST");
+                            $("#transaction").trigger("reset");
+                            $("#transaction").attr('action', "{{route('store.transaction')}}");
+                            $("#amount").val("0");
+                            $("#description").val("");
+                            $("#transactionModalLabel").html("Add A Transaction");
+                            $("#transactionSubmit").html("Add");
+                        }else if (process == "edit"){
+                            @if($hasAbility['edit_transactions'])
+                            var transaction_id = button.data('transactionid'); // Extract info from data-* attributes
+                            var row =   table.row( button.closest("tr") );
+                            var row_data =   row.data();
+                            $("#transaction").find('input[name="_method"]').val("Patch");
+                            $("#transaction").attr('action', "{{route('store.transaction')}}/" + transaction_id);
+                            $("#amount").val(row_data["amount"]);
+                            $("#description").val(row_data["description"]);
+                            $("#confirmation").val(row_data["confirmed"]);
+                            $("#transaction_branch").val(row_data["branch_id"]);
+                            $("#transactionModalLabel").html("Update Transaction");
+                            $("#transactionSubmit").html("Update");
+                            @endif
+                        }
+                    });
+                @endif
+                
+
+                //{{--submit the form for adding or editing an expense--}}
+                $("#transaction").submit(function(event){
+                    event.preventDefault();
+                    var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                    submitButton.prop( 'disabled', true );
+                    var buttonText = submitButton.text();
+                    submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                    $.ajax({
+                        url: $(this).attr('action'),
+                        type: 'post',
+                        data: new FormData(this),
+                        contentType: false,
+                        processData: false,
+                        success: function (Messages) {
+                            for (var key in Messages) {
+                                if (key == "success"){
+                                    toastr.success(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                    $("#transactions").DataTable().ajax.reload(null, false);
+                                    $("#closeTransactionModal").click();
+                                }else if (key == "error") {
+                                    toastr.error(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }else if(key != "success" && key != "error"){
+                                    toastr.error(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }
+                            }
+                        },
+                        error: function () {
+                            submitButton.prop( 'disabled', false );
+                            submitButton.html("Create" );
+                            toastr.error("Failed to complete the process.");
+                        }
+
+                    });
+                }) 
+
             });
         </script>
     

@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Branch;
 use App\Models\Expense;
 use App\Models\ExpensesCategory;
 use App\Models\FinancialTransaction;
+use App\Models\Receipt;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class AccountingController extends Controller
@@ -18,8 +21,17 @@ class AccountingController extends Controller
      */
     public function dailyReport($date = null)
     {
+        $hasAbility = hasAbility(
+            [
+            'view_daily_financial_report',
+            'add_transactions',
+            'edit_transactions',
+            'delete_transactions',
+            ],
+            "get_all"
+        );
         //check if the user has the ability to view the daily financial report
-        if(!hasAbility("view_daily_financial_report")){
+        if(!$hasAbility["view_daily_financial_report"]){
             abort(403);
         }
         if (!$date){
@@ -38,11 +50,16 @@ class AccountingController extends Controller
             'manual_transactions' => 0,
             'converted_money' => 0,
             'outgoing' => 0,
+            'treasury' => 0,
         ];
+        $page_data["branches"] = Branch::whereIn("id", auth()->user()->switchable_branches)->get();
         $transactions = FinancialTransaction::whereDate('created_at', $date)
                                             ->where('confirmed', '1')
                                             ->where('branch_id', session()->get("used_branch"))
                                             ->get();
+        $page_data['treasury'] = FinancialTransaction::where("confirmed", 1)
+        ->where('branch_id', session()->get("used_branch"))
+        ->sum("amount");
         foreach ($transactions as  $transaction) {
             //sum report data fron the transaction details
             switch (lcfirst($transaction->type)) {
@@ -93,7 +110,8 @@ class AccountingController extends Controller
                 $page_data['expenses'] += $transaction->amount;
             }
         }
-        return view("cp.accounting.dailyReport", compact('page_data', 'date'));
+
+        return view("cp.accounting.dailyReport", compact('page_data', 'date', 'hasAbility'));
     }
 
     /**
@@ -111,7 +129,6 @@ class AccountingController extends Controller
             $date = date("Y-m-d", strtotime(now()));
         }
         $transactions = FinancialTransaction::whereDate('created_at', $date)
-                                            ->where('confirmed', '1')
                                             ->where('branch_id', session()->get("used_branch"))
                                             ->orderBy("id", "ASC")
                                             ->get();
@@ -391,14 +408,57 @@ class AccountingController extends Controller
     }
 
     /**
-     * Display the specified resource.
+     * Display the transactions.
      *
      * @param  \App\Models\FinancialTransaction  $financialTransaction
      * @return \Illuminate\Http\Response
      */
-    public function show(FinancialTransaction $financialTransaction)
+    public function storeTransaction(Request $request)
     {
-        //
+        //check if the user has the ability to view the daily financial report
+        $hasAbility = hasAbility(["add_transactions", "edit_transactions"], "get_all");
+        if(!$hasAbility["add_transactions"]){
+            abort(403);
+        }
+        ############################### <validation of the form fields> ############################
+        $rules      = $this->getRules('addTransaction');
+        $messages   = $this->getMessages('addTransaction');
+        $validator  = Validator::make($request->all(), $rules, $messages);
+        if ($validator->fails()) {
+            return $validator->errors();
+        }
+        ##############################</validation of the form fields>############################
+        $transaction = new FinancialTransaction;
+        $transaction->amount = $request->amount;
+        $transaction->description = $request->description;
+        if($request->amount >= 0){
+            $transaction->in_out = "Opt-in";
+        }else{
+            $transaction->in_out = "Opt-out";
+        }
+        $transaction->type = "manual_transaction";
+        if($hasAbility["edit_transactions"]){
+            $transaction->confirmed = $request->confirmed;
+        }else{
+            $transaction->confirmed = 0;
+        }
+        
+        if($request->branch){
+            $transaction->branch_id = $request->branch;
+        }else{
+            $transaction->branch_id = session()->get("used_branch");
+        }
+        $transaction->creator_id = session()->get("user");
+        $transaction->updated_by = session()->get("user");
+
+        try {
+            $transaction->save();
+        } catch (\Exception $ex) {
+            //throw $ex;
+            return ["error" => $ex->getMessage()];
+            return ["error" => "Someting went wrong"];
+        }
+        return ["success" => "Added Successfully"];
     }
 
     /**
@@ -419,9 +479,60 @@ class AccountingController extends Controller
      * @param  \App\Models\FinancialTransaction  $financialTransaction
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, FinancialTransaction $financialTransaction)
+    public function updateTransaction(Request $request, FinancialTransaction $transaction)
     {
-        //
+        //check if the user has the ability to view the daily financial report
+        if(!hasAbility("edit_transactions")){
+            abort(403);
+        }
+        ############################### <validation of the form fields> ############################
+        $rules      = $this->getRules('addTransaction');
+        $messages   = $this->getMessages('addTransaction');
+        $validator  = Validator::make($request->all(), $rules, $messages);
+        if ($validator->fails()) {
+            return $validator->errors();
+        }
+        ##############################</validation of the form fields>############################
+        $transaction->amount = $request->amount;
+        $transaction->description = $request->description;
+        if($request->amount >= 0){
+            $transaction->in_out = "Opt-in";
+        }else{
+            $transaction->in_out = "Opt-out";
+        }
+        $transaction->type = "manual_transaction";
+        $transaction->confirmed = $request->confirmed;
+        if($request->branch){
+            $transaction->branch_id = $request->branch;
+        }else{
+            $transaction->branch_id = session()->get("used_branch");
+        }
+        
+        $transaction->updated_by = session()->get("user");
+
+        try {
+            
+            DB::transaction(function () use($transaction)
+            {
+                $transaction->save();
+                //change the branch of the related receipt
+                if($transaction->receipt_id){
+                    $transaction_receipt = Receipt::where("id", $transaction->receipt_id)
+                    ->update(["branch_id" => $transaction->branch_id, "updated_by" => session()->get("user")]);
+                }
+                //change the branch of the related expense
+                if($transaction->expense_id){
+                    $transaction_expense = Expense::where("id", $transaction->expense_id)
+                    ->update(["branch_id" => $transaction->branch_id, "updated_by" => session()->get("user")]);
+                }
+            });
+        } catch (\Exception $ex) {
+            //throw $ex;
+            return ["error" => $ex->getMessage()];
+            return ["error" => "Someting went wrong"];
+        }
+
+        return ["success" => "Updated Successfully"];
     }
 
     /**
@@ -449,6 +560,15 @@ class AccountingController extends Controller
                     'expense_category'      =>  'required|exists:expenses_categories,id',
                     'amount'                =>  'required|numeric|min:1',
                     'description'           =>  'max:200'
+                ];
+                return $rules;
+            break;
+            case "addTransaction":
+                $rules = [
+                    'amount'                =>  'required|numeric',
+                    'branch'                =>  'exists:branches,id',
+                    'confirmed'             =>  'boolean',
+                    'description'           =>  'required|max:200'
                 ];
                 return $rules;
             break;
