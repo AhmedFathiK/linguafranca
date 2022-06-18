@@ -111,7 +111,7 @@ class AccountingController extends Controller
             }
         }
 
-        return view("cp.accounting.dailyReport", compact('page_data', 'date', 'hasAbility'));
+        return view("cp.accounting.dailyFinancialReport", compact('page_data', 'date', 'hasAbility'));
     }
 
     /**
