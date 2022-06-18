@@ -57,7 +57,7 @@
         <div class="pr-1 mb-3 mb-xl-0">
             <button id="print_last_receipt" class="btn btn-warning"><i class="fas fa-print"></i> Print the last Receipt</button>
         </div>
-        @if($hasAbility["add_users"] and $hasAbility["assign_roles"])
+        @if($hasAbility["add_users"])
             <div class="mb-3 mb-xl-0">
                 <button data-toggle="modal" data-target="#add_student_modal" class="btn btn-info"><i class="fas fa-plus"></i> Add a Student</button>
             </div>
@@ -212,7 +212,7 @@
                 <!-- /.card -->
             </div>
         </div>
-        @if($hasAbility["add_users"] and $hasAbility["assign_roles"])
+        @if($hasAbility["add_users"])
             <div class="modal fade" id="add_student_modal" tabindex="-1" role="dialog" aria-hidden="true">
                 <form  id="add_student" action="{{route('add.student')}}" method="post">
                     @method('POST')
@@ -1097,7 +1097,7 @@
                     });
                 //{{--############################# </initialize_the_select2> #############################--}}
                 
-                @if($hasAbility["add_users"] and $hasAbility["assign_roles"])
+                @if($hasAbility["add_users"])
                     //{{--############################# <add_student> ##################################--}}
                         $('#add_student_modal').on('show.bs.modal', function(event) {
                             var button = $(event.relatedTarget); // Button that triggered the modal

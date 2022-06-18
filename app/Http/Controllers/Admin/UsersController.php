@@ -372,7 +372,7 @@ class UsersController extends Controller
      * @param  \App\Models\User  $user (Optional)
      * @return a view of student options
      */
-    public function showStudent(User $user = null)
+    public function studentOptions(User $user = null)
     {
         //check permissions
         if (!hasAbility(['view_users'])) {
@@ -388,7 +388,6 @@ class UsersController extends Controller
 
         $hasAbility = hasAbility(
             [
-                'assign_roles',
                 'add_users',
                 'enroll_courses_students',
                 'edit_reciepts',
@@ -578,6 +577,8 @@ class UsersController extends Controller
             $student->university    = $request->university;
             $student->faculty       = $request->faculty;
             $student->national_id   = $request->national_id;
+            $student->switchable_branches   = [session()->get("used_branch")];
+            $student->used_branch   = session()->get("used_branch");
             $student->creator_id    = session()->get('user');
             $student->updated_by    = session()->get('user');
             $student->save();

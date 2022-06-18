@@ -220,7 +220,7 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
 
         //Students
         Route::post('/student-search/{search}', [UsersController::class, 'getStudentByPhoneOrName'])->name('get.student.by.phone');
-        Route::get('/options/student/{user?}', [UsersController::class, 'showStudent'])->name('show.student');
+        Route::get('/options/student/{user?}', [UsersController::class, 'studentOptions'])->name('show.student');
         Route::get('/report/student/{user?}', [StudentsReportsController::class, 'index'])->name('show.student.report');
         Route::post('/report/{report}/student/{user}', [StudentsReportsController::class, 'report'])->name('show.student.report.ajax');
         Route::post('/follow-up/{user?}', [UsersController::class, 'followUp'])->name('follow.student.up');
