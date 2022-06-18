@@ -138,7 +138,9 @@
                         <div class="row mb-1">
                             <div class="col-12 col-md-6" id="table_btns"></div>
                             <div class="col-12 col-md-6 d-flex justify-content-end">
-                                <button data-toggle="modal" data-target="#addAndEditModal" data-process="new" class="btn btn-info"><i class="fas fa-plus"></i> Add Transaction</button>
+                                @if ($hasAbility["add_transactions"])
+                                    <button data-toggle="modal" data-target="#addAndEditModal" data-process="new" class="btn btn-info"><i class="fas fa-plus"></i> Add Transaction</button>
+                                @endif
                             </div>
                         </div>
                         <table id="transactions" class="table table-bordered table-striped">
