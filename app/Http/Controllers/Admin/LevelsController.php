@@ -240,7 +240,8 @@ class LevelsController extends Controller
         ##############################</validation of the form fields>############################
 
         ############################## <inserting the level data> ################################
-        $last_level = Level::where('course_id', '=', $course->id)->orderBy('level_order','DESC')->first();
+        $last_level = Level::where('course_id', $course->id)->orderBy('level_order','DESC')->first();
+        return ["error"=> $last_level->name];
         $level = new Level;
         $level->name            = $request->name;
         $level->course_id       = $request->course;
