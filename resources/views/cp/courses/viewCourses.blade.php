@@ -497,8 +497,6 @@
                 $(document).on('show.bs.modal','#courseModal', function (event) {
                     var button = $(event.relatedTarget); // Button that triggered the modal
                     var modal = $(this);
-                    var row =   table.row( button.closest("tr") );
-                    var row_data =   row.data();
                     if(button.data('process') == "new"){
                         $("#course").find('input[name="_method"]').val("Post");
                         $("#course").attr('action', "{{route('store.course')}}");
@@ -513,6 +511,8 @@
                         $("#state").prop('required',false);
                         $("#courseSubmitBtn").html("Create");
                     }else if (button.data('process') == "edit"){
+                        var row =   table.row( button.closest("tr") );
+                        var row_data =   row.data();
                         var course_id           = button.data('courseid'); // Extract info from data-* attributes
                         var course_name         = row_data["name"];
                         var course_description  = row_data["description"];

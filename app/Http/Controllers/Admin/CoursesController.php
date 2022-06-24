@@ -346,8 +346,38 @@ class CoursesController extends Controller
         }
         $hasAbility['edit_courses'] = hasAbility('edit_courses');
         return view('cp.courses.viewCourseLevels', compact('course', 'quizzes','hasAbility')); 
-    }    
-    
+    }  
+
+    /**
+     * Show the levels of a specified course via AJAX.
+     *
+     * @param  \App\Models\course  $course
+     * @return \Illuminate\Http\Response
+     */
+    public function showCourseLevelsAjax(Course $course)
+    {
+        //check if the user has the ability to edit any courses
+        if (!hasAbility(['view_courses_levels'])){
+            abort(403); 
+        }
+        $currentUserID= session()->get('user');
+        //get the quizzes for (Adding and editing levels) forms
+        $quizzes =  Quiz::select('quizzes.id', 'quizzes.name', 'quizzes.creator_id', 'users.first_name', 'users.surname')
+                    ->leftJoin('users', 'quizzes.creator_id', '=', 'users.id')
+                    ->orderByRaw(
+                        "CASE WHEN quizzes.creator_id = '$currentUserID' THEN 1 ELSE 2 END ASC"
+                    )->get();
+        // preceed the quiz name by the quiz creator name
+        foreach($quizzes as $quiz){
+            if($quiz->creator_id == $currentUserID){
+                $quiz->name = "By You: " . $quiz->name;
+            }else{
+                $quiz->name = "By " . $quiz->first_name ." " . $quiz->surname . ": " . $quiz->name;
+            }
+        }
+        $hasAbility['edit_courses'] = hasAbility('edit_courses');
+        return view('cp.courses.viewCourseLevels', compact('course', 'quizzes','hasAbility')); 
+    } 
     /**
      * Show the levels of a specified course.
      *
@@ -1128,7 +1158,6 @@ class CoursesController extends Controller
                 ];
                 $rules = [
                     'course_name'           =>  'required|min:5|max:60',
-                    'price'                 =>  'required|numeric|min:0',
                     'level_time'            =>  'required|numeric|min:1',
                     'max_absence_times'     =>  'required|numeric|min:0',
                     'max_absence_in_a_row'  =>  'required|numeric|min:0',
