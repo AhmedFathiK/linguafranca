@@ -210,6 +210,7 @@ class QuizzesController extends Controller
                 $quiz->native = $request->native_site_quiz;
             }
             $quiz->limited_time = round($request->limited_time,0 , PHP_ROUND_HALF_DOWN) * 60;
+            $quiz->price = $request->price;
             $quiz->creator_id = session()->get('user');
             
             $quiz->save();
@@ -371,6 +372,7 @@ class QuizzesController extends Controller
                 $quiz->native = $request->native_site_quiz;
             }
             $quiz->limited_time = round($request->limited_time,0 , PHP_ROUND_HALF_DOWN) * 60;
+            $quiz->price = $request->price;
             $quiz->save();
             ############################## </inserting_the_quiz_data> ################################
         }catch(\Throwable $th){
@@ -561,6 +563,7 @@ class QuizzesController extends Controller
                     'image'                     =>  'mimes:jpg,bmp,png|max:200',
                     'unlocked_by'               =>  'array',
                     'limited_time'              =>  'numeric|between:0,43200',
+                    'price'                     =>  'numeric|min:0',
                     'course'                    =>  'required|exists:courses,id',
                     'show_comments'             =>  'required|in:' . implode(',', $yesOrNo),
                     'paginate_questions'        =>  'required|in:' . implode(',', $yesOrNo),

@@ -67,6 +67,10 @@
                                         <input name="limited_time" id="limited_time" type="number" value="{{$quiz->limited_time / 60}}" min="0" max="43200"  class="form-control" required>
                                     </div>
                                     <div class="form-group">
+                                        <label>Price</label>
+                                        <input name="price" id="price" type="number" value="{{$quiz->price}}" min="0"  class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
                                         <label>Unlocked by</label>
                                         <select name="unlocked_by[]" id="unlocked_by"
                                             class="form-control selectpicker" multiple>
