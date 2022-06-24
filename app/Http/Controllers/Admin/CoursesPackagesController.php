@@ -106,13 +106,14 @@ class CoursesPackagesController extends Controller
         $package->price = $request->level_price * $package_levels_count;
         $package->starting_level_id = $request->starting_level;
         $package->ending_level_id = $request->ending_level;
-        $package->preceeding_package = $request->pre_package;
+        $package->preceeding_package_id = $request->pre_package;
         $package->creator_id = session()->get("user");
         $package->updated_by = session()->get("user");
 
         try {
             $package->save();
         } catch (\Exception $ex) {
+            return ["error"=> $ex->getMessage()];
             return ["error" => "Something went wrong."];
         }
         return ["success" => "Added Successfully!"];
