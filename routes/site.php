@@ -34,6 +34,10 @@ use Illuminate\Support\Facades\Session;
 */
 //login
 Route::post('/session', [UserAuth::class, 'userLogin'])->name("check.login");
+Route::get('/registration_form', [StudentsController::class, 'registrationForm'])->name("registration.form");
+Route::get('/facebook_page', function () {
+    return redirect("https://facebook.com/topnotch.academy.official");
+})->name("facebook.page");
 
 /* Route::get('login/', function () {
     App::setlocale('en');
