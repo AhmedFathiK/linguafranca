@@ -187,7 +187,7 @@
                                         </div>
                                         <div class="col-6 form-group">
                                             <label for="branches">Switchable Branches:</label>
-                                            <select name="branches" id="branches" class="form-control" multiple>
+                                            <select name="branches[]" id="branches" class="form-control" multiple>
                                                 <option label="Select Branches"></option>
                                             </select>                                                
                                         </div>

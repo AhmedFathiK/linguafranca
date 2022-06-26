@@ -201,7 +201,6 @@
             theme: 'bootstrap4',
             placeholder: "Select A Course",
             allowClear: true,
-            minimumInputLength: 2,
             ajax: {
                 url: function (params) {
                     if(params.term == null){
@@ -239,6 +238,7 @@
                         if (key == "success"){
                             toastr.success(Messages[key]);
                             $("#quiz").trigger('reset');
+                            $("#course").val(null).empty().trigger("change");
                         }else{
                             toastr.error(Messages[key]);
                         }

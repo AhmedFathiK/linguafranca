@@ -1167,7 +1167,6 @@
                             theme: 'bootstrap4',
                             placeholder: "Select A Course",
                             allowClear: true,
-                            minimumInputLength: 2,
                             dropdownParent: "#new_course_modal",
                             ajax: {
                                 url: function (params) {

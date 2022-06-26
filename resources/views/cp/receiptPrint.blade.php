@@ -15,13 +15,19 @@
             height: 100px;
         }
     }
+    #receipt-bg{
+        position: fixed;
+        left: 25%;
+    }
 </style>
 
 @endsection
 
 @section('content')
 				<!-- row -->
-				<div class="row row-sm">
+                <img class="watermark" style="position: absolute;top: 200px;left: 300px;z-index: 2;opacity: 0.15;height: 600px;" src="/public/assets/img/brand/favicon-white.png">
+
+				<div class="row row-sm receipt">
 					<div class="col-md-12 col-xl-12">
 						<div class=" main-content-body-invoice">
 							<div class="card card-invoice">

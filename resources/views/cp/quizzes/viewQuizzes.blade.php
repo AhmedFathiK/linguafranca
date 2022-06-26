@@ -50,6 +50,8 @@
                                     <th>#</th>
                                     <th class="searchable">Name</th>
                                     <th class="searchable">description</th>
+                                    <th class="searchable">Price</th>
+                                    <th class="searchable">Course</th>
                                     <th class="searchable">Created by</th>
                                     <th>Actions</th>
                                 </tr>
@@ -61,6 +63,8 @@
                                         <td>{{ $index++ }}</td>
                                         <td>{{ $quiz['name'] }}</td>
                                         <td>{{ $quiz->description }}</td>
+                                        <td>{{ $quiz->price }}</td>
+                                        <td>{{ $quiz->course->name }}</td>
                                         <td>
                                             <a class="{{suspendedClass($quiz->creator)}}" href="#">
                                                 {{$quiz->creator->FullName}}
@@ -92,9 +96,11 @@
                             <tfoot>
                                 <tr>
                                     <th>#</th>
-                                    <th>Name</th>
-                                    <th>Created by</th>
-                                    <th>State</th>
+                                    <th class="searchable">Name</th>
+                                    <th class="searchable">description</th>
+                                    <th class="searchable">Price</th>
+                                    <th class="searchable">Course</th>
+                                    <th class="searchable">Created by</th>
                                     <th>Actions</th>
                                 </tr>
                             </tfoot>
@@ -139,7 +145,7 @@
         var table = $("#quizzes").DataTable({
                 orderCellsTop: true,
                 fixedHeader: true,
-                "order": [[ 1, "asc" ]],
+                "order": [[ 0, "asc" ]],
                 autoWidth: false,
                 responsive: {
                     details: {
