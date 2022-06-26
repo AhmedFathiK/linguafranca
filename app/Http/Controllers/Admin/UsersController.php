@@ -581,11 +581,21 @@ class UsersController extends Controller
             $student->used_branch   = session()->get("used_branch");
             $student->creator_id    = session()->get('user');
             $student->updated_by    = session()->get('user');
-            $student->save();
-
-            $lead->state = "done";
-            $lead->done_date = now();
-            $lead->save();
+            
+            if($lead){
+                //set lead state to done
+                $lead->state = "done";
+                $lead->done_date = now();
+            }
+            
+            
+            DB::transaction(function () use($student, $lead)
+            {
+                $student->save();
+                if($lead){
+                    $lead->save();
+                }
+            });
             return ["success" => "The student was created successfully."];
             ############################## </inserting the user data> ################################
         } catch (\Exception $ex) {

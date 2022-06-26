@@ -637,11 +637,7 @@ class CoursesController extends Controller
 
                 //add the transaction        
                 $transaction = new FinancialTransaction;
-                if($request->voucher){
-                    $transaction->amount        = $student_package->price_after_voucher;
-                }else{
-                    $transaction->amount        = $student_package->original_price;
-                }
+                $transaction->amount        = $receipt->paid;
                 $transaction->description   = "Course Enrollment";
                 $transaction->in_out        = "Opt-in";
                 $transaction->confirmed     = "1";
