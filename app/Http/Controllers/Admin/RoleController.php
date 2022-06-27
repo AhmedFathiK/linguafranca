@@ -115,7 +115,7 @@ class RoleController extends Controller
         //if the user is the superAdmin, all the permissions will be shown
         if($loggedUserAuthority == 1){
             $permissions = config('global.permissions');
-            return view('cp.roles.editRole' , compact('role','permissions'));
+            return view('cp.roles.createRole' , compact('permissions'));
         }
 
         //if the user is not the super admin
