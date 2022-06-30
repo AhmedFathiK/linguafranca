@@ -84,6 +84,8 @@ class UsersController extends Controller
         //check if the user manipulated datatable page length input to get results more than 100 per page
         if ($request->length > 100) {
             $request->length = 100;
+        }elseif ($request->length == -1) {
+            $request->length == 1000000000;
         }
         ###################### End Validation #########################
 

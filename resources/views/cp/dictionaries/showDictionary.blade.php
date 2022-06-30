@@ -167,7 +167,7 @@
                                                 <div class="col-6 form-group" id="state_select">
                                                     <Label for="state">Add to dictionary:</Label>
                                                     <select name="state" id="state"  class="form-control selectpicker" required>
-                                                        <option value="1">Yes</option>
+                                                        <option value="1" selected>Yes</option>
                                                         <option value="0">No</option>
                                                     </select>
                                                 </div>
@@ -408,7 +408,7 @@
                             $("#word_audio").closest(".custom-player-container").hide();
                             $("#example_audio").attr('src', "");
                             $("#example_audio").closest(".custom-player-container").hide();
-                            $("#state").val(null).trigger("change");
+                            $("#state").val(1).trigger("change");
                             $("#vocabSubmitBtn").html("Add");
                         }else if (button.data('process') == "edit"){
                             var word_id             = button.data('wordid'); // Extract info from data-* attributes
