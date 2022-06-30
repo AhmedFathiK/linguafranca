@@ -34,7 +34,7 @@ class OffersController extends Controller
      * @param    $course
      * @return \Illuminate\Http\Response
      */
-    public function getCourseOffersAjax($course, $excluded_offer = 0,$search = "undefined")
+    public function getCourseOffersAjax($course,$search = "undefined")
     {
         //check if the user has the ability to edit any courses
         if (!hasAbility(['manage_courses_offers'])){
