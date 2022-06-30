@@ -38,35 +38,55 @@ class GroupsController extends Controller
             //return error if the user doesn't have the ability to view groups
             abort(403);
         }
-        try {
-            //View all the groups if the user has the ability to view them 
-            $groups         =  Group::with('creator')->with('course')->with('instructor')->orderBy('id', 'ASC')->where("branch_id", session()->get("used_branch"))->get();
-            $courses        =  Course::select('id', 'name')
-                ->with('levels:id,name,course_id')
-                ->orderBy('id', 'ASC')
-                ->get();
-            $instructors    =  User::where('role_id', '=', $this->site_settings->instructors_role_id)->get();
-            //put the abilities in an array in order not to use the function "hasAbility" a lot 
-            //and reduce queries especially in loops
-            $permessions = [
-                'view_groups_students',
-                'edit_groups',
-                'add_groups',
-                'delete_groups',
-                'edit_group_timeline',
-                'view_group_users',
-                'view_groups_attendance',
-            ];
-            $hasAbility  =    hasAbility($permessions, "get_all");
-            $index = 1;
+        //put the abilities in an array in order not to use the function "hasAbility" a lot 
+        //and reduce queries especially in loops
+        $permessions = [
+            'view_groups_students',
+            'edit_groups',
+            'add_groups',
+            'delete_groups',
+            'edit_group_timeline',
+            'view_group_users',
+            'view_groups_attendance',
+        ];
+        $site_settings = $this->site_settings;
+        //View all the groups if the user has the ability to view them 
+        $instructors         =  User::select("id", "first_name", "surname")
+        ->where("role_id", $site_settings->instructors_role_id)
+        ->get();
 
-            return view('cp.groups.viewGroups', compact('groups', 'index', 'hasAbility', 'courses', 'instructors'));
-        } catch (\Exception $ex) {
-            //return ['error' => $ex->getMessage()];
-            return ['error' => 'Something went wrong.'];
-        }
+        $hasAbility  =    hasAbility($permessions, "get_all");
+        return view('cp.groups.viewGroups', compact('hasAbility', 'instructors'));
     }
 
+        /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function getGroupsAjax(Course $course = null)
+    {
+        //check if the user has the ability to view the groups
+        if (!hasAbility(['view_groups'])) {
+            //return error if the user doesn't have the ability to view groups
+            abort(403);
+        }
+        
+        //View all the groups if the user has the ability to view them 
+        $groups         =  Group::with('creator:id,first_name,surname')
+        ->with('course')
+        ->with("level")
+        ->with('instructor:id,first_name,surname')
+        ->orderBy('id', 'ASC')
+        ->where("branch_id", session()->get("used_branch"))
+        ->get();
+
+        foreach ($groups as $group) {
+            $group->remaining = $group->remaining;
+        }
+    
+        return $groups;
+    }
     /**
      * Display a listing of the resource.
      *

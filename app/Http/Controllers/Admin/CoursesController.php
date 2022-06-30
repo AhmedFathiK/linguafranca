@@ -60,6 +60,7 @@ class CoursesController extends Controller
             "delete_courses",
             "view_courses_levels",
             "manage_courses_packages",
+            "manage_courses_offers",
         ];
         $hasAbility             = hasAbility($permissions, "get_all");
         return view('cp.courses.viewCourses', compact('hasAbility'));
@@ -150,6 +151,7 @@ class CoursesController extends Controller
                     $course->text = $course->name;
                     $course->levels_link = route("show.course.levels", ["course" => $course->id]);
                     $course->packages_link = route("show.course.packages", ["course" => $course->id]);
+                    $course->offers_link = route("show.course.offers", ["course" => $course->id]);
 
                     if($course->levels){
                         foreach ($course->levels as $level) {

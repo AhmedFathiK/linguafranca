@@ -350,6 +350,14 @@
                                                     '</span>'+
                                                 '</a>'
                                             @endif
+                                            @if ($hasAbility["manage_courses_offers"])
+                                                +'<a href="' + row['offers_link'] + '" title="Course Offers">'+
+                                                    '<span class="fa-stack" style="vertical-align: top;">'+
+                                                        '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                        '<i class="fas fa-tags fa-stack-1x"></i>'+
+                                                    '</span>'+
+                                                '</a>'
+                                            @endif
                                             @if ($hasAbility["view_courses_levels"])
                                                 +'<a href="' + row['levels_link'] + '" title="Course Levels">'+
                                                     '<span class="fa-stack" style="vertical-align: top;">'+

@@ -68,6 +68,7 @@ return [
             'view_courses'                  => 'View Courses',
             'view_courses_levels'           => 'View Courses Levels',
             'manage_courses_packages'       => 'Manage Courses Packages',
+            'manage_courses_offers'         => 'Manage Courses Offers',
             'add_courses'                   => 'Add Courses',
             'edit_courses'                  => 'Edit Courses',
             'delete_courses'                => 'Delete Courses',
@@ -143,7 +144,10 @@ return [
         'exclamation'           => 'exclamation',
         'phrase'                => 'phrase',
         'idiom'                 => 'idiom',
-        'proverb'               => 'proverb'
+        'proverb'               => 'proverb',
+        'expression'            => 'expression',
+        'sentence'              => 'sentence',
+        'question'              => 'question'
     ],
 
 ];

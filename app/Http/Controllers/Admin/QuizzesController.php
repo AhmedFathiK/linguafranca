@@ -34,11 +34,14 @@ class QuizzesController extends Controller
         $index=1;
         //View all the quizzes if the user has the ability to view them
         if($hasAbility['edit_quizzes']){
-            $quizzes =  Quiz::with('creator')->orderBy('id','ASC')->get();
+            $quizzes =  Quiz::with('creator:id,first_name,surname')->with("course:id,name")->orderBy('id','ASC')->get();
         }else{
-            $quizzes = Quiz::where('native', '=', '1')->orWhere(function ($query){
-                $query->where('native', '=', '0')->where('creator_id', '=', session()->get('user'));
-            })->get();
+            $quizzes = Quiz::where('native', '1')->orWhere(function ($query){
+                $query->where('native', '0')->where('creator_id', '=', session()->get('user'));
+            })
+            ->with('creator:id,first_name,surname')
+            ->with("course")
+            ->get();
         }
         return view('cp.quizzes.viewQuizzes', compact('quizzes','index', 'hasAbility'));
     }

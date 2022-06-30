@@ -21,7 +21,7 @@ class CoursesPackagesController extends Controller
      */
     public function index(Course $course)
     {
-         //check if the user has the ability to edit any courses
+        //check if the user has the ability to edit any courses
         if (!hasAbility(['manage_courses_packages'])){
             abort(403); 
         }
@@ -30,9 +30,11 @@ class CoursesPackagesController extends Controller
     }
 
     /**
-     * Show the levels of a specified course.
+     * Show the packages of a specified course.
      *
-     * @param  \App\Models\course  $course
+     * @param  $course
+     * @param  $excluded_package to avoid including the same package under editing in the preceeding packages list
+     * @param  $search 
      * @return \Illuminate\Http\Response
      */
     public function getCoursePackagesAjax($course, $excluded_package = 0,$search = "undefined")

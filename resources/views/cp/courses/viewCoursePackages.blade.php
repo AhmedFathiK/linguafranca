@@ -550,8 +550,6 @@
                         $("#exams").val(null).trigger("change");
                         $("#books").val(null).trigger("change");
                         $("#pre_package").val(null).trigger("change");
-                        $("#state_select").hide();
-                        $("#state").prop('required',false);
                         $("#courseSubmitBtn").html("Create");
                     }else if (button.data('process') == "edit"){
                         var row                 =   table.row( button.closest("tr") );

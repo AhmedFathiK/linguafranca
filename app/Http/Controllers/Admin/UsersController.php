@@ -689,6 +689,13 @@ class UsersController extends Controller
             $user->faculty      = $request->faculty;
             $user->national_id  = $request->national_id;
             $user->updated_by   = session()->get('user');
+            if ($request->branches) {
+                $user->switchable_branches = $request->branches;
+                $user->used_branch = $request->branches[0];
+            } else {
+                $user->switchable_branches = [session()->get("used_branch")];
+                $user->used_branch = [session()->get("used_branch")];
+            }
             $user->save();
             return ["success" => "The user was updated successfully."];
             ############################## </inserting the user data> ################################

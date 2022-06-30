@@ -22,6 +22,7 @@ use App\Http\Controllers\Admin\BranchesController;
 use App\Http\Controllers\Admin\CoursesPackagesController;
 use App\Http\Controllers\Admin\GrammarRulesController;
 use App\Http\Controllers\Admin\LeadsController;
+use App\Http\Controllers\Admin\OffersController;
 use App\Http\Controllers\Admin\SiteSettingsController;
 use App\Http\Controllers\Admin\StudentsReportsController;
 use GuzzleHttp\Middleware;
@@ -135,6 +136,13 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::post('/{course?}/package', [CoursesPackagesController::class, 'store'])->name('store.course.package');
         Route::patch('/{course?}/package/{package?}', [CoursesPackagesController::class, 'update'])->name('update.course.package');
         Route::delete('/{course?}/package/{package?}', [CoursesPackagesController::class, 'destroy'])->name('delete.course.package');
+        
+        //offers
+        Route::post('/{course?}/offers/ajax/{search?}', [OffersController::class, 'getCourseOffersAjax'])->name('get.course.offers.ajax');
+        Route::get('/{course?}/offers', [OffersController::class, 'index'])->name('show.course.offers');
+        Route::post('/{course?}/offer', [OffersController::class, 'store'])->name('store.course.offer');
+        Route::patch('/{course?}/offer/{offer?}', [OffersController::class, 'update'])->name('update.course.offer');
+        Route::delete('/{course?}/offer/{offer?}', [OffersController::class, 'destroy'])->name('delete.course.offer');
     });
     ###################################### End Courses #######################################
 
@@ -162,6 +170,7 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
     Route::group(['prefix' => 'admincp/groups'], function () {
         //groups listing page
         Route::get('/', [GroupsController::class, 'index'])->name('view.groups');
+        Route::post('/ajax', [GroupsController::class, 'getGroupsAjax'])->name('view.groups.ajax');
         Route::get('/{group}/info', [GroupsController::class, 'info'])->name('show.group.info');
         Route::post('/{group}/info/ajax', [GroupsController::class, 'getGroupStudentsAjax'])->name('show.group.info.ajax');
         Route::get('/course/{course}', [GroupsController::class, 'index'])->name('view.course.groups');

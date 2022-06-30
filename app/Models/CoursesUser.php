@@ -38,7 +38,7 @@ class CoursesUser extends Model
             $group->id = "";
             $group->name = "";
             return $group;
-        });;
+        });
     }
 
     public function student(){
