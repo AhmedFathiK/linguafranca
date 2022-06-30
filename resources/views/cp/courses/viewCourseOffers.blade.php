@@ -210,7 +210,7 @@
                     "order": [[ 1, "asc" ]],
                     autoWidth: false,
                     ajax:{
-                        url:"{{route('get.course.offers.ajax', ['course'=>$course->id, 'excluded_offer'=> 0, 'search' => 'undefined'])}}",
+                        url:"{{route('get.course.offers.ajax', ['course'=>$course->id, 'search' => 'undefined'])}}",
                         dataSrc: "",
                         type:"post",
                         data:{

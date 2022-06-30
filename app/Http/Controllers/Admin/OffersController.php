@@ -30,7 +30,6 @@ class OffersController extends Controller
      * Show the offers of a specified course.
      *
      * @param    $course
-     * @param    $excluded_offer
      * @param    $course
      * @return \Illuminate\Http\Response
      */
