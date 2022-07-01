@@ -290,7 +290,10 @@ class VocabController extends Controller
                     'exclamation',
                     'phrase',
                     'idiom',
-                    'proverb'
+                    'proverb',
+                    'expression',
+                    'sentence',
+                    'question'
                 ];
                 $rules = [
                     'word'                      =>  'required|max:255',

@@ -76,7 +76,7 @@
                                     <tr>
                                         <th>id</th>
                                         <th class="searchable">Word</th>
-                                        <th class="searchable">Word Tybe</th>
+                                        <th class="searchable">Word Type</th>
                                         <th class="searchable">Definition</th>
                                         <th class="searchable">Translation</th>
                                         <th class="searchable">Example</th>
@@ -102,7 +102,7 @@
                                     <tr>
                                         <th>id</th>
                                         <th class="searchable">Word</th>
-                                        <th class="searchable">Word Tybe</th>
+                                        <th class="searchable">Word Type</th>
                                         <th class="searchable">Definition</th>
                                         <th class="searchable">Translation</th>
                                         <th class="searchable">Example</th>

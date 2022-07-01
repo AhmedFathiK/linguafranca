@@ -41,8 +41,8 @@
     </div>
     <div class="d-flex my-xl-auto right-content">
         @if ($hasAbility['extend_dictionaries'])
-                                <button data-toggle="modal" data-target="#addAndEditModal" data-process="new" class="btn rounded-button btn-info"><i class="fas fa-plus"></i> Create a new Voucher</button>
-                            @endif
+            <button data-toggle="modal" data-target="#addAndEditModal" data-process="new" class="btn rounded-button btn-info"><i class="fas fa-plus"></i> Create a new Rule</button>
+        @endif
     </div>
 </div>
 @endsection
@@ -55,6 +55,26 @@
                 <div class="card">
                     <div class="card-header">
                         <div class="table-buttons"></div>
+                        <div class="mt-3">Rules type: </div>
+                        {{-- <div>
+                            
+                            <input class="filter" type="radio" name="rules_filter[]" id="rules_filter_primary" value="{{route('view.grammar.rules.ajax', ['dictionary' => $dictionary->id, 'type'=>'primary_rules'])}}">
+                            <label for="rules_filter_primary">Primary Rule: </label>
+                            <label for="rules_filter_sub">Sub Rule: </label>
+                            <input class="filter" type="radio" name="rules_filter[]" id="rules_filter_sub" value="{{route('view.grammar.rules.ajax', ['dictionary' => $dictionary->id, 'type'=>'sub_rules'])}}" checked>
+                        </div> --}}
+                        <div>
+                            <div class="custom-control custom-radio custom-control-inline">
+                                <input name="rules_filter" id="rules_filter_primary" type="radio"
+                                    required="required" class="custom-control-input filter" value="{{route('view.grammar.rules.ajax', ['dictionary' => $dictionary->id, 'type'=>'primary_rules'])}}" checked>
+                                <label for="rules_filter_primary" class="custom-control-label">Primary Rule</label>
+                            </div>
+                            <div class="custom-control custom-radio custom-control-inline">
+                                <input name="rules_filter" id="rules_filter_sub" type="radio"
+                                    required="required" class="custom-control-input filter" value="{{route('view.grammar.rules.ajax', ['dictionary' => $dictionary->id, 'type'=>'sub_rules'])}}" checked>
+                                <label for="rules_filter_sub" class="custom-control-label">Sub Rule</label>
+                            </div>
+                        </div>   
                     </div>
                     <!-- /.card-header -->
                     <div class="card-body table-responsive">
@@ -126,7 +146,7 @@
                 </div>
             </div>
         @endif
-         --}}
+        --}}
         @if($hasAbility["extend_dictionaries"])
             <div class="modal fade" id="addAndEditModal" tabindex="-1" role="dialog" aria-hidden="true">
                 <form  id="addAndEditForm" action="{{route('store.grammar', ['dictionary' => $dictionary->id])}}" method="post">
@@ -185,7 +205,10 @@
 @section('js')
         <script>
             $(document).ready(function () {
-                
+                $(".filter").click(function () {
+                    table.ajax.url($(".filter:checked").val()).load();
+                })
+
                 //{{--############################# <tables_options> #############################--}}
                     var collapsedGroups = {};
                     var table = $('#grammar_table').DataTable({
@@ -198,12 +221,12 @@
                         "order": [[ 1, "asc" ]],
                         autoWidth: false,
                         ajax:{
-                            url:"{{route('view.grammar.rules.ajax', ['dictionary' => $dictionary->id])}}",
+                            url: $(".filter:checked").val(),
                             dataSrc: "",
                             data:{
                                 "_token": "{{csrf_token()}}"
                             },
-                            type:"get"
+                            type:"post"
                         },
                         responsive: {
                             details: {
@@ -482,7 +505,7 @@
                             if(row_data["primary_rule"] == 1){
                                 $("#primary_rule_1").prop("checked", true).trigger("change");
                             }else{
-                                $("#primary_rule_0").prop("checked", false).trigger("change");
+                                $("#primary_rule_0").prop("checked", true).trigger("change");
                                 $("#primary_rules").html("<option value= '" + row_data["main_rule"]['id'] + "' selected>" + row_data["main_rule"]['name'] + "</option>")
                                 $("#primary_rules").trigger("change");
                             }

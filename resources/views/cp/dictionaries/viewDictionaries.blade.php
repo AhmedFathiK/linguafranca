@@ -67,14 +67,18 @@
                                             <td>{{$dictionary->description}}</td>
                                             <td>{{ $dictionary->vocab_count }}</td>
                                             <td class="actionsIcons">
-                                                <a href="{{route('show.dictionary', ['dictionary'=> $dictionary->id])}}">
+                                                <a href="{{route('show.dictionary', ['dictionary'=> $dictionary->id])}}" title="Vocabulary">
                                                     <i style="color: dodgerblue;" class="fas fa-eye fa-2x"></i>
                                                 </a>
-                                                @if ($hasAbility['edit_dictionaries'])
+                                                
+                                                <a href="{{route('view.grammar.rules', ['dictionary'=> $dictionary->id])}}" title="Grammar">
+                                                    <i style="color: rgb(73, 192, 89); " class="fas fa-spell-check fa-2x"></i>
+                                                </a>
+                                                {{-- @if ($hasAbility['edit_dictionaries'])
                                                     <a href="{{route('edit.dictionary', ['dictionary'=> $dictionary->id])}}">
                                                         <i style="color: rgb(73, 192, 89); " class="fas fa-edit fa-2x"></i>
                                                     </a>
-                                                @endif
+                                                @endif --}}
                                                 {{-- @if ($hasAbility['delete_dictionaries'])
                                                 <a href="javascript:void(0)" data-toggle="modal" data-target="#deleteModal" data-dictionaryid="{{$dictionary['id']}}">
                                                     <i style="color: red;" class="fas fa-trash-alt fa-2x"></i>

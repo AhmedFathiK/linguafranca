@@ -150,5 +150,17 @@ Route::get('fill-courses', function () {
 
 //test
 Route::get('/test', function (Request $request) {
-
+    function get_string_between($string, $start, $end){
+        $string = ' ' . $string;
+        $ini = strpos($string, $start);
+        if ($ini == 0) return '';
+        $ini += strlen($start);
+        $len = strpos($string, $end, $ini) - $ini;
+        return substr($string, $ini, $len);
+    }
+    
+    $fullstring = 'this {is|\'s my dog';
+    return $parsed = get_string_between($fullstring, '{', '}');
+    
+    print_r(explode("|",$parsed)); // (result = dog)
 })->name("test");

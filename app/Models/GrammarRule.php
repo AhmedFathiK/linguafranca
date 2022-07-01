@@ -16,6 +16,12 @@ class GrammarRule extends Model
     
     public function main_rule()
     {
-        return $this->belongsTo(GrammarRule::class, "sub_rule_to", "id");
+        return $this->belongsTo(GrammarRule::class, "sub_rule_to", "id")->withDefault(function () {
+            $rule = new GrammarRule();
+            $rule->name = "Main Rules";
+            return $rule;
+        });
     }
+
+    
 }

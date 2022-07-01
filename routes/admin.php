@@ -101,7 +101,7 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
     ###################################### Grammar #######################################
     Route::group(['prefix' => 'admincp/dictionaries/{dictionary?}/grammar'], function () {
         Route::get('/', [GrammarRulesController::class, 'index'])->name('view.grammar.rules');
-        Route::get('/ajax/test', [GrammarRulesController::class, 'getGrammarByAjax'])->name('view.grammar.rules.ajax');
+        Route::post('/ajax/{type}', [GrammarRulesController::class, 'getGrammarByAjax'])->name('view.grammar.rules.ajax');
         Route::post('/sub/{searchString?}', [GrammarRulesController::class, 'getSubGrammarRulesByAjax'])->name('get.grammar.ajax');
         Route::post('/primary/{searchString?}', [GrammarRulesController::class, 'getPrimaryGrammarRulesByAjax'])->name('get.primary.grammar.ajax');
         Route::post('/', [GrammarRulesController::class, 'store'])->name('store.grammar');
@@ -127,8 +127,6 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::patch('/students/change-course-branch', [CoursesController::class, 'ChangeStudentCourseBranch'])->name('change.course.user.branch');
         Route::post('/postpone/{type}/user/{user?}', [CoursesController::class, 'postponeUserCourse'])->name('postpone.course.user');
         Route::patch('/rejoin/user/{user?}', [CoursesController::class, 'reJoinCourse'])->name('rejoin.course.user');
-
-        
 
         //packages
         Route::post('/{course?}/packages/ajax/{excluded_package?}/{search?}', [CoursesPackagesController::class, 'getCoursePackagesAjax'])->name('get.course.packages.ajax');

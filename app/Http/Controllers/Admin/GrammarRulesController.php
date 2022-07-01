@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Dictionary;
 use App\Models\GrammarRule;
+use Illuminate\Database\Query\Grammars\Grammar;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -93,12 +94,21 @@ class GrammarRulesController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function getGrammarByAjax(Dictionary $dictionary)
+    public function getGrammarByAjax(Dictionary $dictionary, $type = "sub_rules")
     {
-        $grammar = GrammarRule::where("dictionary_id", $dictionary->id)
-                                ->with("main_rule")
-                                ->get();
-        return $grammar;
+        if($type == "sub_rules"){
+            return $grammar_rules = GrammarRule::where("dictionary_id", $dictionary->id)
+            ->where("primary_rule", 0)
+            ->with("main_rule")
+            ->get();
+        }else{
+            return $grammar_rules = GrammarRule::where("dictionary_id", $dictionary->id)
+            ->where("primary_rule", 1)
+            ->with("main_rule")
+            ->get();
+        }
+        
+        return [];
     }
 
     /**
