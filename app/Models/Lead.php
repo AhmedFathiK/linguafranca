@@ -16,11 +16,24 @@ class Lead extends Model
         return $this->belongsTo(User::class, 'sales_employee_id');
     }
 
-    public function course()
+    public function setCoursesIdsAttribute($value)
     {
-        return $this->belongsTo(Course::class, 'course_id');
+        $this->attributes["courses_ids"] =  json_encode($value);
     }
-    
+
+    public function getCoursesIdsAttribute($value)
+    {
+        $value = json_decode($value);
+        if(is_array($value)){
+            return $value;
+        }
+        return [];
+    }
+
+    public function getCoursesAttribute()
+    {
+        return Course::select("id", "name")->whereIn("id", $this->courses_ids)->get();
+    }
     /**
      * Get the user's full name.
      *

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Lead;
+use App\Models\LeadsFollowUp;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Models\UsersFollowUp;
@@ -60,13 +61,13 @@ class LeadsController extends Controller
             if(!$hasAbility["supervise_leads"]){
                 $leads   =  Lead::where("sales_employee_id", session()->get("user"))
                 ->with("sales_employee:id,first_name,surname")
-                ->with("course:id,name")
+                
                 ->get();
-                return $leads;
+                return $leads->append('courses');
             }
             
-            $leads   =  Lead::with("sales_employee:id,first_name,surname")->with("course:id,name")->get();
-            return $leads;
+            $leads   =  Lead::with("sales_employee:id,first_name,surname")->get();
+            return $leads->append('courses');
             
     }
 
@@ -159,7 +160,7 @@ class LeadsController extends Controller
                 $lead->national_id          = $request->national_id;
                 $lead->state                = "new";
                 $lead->sales_employee_id    = $request->sales_employee;
-                $lead->course_id            = $request->course;
+                $lead->courses_ids          = $request->courses;
                 $lead->save();
                 return ["success" => "The Lead was created successfully."];
             ############################## </inserting the lead data> ################################
@@ -167,6 +168,39 @@ class LeadsController extends Controller
             return ["error"=> $ex->getMessage()];
             return ["error"=> "Something went wrong."];
         }
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  \App\Models\Lead  $lead
+     * @return \Illuminate\Http\Response
+     */
+    public function changeStateToDead(Lead $lead)
+    {
+        ############################### <check_permissions> ############################
+        $hasAbility = hasAbility(["follow_up_leads", "supervise_leads"], "get_all");
+        //check permissions
+        if(!$hasAbility['follow_up_leads'] and !$hasAbility['supervise_leads']){
+            abort(403);
+        }
+
+        //it will throw 404 in case the lead is not assigned to the current user (unless a supervisor)
+        if(!$hasAbility['supervise_leads']){
+            if($lead->sales_employee_id != session()->get("user")){
+                abort(404);
+            }
+        }
+        ############################### </check_permissions> ############################
+
+        $lead->state = "dead";
+        try {
+            $lead->save();
+        } catch (\Exception $ex) {
+            return ["error" => "Something went wrong."];
+        }
+        
+        return redirect()->back();
     }
 
     /**
@@ -192,7 +226,7 @@ class LeadsController extends Controller
         }
         ############################### </check_permissions> ############################
 
-        return view("cp.leads.followUpLeads", compact("lead"));
+        return view("cp.leads.followUpLeads", compact("lead", "hasAbility"));
     }
 
     /**
@@ -229,8 +263,8 @@ class LeadsController extends Controller
             }
         ##############################</validation of the form fields>############################
         try {
-            $follow_up = new UsersFollowUp;
-            $follow_up->user_id = $lead->id;
+            $follow_up = new LeadsFollowUp;
+            $follow_up->lead_id = $lead->id;
             $follow_up->communication_type = $request->communication_type;
             $follow_up->type = $request->activity_type;
             $follow_up->notes = $request->notes;
@@ -325,7 +359,7 @@ class LeadsController extends Controller
                 $lead->national_id          = $request->national_id;
                 $lead->state                = $request->state;
                 $lead->sales_employee_id    = $request->sales_employee;
-                $lead->course_id            = $request->course;
+                $lead->courses_ids          = $request->courses;
                 $lead->save();
                 return ["success" => "The Lead was updated successfully."];
             ############################## </inserting the user data> ################################
@@ -392,7 +426,8 @@ class LeadsController extends Controller
                                 $query->where('role_id', '=', $this->site_settings->sales_employees_role_id);
                             })
                         ],
-                        'course'    => [ "required",
+                        'courses'    => [ "required",
+                            "array",
                             Rule::exists('courses', 'id')->where(function($query){
                                 $query->where('state', "Completed");
                             })

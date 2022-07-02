@@ -137,8 +137,8 @@
                                             </select>
                                         </div>
                                         <div class="col-6 form-group">
-                                            <label for="course">Sales Course:</label>
-                                            <select name="course" id="course" class="form-control">
+                                            <label for="course">Courses of Interest:</label>
+                                            <select name="courses[]" id="courses" class="form-control" multiple>
 
                                             </select>
                                         </div>
@@ -200,7 +200,7 @@
                 allowClear: true,
             });
             //{{--initialize courses select2 in the new-course modal--}}
-            $("#course").select2({
+            $("#courses").select2({
                 theme: 'bootstrap4',
                 placeholder: "Select A Course",
                 allowClear: true,
@@ -324,11 +324,17 @@
                             title: 'Phone number'
                         },
                         {
-                            data: 'course',
+                            data: 'courses',
                             title: 'course',
                             render: function ( data, type, row ) {
+                                courses = '<ul class="ul-reset">';
+                                    for (let i = 0; i < data.length; i++) {
+                                        const course = data[i];
+                                       courses = courses +'<li>- ' + course["name"] + '</li>'
+                                    }
+                                courses = courses +'</ul>';
                                 
-                                return data["name"];
+                                return courses;
                             },
                         },
                         {
@@ -474,11 +480,10 @@
                         $("#state_col").hide();
                         $("#sales_employee").val(null).trigger("change");
                         $("#sales_employee").html("");
-                        $("#course").val(null).trigger("change");
-                        $("#course").html("");
+                        $("#courses").val(null).trigger("change");
+                        $("#courses").html("");
                         $("#AddAndEditModalLabel").html('Add a new lead');
                         $("#AddAndEditModalSubmitBtn").html("Create");
-                        
                     }else if(process == "edit"){
                         var lead_id = button.data('leadid'); // Extract info from data-* attributes
                         var row =   table.row( button.closest("tr") );
@@ -495,9 +500,13 @@
                             $("#sales_employee").val(null).trigger("change");
                             $("#sales_employee").html("");
                         }
-                        if(row_data['course']){
-                            $("#course").append("<option value='" + row_data['course']['id'] + "'>" + row_data['course']['name'] + "</option>");
-                            $("#course").val(row_data['course']['id']).trigger("change");
+                        if(row_data['courses']){
+                            $("#courses").html("");
+                            for (let i = 0; i < row_data["courses"].length; i++) {
+                                const course = row_data["courses"][i];
+                                $("#courses").append("<option value='" + course['id'] + "' selected>" + course['name'] + "</option>");
+                            }
+                            $("#courses").trigger("change");
                         }else{
                             $("#course").val(null).trigger("change");
                             $("#course").html("");

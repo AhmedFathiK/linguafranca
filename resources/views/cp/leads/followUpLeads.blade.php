@@ -32,17 +32,29 @@
 <div class="breadcrumb-header justify-content-between">
     <div class="my-auto">
         <div class="d-flex">
-            <h4 class="content-title mb-0 my-auto">Leads</h4><span class="text-muted mt-1 tx-13 mx-2 mb-0">/ {{$lead->fullname}} / Info</span>
+            <h4 class="content-title mb-0 my-auto"><a href="{{route('view.leads')}}">Leads</a></h4><span class="text-muted mt-1 tx-13 mx-2 mb-0">/ {{$lead->fullname}} / Info</span>
         </div>
     </div>
     <div class="d-flex my-xl-auto right-content">
-        
+        @if ($lead->state == "Active")
+            <div class="pr-1 mb-3 mb-xl-0">
+                <button type="submit" data-toggle="modal" data-target="#deadModal" class="btn btn-danger btn-icon mr-2"><i class="fas fa-skull-crossbones"></i></button>
+            </div>
+        @endif
         <div class="pr-1 mb-3 mb-xl-0">
             <button type="button" id="refresh_table" class="btn btn-warning  btn-icon mr-2"><i class="mdi mdi-refresh"></i></button>
         </div>
-        <div class="mb-3 mb-xl-0">
+        @if (in_array($lead->state, ["Done", "Dead"]))
+            @if ($hasAbility["supervise_leads"])
+                <div class="mb-3 mb-xl-0">
+                    <button data-toggle="modal" data-target="#addActivityModal" data-process="new" class="btn btn-info"><i class="fas fa-plus"></i> Add Activity</button>
+                </div>
+            @endif
+        @else
+            <div class="mb-3 mb-xl-0">
                 <button data-toggle="modal" data-target="#addActivityModal" data-process="new" class="btn btn-info"><i class="fas fa-plus"></i> Add Activity</button>
-        </div>
+            </div>
+        @endif
     </div>
 </div>
 @endsection
@@ -149,56 +161,140 @@
                     </div>
                     <!-- /.card -->
                 </div>
-                <div class="modal fade" id="addActivityModal" tabindex="-1" role="dialog" aria-hidden="true">
-                    <form  id="follow_up_form" action="#" method="post">
-                        @csrf
+                @if (!in_array($lead->state, ["Done", "Dead"]))
+                    
+                    @if ($hasAbility["supervise_leads"])
+                        <div class="modal fade" id="addActivityModal" tabindex="-1" role="dialog" aria-hidden="true">
+                            <form  id="follow_up_form" action="#" method="post">
+                                @csrf
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="FollowUpModalLabel">Follow Up</h5>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <form method="POST" enctype="multipart/form-data">
+                                                @csrf
+                                                <div class="form-group row">
+                                                    <label for="" class="col-md-3">Communication Type</label>
+                                                    <div class="col-md-9">
+                                                        <select name="communication_type" class="form-control" required>
+                                                            <option value="phone_call">Phone Call</option>
+                                                            <option value="email">Email</option>
+                                                            <option value="facebook">Facebook</option>
+                                                            <option value="whastapp">WhatsApp</option>
+                                                            <option value="other">Other</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                            
+                                                <div class="form-group row">
+                                                    <label for="" class="col-md-3">Activity</label>
+                                                    <div class="col-md-9">
+                                                        <select name="activity_type" class="form-control" required>
+                                                            <option value="first_contact">First Contact</option>
+                                                            <option value="follow_up">Follow Up</option>
+                                                            <option value="other">Other</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                            
+                                                <div class="form-group row">
+                                                    <label for="" class="col-md-3">Notes</label>
+                                                    <div class="col-md-9">
+                                                        <textarea name="notes" cols="30" rows="10" class="form-control" placeholder="Enter in your notes" required></textarea>
+                                                    </div>
+                                                </div>
+                                            </form>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button id="closeFollowUpModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                            <button id="FollowUpSubmitBtn" type="submit" class="btn btn-primary" onclick="">Add</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    @endif
+                    
+                @else
+                    <div class="modal fade" id="addActivityModal" tabindex="-1" role="dialog" aria-hidden="true">
+                        <form  id="follow_up_form" action="#" method="post">
+                            @csrf
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="FollowUpModalLabel">Follow Up</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <form method="POST" enctype="multipart/form-data">
+                                            @csrf
+                                            <div class="form-group row">
+                                                <label for="" class="col-md-3">Communication Type</label>
+                                                <div class="col-md-9">
+                                                    <select name="communication_type" class="form-control" required>
+                                                        <option value="phone_call">Phone Call</option>
+                                                        <option value="email">Email</option>
+                                                        <option value="facebook">Facebook</option>
+                                                        <option value="whastapp">WhatsApp</option>
+                                                        <option value="other">Other</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                        
+                                            <div class="form-group row">
+                                                <label for="" class="col-md-3">Activity</label>
+                                                <div class="col-md-9">
+                                                    <select name="activity_type" class="form-control" required>
+                                                        <option value="first_contact">First Contact</option>
+                                                        <option value="follow_up">Follow Up</option>
+                                                        <option value="other">Other</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                        
+                                            <div class="form-group row">
+                                                <label for="" class="col-md-3">Notes</label>
+                                                <div class="col-md-9">
+                                                    <textarea name="notes" cols="30" rows="10" class="form-control" placeholder="Enter in your notes" required></textarea>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button id="closeFollowUpModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                        <button id="FollowUpSubmitBtn" type="submit" class="btn btn-primary" onclick="">Add</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                @endif
+                
+                <div class="modal fade" id="deadModal" tabindex="-1" role="dialog" aria-hidden="true">
+                    <form method="POST" action="{{route('change.lead.to.dead', ['lead' => $lead->id])}}">
                         <div class="modal-dialog">
                             <div class="modal-content">
                                 <div class="modal-header">
-                                    <h5 class="modal-title" id="FollowUpModalLabel">Follow Up</h5>
+                                    <h5 class="modal-title">Change to Dead</h5>
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
                                     </button>
                                 </div>
                                 <div class="modal-body">
-                                    <form method="POST" enctype="multipart/form-data">
-                                        @csrf
-                                        <div class="form-group row">
-                                            <label for="" class="col-md-3">Communication Type</label>
-                                            <div class="col-md-9">
-                                                <select name="communication_type" class="form-control" required>
-                                                    <option value="phone_call">Phone Call</option>
-                                                    <option value="email">Email</option>
-                                                    <option value="facebook">Facebook</option>
-                                                    <option value="whastapp">WhatsApp</option>
-                                                    <option value="other">Other</option>
-                                                </select>
-                                            </div>
-                                        </div>
-                    
-                                        <div class="form-group row">
-                                            <label for="" class="col-md-3">Activity</label>
-                                            <div class="col-md-9">
-                                                <select name="activity_type" class="form-control" required>
-                                                    <option value="first_contact">First Contact</option>
-                                                    <option value="follow_up">Follow Up</option>
-                                                    <option value="report">Report</option>
-                                                    <option value="other">Other</option>
-                                                </select>
-                                            </div>
-                                        </div>
-                    
-                                        <div class="form-group row">
-                                            <label for="" class="col-md-3">Notes</label>
-                                            <div class="col-md-9">
-                                                <textarea name="notes" cols="30" rows="10" class="form-control" placeholder="Enter in your notes" required></textarea>
-                                            </div>
-                                        </div>
-                                    </form>
+                                    <span style="font-size: 25px;">Are you sure you want to change the lead's state to dead?</span><br>
                                 </div>
                                 <div class="modal-footer">
-                                    <button id="closeFollowUpModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                    <button id="FollowUpSubmitBtn" type="submit" class="btn btn-primary" onclick="">Add</button>
+                                    <button id="closeDeleteModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                    @method('POST')
+                                    @csrf
+                                    <button type="submit" class="btn btn-danger">Change</button>
                                 </div>
                             </div>
                         </div>
@@ -212,7 +308,6 @@
 @section('js')
     <script>
         $(document).ready(function(){
-            
             //{{--############################# <tables_options> #############################--}}
                 // {{--follow-up table--}}
                 var table = $('#follow_up_table').DataTable({

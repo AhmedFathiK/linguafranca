@@ -263,6 +263,7 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::post('/follow-up/{lead}', [LeadsController::class, 'addLeadActivity'])->name('add.lead.follow.up.activity');
         Route::post('/follow-up-report/{lead}', [LeadsController::class, 'showReportAjax'])->name('lead.follow.up.report.ajax');
         Route::post('/ajax', [LeadsController::class, 'showLeadsAjax'])->name('view.leads.ajax');
+        Route::post('/change-to-dead/{lead}', [LeadsController::class, 'changeStateToDead'])->name('change.lead.to.dead');
         Route::post('/', [LeadsController::class, 'store'])->name('store.lead');
         Route::patch('/{lead}', [LeadsController::class, 'update'])->name('update.lead');
     });
