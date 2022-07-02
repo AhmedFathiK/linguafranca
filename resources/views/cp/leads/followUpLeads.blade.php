@@ -110,8 +110,8 @@
                                 </div>
                                 <div class="col-12 col-sm-3">
                                     <div class="form-group">
-                                        <label>Course</label>
-                                        <input class="form-control" value="{{$lead->course->name ?? 'unknown'}}" readonly disabled>
+                                        <label>Courses Of Interest</label>
+                                        <input class="form-control" value="{{implode(" - ", $lead->courses->pluck("name")->toArray()) ?? 'unknown'}}" readonly disabled>
                                     </div>
                                 </div>
                             </div>

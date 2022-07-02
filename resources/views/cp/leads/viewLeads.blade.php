@@ -325,7 +325,7 @@
                         },
                         {
                             data: 'courses',
-                            title: 'course',
+                            title: 'Courses Of Interest',
                             render: function ( data, type, row ) {
                                 courses = '<ul class="ul-reset">';
                                     for (let i = 0; i < data.length; i++) {
