@@ -94,7 +94,7 @@ class UsersController extends Controller
         $order_dir = "asc";
         switch ($request->order[0]["column"]) {
             case '2':
-                $order_by_field = 'CONCAT_WS(" ", name, lastname)';
+                $order_by_field = 'CONCAT_WS(" ", first_name, surname)';
                 break;
             case '3':
                 $order_by_field = "roles.name";
