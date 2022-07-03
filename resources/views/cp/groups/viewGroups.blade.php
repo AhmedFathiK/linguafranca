@@ -265,45 +265,44 @@
                 });
             }
         @endif
+        function fillInCourseLevels(course = null, selectedLevel = null) {
+            $('#group_level').val(null).empty();
+            alert(course);
+            $("#group_level").select2({
+                theme: 'bootstrap4',
+                placeholder: "Select A Level",
+                allowClear: true,
+                dropdownParent: "#groupModal",
+                ajax: {
+                    url: function (params) {
+                        if(params.term == null){
+                            return '/admincp/courses/' + course + '/levels/ajax/undefined';
+                        }else{
+                            var term = params.term.trim();
+                            if(term == ""){
+                                return '/admincp/courses/' + course + '/levels/ajax/undefined';
+                            }else{
+                                return '/admincp/courses/' + course + '/levels/ajax/'+ term +'';
+                            }
+                        }
+                    },
+                    type:"post",
+                    data: {
+                        "_token": '{{csrf_token()}}'
+                    },
+                    processResults:function(response){
+                        return {results: response}
+                    },
+                    delay:250
+                }
+            });
+
+            $("#group_level").html("<option value='" + selectedLevel["id"] + "'selected>" + selectedLevel["name"] + "</option>").trigger('change');
+        }
         $(document).ready(function(){
             
 
-            function fillInCourseLevels(course = null, selectedLevel = null) {
-                if($("#group_course").prop('selectedIndex')>0){
-                    $('#group_level').val(null).empty();
-                    
-                    $("#group_level").select2({
-                        theme: 'bootstrap4',
-                        placeholder: "Select A Level",
-                        allowClear: true,
-                        dropdownParent: "#groupModal",
-                        ajax: {
-                            url: function (params) {
-                                if(params.term == null){
-                                    return '/admincp/courses/' + course + '/levels/ajax/undefined';
-                                }else{
-                                    var term = params.term.trim();
-                                    if(term == ""){
-                                        return '/admincp/courses/' + course + '/levels/ajax/undefined';
-                                    }else{
-                                        return '/admincp/courses/' + course + '/levels/ajax/'+ term +'';
-                                    }
-                                }
-                            },
-                            type:"post",
-                            data: {
-                                "_token": '{{csrf_token()}}'
-                            },
-                            processResults:function(response){
-                                return {results: response}
-                            },
-                            delay:250
-                        }
-                    });
-
-                    $("#group_level").html("<option value='" + selectedLevel["id"] + "'selected>" + selectedLevel["name"] + "</option>").trigger('change');
-                }
-            }
+            
             //{{--############################# <initialize_the_select2_groups> #############################--}}
                    //{{--initialize change_level select2 in the levels modal--}}
                     $("#group_course").select2({
@@ -340,6 +339,23 @@
                     $('#group_course').on('select2:clear', function (e) {
                         $('#group_level').val(null).empty();
                         $('#group_course').empty();
+                        $("#group_level").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select A Level",
+                            allowClear: true,
+                            dropdownParent: "#groupModal",
+                            ajax: {
+                                url: '{{route("post.empty.array")}}',
+                                type:"post",
+                                data: {
+                                    "_token": '{{csrf_token()}}'
+                                },
+                                processResults:function(response){
+                                    return {results: response}
+                                },
+                                delay:250
+                            }
+                        });
                     });
             //{{--############################# </initialize_the_select2_groups> #############################--}}
 
