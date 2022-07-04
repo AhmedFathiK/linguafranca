@@ -613,6 +613,8 @@ class CoursesController extends Controller
             }else{
                 $student_package->price_after_voucher = $package->price;
             }
+            $student_package->creator_id = session()->get("user");
+            $student_package->updated_by = session()->get("user");
         ################################  </student_course_package> #####################################
 
         ######################### <Receipt_and_financial_transaction> ######################################

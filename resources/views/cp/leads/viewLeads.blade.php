@@ -330,7 +330,7 @@
                                 courses = '<ul class="ul-reset">';
                                     for (let i = 0; i < data.length; i++) {
                                         const course = data[i];
-                                       courses = courses +'<li>- ' + course["name"] + '</li>'
+                                        courses = courses +'<li>- ' + course["name"] + '</li>'
                                     }
                                 courses = courses +'</ul>';
                                 
