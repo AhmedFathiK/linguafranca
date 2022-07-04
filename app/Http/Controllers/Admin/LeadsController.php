@@ -303,7 +303,7 @@ class LeadsController extends Controller
         }
         ############################### </check_permissions> ############################
 
-        return UsersFollowUp::where("user_id", $lead->id)->with("creator")->get();
+        return LeadsFollowUp::where("lead_id", $lead->id)->with("creator")->get();
         
     }
 
