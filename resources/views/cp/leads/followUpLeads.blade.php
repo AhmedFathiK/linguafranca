@@ -161,8 +161,7 @@
                     </div>
                     <!-- /.card -->
                 </div>
-                @if (!in_array($lead->state, ["Done", "Dead"]))
-                    
+                @if (in_array($lead->state, ["Done", "Dead"]))
                     @if ($hasAbility["supervise_leads"])
                         <div class="modal fade" id="addActivityModal" tabindex="-1" role="dialog" aria-hidden="true">
                             <form  id="follow_up_form" action="#" method="post">
@@ -219,7 +218,6 @@
                             </form>
                         </div>
                     @endif
-                    
                 @else
                     <div class="modal fade" id="addActivityModal" tabindex="-1" role="dialog" aria-hidden="true">
                         <form  id="follow_up_form" action="#" method="post">
