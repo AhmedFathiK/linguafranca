@@ -267,7 +267,6 @@
         @endif
         function fillInCourseLevels(course = null, selectedLevel = null) {
             $('#group_level').val(null).empty();
-            alert(course);
             $("#group_level").select2({
                 theme: 'bootstrap4',
                 placeholder: "Select A Level",

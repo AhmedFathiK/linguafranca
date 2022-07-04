@@ -4,9 +4,12 @@
     @media print {
         @page { margin: 0; 
             size: A5 landscape;
-            margin: 10mm 10mm 0 10mm;
+            margin: 0 10mm 0 10mm;
         }
-        /* body { margin: 1.6cm; } */
+        body, body p { 
+            
+            font-size: 20px !important;
+        }
         .invoice-header {
             display        : flex;
             justify-content: space-between;
@@ -15,9 +18,21 @@
             height: 100px;
         }
     }
-    #receipt-bg{
-        position: fixed;
-        left: 25%;
+    .watermark{
+        position: absolute;
+        top: 100px;
+        left: 150px;
+        z-index: 2;
+        opacity: 0.15;
+        height: 600px;
+    }
+    .card-body{
+        margin-top: 25px;
+        border: solid rgb(0, 0, 0);
+        border-width: thin;
+        overflow:hidden;
+        display:block;
+        box-sizing: border-box;
     }
 </style>
 
@@ -25,7 +40,7 @@
 
 @section('content')
 				<!-- row -->
-                <img class="watermark" style="position: absolute;top: 200px;left: 300px;z-index: 2;opacity: 0.15;height: 600px;" src="/public/assets/img/brand/favicon-white.png">
+                <img class="watermark" src="/public/assets/img/brand/favicon-white.png">
 
 				<div class="row row-sm receipt">
 					<div class="col-md-12 col-xl-12">
@@ -41,7 +56,7 @@
                                                 style="width:50px; height:50px;">
                                             {{ $site_settings->name }}
                                             </h2>
-                                            <span class="d-inline-block mg-l-70">Education For Today's World</span>
+                                            <span class="d-inline-block mg-l-70">House Of Languages</span>
                                             
 										</div><!-- billed-from -->
 									</div><!-- invoice-header -->
@@ -121,10 +136,10 @@
                                             <div class="invoice-notes">
                                                 <label class="main-content-label tx-13">Notes</label>
                                                 <p class="text-muted well well-sm shadow-none" style="margin-top: 10px;">
-                                                    Contact us on +201023734461 for any inquiries.
+                                                    Contact us on +201094401743 / 0502249441 for any inquiries.
                                                 </p>
                                                 <p class="text-muted well well-sm shadow-none" style="margin-top: 10px;">
-                                                    The prices in this receipt are Limited-Time Offers.
+                                                    The prices above are Limited-Time Offers.
                                                 </p>
                                             </div><!-- invoice-notes -->
                                         </div>
