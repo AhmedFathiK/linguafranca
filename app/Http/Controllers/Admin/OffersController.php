@@ -45,7 +45,7 @@ class OffersController extends Controller
     public function getCourseOffersAjax($course,$search = "undefined")
     {
         //check if the user has the ability to edit any courses
-        if (!hasAbility(['manage_courses_offers'])){
+        if (!hasAbility(['manage_courses_offers', 'apply_offers'], "has_any")){
             abort(403); 
         }
         if($search == "undefined" or $search == ""){
