@@ -400,7 +400,8 @@ class UsersController extends Controller
                 'rejoin_student_course',
                 'issue_books',
                 'reserve_student_exam',
-                'follow_up'
+                'follow_up',
+                'apply_offers'
             ],
             "get_all"
         );

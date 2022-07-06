@@ -101,7 +101,7 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
     ###################################### Grammar #######################################
     Route::group(['prefix' => 'admincp/dictionaries/{dictionary?}/grammar'], function () {
         Route::get('/', [GrammarRulesController::class, 'index'])->name('view.grammar.rules');
-        Route::post('/ajax/{type}', [GrammarRulesController::class, 'getGrammarByAjax'])->name('view.grammar.rules.ajax');
+        Route::post('/ajax/{type?}', [GrammarRulesController::class, 'getGrammarByAjax'])->name('view.grammar.rules.ajax');
         Route::post('/sub/{searchString?}', [GrammarRulesController::class, 'getSubGrammarRulesByAjax'])->name('get.grammar.ajax');
         Route::post('/primary/{searchString?}', [GrammarRulesController::class, 'getPrimaryGrammarRulesByAjax'])->name('get.primary.grammar.ajax');
         Route::post('/', [GrammarRulesController::class, 'store'])->name('store.grammar');
@@ -137,6 +137,7 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         
         //offers
         Route::post('/{course?}/offers/ajax/{search?}', [OffersController::class, 'getCourseOffersAjax'])->name('get.course.offers.ajax');
+        Route::post('/offers/apply-for/{student_course?}', [OffersController::class, 'applyOffer'])->name('apply.course.offer');
         Route::get('/{course?}/offers', [OffersController::class, 'index'])->name('show.course.offers');
         Route::post('/{course?}/offer', [OffersController::class, 'store'])->name('store.course.offer');
         Route::patch('/{course?}/offer/{offer?}', [OffersController::class, 'update'])->name('update.course.offer');

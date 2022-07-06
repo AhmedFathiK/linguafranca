@@ -129,7 +129,7 @@
                                     <div class="col-12 col-md-3">
                                         <div class="form-group">
                                             <label>Quizzes after lesson</label>
-                                            <select name="quizzes[]" id="quizzes" class="form-control selectpicker"
+                                            <select name="quizzes[]" id="quizzes" class="form-control"
                                                 multiple>
 
                                             </select>

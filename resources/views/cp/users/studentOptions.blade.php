@@ -157,6 +157,9 @@
                                             <button type="button" class="btn option-button" data-toggle="modal" data-target="#books_modal">Books <i class="fas fa-book"></i></button>
                                         @endif
                                         <button type="button" class="btn option-button disabled">Certificates <i class="fas fa-graduation-cap"></i></button>
+                                        @if($hasAbility["apply_offers"])
+                                        <button type="button" class="btn option-button" data-toggle="modal" data-target="#offers_modal">Offers <i class="fas fa-tags"></i></button>
+                                        @endif
                                         @if($hasAbility['reserve_student_exam'])
                                             <button type="button" class="btn option-button" data-toggle="modal" data-target="#reserve_exam_modal">Exams <i class="fas fa-file-alt"></i></button>
                                         @endif
@@ -967,7 +970,61 @@
                 </form>
             </div>
         @endif
-        
+        @if($hasAbility['apply_offers'])
+            {{--apply offers--}}
+            <div class="modal fade" id="offers_modal" tabindex="-1" role="dialog" aria-hidden="true">
+                <form  id="offers_form" action="#" method="post">
+                    @method('POST')
+                    @csrf
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="offersModalLabel">Courses Offers</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="container-fluid">
+                                    <div class="row">
+                                        <div class="col-12 form-group">
+                                            <Label for="course_offers_modal">Course:</Label>
+                                            <select id="course_offers_modal" name="course" class="form-control" required>
+                                                <option label="Select A Course"></option>
+                                                
+                                            </select>
+                                        </div>
+                                        <div class="col-12 form-group">
+                                            <Label for="offers_select">Offer:</Label>
+                                            <select id="offers_select" name="offer" class="form-control" required>
+                                                <option label="Select An Offer"></option>
+                                                
+                                            </select>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <Label for="cost_offers_modal">Process Cost:</Label>
+                                            <input id="cost_offers_modal" value="0" type="text" class="form-control" readonly>
+                                        </div> 
+                                        <div class="col-6 form-group">
+                                            <Label for="paid_money_offers_modal">Paid:</Label>
+                                            <input name="paid_money" id="paid_money_offers_modal" value="0" min="0" type="number" class="form-control">
+                                        </div>
+                                        <div class="col-12 form-group">
+                                            <Label for="remaining_money_offers_modal">Remaining:</Label>
+                                            <input name="remaining_money" id="remaining_money_offers_modal" value="0" type="text" class="form-control" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="closeOffersModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button id="offersSubmitBtn" type="submit" class="btn btn-primary" onclick="">Update</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        @endif
     </div><!-- /.container-fluid -->
     <iframe id="print_receipt" class="d-none"></iframe>
     <!-- /.content -->
@@ -1867,7 +1924,7 @@
                     //{{--############################# </Free_change_group> ##################################--}}
 
                     //{{--############################# <change_group> ##################################--}}
-                        //{{--initialize free_change_group select2 in the free_change_groups modal--}}
+                        //{{--initialize change_group select2 in the free_change_groups modal--}}
                         $("#course_change_group_modal").select2({
                             theme: 'bootstrap4',
                             placeholder: "Select A Course",
@@ -2651,6 +2708,159 @@
                             }
                         }
                     //{{--############################# </issue_books> ##################################--}}
+                @endif
+
+                @if($hasAbility['apply_offers'])
+                    //{{--initialize change_group select2 in the free_change_groups modal--}}
+                    $("#course_offers_modal").select2({
+                        theme: 'bootstrap4',
+                        placeholder: "Select A Course",
+                        allowClear: true,
+                        dropdownParent: "#offers_modal",
+                        ajax: {
+                                url: function () {
+                                    return '/admincp/courses/ajax/student/' + $("#student_id").val();
+                                },
+                                type:"post",
+                                data:{"_token":"{{csrf_token()}}"},
+                                processResults:function(response){
+                                    return {results: response}
+                                },
+                                delay:250
+                        }
+                    });
+                    //{{--fill out the form data on selecting--}}
+                    $('#course_offers_modal').on('select2:select', function (e) {
+                        var data = e.params.data;
+                        $('#offers_select').val(null).empty();
+                        $("#offers_select").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select An Offer",
+                            allowClear: true,
+                            dropdownParent: "#offers_modal",
+                            ajax: {
+                                url: function (params) {
+                                    if(params.term == null){
+                                        return '/admincp/courses/' + data['course_id'] + '/offers/ajax/undefined';
+                                    }else{
+                                        var term = params.term.trim();
+                                        if(term == ""){
+                                            return '/admincp/courses/' + data['course_id'] + '/offers/ajax/undefined';
+                                        }else{
+                                            return '/admincp/courses/' + data['course_id'] + '/offers/ajax/'+ term +'';
+                                        }
+                                    }
+                                },
+                                type:"post",
+                                data: {
+                                    "_token": '{{csrf_token()}}'
+                                },
+                                processResults:function(response){
+                                    return {results: response}
+                                },
+                                delay:250
+                            }
+                        });
+                    });
+                    //{{--clear the form data on selection clear--}}
+                    $('#course_offers_modal').on('select2:clear', function (e) {
+                        $('#offers_select').val(null).empty();
+                        $("#offers_select").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select An Offer",
+                            allowClear: true,
+                            dropdownParent: "#offers_modal",
+                            ajax: {
+                                url: '{{route("post.empty.array")}}',
+                                type:"post",
+                                data: {
+                                    "_token": '{{csrf_token()}}'
+                                },
+                                processResults:function(response){
+                                    return {results: response}
+                                },
+                                delay:250
+                            }
+                        });
+                    });
+                    $('#offers_select').on('select2:select', function (e) {
+                        var data = e.params.data;
+                        console.log(data);
+                        $("#cost_offers_modal").val(data["price"]);
+                        calcRemainingOffersModal();
+                    });
+                    //{{--clear the form data on modal show--}}
+                    $('#offers_modal').on('show.bs.modal', function(event) {
+                        var button = $(event.relatedTarget); // Button that triggered the modal
+                        var modal = $(this);
+                        modal.find('form').trigger('reset');
+                        
+                        $('#course_offers_modal').val(null).trigger('change');
+                        $('#offers_select').val(null).empty().trigger('change');
+                    })
+                    //{{--calc the remaining money on input in the paid field--}}
+                    $(document).on("input", "#paid_money_offers_modal", function() {
+                        calcRemainingOffersModal();
+                    }); 
+                    //{{--Submit new chosen level--}}
+                    $("#offers_form").submit(function (e) {
+                        e.preventDefault();
+                        var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                        var formData = new FormData(this);
+                        /* {{--change the text of the submit button--}} */
+                        submitButton.prop( 'disabled', true );
+                        var buttonText = submitButton.text();
+                        submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                        var course_user = $("#course_offers_modal").val();
+                        $(this).attr("action", "{{route('apply.course.offer')}}/" + course_user);
+                        //{{--submit day data--}}
+                        $.ajax({
+                            url: "{{route('apply.course.offer')}}/" + course_user ,
+                            type: "post",
+                            data: formData,
+                            contentType:false,
+                            processData:false,
+                            success: function (Messages) {
+                                for (var key in Messages) {
+                                    if (key == "success"){//{{--if there is no error--}}
+                                        //toastr.success(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                        $("#closeOffersModal").click();
+                                    }else if (key == "error") {//{{--if there is a handeled error--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }else if (key == "receipt_link") {//{{--print receipt if existed--}}
+                                        $("#print_receipt").attr("src", Messages['receipt_link']);
+                                        $("#closeOffersModal").click();
+                                    }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }
+                                }
+                            },
+                            error:function (Messages) {
+                                toastr.error("Process Failed!");
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html(buttonText);
+                            }
+
+                        });
+                    });
+                    //{{--function to calculate the remaining money--}}
+                    function calcRemainingOffersModal() {
+                        var paid = $("#paid_money_offers_modal").val();
+                        var price = $("#cost_offers_modal").val();
+                        var remaining = price-paid;
+                        if(remaining <= 0){
+                            $("#remaining_money_offers_modal").val(0);
+                            $("#paid_money_offers_modal").val(price);
+                        }else{
+                            $("#remaining_money_offers_modal").val(remaining);
+                        }
+                    }
                 @endif
             });
         </script>

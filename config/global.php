@@ -39,7 +39,8 @@ return [
             'view_student_reports'          => 'View Student Reports',
             'edit_student_report'           => 'Edit Student Report',
             'delete_student_report'         => 'Delete Student Report',
-            'reserve_student_exam'          => 'Reserve Exams To student'
+            'reserve_student_exam'          => 'Reserve Exams To student',
+            'apply_offers'                  => 'Apply Offers to Students',
         ],
         'roles' => [
             'add_roles'                     => 'Add Roles',

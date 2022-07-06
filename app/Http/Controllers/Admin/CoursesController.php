@@ -7,6 +7,7 @@ use App\Models\Branch;
 use App\Models\Course;
 use App\Models\CoursesPackage;
 use App\Models\CoursesUser;
+use App\Models\Dictionary;
 use App\Models\File;
 use App\Models\FinancialTransaction;
 use App\Models\Level;
@@ -63,7 +64,8 @@ class CoursesController extends Controller
             "manage_courses_offers",
         ];
         $hasAbility             = hasAbility($permissions, "get_all");
-        return view('cp.courses.viewCourses', compact('hasAbility'));
+        $dictionaries = Dictionary::all();
+        return view('cp.courses.viewCourses', compact('hasAbility', 'dictionaries'));
     }
     
     /**
@@ -303,6 +305,7 @@ class CoursesController extends Controller
             $course->max_absence_in_a_row   = $request->max_absence_in_a_row;
             $course->max_apology_times      = $request->max_apology_times;
             $course->max_apology_in_a_row   = $request->max_apology_in_a_row;
+            $course->dictionary_id          = $request->dictionary;
             $course->creator_id             = session()->get('user');
             $course->updated_by             = session()->get('user');
             $course->save();
@@ -438,6 +441,7 @@ class CoursesController extends Controller
                 $course->max_absence_in_a_row   = $request->max_absence_in_a_row;
                 $course->max_apology_times      = $request->max_apology_times;
                 $course->max_apology_in_a_row   = $request->max_apology_in_a_row;
+                $course->dictionary_id          = $request->dictionary;
                 $course->updated_by             = session()->get('user');
                 if($request->file()){
                     if (file_exists($course->image)){
@@ -656,7 +660,7 @@ class CoursesController extends Controller
             //add a note of the enrolment into the student's report
             $student_report_note = new StudentsReport;
             $student_report_note->student_id = $user->id;
-            $student_report_note->course_id  = $course_user->course->id;
+            $student_report_note->course_id  = $course_user->course_id;
             $student_report_note->level_id   = $course_user->level_id;
             $student_report_note->notes      = 'Enrolled in "'. $course_user->course->name . '" with package: "' . $package->name . '"';
             $student_report_note->creator_id = session()->get("user");
@@ -722,7 +726,7 @@ class CoursesController extends Controller
                 //books
                 if(count($books) > 0){
                     UsersBook::insert($books);
-                    Book::whereIn("id", collect($books)->pluck("id"))->decrement("copies_number",1);
+                    Book::whereIn("id", collect($books)->pluck("id"))->decrement("copies_number",count($books));
                 }
                 
             });
@@ -733,8 +737,8 @@ class CoursesController extends Controller
             }
             return $response;
         }catch (\Exception $ex){
-            throw $ex;
-            return ['error' => $ex->getMessage()];
+            //throw $ex;
+            //return ['error' => $ex->getMessage()];
             return ['error' => 'Something went wrong.'];
         }
     }

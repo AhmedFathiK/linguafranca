@@ -245,28 +245,27 @@ class BooksController extends Controller
     {
         //check permissions
         if(!hasAbility(['issue_books'])){
-            abort(403);
+            return ["error" => "You don't have sufficient permissions to perform this action."];
         }
         ############################## <the_book_isssuance_data> ################################
-            $student_book               =  UsersBook::where("student_id", "=", $user->id)
-            ->where("book_id", "=", $book->id)
-            ->where("issued", "=", "0")
+            $student_book               =  UsersBook::where("student_id", $user->id)
+            ->where("book_id", $book->id)
+            ->where("issued", "0")
             ->first();
 
             if($student_book){
-            $current_issuance_state = $student_book->issued; //for rollback in case of error
-            $student_book->issued      = "1";
-            $student_book->updated_by = session()->get("user");
-            $student_book->save();
+                $current_issuance_state = $student_book->issued; //for rollback in case of error
+                $student_book->issued      = "1";
+                $student_book->updated_by = session()->get("user");
+                
             }else{
-            return ["error" => "Book not found for selected student."];
+                return ["error" => "Book not found for selected student."];
             }
-
         ############################# </the_book_isssuance_data> #################################
-        return ["success" =>   "The book was issued successfully."];
-
+        
         try{
-            
+            $student_book->save();
+            return ["success" =>   "The book was issued successfully."];
         }catch(\Exception $ex){
             $student_book->issued      = $current_issuance_state;
             $student_book->save();

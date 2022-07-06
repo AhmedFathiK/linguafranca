@@ -226,6 +226,15 @@
                                             <Label for="level_price">Level Price:</Label>
                                             <input name="level_price" id="level_price" value="0" min="0" type="number" class="form-control" required>
                                         </div>
+                                        <div class="col-6 form-group" id="dictionary_select">
+                                            <Label for="state">Dictionary:</Label>
+                                            <select name="dictionary" id="dictionary"  class="form-control selectpicker" required>
+                                                <option label="Select Dictionary"></option>
+                                                @foreach ($dictionaries as $dictionary)
+                                                    <option value="{{$dictionary->id}}">{{$dictionary->name}}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
                                         <div class="col-6 form-group" id="state_select">
                                             <Label for="state">State:</Label>
                                             <select name="state" id="state"  class="form-control selectpicker" required>
@@ -261,7 +270,6 @@
             modal.find('form').attr('action', '{{route("delete.course")}}/' + course_id);
         })
         function delete_course(){
-            
             var submitButton = $("#confirm_deletion");
             submitButton.prop( 'disabled', true );
             var buttonText = submitButton.text();
@@ -506,43 +514,49 @@
                     var button = $(event.relatedTarget); // Button that triggered the modal
                     var modal = $(this);
                     if(button.data('process') == "new"){
-                        $("#course").find('input[name="_method"]').val("Post");
-                        $("#course").attr('action', "{{route('store.course')}}");
-                        $("#course_name").val("");
-                        $("#course_description").val("");
-                        $("#price").val("0");
-                        $("#image").val("");
-                        $("#image-preview").attr('src', "https://dummyimage.com/600x400/cccccc/000000&text=Preview");
-                        $("#level_time").val("1");
-                        $("#state").val(null).trigger("change");
-                        $("#state_select").hide();
-                        $("#state").prop('required',false);
-                        $("#courseSubmitBtn").html("Create");
+                        @if($hasAbility["add_courses"])
+                            $("#course").find('input[name="_method"]').val("Post");
+                            $("#course").attr('action', "{{route('store.course')}}");
+                            $("#course_name").val("");
+                            $("#course_description").val("");
+                            $("#price").val("0");
+                            $("#image").val("");
+                            $("#image-preview").attr('src', "https://dummyimage.com/600x400/cccccc/000000&text=Preview");
+                            $("#level_time").val("1");
+                            $("#state").val(null).trigger("change");
+                            $("#dictionary").val(null).trigger("change");
+                            $("#state_select").hide();
+                            $("#state").prop('required',false);
+                            $("#courseSubmitBtn").html("Create");
+                        @endif
                     }else if (button.data('process') == "edit"){
-                        var row =   table.row( button.closest("tr") );
-                        var row_data =   row.data();
-                        var course_id           = button.data('courseid'); // Extract info from data-* attributes
-                        var course_name         = row_data["name"];
-                        var course_description  = row_data["description"];
-                        var course_state        = row_data["state"];
-                        var course_level_hours  = row_data["level_time"];
-                        var course_price        = row_data["price"];
-                        var course_image        = row_data["image"];
-                        $("#course").find('input[name="_method"]').val("Patch");
-                        $("#course").attr('action', "{{route('store.course')}}/"+ course_id);
-                        $("#course_name").val(course_name);
-                        $("#course_description").val(course_description);
-                        $("#price").val(course_price);
-                        $("#image-preview").attr('src', course_image);
-                        $("#level_time").val(course_level_hours);
-                        $("#max_absence_times").val(row_data["max_absence_times"]);
-                        $("#max_absence_in_a_row").val(row_data["max_absence_in_a_row"]);
-                        $("#max_apology_times").val(row_data["max_apology_times"]);
-                        $("#max_apology_in_a_row").val(row_data["max_apology_in_a_row"]);
-                        $("#state").val(course_state).trigger("change");
-                        $("#state_select").show();
-                        $("#state").prop("required", true);
-                        $("#courseSubmitBtn").html("Update");
+                        @if($hasAbility["edit_courses"])
+                            var row                 = table.row( button.closest("tr") );
+                            var row_data            = row.data();
+                            var course_id           = button.data('courseid'); // Extract info from data-* attributes
+                            var course_name         = row_data["name"];
+                            var course_description  = row_data["description"];
+                            var course_state        = row_data["state"];
+                            var course_level_hours  = row_data["level_time"];
+                            var course_price        = row_data["price"];
+                            var course_image        = row_data["image"];
+                            $("#course").find('input[name="_method"]').val("Patch");
+                            $("#course").attr('action', "{{route('store.course')}}/"+ course_id);
+                            $("#course_name").val(course_name);
+                            $("#course_description").val(course_description);
+                            $("#price").val(course_price);
+                            $("#image-preview").attr('src', course_image);
+                            $("#level_time").val(course_level_hours);
+                            $("#max_absence_times").val(row_data["max_absence_times"]);
+                            $("#max_absence_in_a_row").val(row_data["max_absence_in_a_row"]);
+                            $("#max_apology_times").val(row_data["max_apology_times"]);
+                            $("#max_apology_in_a_row").val(row_data["max_apology_in_a_row"]);
+                            $("#dictionary").val(row_data["dictionary_id"]).trigger("change");
+                            $("#state").val(course_state).trigger("change");
+                            $("#state_select").show();
+                            $("#state").prop("required", true);
+                            $("#courseSubmitBtn").html("Update");
+                        @endif
                     }
                 });
 

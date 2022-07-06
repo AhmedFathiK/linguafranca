@@ -135,7 +135,8 @@
         /* {{-- <this-is-to-change-the-dropdown-select-elemnt-into-a-more-modern-one> --}} */
         $(".selectpicker").select2({
             theme: 'bootstrap4',
-            placeholder: "Select"
+            placeholder: "Select",
+            minimumResultsForSearch: -1
         });
         /* {{-- </this-is-to-change-the-dropdown-select-elemnt-into-a-more-modern-one> --}} */
 
