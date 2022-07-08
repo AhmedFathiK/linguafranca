@@ -33,7 +33,7 @@ class RoleController extends Controller
     public function getInferiorRoles(request $request, $search = "undefined")
     {
         //check permissions
-        if(!hasAbility(['view_roles'])){
+        if(!hasAbility(['view_roles', 'view_users'], 'has_any')){
             abort(403);
         }
         ################ </Get the roles the user can assign to the others> #####################

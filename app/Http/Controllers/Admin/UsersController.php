@@ -473,7 +473,8 @@ class UsersController extends Controller
             $rules = $this->getRules('storeAndUpdate', $info);
             $role = Role::findOrFail($request->role);
         } else { //if the current logged user doesn't have the ability to assign roles, the new user will be with "student" role
-            $rules = $this->getRules('storeAndUpdate');
+            $info['validate_role'] = false;
+            $rules = $this->getRules('storeAndUpdate', $info);
             $role = Role::findOrFail($site_settings->students_role_id);
         }
 
@@ -505,10 +506,8 @@ class UsersController extends Controller
             return ["error" => "The main phone number should be different from the alternative one."];
         }
         ##############################</validation of the form fields>############################
-        try {
 
-
-            ############################## <inserting the user data> ################################
+        ############################## <inserting the user data> ################################
             $user = new User;
             $user->first_name   = $request->first_name;
             $user->surname      = $request->surname;
@@ -527,15 +526,17 @@ class UsersController extends Controller
                 $user->used_branch = $request->branches[0];
             } else {
                 $user->switchable_branches = [session()->get("used_branch")];
-                $user->used_branch = [session()->get("used_branch")];
+                $user->used_branch = session()->get("used_branch");
             }
             $user->creator_id   = session()->get('user');
             $user->updated_by   = session()->get('user');
+        ############################## </inserting the user data> ################################
+        
+        try {
             $user->save();
             return ["success" => "The " . $role->name . " was created successfully."];
-            ############################## </inserting the user data> ################################
         } catch (\Exception $ex) {
-            return ["error" => $ex->getMessage()];
+            //return ["error" => $ex->getMessage()];
             return ["error" => "Something went wrong."];
         }
     }
@@ -849,6 +850,7 @@ class UsersController extends Controller
                     $rules['password'] = 'sometimes|nullable|confirmed|min:8';
                 }
                 //check if there is a role field to add the validation rule
+                
                 if ($info['validate_role']) {
                     $rules['role'] = 'required|exists:roles,id';
                 }

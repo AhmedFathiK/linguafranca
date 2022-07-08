@@ -51,6 +51,7 @@
                                         <th class="searchable">Phone number</th>
                                         <th class="searchable">Course</th>
                                         <th class="searchable">Sales Employee</th>
+                                        <th class="searchable">Created At</th>
                                         <th class="searchable">National ID</th>
                                         <th class="searchable">University</th>
                                         <th class="searchable">Faculty</th>
@@ -72,6 +73,7 @@
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search Phone Number" type="text"></th>
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search Course" type="text"></th>
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search Employee" type="text"></th>
+                                            <th class="searchable padding-10"><input class="form-control" placeholder="Search Created At" type="text"></th>
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search National ID" type="text" ></th>
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search University" type="text" ></th>
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search Faculty" type="text" ></th>
@@ -91,6 +93,7 @@
                                         <th class="searchable">Phone number</th>
                                         <th class="searchable">course</th>
                                         <th class="searchable">Sales Employee</th>
+                                        <th class="searchable">Created At</th>
                                         <th class="searchable">National ID</th>
                                         <th class="searchable">University</th>
                                         <th class="searchable">Faculty</th>
@@ -343,6 +346,10 @@
                             defaultContent: "Not Set"
                         },
                         {
+                            data: 'created_at',
+                            title: 'Created At'
+                        },
+                        {
                             data: 'national_id',
                             title: 'National ID'
                         },
@@ -371,7 +378,7 @@
                             "sortable":true,
                         },
                         {
-                            "targets": [7,8,9,10],
+                            "targets": [8,9,10,11],
                             "visible": false,
                         }
                     ],
