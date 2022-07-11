@@ -2458,8 +2458,18 @@
                                 allowClear: true,
                                 dropdownParent: "#reserve_exam_modal",
                                 ajax: {
-                                    url: function () {
-                                        return '/admincp/quizzes/paid/course/' + data["course_id"];
+                                    url: function (params) {
+                                        if(params.term == null){
+                                            return '/admincp/quizzes/course/' + data["course_id"] + "/paid/undefined";
+                                        }else{
+                                            var term = params.term.trim();
+                                            if(term == ""){
+                                                return '/admincp/quizzes/course/' + data["course_id"] + "/paid/undefined";
+                                            }else{
+                                                return '/admincp/quizzes/course/' + data["course_id"] + "/paid/" + term;
+                                            }
+                                        }
+                                        
                                     },
                                     type:"post",
                                     data:{"_token":"{{csrf_token()}}"},

@@ -193,42 +193,33 @@
             //{{-- ############################# </vocab> ############################# --}}
 
             //{{-- ############################# <grammar_rule> ############################# --}}
-            //{{-- initialize the select2 --}}
-            $('#grammar_rules').select2({
-                theme: 'bootstrap4',
-                minimumInputLength: 1,
-                placeholder: "Select Rules",
-                ajax: {
-                    url: function(params) {
-                        if (params.term == null) {
-                            return '{{ route('view.grammar.rules.ajax', ['search' => 'undefined']) }}';
-                        } else {
-                            var term = params.term.trim();
-                            if (term == "") {
-                                return '{{ route('view.grammar.rules.ajax', ['search' => 'undefined']) }}';
-                            } else {
-                                return '{{ route('view.grammar.rules.ajax') }}/' + term + '';
+                //{{-- initialize the select2 --}}
+                $('#grammar_rules').select2({
+                    theme: 'bootstrap4',
+                    minimumInputLength:1,
+                    placeholder: "Select Rules",
+                    ajax: {
+                        url: function (params) {
+                            if(params.term == null){
+                                return '{{route("get.grammar.ajax", ["dictionary"=> $course->dictionary_id,"search"=>"undefined"])}}';
+                            }else{
+                                var term = params.term.trim();
+                                if(term == ""){
+                                    return '{{route("get.grammar.ajax", ["dictionary"=> $course->dictionary_id,"search"=>"undefined"])}}';
+                                }else{
+                                    return '{{route("get.grammar.ajax", ["dictionary"=> $course->dictionary_id])}}/'+ term +'';
+                                }
                             }
-                        }
-                    },
-                    type: "post",
-                    data: {
-                        "_token": "{{ csrf_token() }}"
-                    },
-                    processResults: function(response) {
-                        return {
-                            results: response
-                        }
-                    },
-                    delay: 250
-                }
-            })
-            //{{-- show the default options if they exist --}}
-            var defaultSelectedOptions = [];
-            $("#grammar_rules option").each(function() {
-                defaultSelectedOptions.push($(this)[0].value);
-            });
-            $("#grammar_rules").val(defaultSelectedOptions).trigger("change");
+                        },
+                        type:"post",
+                        data:{"_token":"{{csrf_token()}}"},
+                        processResults:function(response){
+                            return {results: response}
+                        },
+                        delay:250
+                    }
+                })
+            
             //{{-- ############################# </grammar_rule> ############################# --}}
 
             $("#lesson").submit(function(event) {

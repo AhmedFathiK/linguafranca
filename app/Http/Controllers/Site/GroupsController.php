@@ -251,7 +251,7 @@ class GroupsController extends Controller
             //get only this quizzes 
             if ($quiz) {
                 if ($quiz->course_id == $group->course_id) {
-                    $students_quizzes = StudentsQuiz::select('id', 'student_id', 'quiz_id', 'score', 'addon_marks', 'total_marks')
+                    $students_quizzes = StudentsQuiz::select('id', 'student_id', 'quiz_id', 'score', 'addon_marks', 'max_addon_marks', 'final_score')
                         ->whereIn('student_id', $group_students_ids)
                         ->where('quiz_id', $quiz->id)
                         ->orderBy('id', 'ASC')
@@ -259,7 +259,7 @@ class GroupsController extends Controller
                         ->with("quiz:id,name,image,addon_marks")
                         ->get();
                     foreach ($students_quizzes as $student_quiz) {
-                        $student_quiz->quiz_percentage = round(($student_quiz->total_marks - $student_quiz->addon_marks) * 100 / $student_quiz->score, 2);
+                        $student_quiz->quiz_percentage = 100 - $student_quiz->max_addon_marks;
                         $student_quiz->edit_student_addon_marks_link = route("site.update.studnet.quiz.addon.marks", ["group"=> $group->id, "student_quiz" => $student_quiz->id]);
                     }
                     return $students_quizzes;
@@ -276,7 +276,7 @@ class GroupsController extends Controller
                 ->pluck('id');
 
             //get all the taken quizzes by this group's members
-            $students_quizzes = StudentsQuiz::select('id', 'student_id', 'quiz_id', 'score', 'addon_marks', 'total_marks')
+            $students_quizzes = StudentsQuiz::select('id', 'student_id', 'quiz_id', 'score', 'addon_marks', 'max_addon_marks', 'final_score')
                 ->whereIn('student_id', $group_students_ids)
                 ->whereIn('quiz_id', $course_quizzes_ids)
                 ->orderBy('quiz_id', 'ASC')
@@ -286,7 +286,12 @@ class GroupsController extends Controller
                 ->with("quiz:id,name,image,addon_marks")
                 ->get();
             foreach ($students_quizzes as $student_quiz) {
-                $student_quiz->quiz_percentage = round(($student_quiz->total_marks - $student_quiz->addon_marks) * 100 / $student_quiz->score, 2);
+                /* if(($student_quiz->total_marks - $student_quiz->addon_marks) == 0){
+                    $student_quiz->quiz_percentage == 0;
+                }else{
+                    $student_quiz->quiz_percentage = round(($student_quiz->total_marks - $student_quiz->addon_marks) / $student_quiz->score * 100, 2);
+                } */
+                $student_quiz->quiz_percentage = 100 - $student_quiz->max_addon_marks;
                 $student_quiz->edit_student_addon_marks_link = route("site.update.studnet.quiz.addon.marks", ["group"=> $group->id, "student_quiz" => $student_quiz->id]);
             }
             return $students_quizzes;

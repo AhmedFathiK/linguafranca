@@ -1,15 +1,10 @@
 $(function() {
 	'use strict'
-	$('#wizard1').steps({
+	$('#personal_information').steps({
 		headerTag: 'h3',
 		bodyTag: 'section',
 		autoFocus: true,
-		titleTemplate: '<span class="number">#index#<\/span> <span class="title">#title#<\/span>'
-	});
-	$('#wizard2').steps({
-		headerTag: 'h3',
-		bodyTag: 'section',
-		autoFocus: true,
+		forceMoveForward: true,
 		titleTemplate: '<span class="number">#index#<\/span> <span class="title">#title#<\/span>',
 		onStepChanging: function(event, currentIndex, newIndex) {
 			if (currentIndex < newIndex) {
@@ -17,11 +12,17 @@ $(function() {
 				if (currentIndex === 0) {
 					var fname = $('#firstname').parsley();
 					var lname = $('#lastname').parsley();
-					if (fname.isValid() && lname.isValid()) {
+					var phone1 = $('#phone1').parsley();
+					var phone2 = $('#phone2').parsley();
+					var branch = $('#branch').parsley();
+					if (fname.isValid() && lname.isValid() && phone1.isValid() && phone2.isValid() && branch.isValid()) {
 						return true;
 					} else {
 						fname.validate();
 						lname.validate();
+						phone1.validate();
+						phone2.validate();
+						branch.validate();
 					}
 				}
 				// Step 2 form validation
@@ -37,13 +38,17 @@ $(function() {
 			} else {
 				return true;
 			}
+		},
+		/* Labels */
+		labels: {
+			cancel: "إلغاء",
+			current: "الخطوة الحالية:",
+			pagination: "تصفح",
+			finish: "إنهاء",
+			next: "التالي",
+			previous: "السابق",
+			loading: "جاري التحميل ..."
 		}
 	});
-	$('#wizard3').steps({
-		headerTag: 'h3',
-		bodyTag: 'section',
-		autoFocus: true,
-		titleTemplate: '<span class="number">#index#<\/span> <span class="title">#title#<\/span>',
-		stepsOrientation: 1
-	});
+
 });

@@ -196,27 +196,27 @@ class CoursesController extends Controller
             abort(403);
         }
         $site_settings = $this->site_settings;
+        
+        if($search == "undefined"){
+            $studentCourses  =    CoursesUser::where('user_id', $user->id)
+            ->with('course')
+            ->with("student_package")
+            ->with("branch")
+            ->get();
+        }else{
+            $studentCourses  =    CoursesUser::leftJoin('courses', 'courses.id', '=', 'courses_users.course_id')
+            ->with('course')
+            ->with("student_package")
+            ->with("branch")
+            ->where('user_id', $user->id)
+            ->where('courses.name', 'like', "%$search%")
+            ->get([
+                'courses.name',
+                'courses_users.*'
+            ]);
+        }
+        
         try{
-            if($search == "undefined"){
-                $studentCourses  =    CoursesUser::where('user_id', '=', $user->id)
-                                    ->with('course')
-                                    ->with("student_package")
-                                    ->with("branch")
-                                    ->get();
-            }else{
-                $studentCourses  =    CoursesUser::leftJoin('courses', 'courses.id', '=', 'courses_users.course_id')
-                                                    ->with('course')
-                                                    ->with("student_package")
-                                                    ->with("branch")
-                                                    ->where('user_id', '=', $user->id)
-                                                    ->where('courses.name', 'like', "%$search%")
-                                                    ->get([
-                                                        'courses.name',
-                                                        'courses_users.*'
-                                                    ]);
-            }
-
-            
             //prepare the data for select2
             if(count($studentCourses)>0){
                 foreach ($studentCourses as $studentCourse) {
@@ -260,9 +260,7 @@ class CoursesController extends Controller
                         break;
                     }
                 }
-                
             }
-            
             return $studentCourses;
         }catch(\Exception $ex){
             return ['error' => $ex->getMessage()];

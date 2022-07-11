@@ -48,6 +48,7 @@ class OffersController extends Controller
         if (!hasAbility(['manage_courses_offers', 'apply_offers'], "has_any")){
             abort(403); 
         }
+
         if($search == "undefined" or $search == ""){
             $offers = Offer::where("course_id", $course)
             ->with("creator:id,first_name,surname")
@@ -60,9 +61,11 @@ class OffersController extends Controller
             ->with("updated_user:id,first_name,surname")
             ->get();
         }
+
         foreach ($offers as $offer) {
             $offer->text = $offer->name;
         }
+        
         return $offers;
     }
 

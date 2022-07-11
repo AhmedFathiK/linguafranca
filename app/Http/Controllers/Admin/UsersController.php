@@ -462,14 +462,15 @@ class UsersController extends Controller
         $site_settings = $this->site_settings;
 
         $hasAbility['assign_roles'] = hasAbility('assign_roles');
+        
+        if ($request->password) {
+            $info['password_required'] = true;
+        } else {
+            $request->password = "12345678";
+        }
+
         if ($hasAbility['assign_roles']) {
             $info['validate_role'] = true;
-            if ($request->password) {
-                $info['password_required'] = true;
-            } else {
-                $request->password = "12345678";
-            }
-
             $rules = $this->getRules('storeAndUpdate', $info);
             $role = Role::findOrFail($request->role);
         } else { //if the current logged user doesn't have the ability to assign roles, the new user will be with "student" role
@@ -478,6 +479,7 @@ class UsersController extends Controller
             $role = Role::findOrFail($site_settings->students_role_id);
         }
 
+        
 
         $messages = $this->getMessages('storeAndUpdate');
         $validator = Validator::make($request->all(), $rules, $messages);

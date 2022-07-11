@@ -439,138 +439,171 @@
             @if ($quiz->currentReservation)
                 function nextQuestion(next_question = null) {
             
-                //{{-- define the data that will be sent --}}
-                var data = {
-                "_token" : '{{ csrf_token() }}',
-                "student_quiz": '{{ $quiz->currentReservation->id }}'
-                }
-                @if ($quiz->paginate_questions)
-                    if(next_question){
+                    //{{-- define the data that will be sent --}}
                     var data = {
-                    "_token" : '{{ csrf_token() }}',
-                    "student_quiz": '{{ $quiz->currentReservation->id }}',
-                    "next_question": next_question
+                        "_token" : '{{ csrf_token() }}',
+                        "student_quiz": '{{ $quiz->currentReservation->id }}'
                     }
-                    }
-                @endif
-                var question_html = $(".question-wrapper").html();
-                $(".question-wrapper").html(
-                '<div class="spinner-border text-danger" style="width: 3rem; height: 3rem;" role="status"></div>'
-                );
-            
-                $.ajax({
-                url: '{{ route('site.take.quiz', ['course' => $course->id, 'quiz' => $quiz->id]) }}',
-                type: "post",
-                data: data,
-                success: function (response) {
-            
-                @if ($quiz->currentReservation->started_at && !$quiz->currentReservation->finished_at)
-                    $(".questions-nav-wrapper").show();
-                    $(".countdown-timer-wrapper").show();
-                    $(".progress").show();
-                @endif
-            
-                if(!Array.isArray(response) && typeof response != 'object'){
-                $(".question-wrapper").html(response);
-                //{{-- Animate progress bar --}}
-                var remaining_questions = $("#question").data("remainingq");
-                var total_questions = $("#question").data("totalq");
-                var answered_questions = total_questions - remaining_questions
-                var progress = answered_questions / total_questions * 100;
-                $("#progress_bar").attr("aria-valuenow", answered_questions)
-                .attr("aria-valuemax", total_questions)
-                .css('width', progress + "%");
-                $(".progress span").html(answered_questions + " / " + total_questions);
-                //{{-- Activate timer if needed --}}
-                @if ($quiz->limited_time and $quiz->limited_time > 0)
-                    $('#countdown').countdownTimer($("#question").data("ftime"), function() {
-                    nextQuestion();
+                    @if ($quiz->paginate_questions)
+                        if(next_question){
+                            var data = {
+                                "_token" : '{{ csrf_token() }}',
+                                "student_quiz": '{{ $quiz->currentReservation->id }}',
+                                "next_question": next_question
+                            }
+                        }
+                    @endif
+                    var question_html = $(".question-wrapper").html();
+                    $(".question-wrapper").html(
+                        '<div class="spinner-border text-danger" style="width: 3rem; height: 3rem;" role="status"></div>'
+                    );
+                
+                    $.ajax({
+                        url: '{{ route('site.take.quiz', ['course' => $course->id, 'quiz' => $quiz->id]) }}',
+                        type: "post",
+                        data: data,
+                        success: function (response) {
+                    
+                        @if ($quiz->currentReservation->started_at && !$quiz->currentReservation->finished_at)
+                            $(".questions-nav-wrapper").show();
+                            $(".countdown-timer-wrapper").show();
+                            $(".progress").show();
+                        @endif
+                    
+                        if(!Array.isArray(response) && typeof response != 'object'){
+                            $(".question-wrapper").html(response);
+                            //{{-- Animate progress bar --}}
+                            var remaining_questions = $("#question").data("remainingq");
+                            var total_questions = $("#question").data("totalq");
+                            var answered_questions = total_questions - remaining_questions
+                            var progress = answered_questions / total_questions * 100;
+                            
+                            $("#progress_bar").attr("aria-valuenow", answered_questions)
+                            .attr("aria-valuemax", total_questions)
+                            .css('width', progress + "%");
+
+                            $(".progress span").html(answered_questions + " / " + total_questions);
+                            //{{-- Activate timer if needed --}}
+                            @if ($quiz->limited_time and $quiz->limited_time > 0)
+                                $('#countdown').countdownTimer($("#question").data("ftime"), function() {
+                                    nextQuestion();
+                                });
+                            @endif
+                    
+                        }else{
+                            $(".question-wrapper").html(question_html);
+                            var Messages = response;
+                        
+                            for (var key in Messages) {
+                                if (key == "results"){//{{-- if there is no error --}}
+                                    getResults(Messages[key]);
+                                }else if (key == "error") {//{{-- if there is a handled error --}}
+                                    toastr.error(Messages[key]);
+                                }else {//{{-- if there is another validation error or an unhandeled one --}}
+                                    toastr.error(Messages[key]);
+                                }
+                            }
+                        }
+                        },
+                        error: function() {
+                        toastr.error("Failed to complete the process.");
+                        }
                     });
-                @endif
-            
-                }else{
-                $(".question-wrapper").html(question_html);
-                var Messages = response;
-            
-                for (var key in Messages) {
-                if (key == "results"){//{{-- if there is no error --}}
-                getResults(Messages[key]);
-                }else if (key == "error") {//{{-- if there is a handled error --}}
-                toastr.error(Messages[key]);
-                }else {//{{-- if there is another validation error or an unhandeled one --}}
-                toastr.error(Messages[key]);
-                }
-                }
-                }
-                },
-                error: function() {
-                toastr.error("Failed to create the quiz.");
-                }
-                });
                 }
             
                 //{{-- ######################## Check Question ######################## --}}
                 function checkQuestion(form){
-                $.ajax({
-                url: form.attr("action"),
-                type: "post",
-                data: form.serialize(),
-                success: function (Messages) {
-                for (var key in Messages) {
-                if (key == "success"){//{{-- if there is no error --}}
-                @if ($quiz->show_comments == 1)
-                    $("#comment-text").html(Messages["comment"])
-                    $(".comment-wrapper").slideDown("slow");
-                    if(Messages["right"] == 1){
-                    $(".question-submit button").removeClass("btn-primary");//{{-- in case it's the "next" button --}}
-                    $(".question-submit button").removeClass("btn-info");//{{-- in case it's the "finish" button --}}
-                    $(".question-submit button").addClass("btn-success");
-                    $(".comment-wrapper").addClass("right-answer");
-                    $(".comment-title .title-text").html("Right Answer");
-                    $(".comment-title .title-icon").html('<i class="far fa-check-circle fa-1x" style="color:darkgreen;"></i>');
-                    $(".mcq-choice-input:checked~label").addClass("bg-success")
-            
-                    }else{
-                    $(".question-submit button").removeClass("btn-primary");//{{-- in case it's the "next" button --}}
-                    $(".question-submit button").removeClass("btn-info");//{{-- in case it's the "finish" button --}}
-                    $(".question-submit button").addClass("btn-danger");
-                    $(".comment-wrapper").addClass("wrong-answer");
-                    $(".comment-title .title-text").html("Wrong Answer");
-                    $(".comment-title .title-icon").html('<i class="far fa-times-circle fa-1x" style="color:darkred;"></i>');
-                    $(".mcq-choice-input:checked~label").addClass("bg-danger")
-                    }
-                @else
-                    nextQuestion();
-                @endif
-            
-                }else if (key == "error") {//{{-- if there is a handled error --}}
-                toastr.error(Messages[key]);
-                }else if (key != "error" && key != "success" && key != "right" && key != "comment" ){//{{-- if there is another validation error or an unhandeled one --}}
-                toastr.error(Messages[key]);
-                }
-                }
-                },
-                error: function() {
-                toastr.error("Failed to create the quiz.");
-                }
-                });
+                    $.ajax({
+                        url: form.attr("action"),
+                        type: "post",
+                        data: form.serialize(),
+                        success: function (Messages) {
+                            for (var key in Messages) {
+                                if (key == "success"){//{{-- if there is no error --}}
+                                    @if ($quiz->show_comments == 1)
+                                        $("#comment-text").html(Messages["comment"])
+                                        $(".comment-wrapper").slideDown("slow");
+                                        if(Messages["right"] == 1){
+                                            $(".question-submit button").removeClass("btn-primary");//{{-- in case it's the "next" button --}}
+                                            $(".question-submit button").removeClass("btn-info");//{{-- in case it's the "finish" button --}}
+                                            $(".question-submit button").addClass("btn-success");
+                                            $(".comment-wrapper").addClass("right-answer");
+                                            $(".comment-title .title-text").html("Right Answer");
+                                            $(".comment-title .title-icon").html('<i class="far fa-check-circle fa-1x" style="color:darkgreen;"></i>');
+                                            switch (Messages["question_type"]) {
+                                                case "multiple_choice_question":
+                                                case "multiple_answer_question":
+                                                case "true_false_question":
+                                                    $(".mcq-choice-input:checked~label").addClass("bg-success");
+                                                break;
+                                                case "fill_in_blanks_question":
+                                                    for (let i = 0; i < Messages["right_answers_indexes"].length; i++) {
+                                                        const index = Messages["right_answers_indexes"][i];
+                                                        $("#fib_answer_" + index).addClass("bg-success");
+                                                    }
+                                                break;
+                                                default:
+
+                                                break;
+                                            }
+                                        }else{
+                                            $(".question-submit button").removeClass("btn-primary");//{{-- in case it's the "next" button --}}
+                                            $(".question-submit button").removeClass("btn-info");//{{-- in case it's the "finish" button --}}
+                                            $(".question-submit button").addClass("btn-danger");
+                                            $(".comment-wrapper").addClass("wrong-answer");
+                                            $(".comment-title .title-text").html("Wrong Answer");
+                                            $(".comment-title .title-icon").html('<i class="far fa-times-circle fa-1x" style="color:darkred;"></i>');
+                                            switch (Messages["question_type"]) {
+                                                case "multiple_choice_question":
+                                                case "multiple_answer_question":
+                                                case "true_false_question":
+                                                    $(".mcq-choice-input:checked~label").addClass("bg-danger");
+                                                break;
+                                                case "fill_in_blanks_question":
+                                                    $(".fib-answer").addClass("bg-danger")
+                                                    for (let i = 0; i < Messages["right_answers_indexes"].length; i++) {
+                                                        const index = Messages["right_answers_indexes"][i];
+                                                        $("#fib_answer_" + index).removeClass("bg-danger");
+                                                        $("#fib_answer_" + index).addClass("bg-success");
+                                                    }
+                                                break;
+                                                default:
+
+                                                break;
+                                            }
+                                        }
+                                    @else
+                                        nextQuestion();
+                                    @endif
+                            
+                                }else if (key == "error") {//{{-- if there is a handled error --}}
+                                    //toastr.error(Messages[key]);
+                                }else if (key != "error" && key != "success" && key != "right" && key != "question_type" && key != "right_answers_indexes" && key != "comment" ){//{{-- if there is another validation error or an unhandeled one --}}
+                                    //toastr.error(Messages[key]);
+                                }
+                            }
+                        },
+                        error: function() {
+                            toastr.error("Failed to get the next question.");
+                        }
+                    });
                 }
             
                 $(document).on("click", ".question-submit button.btn-primary, .question-submit button.btn-info", function (e) {
-                checkQuestion($("#question"));
+                    checkQuestion($("#question"));
                 });
                 $(document).on("click", ".question-submit button.btn-danger, .question-submit button.btn-success", function () {
-                nextQuestion();
+                    nextQuestion();
                 });
                 //{{-- ###################### End Check Question ####################### --}}
             
                 //{{-- ######################## Take Quiz ######################## --}}
                 $(document).on("click", "#start", function() {
-                $(".progress").show();
-                $(".questions-nav-wrapper").show();
-                $(".countdown-timer-wrapper").show();
-                nextQuestion();
-            
+                    $(".progress").show();
+                    $(".questions-nav-wrapper").show();
+                    $(".countdown-timer-wrapper").show();
+                    nextQuestion();
+                
                 });
                 //{{-- ##################### End Take Quiz #################### --}}
             
@@ -585,9 +618,9 @@
                     $(".questions-nav-wrapper").show();
                     $(".countdown-timer-wrapper").show();
                     $(".progress").show();
-                    $(".question-wrapper").html("Results page should be here or any other message");
+                    $(".question-wrapper").html("Loading Questions....");
                 @else
-                    $(".question-wrapper").html("Results");
+                    $(".question-wrapper").html("Loading Results...");
                 @endif
             }
             {{-- @else --}}
@@ -662,7 +695,7 @@
                         }
                     },
                     error: function() {
-                        toastr.error("Failed to create the quiz.");
+                        toastr.error("Failed to complete the process.");
                     }
                 });
             }
@@ -685,7 +718,7 @@
         })
     </script>
     {{-- <script src="{{ url('/') }}/public/plugins/countdown-timer/jquery-backward-timer.min.js"></script> --}}
-    <script src="{{ url('/') }}/public/plugins/countdown-timer-template/jquery.countdown-timer.min.js"></script>
+    <script src="{{ url('/') }}/public/assets/plugins/countdown-timer-template/jquery.countdown-timer.min.js"></script>
 @endsection
 
 

@@ -214,6 +214,7 @@ class QuizzesController extends Controller
             }
             $quiz->limited_time = round($request->limited_time,0 , PHP_ROUND_HALF_DOWN) * 60;
             $quiz->price = $request->price;
+            $quiz->addon_marks = $request->addon_marks;
             $quiz->creator_id = session()->get('user');
             
             $quiz->save();
@@ -376,11 +377,12 @@ class QuizzesController extends Controller
             }
             $quiz->limited_time = round($request->limited_time,0 , PHP_ROUND_HALF_DOWN) * 60;
             $quiz->price = $request->price;
+            $quiz->addon_marks = $request->addon_marks;
             $quiz->save();
             ############################## </inserting_the_quiz_data> ################################
         }catch(\Throwable $th){
-            throw $th;
-            return ['error'=> 'Something went wrong on updating the quiz.'];
+            //throw $th;
+            return ['error'=> 'Something went wrong.'];
         }
         return ['success'=> 'The quiz was updated successfully.'];
     }
@@ -519,8 +521,11 @@ class QuizzesController extends Controller
 
             $student_quiz = new StudentsQuiz;
             $student_quiz->student_id = $student_course->user_id;
+            $student_quiz->course_user_id = $student_course->id;
             $student_quiz->quiz_id = $quiz->id;
             $student_quiz->score = 0;
+            $student_quiz->addon_marks = null;
+            $student_quiz->max_addon_marks = $quiz->addon_marks;
             $student_quiz->passed = -1;
             if($receipt->remaining > 0){
                 $student_quiz->paid = 0;
@@ -567,6 +572,7 @@ class QuizzesController extends Controller
                     'unlocked_by'               =>  'array',
                     'limited_time'              =>  'numeric|between:0,43200',
                     'price'                     =>  'numeric|min:0',
+                    'addon_marks'               =>  'numeric|min:0|max:100',
                     'course'                    =>  'required|exists:courses,id',
                     'show_comments'             =>  'required|in:' . implode(',', $yesOrNo),
                     'paginate_questions'        =>  'required|in:' . implode(',', $yesOrNo),

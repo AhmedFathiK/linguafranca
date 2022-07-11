@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Dictionary;
 use App\Models\Question;
 use App\Models\QuizzesQuestions;
 use App\Models\Tag;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
@@ -17,17 +19,18 @@ class QuestionsController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Dictionary $dictionary)
     {
+        $hasAbility = hasAbility(['view_questions', 'add_questions', 'edit_questions', 'delete_questions'], "get_all");
+        if(!$hasAbility["view_questions"]){
+            abort(403);
+        }
         $questions= Question::where('creator_id', '=', session()->get('user'))->get();
-        $hasAbility['add_questions'] = hasAbility('add_questions');
-        $hasAbility['edit_questions'] = hasAbility('edit_questions');
-        $hasAbility['delete_questions'] = hasAbility('delete_questions');
-        $index = 1;
+
         foreach($questions as $question){
             $question->tags = explode(',', $question->tags);
         }
-        return view('cp.questions.viewQuestions', compact('questions', 'hasAbility', 'index'));
+        return view('cp.questions.viewQuestions', compact('questions', 'hasAbility', 'dictionary'));
     }
 
     /**
@@ -35,11 +38,25 @@ class QuestionsController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function getQuestionsByAjax()
+    public function getQuestionsByAjax(Dictionary $dictionary)
     {
-        $questions= Question::where('creator_id', '=', session()->get('user'))
-                            ->orWhere('native', '=', '1')
-                            ->get();
+        //check permissions
+        $hasAbility = hasAbility(['edit_questions', 'view_questions', 'extend_questions'], 'get_all');
+
+        if(!$hasAbility['view_questions']){
+            return ["error" => "You don't have sufficient permissions to perform this action."];
+        }
+
+        if($hasAbility['edit_questions']){
+            $questions= Question::where('dictionary_id', $dictionary->id)->get();
+        }elseif ($hasAbility['extend_questions']) {
+            $questions= Question::where('creator_id', session()->get('user'))
+            ->where('dictionary_id', $dictionary->id)
+            ->orWhere('native', '1')
+            ->where('dictionary_id', $dictionary->id)
+            ->get();
+        }
+        
         
         foreach($questions as $question){
             $question->creator->fullname = makeFullName($question->creator);
@@ -54,16 +71,12 @@ class QuestionsController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function getQuestionByIdByAjax(Request $request, Question $question)
+    public function getQuestionByIdByAjax(Request $request, Dictionary $dictionary, Question $question)
     {
-        try{
-            
-            return ["question"=> $question];
-        }catch(\Exception $ex){
-            //return ["error"=> $ex->getMessage()];
-            return ["error"=> "Something went wrong."];
+        if(!hasAbility("view_questions")){
+            abort(403);
         }
-        
+        return ["question"=> $question];
     }
 
     /**
@@ -72,13 +85,13 @@ class QuestionsController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(Request $request, Dictionary $dictionary)
     {
         //check permissions
         $hasAbility = hasAbility(['add_questions', 'extend_questions'], 'get_all');
 
         if(!$hasAbility['add_questions'] and !$hasAbility['extend_questions'] ){
-            abort(403);
+            return ["error" => "You don't have sufficient permissions to perform this action."];
         }
         ############################### <validation-of-the-form-fields> ############################
             $rules = $this->getRules('storeAndUpdate');
@@ -90,100 +103,104 @@ class QuestionsController extends Controller
         ##############################</validation-of-the-form-fields>############################
 
         ##############################<insertion-of-the-form-fields>############################
-            try{
-                $answers = "";
-                switch($request->question_type){
-                    case "multiple_choice_question":
-                        $answers = $this->getMCQsAnswersArray($request, "mcq");
-                    break;
-                    case "multiple_answer_question":
-                        $answers = $this->getMCQsAnswersArray($request, "maq");
-                    break;
-                    case "true_false_question":
-                        $answers = $this->getMCQsAnswersArray($request, "tfq");
-                    break;
-                    default:
-                        return ["error"=> "Unknown Question Type"];
-                    break;
+        $answers = "";
+        switch($request->question_type){
+            case "multiple_choice_question":
+                $answers = $this->getMCQsAnswersArray($request, "mcq");
+            break;
+            case "multiple_answer_question":
+                $answers = $this->getMCQsAnswersArray($request, "maq");
+            break;
+            case "true_false_question":
+                $answers = $this->getMCQsAnswersArray($request, "tfq");
+            break;
+            case "fill_in_blanks_question":
+                $answers = [];
+                foreach($request->fib_answers_texts as $answer_text){
+                    //add an answer to the answers array
+                    $answers[]  = $answer_text;
                 }
-                
-                $question = new Question;
-                $question->question = $request->question_text;
+            break;
+            default:
+                return ["error"=> "Unknown Question Type"];
+            break;
+        }
+        $question = new Question;
+        $question->question = $request->question_text;
 
-                if($request->tags){
-                    //get the existed tags out of tags the use used
-                    $existed_tags = Tag::whereIn('id', $request->tags)->get();
-                    $existed_tags_ids = []; // an array to put already existed tags ids in
-                    if(count($existed_tags)>0){
-                        foreach ($existed_tags as $existed_tag) { // collect existed tags ids to use them down instead of making many quaries
-                            $existed_tags_ids[] = $existed_tag->id;
-                        }
-                    }
+        if($request->tags){
+            //get the existed tags out of tags table
+            $existed_tags = Tag::whereIn('id', $request->tags)->get();
+            $existed_tags_ids = []; // an array to put already existed tags ids in
+            if(count($existed_tags)>0){
+                foreach ($existed_tags as $existed_tag) { // collect existed tags ids to use them down instead of making many quaries
+                    $existed_tags_ids[] = $existed_tag->id;
+                }
+            }
 
-                    //add tag to tags tags table in case it dowsn't exist in it (they are new)
-                    foreach ($request->tags as $tag) {
-                        if(!in_array($tag, $existed_tags_ids)){
-                            $new_tag = new Tag;
-                            $new_tag->name = $tag;
-                            $new_tag->creator_id = session()->get('user');
-                            $new_tag->save();
-                            $tag = $new_tag->id; // replace the name of the newly added tag with its id
-                        }
+            //add tag to tags table in case it doesn't exist in it (they are new)
+            $new_added_tags_ids = []; //I will put the new generated ids of the new tags in te array
+            foreach ($request->tags as $tag) {
+                //if the $tag doesn't exist, this means it's new.
+                if(!in_array($tag, $existed_tags_ids)){
+                    $new_tag = new Tag;
+                    $new_tag->name = $tag;
+                    $new_tag->creator_id = session()->get('user');
+                    $new_tag->save();
+                    $new_added_tags_ids[] = $new_tag->id; // replace the name of the newly added tag with its id
+                }
+            }
+            $question_tags = array_merge($new_added_tags_ids, $existed_tags_ids);
+            $question->tags = $question_tags;
+        }else{
+            $question->tags = [];
+        }
+
+        if(isset($request->vocab)){
+            $question->vocab = $request->vocab;
+        }
+
+        if(isset($request->grammar_rule)){
+            $question->grammar_rules = $request->grammar_rule;
+        }
+
+        if ($hasAbility['add_questions']){
+            $question->native = $request->native_site_question;
+        }else{
+            $question->native = 0;
+        }
+        $question->title = $request->title;
+        $question->type = $request->question_type;        
+        if($request->right_answer_comment){
+            $question->comment_right = $request->right_answer_comment;
+        }
+        if($request->wrong_answer_comment){
+            $question->comment_wrong = $request->wrong_answer_comment;
+        }
+
+        $question->answers = $answers;
+        $question->dictionary_id = $dictionary->id;
+        $question->creator_id = session()->get('user');
+        $question->updated_by = session()->get('user');
         
-                    }
-                    $question->tags = $request->tags;
-                } 
-
-                if(isset($request->vocab)){
-                    $question->vocab = $request->vocab;
-                }
-
-                if(isset($request->grammar_rule)){
-                    $question->grammar_rules = $request->grammar_rule;
-                }
-
-                if ($hasAbility['add_questions']){
-                    $question->native = $request->native_site_question;
-                }else{
-                    $question->native = 0;
-                }
-
-                $question->title = $request->title;
-                $question->type = $request->question_type;        
-                if($request->right_answer_comment){
-                    $question->comment_right = $request->right_answer_comment;
-                }
-                if($request->wrong_answer_comment){
-                    $question->comment_wrong = $request->wrong_answer_comment;
-                }
-
-                $question->answers = $answers;
-                $question->creator_id = session()->get('user');
-                $question->updated_by = session()->get('user');
+        try{
+            DB::transaction(function () use($question, $request)
+            {
                 $question->save();
                 if($request->file()) {
                     $filePath                   = $request->file('audio')->storeAs('questions/audios',$question->id . ".afmp3",'public_uploads');
                     $question->audio            = '/public/uploads/questions/audios/'. $question->id . ".afmp3";
                     $question->save();
                 }
-                return ["success"=> "The question was added successfully."];
-            }catch(\Exception $ex){
-                return ["error" => $ex->getMessage()];
-                return ["error" => "Something went wrong."];
-            }
+            });
+            
+            return ["success"=> "The question was added successfully."];
+        }catch(\Exception $ex){
+            return ["error" => $ex->getMessage()];
+            return ["error" => "Something went wrong."];
+        }
         ##############################</insertion-of-the-form-fields>############################
 
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Question  $question
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Question $question)
-    {
-        //
     }
 
     /**
@@ -193,13 +210,22 @@ class QuestionsController extends Controller
      * @param  \App\Models\Question  $question
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Question $question)
+    public function update(Request $request, Dictionary $dictionary, Question $question)
     {
 
         //check permissions
-        if(!hasAbility(['edit_questions'])){
-            abort(403);
+        $hasAbility = hasAbility(['edit_questions', 'add_questions', 'extend_questions'], 'get_all');
+
+        if(!$hasAbility['edit_questions'] and !$hasAbility['extend_questions'] ){
+            return ["error" => "You don't have sufficient permissions to perform this action."];
         }
+        
+        if(!$hasAbility['edit_questions'] and $hasAbility['extend_questions']){
+            if($question->native == 0 and $question->creator_id != session()->get("user")){
+                return ["error" => "You don't have sufficient permissions to perform this action."];
+            }
+        }
+
         ############################### <validation-of-the-form-fields> ############################
             $rules = $this->getRules('storeAndUpdate');
             $messages = $this->getMessages('storeAndUpdate');
@@ -227,6 +253,9 @@ class QuestionsController extends Controller
                     case "true_false_question":
                         $answers = $this->getMCQsAnswersArray($request, "tfq");
                     break;
+                    case "fill_in_blanks_question":
+                        $answers = $request->fib_answers_texts;
+                    break;
                     default: //in case someone messed with the DB
                         return ["error"=> "Unknown Question Type"];
                     break;
@@ -235,7 +264,7 @@ class QuestionsController extends Controller
                 $question->question = $request->question_text;
 
                 if($request->tags){
-                    //get the existed tags out of tags the use used
+                    //get the existed tags out of tags table
                     $existed_tags = Tag::whereIn('id', $request->tags)->get();
                     $existed_tags_ids = []; // an array to put already existed tags ids in
                     if(count($existed_tags)>0){
@@ -243,19 +272,21 @@ class QuestionsController extends Controller
                             $existed_tags_ids[] = $existed_tag->id;
                         }
                     }
-
+        
                     //add tag to tags table in case it doesn't exist in it (they are new)
+                    $new_added_tags_ids = []; //I will put the new generated ids of the new tags in te array
                     foreach ($request->tags as $tag) {
+                        //if the $tag doesn't exist, this means it's new.
                         if(!in_array($tag, $existed_tags_ids)){
                             $new_tag = new Tag;
                             $new_tag->name = $tag;
                             $new_tag->creator_id = session()->get('user');
                             $new_tag->save();
-                            $tag = $new_tag->id; // replace the name of the newly added tag with its id
+                            $new_added_tags_ids[] = $new_tag->id; // replace the name of the newly added tag with its id
                         }
-        
                     }
-                    $question->tags = $request->tags;
+                    $question_tags = array_merge($new_added_tags_ids, $existed_tags_ids);
+                    $question->tags = $question_tags;
                 }else{
                     $question->tags = [];
                 }
@@ -271,6 +302,12 @@ class QuestionsController extends Controller
                 }else{
                     $question->grammar_rules = [];
                 }
+
+                if ($hasAbility['add_questions']){
+                    $question->native = $request->native_site_question;
+                    
+                }
+
                 $question->title = $request->title;    
                 
                 $question->comment_right = $request->right_answer_comment;
@@ -315,15 +352,19 @@ class QuestionsController extends Controller
     /**
      * Remove the specified resource from storage.
      *
+     * @param  \App\Models\Dictionary  $dictionary
      * @param  \App\Models\Question  $question
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Question $question)
+    public function destroy(Dictionary $dictionary, Question $question)
     {
+        if(!hasAbility("delete_questions")){
+            return ["error" => "You don't have sufficient permissions to perform this action."];
+        }
 
-        ///////////////////////////////////ناقص كود اختبار الصلاحيات 
-        //check i the question exists in any quizzes
-        $quizzes_having_question = QuizzesQuestions::where("question_id", '=', $question->id)->count();
+        //check if the question exists in any quizzes
+        $quizzes_having_question = QuizzesQuestions::where("question_id", $question->id)->count();
+
         if($quizzes_having_question > 0){
             return ["error" => "Remove question from all quizzes first"];
         }
@@ -403,7 +444,7 @@ class QuestionsController extends Controller
                     "multiple_choice_question",
                     "multiple_answer_question",
                     "true_false_question",
-                    "fill_in_the_blanks",
+                    "fill_in_blanks_question",
                     "matching_question",
                     "order_sentences_question",
                     "order_words_question",

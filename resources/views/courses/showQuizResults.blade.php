@@ -1,5 +1,5 @@
 <div class="result-wrapper text-center">
-    @if ($quiz->addon_marks > 0 and $student_quiz->addon_marks === null)
+    @if ($student_quiz->max_addon_marks  > 0 and $student_quiz->addon_marks === null)
         <div>
             <span class="spinner-cog">
                 <i class="fas fa-cog fa-spin fa-5x"></i>
@@ -15,7 +15,7 @@
         @endif
     @endif
 
-    @if ($quiz->addon_marks > 0 and $student_quiz->addon_marks === null)
+    @if ($student_quiz->max_addon_marks > 0 and $student_quiz->addon_marks === null)
         <p class="text-danger text-bold">This isn't your final result. You'll be notified once your instructor has finshed adding you marks. Once
             finished, you will get a notification.</p>
         <hr>
@@ -26,10 +26,10 @@
     <div class="h3">
 
         @if ($quiz->show_statistics == 1)
-            Your score is {{ $student_quiz->total_marks }}%, while the students average score is
+            Your score is {{ $student_quiz->score +  $student_quiz->addon_marks}}%, while the students average score is
             {{ $quiz->average_score }}%
         @else
-            Your score is {{ $student_quiz->total_marks }}%
+            Your score is {{ $student_quiz->score +  $student_quiz->addon_marks}}%
         @endif
 
     </div>
@@ -39,6 +39,7 @@
                 @switch($question->question->type["slug"])
                     @case('multiple_choice_question')
                     @case('multiple_answer_question')
+                    @case('true_false_question')
                         <div class="row results_mcq">
                             <div class="col-12">
                                 @if ($question->answered_right === 1)
@@ -76,6 +77,47 @@
                                     <span> {{ $answer->answer }} </span>
                                 </div>
                             @endforeach
+                            @if ($question->answered_right == 1 and $question->question->comment_right != '' or $question->answered_right == 0 and $question->question->comment_wrong != '')
+                                <div class="col-12 ">
+                                    <div class="results_comment">
+                                        @if ($question->answered_right == 1)
+                                            {{ $question->question->comment_right }}
+                                        @else
+                                            {{ $question->question->comment_wrong }}
+                                        @endif
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
+                    @break
+                    @case('fill_in_blanks_question')
+                    <div class="row results_mcq">
+                            <div class="col-12">
+                                @if ($question->answered_right === 1)
+                                    <span class="badge badge-success">correct</span><br>
+                                @elseif($question->answered_right === null)
+                                    <span class="badge badge-warning">Unanswered</span><br>
+                                @elseif($question->answered_right === 0)
+                                    <span class="badge badge-danger">Wrong</span><br>
+                                @endif
+                                {!! safeHtml($question->question->question) !!}
+
+                            </div>
+                            <ol  class="row" style="width: 100%">
+                                @foreach ($question->question->answers as $answer)
+                                    <li class="col-12 mb-2 results_fib_answer">
+                                        <div class="row fib_answer_row_inputs" >
+                                            <div class="col-12 fib_answer_row_inputs_text">
+                                                @if (in_array($question->student_answers[$loop->iteration - 1], explode("|",$answer)))
+                                                    <input type="text" value="{{$question->student_answers[$loop->iteration - 1]}}" name="fib_answers_texts[]" class="form-control bg-success check-rtl-dir" readonly>
+                                                @else
+                                                    <input type="text" value="{{$question->student_answers[$loop->iteration - 1]}}" name="fib_answers_texts[]" class="form-control bg-danger check-rtl-dir" readonly>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </li>
+                                @endforeach
+                            </ol>
                             @if ($question->answered_right == 1 and $question->question->comment_right != '' or $question->answered_right == 0 and $question->question->comment_wrong != '')
                                 <div class="col-12 ">
                                     <div class="results_comment">

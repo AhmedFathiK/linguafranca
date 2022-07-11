@@ -74,6 +74,10 @@
                                                 <a href="{{route('view.grammar.rules', ['dictionary'=> $dictionary->id])}}" title="Grammar">
                                                     <i style="color: rgb(73, 192, 89); " class="fas fa-spell-check fa-2x"></i>
                                                 </a>
+
+                                                <a href="{{route('view.questions', ['dictionary'=> $dictionary->id])}}" title="Questions">
+                                                    <i style="color: rgb(243, 174, 25);" class="fas fa-question-circle fa-2x"></i>
+                                                </a>
                                                 {{-- @if ($hasAbility['edit_dictionaries'])
                                                     <a href="{{route('edit.dictionary', ['dictionary'=> $dictionary->id])}}">
                                                         <i style="color: rgb(73, 192, 89); " class="fas fa-edit fa-2x"></i>

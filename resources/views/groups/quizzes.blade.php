@@ -190,7 +190,7 @@
                                 '<div class="avatar-sm d-inline-block mx-2">' +
                                         '<img class="rounded-circle" src="' + data.avatar + '" alt="avatar">'+
                                 '</div>'+ 
-                                data.FullName + 
+                                data.fullname + 
                             '</a>';
                             return html;
                         }
@@ -212,23 +212,27 @@
                     },
                     {
                         data: 'score',
-                        title: 'Quiz Score (%)',
+                        title: 'Quiz Score',
                         render: function(data, type, row) {
-
-                            return (row.total_marks - row.addon_marks) + "/" + row.quiz_percentage +
-                                " (" + data + '%)';
+                            if(row.passed == -1){
+                                return "Ongoing";
+                            }
+                            return data + "/" + (100 - row.max_addon_marks);
                         }
                     },
                     {
                         data: 'addon_marks',
-                        title: 'Addon Marks'
+                        title: 'Addon Marks',
+                        render: function(data, type, row) {
+                            if(!data){
+                                return "0" + "/" + row.max_addon_marks;
+                            }
+                            return data + "/" + row.max_addon_marks;
+                        }
                     },
                     {
-                        data: 'total_marks',
+                        data: 'final_score',
                         title: 'Total',
-                        render: function(data, type, row) {
-                            return data + '%';
-                        }
                     },
                     {
                         data: 'id',
@@ -236,7 +240,7 @@
                         render: function(data, type, row) {
                             var html = '' +
                             @if ($hasAbility['edit_students_marks'])
-                                '<a href="javascript:void(0)" data-max-addon-marks="' + row.quiz.addon_marks + 
+                                '<a href="javascript:void(0)" data-max-addon-marks="' + row.max_addon_marks + 
                                 '" data-edit-addon-marks-link="' + row.edit_student_addon_marks_link +'" href="javascript:void(0)" data-toggle="modal" data-target=".addon-marks-modal">Edit Addon Marks</a>'+
                             @endif
                             '';

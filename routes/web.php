@@ -150,6 +150,13 @@ Route::get('fill-courses', function () {
 
 //test
 Route::get('/test', function (Request $request) {
+    $string = "ﺪﯿﺴﻟا ﺪﻤﺤﻣ نﺎﻀﻣر ﺮﻤﺳ";
+    header("content-type:text/html;charset=utf-8"); 
+
+    $words = explode(' ', $string);
+$words = array_map('strrev', $words);
+echo implode(' ', $words);
+return [null];
     function get_string_between($string, $start, $end){
         $string = ' ' . $string;
         $ini = strpos($string, $start);

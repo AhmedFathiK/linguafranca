@@ -62,11 +62,10 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
     ###################################### End Quizzes #######################################
 
     ###################################### Questions #######################################
-    Route::group(['prefix' => 'admincp/questions'], function () {
+    Route::group(['prefix' => 'admincp/dictionaries/{dictionary}/questions'], function () {
         Route::get('/', [QuestionsController::class, 'index'])->name('view.questions');
         Route::post('/ajax', [QuestionsController::class, 'getQuestionsByAjax'])->name('view.questions.ajax');
         Route::post('/ajax/get/{question?}', [QuestionsController::class, 'getQuestionByIdByAjax'])->name('get.question.ajax');
-        Route::post('/tags/ajax/{search?}', [QuestionsController::class, 'getTagsByAjax'])->name('view.tags.ajax');
         Route::get('/create', [QuestionsController::class, 'create'])->name('create.question');
         Route::post('/', [QuestionsController::class, 'store'])->name('store.question');
         Route::get('/{question}', [QuestionsController::class, 'show'])->name('show.question');
@@ -74,6 +73,8 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::patch('/{question?}', [QuestionsController::class, 'update'])->name('update.question');
         Route::delete('/{question}', [QuestionsController::class, 'destroy'])->name('delete.question');
     });
+    Route::post('/tags/ajax/{search?}', [QuestionsController::class, 'getTagsByAjax'])->name('view.tags.ajax');
+
     ###################################### End Questions #######################################
 
     ###################################### Dictionaries #######################################
@@ -101,7 +102,7 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
     ###################################### Grammar #######################################
     Route::group(['prefix' => 'admincp/dictionaries/{dictionary?}/grammar'], function () {
         Route::get('/', [GrammarRulesController::class, 'index'])->name('view.grammar.rules');
-        Route::post('/ajax/{type?}', [GrammarRulesController::class, 'getGrammarByAjax'])->name('view.grammar.rules.ajax');
+        Route::post('/ajax/{type?}/{search?}', [GrammarRulesController::class, 'getGrammarByAjax'])->name('view.grammar.rules.ajax');
         Route::post('/sub/{searchString?}', [GrammarRulesController::class, 'getSubGrammarRulesByAjax'])->name('get.grammar.ajax');
         Route::post('/primary/{searchString?}', [GrammarRulesController::class, 'getPrimaryGrammarRulesByAjax'])->name('get.primary.grammar.ajax');
         Route::post('/', [GrammarRulesController::class, 'store'])->name('store.grammar');

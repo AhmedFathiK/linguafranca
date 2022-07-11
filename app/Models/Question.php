@@ -13,6 +13,7 @@ class Question extends Model
         $type['name'] = ucwords(str_replace("_", " ", $value));
         $type['slug'] = $value;
         switch ($value) {
+            case 'true_false_question':
             case 'multiple_choice_question':
                 $type['input'] = "radio";
             break;
@@ -83,6 +84,7 @@ class Question extends Model
     public function getAnswersAttribute($value)
     {
         return json_decode($value);
+        
     }
 
     

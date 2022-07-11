@@ -94,21 +94,57 @@ class GrammarRulesController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function getGrammarByAjax(Dictionary $dictionary, $type = "sub_rules")
+    public function getGrammarByAjax(Dictionary $dictionary, $type = "sub_rules", $search = "undefined")
     {
-        if($type == "sub_rules"){
-            return $grammar_rules = GrammarRule::where("dictionary_id", $dictionary->id)
-            ->where("primary_rule", 0)
-            ->with("main_rule")
-            ->get();
-        }else{
-            return $grammar_rules = GrammarRule::where("dictionary_id", $dictionary->id)
-            ->where("primary_rule", 1)
-            ->with("main_rule")
-            ->get();
+        switch ($type) {
+            case 'sub_rules':
+                if($search == "undefined" or $search == null){
+                    $grammar_rules = GrammarRule::where("dictionary_id", $dictionary->id)
+                    ->where("primary_rule", 0)
+                    ->with("main_rule")
+                    ->get();
+                }else{
+                    $grammar_rules = GrammarRule::where("dictionary_id", $dictionary->id)
+                    ->where("primary_rule", 0)
+                    ->where("name", "like", "%$search%")
+                    ->with("main_rule")
+                    ->get();
+                }
+                
+            break;
+            case 'primary_rules':
+                if($search == "undefined" or $search == null){
+                    $grammar_rules = GrammarRule::where("dictionary_id", $dictionary->id)
+                    ->where("primary_rule", 1)
+                    ->with("main_rule")
+                    ->get();
+                }else{
+                    $grammar_rules = GrammarRule::where("dictionary_id", $dictionary->id)
+                    ->where("primary_rule", 1)
+                    ->where("name", "like", "%$search%")
+                    ->with("main_rule")
+                    ->get();
+                }
+            break;
+            
+            default:
+                if($search == "undefined" or $search == null){
+                    $grammar_rules = GrammarRule::where("dictionary_id", $dictionary->id)
+                    ->with("main_rule")
+                    ->get();
+                }else{
+                    $grammar_rules = GrammarRule::where("dictionary_id", $dictionary->id)
+                    ->where("name", "like", "%$search%")
+                    ->with("main_rule")
+                    ->get();
+                }
+            break;
         }
-        
-        return [];
+
+        foreach ($grammar_rules as $rule) {
+            $rule->text = $rule->name;
+        }
+        return $grammar_rules;
     }
 
     /**
