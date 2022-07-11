@@ -66,6 +66,10 @@
                                             <input name="price" id="price" type="number" value="0" min="0"  class="form-control" required>
                                         </div>
                                         <div class="form-group">
+                                            <label>Addon Marks</label>
+                                            <input name="addon_marks" id="addon_marks" type="number" value="0" min="0" max="100"  class="form-control" required>
+                                        </div>
+                                        <div class="form-group">
                                             <label>Unlocked by</label>
                                             <select name="unlocked_by[]" id="unlocked_by"
                                                 class="form-control selectpicker" multiple>

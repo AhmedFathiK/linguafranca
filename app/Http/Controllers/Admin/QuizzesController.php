@@ -219,9 +219,10 @@ class QuizzesController extends Controller
             
             $quiz->save();
             ############################## </inserting_the_quiz_data> ################################
-        }catch(\Throwable $th){
+        }catch(\Exception $ex){
             //throw $th;
-            return ['error'=> 'Something went wrong on creating the quiz.'];
+            //return ['error'=> $ex->getMessage()];
+            return ['error'=> 'Something went wrong.'];
         }
         return ['success'=> 'The quiz was created successfully.'];
     }
@@ -382,6 +383,7 @@ class QuizzesController extends Controller
             ############################## </inserting_the_quiz_data> ################################
         }catch(\Throwable $th){
             //throw $th;
+            //return ['error'=> $ex->getMessage()];
             return ['error'=> 'Something went wrong.'];
         }
         return ['success'=> 'The quiz was updated successfully.'];
