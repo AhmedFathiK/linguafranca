@@ -302,7 +302,7 @@
                                 "sortable":false,
                             },
                             {
-                                "targets": [0,1,2,3],
+                                "targets": [0,1,2,4],
                                 "sortable":false,
                             },
                             
