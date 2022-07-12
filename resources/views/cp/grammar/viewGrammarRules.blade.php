@@ -218,7 +218,7 @@
                         fixedHeader: true,
                         pageLength: 20,
                         "searching": true,
-                        "order": [[ 1, "asc" ]],
+                        "order": [[ 3, "asc" ]],
                         autoWidth: false,
                         ajax:{
                             url: $(".filter:checked").val(),
@@ -301,11 +301,16 @@
                                 "searchable": false,
                                 "sortable":false,
                             },
+                            {
+                                "targets": [0,1,2,3],
+                                "sortable":false,
+                            },
                             
                         ],
                         rowGroup: {
                             endRender: null,
                             startRender: function(rows, group) {
+                                console.log(group);
                                 var collapsed = !!collapsedGroups[group];
                                 rows.nodes().each(function(r) {
                                     r.style.display = collapsed ? 'none' : '';
