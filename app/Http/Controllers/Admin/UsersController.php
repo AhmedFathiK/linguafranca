@@ -157,6 +157,14 @@ class UsersController extends Controller
         #################  <Vocab_Page_with_filter> #####################
         $global_search_value = $request->search["value"];
         $loggedUserAuthority = auth()->user()->role->authority;
+        $fullname_search = $request->columns[2]["search"]["value"] .'%';
+        $role_search = $request->columns[3]["search"]["value"] .'%';
+        $phone1_search = $request->columns[4]["search"]["value"] .'%';
+        $email_search = $request->columns[5]["search"]["value"] .'%';
+        $national_id_search = $request->columns[6]["search"]["value"] .'%';
+        $university_search = $request->columns[7]["search"]["value"] .'%';
+        $faculty_search = $request->columns[8]["search"]["value"] .'%';
+        $address_search = $request->columns[9]["search"]["value"] .'%';
         $filtered_users = User::select("users.id", "users.first_name", "users.surname", "users.phone1", "users.role_id", "users.email", "users.national_id", "users.university", "users.faculty", "users.address", "roles.name", "roles.authority")
             ->leftJoin("roles", "users.role_id", "=", "roles.id")
             ->where(function ($query) use ($global_search_value) {
@@ -170,14 +178,14 @@ class UsersController extends Controller
                     ->orWhere(DB::raw('users.address'), "like", "%$global_search_value%");
             })
             ->where("roles.authority", ">=", $loggedUserAuthority)
-            ->whereRaw("COALESCE(CONCAT_WS(' ', first_name, surname), '') like '" . $request->columns[2]["search"]["value"] . "%'")
-            ->whereRaw("COALESCE(roles.name, '') like '" . $request->columns[3]["search"]["value"] . "%'")
-            ->whereRaw("COALESCE(users.phone1, '') like '" . $request->columns[4]["search"]["value"] . "%'")
-            ->whereRaw("COALESCE(users.email, '') like '" . $request->columns[5]["search"]["value"] . "%'")
-            ->whereRaw("COALESCE(users.national_id, '') like '" . $request->columns[6]["search"]["value"] . "%'")
-            ->whereRaw("COALESCE(users.university, '') like '" . $request->columns[7]["search"]["value"] . "%'")
-            ->whereRaw("COALESCE(users.faculty, '') like '" . $request->columns[8]["search"]["value"] . "%'")
-            ->whereRaw("COALESCE(users.address, '') like '" . $request->columns[9]["search"]["value"] . "%'")
+            ->whereRaw("COALESCE(CONCAT_WS(' ', first_name, surname), '') like ?", [$fullname_search])
+            ->whereRaw("COALESCE(roles.name, '') like ?", [$role_search])
+            ->whereRaw("COALESCE(users.phone1, '') like ?", [$phone1_search])
+            ->whereRaw("COALESCE(users.email, '') like ?", [$email_search])
+            ->whereRaw("COALESCE(users.national_id, '') like ?", [$national_id_search])
+            ->whereRaw("COALESCE(users.university, '') like ?", [$university_search])
+            ->whereRaw("COALESCE(users.faculty, '') like ?", [$faculty_search])
+            ->whereRaw("COALESCE(users.address, '') like ?", [$address_search])
             ->whereRaw($users_type_sql)
             ->skip($request->start)
             ->take($request->length)
@@ -203,14 +211,14 @@ class UsersController extends Controller
                     ->orWhere(DB::raw('users.address'), "like", "%$global_search_value%");
             })
             ->where("roles.authority", ">=", $loggedUserAuthority)
-            ->whereRaw("COALESCE(CONCAT_WS(' ', first_name, surname), '') like '" . $request->columns[2]["search"]["value"] . "%'")
-            ->whereRaw("COALESCE(roles.name, '') like '" . $request->columns[3]["search"]["value"] . "%'")
-            ->whereRaw("COALESCE(users.phone1, '') like '" . $request->columns[4]["search"]["value"] . "%'")
-            ->whereRaw("COALESCE(users.email, '') like '" . $request->columns[5]["search"]["value"] . "%'")
-            ->whereRaw("COALESCE(users.national_id, '') like '" . $request->columns[6]["search"]["value"] . "%'")
-            ->whereRaw("COALESCE(users.university, '') like '" . $request->columns[7]["search"]["value"] . "%'")
-            ->whereRaw("COALESCE(users.faculty, '') like '" . $request->columns[8]["search"]["value"] . "%'")
-            ->whereRaw("COALESCE(users.address, '') like '" . $request->columns[9]["search"]["value"] . "%'")
+            ->whereRaw("COALESCE(CONCAT_WS(' ', first_name, surname), '') like ?", [$fullname_search])
+            ->whereRaw("COALESCE(roles.name, '') like ?", [$role_search])
+            ->whereRaw("COALESCE(users.phone1, '') like ?", [$phone1_search])
+            ->whereRaw("COALESCE(users.email, '') like ?", [$email_search])
+            ->whereRaw("COALESCE(users.national_id, '') like ?", [$national_id_search])
+            ->whereRaw("COALESCE(users.university, '') like ?", [$university_search])
+            ->whereRaw("COALESCE(users.faculty, '') like ?", [$faculty_search])
+            ->whereRaw("COALESCE(users.address, '') like ?", [$address_search])
             ->whereRaw($users_type_sql)
             ->orderByRaw("$order_by_field $order_dir")
             ->count();
