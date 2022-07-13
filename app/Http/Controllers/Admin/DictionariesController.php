@@ -142,6 +142,12 @@ class DictionariesController extends Controller
 
             #################  Vocab Page with filter #####################
                 $global_search_value = $request->search["value"];
+                $word_search = $request->columns[1]["search"]["value"] . '%';
+                $wordtype_search = '%' . $request->columns[2]["search"]["value"] . '%';
+                $definition_search = '%' . $request->columns[3]["search"]["value"] . '%';
+                $translation_search = '%' . $request->columns[4]["search"]["value"] . '%';
+                $example_search = '%' . $request->columns[5]["search"]["value"] . '%';
+                $example_translation_search = '%' . $request->columns[6]["search"]["value"] . '%';
                 $vocabs_filtered_limited  =   Vocab::where(function ($query) use($global_search_value){
                         $query->where("word", "like", "%" . $global_search_value . "%")
                             ->orWhere("wordtype", "like", "%" . $global_search_value . "%")
@@ -150,12 +156,12 @@ class DictionariesController extends Controller
                             ->orWhere("example", "like", "%" . $global_search_value . "%")
                             ->orWhere("example_translation", "like", "%" . $global_search_value . "%");
                     })
-                    ->whereRaw("COALESCE(vocabs.word,'') like '" . $request->columns[1]["search"]["value"] . "%'")
-                    ->whereRaw("COALESCE(vocabs.wordtype,'') like '%" . $request->columns[2]["search"]["value"] . "%'")
-                    ->whereRaw("COALESCE(vocabs.definition,'') like '%" . $request->columns[3]["search"]["value"] . "%'")
-                    ->whereRaw("COALESCE(vocabs.translation,'') like '%" . $request->columns[4]["search"]["value"] . "%'")
-                    ->whereRaw("COALESCE(vocabs.example,'') like '%" . $request->columns[5]["search"]["value"] . "%'")
-                    ->whereRaw("COALESCE(vocabs.example_translation,'') like '%" . $request->columns[6]["search"]["value"] . "%'")
+                    ->whereRaw("COALESCE(vocabs.word,'') like ?", [$word_search])
+                    ->whereRaw("COALESCE(vocabs.wordtype,'') like ?", [$wordtype_search])
+                    ->whereRaw("COALESCE(vocabs.definition,'') like ?", [$definition_search])
+                    ->whereRaw("COALESCE(vocabs.translation,'') like ?", [$translation_search])
+                    ->whereRaw("COALESCE(vocabs.example,'') like ?", [$example_search])
+                    ->whereRaw("COALESCE(vocabs.example_translation,'') like ?", [$example_translation_search])
                     ->where("dictionary_id", $dictionary->id)
                     ->where(function ($query) use($hasAbility){
                         //view all vocabs if the user is kind of a supervisor and has the ability to view them
@@ -186,12 +192,12 @@ class DictionariesController extends Controller
                             ->orWhere("example", "like", "%" . $global_search_value . "%")
                             ->orWhere("example_translation", "like", "%" . $global_search_value . "%");
                     })
-                    ->whereRaw("COALESCE(vocabs.word,'') like '%" . $request->columns[1]["search"]["value"] . "%'")
-                    ->whereRaw("COALESCE(vocabs.wordtype,'') like '%" . $request->columns[2]["search"]["value"] . "%'")
-                    ->whereRaw("COALESCE(vocabs.definition,'') like '%" . $request->columns[3]["search"]["value"] . "%'")
-                    ->whereRaw("COALESCE(vocabs.translation,'') like '%" . $request->columns[4]["search"]["value"] . "%'")
-                    ->whereRaw("COALESCE(vocabs.example,'') like '%" . $request->columns[5]["search"]["value"] . "%'")
-                    ->whereRaw("COALESCE(vocabs.example_translation,'') like '%" . $request->columns[6]["search"]["value"] . "%'")
+                    ->whereRaw("COALESCE(vocabs.word,'') like ?", [$word_search])
+                    ->whereRaw("COALESCE(vocabs.wordtype,'') like ?", [$wordtype_search])
+                    ->whereRaw("COALESCE(vocabs.definition,'') like ?", [$definition_search])
+                    ->whereRaw("COALESCE(vocabs.translation,'') like ?", [$translation_search])
+                    ->whereRaw("COALESCE(vocabs.example,'') like ?", [$example_search])
+                    ->whereRaw("COALESCE(vocabs.example_translation,'') like ?", [$example_translation_search])
                     ->where("dictionary_id", $dictionary->id)
                     ->where(function ($query) use($hasAbility){
                         //view all vocabs if the user is kind of a supervisor and has the ability to view them

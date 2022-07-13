@@ -546,7 +546,7 @@ class CoursesController extends Controller
                 if(!array_key_exists("discount",$check_voucher)){
                     return $check_voucher;
                 }else{//get data of the voucher
-                    $voucher = Voucher::where("code", '=', $request->voucher)->first();
+                    $voucher = Voucher::where("code", $request->voucher)->first();
                     //prevent minus remaining
                     if($request->paid_money + $voucher->discount > $package->price){
                         return ["error" => "Remaining money can't be below 0."];
@@ -624,7 +624,7 @@ class CoursesController extends Controller
                 //add the receipt        
                 $receipt = new Receipt;
                 $receipt->student_id = $user->id;
-                $receipt->title = 'Enrolment to "' . $course->name . '" course:' + $package->name + '.';
+                $receipt->title = 'Enrolment to "' . $course->name . '" course:' . $package->name . '.';
                 $receipt->course_id = $course->id;
                 $receipt->cost = $package->price;
                 $receipt->paid = $request->paid_money;
