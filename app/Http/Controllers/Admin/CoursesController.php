@@ -624,7 +624,7 @@ class CoursesController extends Controller
                 //add the receipt        
                 $receipt = new Receipt;
                 $receipt->student_id = $user->id;
-                $receipt->title = 'Enrolment to "' . $course->name . '" course:' . $package->name . '.';
+                $receipt->title = 'Enrolment to "' . $course->name . '" course: ' . $package->name . '.';
                 $receipt->course_id = $course->id;
                 $receipt->cost = $package->price;
                 $receipt->paid = $request->paid_money;
