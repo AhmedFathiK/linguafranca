@@ -52,6 +52,7 @@
                                         <th class="searchable">Course</th>
                                         <th class="searchable">Sales Employee</th>
                                         <th class="searchable">Created At</th>
+                                        <th class="searchable">Done At</th>
                                         <th class="searchable">National ID</th>
                                         <th class="searchable">University</th>
                                         <th class="searchable">Faculty</th>
@@ -74,6 +75,7 @@
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search Course" type="text"></th>
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search Employee" type="text"></th>
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search Created At" type="text"></th>
+                                            <th class="searchable padding-10"><input class="form-control" placeholder="Search Done At" type="text"></th>
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search National ID" type="text" ></th>
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search University" type="text" ></th>
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search Faculty" type="text" ></th>
@@ -94,6 +96,7 @@
                                         <th class="searchable">course</th>
                                         <th class="searchable">Sales Employee</th>
                                         <th class="searchable">Created At</th>
+                                        <th class="searchable">Done At</th>
                                         <th class="searchable">National ID</th>
                                         <th class="searchable">University</th>
                                         <th class="searchable">Faculty</th>
@@ -350,6 +353,16 @@
                             title: 'Created At'
                         },
                         {
+                            data: 'done_date',
+                            title: 'Done Date',
+                            render: function ( data, type, row ) {
+                                if(row.state == "Done"){
+                                    return data;
+                                }
+                                return null;
+                            }
+                        },
+                        {
                             data: 'national_id',
                             title: 'National ID'
                         },
@@ -378,7 +391,7 @@
                             "sortable":true,
                         },
                         {
-                            "targets": [8,9,10,11],
+                            "targets": [9,10,11,12],
                             "visible": false,
                         }
                     ],
