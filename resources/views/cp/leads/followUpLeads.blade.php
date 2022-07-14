@@ -338,7 +338,6 @@
                         {
                             data: 'notes',
                             title: 'Notes',
-                            class: 'text-nowrap'
                         },
                         {
                             data: 'creator.fullname',
