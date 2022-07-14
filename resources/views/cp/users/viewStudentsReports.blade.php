@@ -623,7 +623,10 @@
                         "columns":[{
                                 data: 'id',
                                 className: "actionsIcons",
-                                title: 'Receipt ID', 
+                                title: 'Receipt ID',
+                                render: function (data, type, row) {
+                                    return printButton = '<button class="btn btn-secondary print-btn" value="{{url("/admincp/receipts/print")}}/' + data + '">Print</button>';
+                                },
                                 class: 'text-nowrap'
                             },
                             {
@@ -708,6 +711,10 @@
                             }
                         });
                     }); 
+                    $(document).on("click", ".print-btn", (function () {
+                        var print_link = $(this).val();
+                        $("#print_receipt").attr("src", print_link);
+                    }));
                     $("#bulk_print").click(function () {
                         var selected_receipts = payments_table.rows( { selected: true } ).data().pluck("id").toArray();
                         if(selected_receipts.length < 1){
