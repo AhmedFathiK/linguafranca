@@ -844,8 +844,8 @@ class UsersController extends Controller
                 break;
             case "storeAndUpdate":
                 $rules = [
-                    'first_name'    => 'required|min:3|max:20',
-                    'surname'       => 'required|min:3|max:20',
+                    'first_name'    => 'required|min:1|max:20',
+                    'surname'       => 'required|min:1|max:20',
                     'email'         => 'required|email|max:255',
                     'phone1'        => 'required|numeric',
                 ];
@@ -869,8 +869,8 @@ class UsersController extends Controller
 
             case "add_student":
                 $rules = [
-                    'first_name'    => 'required|min:3|max:20',
-                    'surname'       => 'required|min:3|max:20',
+                    'first_name'    => 'required|min:1|max:20',
+                    'surname'       => 'required|min:1|max:20',
                     'email'         => 'required|email|max:255|unique:users,email',
                     'phone1'        => 'required|numeric|unique:users,phone1',
                     'phone2'        => 'nullable|numeric',
