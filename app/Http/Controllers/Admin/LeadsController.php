@@ -412,8 +412,8 @@ class LeadsController extends Controller
             break;
             case "storeAndUpdate":
                 $rules = [
-                        'first_name'        => 'required|min:3|max:20',
-                        'surname'           => 'required|min:3|max:20',
+                        'first_name'        => 'required|min:1|max:20',
+                        'surname'           => 'required|min:1|max:20',
                         'phone1'            => 'required|numeric',
                         'phone2'            => 'nullable|numeric',
                         'address'           => 'max:255',
