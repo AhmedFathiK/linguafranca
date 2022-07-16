@@ -386,7 +386,7 @@
                         {
                             data: 'transaction.confirmed',
                             render: function (data, type, row){
-                                button ='';
+                                button = 'Unknown';
                                 switch (data) {
                                     case "0":
                                         var button = '<label class="badge badge-warning" style="font-size:20px">Waiting</label>';
