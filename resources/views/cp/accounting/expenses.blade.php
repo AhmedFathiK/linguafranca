@@ -384,7 +384,7 @@
                             title: 'Expense Category'
                         },
                         {
-                            data: 'confirmed',
+                            data: 'transaction.confirmed',
                             /* render: function (data, type, row){
                                 switch (data) {
                                     case 0:
