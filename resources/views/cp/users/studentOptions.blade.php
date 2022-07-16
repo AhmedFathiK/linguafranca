@@ -1139,8 +1139,7 @@
                         window.history.replaceState('', '{{$site_settings->name}}' + ' | ' + student_data["text"] + "Options" , '{{route("show.student")}}/' + student_data['id']);
                         $(".options-row").show();
                     });
-                    $('#students_search').on('select2:clear', function (e) {
-                        var data = e.params.data;
+                    function clearStudentOptions() {
                         $("#student_name").val("");
                         $("#student_phone").val("");
                         $("#student_id").val("");
@@ -1149,8 +1148,12 @@
                         $("#password").attr('required', 'required');
                         $("#password_confirmation").attr('required', 'required');
                         $(".password_required_sign").html('*');
-                        window.history.replaceState('', '{{$site_settings->name}}' + ' | ' + data["text"] + "Options" , '{{route("show.student")}}');
                         $(".options-row").hide();
+                        window.history.replaceState('', '{{$site_settings->name}}' + ' | ' + "Student Options" , '{{route("show.student")}}');
+                    }
+                    $('#students_search').on('select2:clear', function (e) {
+                        var data = e.params.data;
+                        clearStudentOptions();
                     });
                 //{{--############################# </initialize_the_select2> #############################--}}
                 
@@ -1185,6 +1188,8 @@
                                             toastr.success(Messages[key]);
                                             submitButton.prop( 'disabled', false );
                                             submitButton.html(buttonText);
+                                            $('#students_search').val(null).trigger("change");
+                                            clearStudentOptions();
                                             $("#closeAddStudentModal").click();
                                         }else if (key == "error") {//{{--if there is a handeled error--}}
                                             toastr.error(Messages[key]);
