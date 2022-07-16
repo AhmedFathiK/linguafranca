@@ -385,7 +385,7 @@
                         },
                         {
                             data: 'confirmed',
-                            render: function (data, type, row){
+                            /* render: function (data, type, row){
                                 switch (data) {
                                     case 0:
                                         var button = '<label class="badge badge-warning" style="font-size:20px">Waiting</label>';
@@ -400,7 +400,7 @@
                                     break;
                                 }
                                 return button;
-                            },
+                            }, */
                             title: 'State'
                         },
                         {
