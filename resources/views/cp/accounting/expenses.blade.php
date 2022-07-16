@@ -384,7 +384,7 @@
                             title: 'Expense Category'
                         },
                         {
-                            data: 'transaction.confirmed',
+                            data: 'confirmed',
                             render: function (data, type, row){
                                 switch (data) {
                                     case 0:
@@ -399,7 +399,6 @@
                                         var button = '<label class="badge badge-danger" style="font-size:20px">Disapproved</label>';
                                     break;
                                 }
-
                                 return button;
                             },
                             title: 'State'

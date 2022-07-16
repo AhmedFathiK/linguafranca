@@ -208,6 +208,7 @@ class AccountingController extends Controller
                     $expense->updated_user->suspended_class = "";
                 }
 
+                $expense->confirmed = $expense->transaction->confirmed;
                 // get the fullnames
                 $expense->creator->fullname = makeFullName($expense->creator);
                 $expense->updated_user->fullname = makeFullName($expense->updated_user);
