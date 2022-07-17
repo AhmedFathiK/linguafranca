@@ -160,8 +160,10 @@ class QuestionsController extends Controller
             $question->vocab = $request->vocab;
         }
 
-        if(isset($request->grammar_rule)){
-            $question->grammar_rules = $request->grammar_rule;
+        if($request->grammar_rules){
+            $question->grammar_rules = $request->grammar_rules;
+        }else{
+            $question->grammar_rules = [];
         }
 
         if ($hasAbility['add_questions']){
