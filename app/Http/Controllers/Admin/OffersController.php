@@ -197,6 +197,8 @@ class OffersController extends Controller
                     'paid' => 1,
                     'creator_id' => session()->get("user"),
                     'updated_by' => session()->get("user"),
+                    'created_at' => now(),
+                    'updated_at' => now()
                 ];
             }
 
@@ -209,6 +211,8 @@ class OffersController extends Controller
                     'issued' => 0,
                     'creator_id' => session()->get("user"),
                     'updated_by' => session()->get("user"),
+                    'created_at' => now(),
+                    'updated_at' => now()
                 ];
             }
 

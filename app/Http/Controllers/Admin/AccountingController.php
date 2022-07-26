@@ -501,7 +501,7 @@ class AccountingController extends Controller
         }else{
             $transaction->in_out = "Opt-out";
         }
-        $transaction->type = "manual_transaction";
+        
         $transaction->confirmed = $request->confirmed;
         if($request->branch){
             $transaction->branch_id = $request->branch;
