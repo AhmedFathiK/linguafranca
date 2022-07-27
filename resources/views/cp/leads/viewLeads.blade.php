@@ -366,7 +366,7 @@
                             data: 'sales_employee_id',
                             title: 'Sales Employee',
                             render: function(data, type, row) {
-                                var fullname = row.sales_first_name + row.sales_surname;
+                                var fullname = row.sales_first_name + " " + row.sales_surname;
                                 if(fullname){
                                     return fullname;
                                 }else{
