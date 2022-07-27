@@ -43,7 +43,7 @@ class LeadsController extends Controller
         return view("cp.leads.viewLeads",compact('hasAbility', 'site_settings'));
     }
 
-        /**
+    /**
      * Display a listing of the resource.
      *
      * @return \Illuminate\Http\Response
@@ -58,14 +58,12 @@ class LeadsController extends Controller
         if(!$hasAbility['follow_up_leads'] and !$hasAbility['supervise_leads']){
             abort(403);
         }
+        $leads_filtered_by_permission_sql = "leads.id > 0";
         //filter leads if the current user is not a supervisor
         if(!$hasAbility["supervise_leads"]){
-            $leads   =  Lead::where("sales_employee_id", session()->get("user"))
-            ->with("sales_employee:id,first_name,surname")
-            
-            ->get();
-            return $leads->append('courses');
+            $leads_filtered_by_permission_sql = "leads.sales_employee_id = '". session()->get("user") . "'";
         }
+
         ####################### Validation ############################
         //check if the user manipulated datatable page length input to get results more than 100 per page
         if ($request->length > 100) {
@@ -152,6 +150,7 @@ class LeadsController extends Controller
             ->whereRaw("COALESCE(leads.last_contacted_at, '') like ?", [$last_contacted_at_search])
             ->whereRaw("COALESCE(leads.done_date, '') like ?", [$done_date_search])
             ->whereRaw("COALESCE(leads.created_at, '') like ?", [$created_at_search])
+            ->whereRaw("$leads_filtered_by_permission_sql")
             ->skip($request->start)
             ->take($request->length)
             ->orderByRaw("$order_by_field $order_dir")
@@ -186,6 +185,7 @@ class LeadsController extends Controller
             ->whereRaw("COALESCE(leads.last_contacted_at, '') like ?", [$last_contacted_at_search])
             ->whereRaw("COALESCE(leads.done_date, '') like ?", [$done_date_search])
             ->whereRaw("COALESCE(leads.created_at, '') like ?", [$created_at_search])
+            ->whereRaw("$leads_filtered_by_permission_sql")
         ->orderByRaw("$order_by_field $order_dir")
         ->count();
         
