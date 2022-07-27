@@ -46,17 +46,14 @@
                                     <tr>
                                         <th></th>
                                         <th style="width: 70px;">Actions</th>
-                                        <th class="searchable" style="width: 20%">Name</th>
+                                        <th class="searchable" >Name</th>
                                         <th class="searchable" style="width: 15%">State</th>
                                         <th class="searchable">Phone number</th>
-                                        <th class="searchable">Course</th>
+                                        <th class="searchable" style="width: 15%">Course</th>
                                         <th class="searchable">Sales Employee</th>
                                         <th class="searchable">Created At</th>
                                         <th class="searchable">Done At</th>
-                                        <th class="searchable">National ID</th>
-                                        <th class="searchable">University</th>
-                                        <th class="searchable">Faculty</th>
-                                        <th class="searchable">Address</th>
+                                        <th class="searchable">Last Contacted</th>
                                     </tr>
                                     <tr>
                                         <th></th>
@@ -72,14 +69,13 @@
                                                 </select>
                                             </th>
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search Phone Number" type="text"></th>
-                                            <th class="searchable padding-10"><input class="form-control" placeholder="Search Course" type="text"></th>
+                                            <th class="searchable padding-10">
+                                                <select name="courses_search[]" class="form-control" id="table_courses_search"></select>
+                                            </th>
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search Employee" type="text"></th>
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search Created At" type="text"></th>
                                             <th class="searchable padding-10"><input class="form-control" placeholder="Search Done At" type="text"></th>
-                                            <th class="searchable padding-10"><input class="form-control" placeholder="Search National ID" type="text" ></th>
-                                            <th class="searchable padding-10"><input class="form-control" placeholder="Search University" type="text" ></th>
-                                            <th class="searchable padding-10"><input class="form-control" placeholder="Search Faculty" type="text" ></th>
-                                            <th class="searchable padding-10"><input class="form-control" placeholder="Search Address" type="text" ></th>
+                                            <th class="searchable padding-10"><input class="form-control" placeholder="Search Last Contacted" type="text" ></th>
                                         </form>
                                     </tr>
                                 </thead>
@@ -97,10 +93,7 @@
                                         <th class="searchable">Sales Employee</th>
                                         <th class="searchable">Created At</th>
                                         <th class="searchable">Done At</th>
-                                        <th class="searchable">National ID</th>
-                                        <th class="searchable">University</th>
-                                        <th class="searchable">Faculty</th>
-                                        <th class="searchable">Address</th>
+                                        <th class="searchable">Last Contacted</th>
                                     </tr>
                                 </tfoot>
                             </table>
@@ -206,6 +199,30 @@
                 allowClear: true,
             });
             //{{--initialize courses select2 in the new-course modal--}}
+            $("#table_courses_search").select2({
+                theme: 'bootstrap4',
+                placeholder: "Select A Course",
+                allowClear: true,
+                ajax: {
+                    url: function (params) {
+                        if(params.term == null){
+                            return '/admincp/courses/ajax/undefined/completed';
+                        }else{
+                            var term = params.term.trim();
+                            if(term == ""){
+                                return '/admincp/courses/ajax/undefined/completed';
+                            }else{
+                                return '/admincp/courses/ajax/'+ term +'/completed';
+                            }
+                        }
+                    },
+                    type:"get",
+                    processResults:function(response){
+                        return {results: response}
+                    },
+                    delay:250
+                }
+            });
             $("#courses").select2({
                 theme: 'bootstrap4',
                 placeholder: "Select A Course",
@@ -270,9 +287,10 @@
                     "searching": true,
                     "order": [[ 1, "asc" ]],
                     autoWidth: false,
+                    "serverSide": true,
                     ajax:{
                         url:"{{route('view.leads.ajax')}}",
-                        dataSrc: "",
+                        dataSrc: "data",
                         data:{
                             "_token": "{{csrf_token()}}"
                         },
@@ -287,6 +305,7 @@
                         $(row).attr( 'id', "lead_" + data['id'] );
                     },
                     "columns":[{
+
                             data: 'id',
                             render: function(data, type, row) {
                                 return "";
@@ -344,9 +363,21 @@
                             },
                         },
                         {
-                            data: 'sales_employee.fullname',
+                            data: 'sales_employee_id',
                             title: 'Sales Employee',
+                            render: function(data, type, row) {
+                                var fullname = row.sales_first_name + row.sales_surname;
+                                if(fullname){
+                                    return fullname;
+                                }else{
+                                    return "Not Set";
+                                }
+                            },
                             defaultContent: "Not Set"
+                        },
+                        {
+                            data: 'last_contacted_at',
+                            title: 'Last Contacted At'
                         },
                         {
                             data: 'created_at',
@@ -362,25 +393,8 @@
                                 return null;
                             }
                         },
-                        {
-                            data: 'national_id',
-                            title: 'National ID'
-                        },
-                        {
-                            data: 'university',
-                            title: 'University'
-                        },
-                        {
-                            data: 'faculty',
-                            title: 'Faculty'
-                        },
-                        {
-                            data: 'address',
-                            title: 'Address'
-                        }
                     ],
-                    "columnDefs": [
-                                    {
+                    "columnDefs": [{
                             className: 'dtr-control',
                             orderable: false,
                             targets: 0
@@ -391,15 +405,21 @@
                             "sortable":true,
                         },
                         {
-                            "targets": [9,10,11,12],
-                            "visible": false,
-                        }
+                            "targets": [5],
+                            "sortable":false,
+                        },
                     ],
-                    buttons: ['excel', 'pdf', 'colvis' ],
+                    @if(auth()->user()->role->authority == 1)
+                        buttons: ['excel', 'pdf', 'colvis' ],
+                    @else
+                        buttons: ['colvis' ],
+                    @endif
+
                     "initComplete": function() {
                         $(".table-buttons").append(table.buttons().container());
                         $("#state_filter").val("new").trigger("change");
                     },
+                    
                     drawCallback: function () {
                         
                         $("#leads thead tr:eq(1) th").each(function( index ){

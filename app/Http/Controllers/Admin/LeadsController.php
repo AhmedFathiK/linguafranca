@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use stdClass;
 
 class LeadsController extends Controller
 {
@@ -47,28 +48,162 @@ class LeadsController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function showLeadsAjax()
+    public function showLeadsAjax(Request $request)
     {
-            //put the abilities in an array in order not to use the function "hasAbility" a lot 
-            //and reduce queries especially in loops
-            $hasAbility = hasAbility(['follow_up_leads', 'supervise_leads'], 'get_all');
+        //put the abilities in an array in order not to use the function "hasAbility" a lot 
+        //and reduce queries especially in loops
+        $hasAbility = hasAbility(['follow_up_leads', 'supervise_leads'], 'get_all');
 
-            //check permissions
-            if(!$hasAbility['follow_up_leads'] and !$hasAbility['supervise_leads']){
-                abort(403);
-            }
-            //filter leads if the current user is not a supervisor
-            if(!$hasAbility["supervise_leads"]){
-                $leads   =  Lead::where("sales_employee_id", session()->get("user"))
-                ->with("sales_employee:id,first_name,surname")
-                
-                ->get();
-                return $leads->append('courses');
-            }
+        //check permissions
+        if(!$hasAbility['follow_up_leads'] and !$hasAbility['supervise_leads']){
+            abort(403);
+        }
+        //filter leads if the current user is not a supervisor
+        if(!$hasAbility["supervise_leads"]){
+            $leads   =  Lead::where("sales_employee_id", session()->get("user"))
+            ->with("sales_employee:id,first_name,surname")
             
-            $leads   =  Lead::with("sales_employee:id,first_name,surname")->get();
+            ->get();
             return $leads->append('courses');
+        }
+        ####################### Validation ############################
+        //check if the user manipulated datatable page length input to get results more than 100 per page
+        if ($request->length > 100) {
+            $request->length = 100;
+        }elseif ($request->length == -1) {
+            $request->length == 100000000000;
+        }
+        ###################### End Validation #########################
+
+        ####################### Orderd Info ###########################
+        //default order direction 
+        $order_dir = "asc";
+        switch ($request->order[0]["column"]) {
+            case '2':
+                $order_by_field = 'CONCAT_WS(" ", leads.first_name, leads.surname)';
+                break;
+            case '3':
+                $order_by_field = "leads.state";
+                break;
+            case '4':
+                $order_by_field = "leads.phone1";
+                break;
+            case '5':
+                $order_by_field = 'leads.courses_ids';
+                break;
+            case '6':
+                $order_by_field = 'CONCAT_WS(" ", users.first_name, users.surname)';
+            break;
+            case '7':
+                $order_by_field = "leads.last_contacted_at";
+            break;
+            case '8':
+                $order_by_field = "leads.created_at";
+            break; 
+            case '9':
+                $order_by_field = "leads.done_date";
+            break;
+            default:
+                $order_by_field = "leads.id";
+            break;
+        }
+        //change default order direction if datatable sent a direction value
+        if ($request->order[0] and $request->order[0]["dir"]) {
+            $order_dir = $request->order[0]["dir"];
+        }
+        ###################### End Order Info #########################
+
+
+        #################  <leads_Page_with_filter> #####################
+        $global_search_value = $request->search["value"];
+        $fullname_search = $request->columns[2]["search"]["value"] .'%';
+        $state_search = $request->columns[3]["search"]["value"] .'%';
+        $phone1_search = $request->columns[4]["search"]["value"] .'%';
+        if($request->columns[5]["search"]["value"]){
+            $courses_ids_search = '%"' . $request->columns[5]["search"]["value"] .'"%';
+        }else{
+            $courses_ids_search = '%%';
+        }
+        
+        $sales_employee_search = $request->columns[6]["search"]["value"] .'%';
+        $last_contacted_at_search = $request->columns[7]["search"]["value"] .'%';
+        $created_at_search = $request->columns[8]["search"]["value"] .'%';
+        $done_date_search = $request->columns[9]["search"]["value"] .'%';
+        $filtered_leads = Lead::select("users.first_name as sales_first_name", "users.surname as sales_surname", "leads.first_name", "leads.surname", "leads.id", "leads.phone1", "leads.state", "leads.courses_ids", "leads.national_id", "leads.university", "leads.faculty", "leads.address", "leads.done_date", "leads.created_at", "leads.last_contacted_at")
+            ->leftJoin("users", "users.id", "=", "leads.sales_employee_id")
+            ->where(function ($query) use ($global_search_value) {
+                $query->where(DB::raw('CONCAT_WS(" ", leads.first_name, leads.surname)'), "like", "%$global_search_value%")
+                    ->orWhere(DB::raw('leads.state'), "like", "%$global_search_value%")
+                    ->orWhere(DB::raw('leads.phone1'), "like", "%$global_search_value%")
+                    ->orWhere(DB::raw('leads.courses_ids'), "like", "%$global_search_value%")
+                    ->orWhere(DB::raw('leads.national_id'), "like", "%$global_search_value%")
+                    ->orWhere(DB::raw('leads.university'), "like", "%$global_search_value%")
+                    ->orWhere(DB::raw('leads.faculty'), "like", "%$global_search_value%")
+                    ->orWhere(DB::raw('leads.address'), "like", "%$global_search_value%")
+                    ->orWhere(DB::raw('leads.done_date'), "like", "%$global_search_value%")
+                    ->orWhere(DB::raw('leads.created_at'), "like", "%$global_search_value%")
+                    ->orWhere(DB::raw('leads.last_contacted_at'), "like", "%$global_search_value%");
+            })
+            ->whereRaw("COALESCE(CONCAT_WS(' ', leads.first_name, leads.surname), '') like ?", [$fullname_search])
+            ->whereRaw("COALESCE(CONCAT_WS(' ', users.first_name, users.surname), '') like ?", [$sales_employee_search])
+            ->WhereRaw("COALESCE(leads.state, '') like ?", [$state_search])
+            ->whereRaw("COALESCE(leads.phone1, '') like ?", [$phone1_search])
+            ->whereRaw("COALESCE(leads.courses_ids, '') like ?", [$courses_ids_search])
+            ->whereRaw("COALESCE(leads.last_contacted_at, '') like ?", [$last_contacted_at_search])
+            ->whereRaw("COALESCE(leads.done_date, '') like ?", [$done_date_search])
+            ->whereRaw("COALESCE(leads.created_at, '') like ?", [$created_at_search])
+            ->skip($request->start)
+            ->take($request->length)
+            ->orderByRaw("$order_by_field $order_dir")
             
+            ->get();
+            $filtered_leads->append('courses');
+        #################  </leads_Page_with_filter> #################
+        
+        ################# <pagination_info> ##########################
+        $total_leads_count = Lead::count();
+        
+        $filtered_leads_count = Lead::select("users.first_name as sales_first_name", "users.surname as sales_surname", "leads.first_name", "leads.surname", "leads.id", "leads.phone1", "leads.state", "leads.national_id", "leads.university", "leads.faculty", "leads.address", "leads.done_date", "leads.created_at", "leads.last_contacted_at")
+        ->leftJoin("users", "users.id", "=", "leads.sales_employee_id")
+        ->where(function ($query) use ($global_search_value) {
+            $query->where(DB::raw('CONCAT_WS(" ", leads.first_name, leads.surname)'), "like", "%$global_search_value%")
+                ->orWhere(DB::raw('leads.state'), "like", "%$global_search_value%")
+                ->orWhere(DB::raw('leads.phone1'), "like", "%$global_search_value%")
+                ->orWhere(DB::raw('leads.courses_ids'), "like", "%$global_search_value%")
+                ->orWhere(DB::raw('leads.national_id'), "like", "%$global_search_value%")
+                ->orWhere(DB::raw('leads.university'), "like", "%$global_search_value%")
+                ->orWhere(DB::raw('leads.faculty'), "like", "%$global_search_value%")
+                ->orWhere(DB::raw('leads.address'), "like", "%$global_search_value%")
+                ->orWhere(DB::raw('leads.done_date'), "like", "%$global_search_value%")
+                ->orWhere(DB::raw('leads.created_at'), "like", "%$global_search_value%")
+                ->orWhere(DB::raw('leads.last_contacted_at'), "like", "%$global_search_value%");
+        })
+        ->whereRaw("COALESCE(CONCAT_WS(' ', leads.first_name, leads.surname), '') like ?", [$fullname_search])
+            ->whereRaw("COALESCE(CONCAT_WS(' ', users.first_name, users.surname), '') like ?", [$sales_employee_search])
+            ->WhereRaw("COALESCE(leads.state, '') like ?", [$state_search])
+            ->whereRaw("COALESCE(leads.phone1, '') like ?", [$phone1_search])
+            ->whereRaw("COALESCE(leads.courses_ids, '') like ?", [$courses_ids_search])
+            ->whereRaw("COALESCE(leads.last_contacted_at, '') like ?", [$last_contacted_at_search])
+            ->whereRaw("COALESCE(leads.done_date, '') like ?", [$done_date_search])
+            ->whereRaw("COALESCE(leads.created_at, '') like ?", [$created_at_search])
+        ->orderByRaw("$order_by_field $order_dir")
+        ->count();
+        
+        ################# </pagination_info> ########################
+
+
+        $response_for_datatables = new stdClass;
+        $response_for_datatables->draw = $request->draw;
+        $response_for_datatables->recordsTotal = $total_leads_count;
+        if($filtered_leads_count == $total_leads_count){
+            $response_for_datatables->recordsFiltered = $total_leads_count;
+        }elseif ($filtered_leads_count < $total_leads_count) {
+            $response_for_datatables->recordsFiltered = $filtered_leads_count;
+        }else{
+            $response_for_datatables->recordsFiltered = $total_leads_count;
+        }
+        $response_for_datatables->data = $filtered_leads;
+        return $response_for_datatables;
     }
 
     /**
@@ -272,7 +407,9 @@ class LeadsController extends Controller
             $follow_up->save();
 
             $lead->state = "active";
+            $lead->last_contacted_at = now();
             $lead->save();
+
             return ["success" => "Added Successfully!"];
         } catch (\Exception $ex) {
             return ["error"=> $ex->getMessage()];
@@ -322,19 +459,11 @@ class LeadsController extends Controller
             if (Lead::where('phone1', '=', $request->phone1)->where("id", "!=", $lead->id)->count() > 0){
                 return ["error"=> "There is another lead with the same main phone number."];
             }
-            //check if the main phone number exists to another user
-            if (User::where('phone1', '=', $request->phone1)->count() > 0){
-                return ["error"=> "There is another lead with the same main phone number."];
-            }
             //check if the national id exists to another lead
-            if (Lead::where('national_id', '=', $request->national_id)->count() > 0 and $request->national_id != null){
+            if (Lead::where('national_id', '=', $request->national_id)->where("id", "!=", $lead->id)->count() > 0 and $request->national_id != null){
                 return ["error"=> "There is another lead with the same national ID."];
             }
-            //check if the national id exists to another user
-            if (User::where('national_id', $request->national_id)->count() > 0 and $request->national_id != null){
-                return ["error"=> "There is another lead with the same main phone number."];
-            }
-
+            
             //check if the main phone number is the same as the alternative one
             if ( $request->phone1 == $request->phone2){
                 return ["error"=> "The main phone number should be different from the alternative one."];
@@ -347,7 +476,7 @@ class LeadsController extends Controller
             }
         ##############################</validation of the form fields>############################
         try {
-            ############################## <inserting the user data> ################################
+            ############################## <update the lead data> ################################
 
                 $lead->first_name           = $request->first_name;
                 $lead->surname              = $request->surname;
@@ -358,11 +487,16 @@ class LeadsController extends Controller
                 $lead->faculty              = $request->faculty;
                 $lead->national_id          = $request->national_id;
                 $lead->state                = $request->state;
-                $lead->sales_employee_id    = $request->sales_employee;
+                if($request->sales_employee){
+                    $lead->sales_employee_id    = $request->sales_employee;
+                }else{
+                    $lead->sales_employee_id    = null;
+                }
+                
                 $lead->courses_ids          = $request->courses;
                 $lead->save();
                 return ["success" => "The Lead was updated successfully."];
-            ############################## </inserting the user data> ################################
+            ############################## </update the user data> ################################
         }catch(\Exception $ex){
             return ["error"=> $ex->getMessage()];
             return ["error"=> "Something went wrong."];
@@ -420,7 +554,7 @@ class LeadsController extends Controller
                         'university'        => 'max:255',
                         'faculty'           => 'max:255',
                         'national_id'       => 'max:255',
-                        'state'             => [Rule::in(["new", "active", "dead"])],
+                        'state'             => [Rule::in(["new", "active", "dead", "done"])],
                         'sales_employee'    => [
                             Rule::exists('users', 'id')->where(function($query){
                                 $query->where('role_id', '=', $this->site_settings->sales_employees_role_id);

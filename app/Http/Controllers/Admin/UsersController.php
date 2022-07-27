@@ -691,7 +691,9 @@ class UsersController extends Controller
             ############################## <inserting the user data> ################################
             $user->first_name   = $request->first_name;
             $user->surname      = $request->surname;
-            $user->password     = Hash::make($request->password);
+            if($request->password){
+                $user->password     = Hash::make($request->password);
+            }
             $user->email        = $request->email;
             if ($hasAbility['assign_roles']) {
                 $user->role_id      = $role->id;

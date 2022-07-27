@@ -15,6 +15,6 @@ class LeadsFollowUp extends Model
 
     public function getCreatedAtAttribute($value)
     {
-        return date("d M, Y H:i", strtotime($value));
+        return date("Y-m-d H:i:s", strtotime($value));
     }
 }

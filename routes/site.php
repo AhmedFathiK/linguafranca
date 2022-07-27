@@ -89,7 +89,7 @@ Route::group(['middleware' => ['auth']], function ()
         
         //Students pages 
         //-> Student's Quizzes
-        Route::get('/{course?}/quiz/{quiz}', [StudentsQuizzesController::class, 'showQuiz'])->name('site.show.quiz');
+        Route::get('/{course?}/quiz/{quiz}/{retake?}', [StudentsQuizzesController::class, 'showQuiz'])->name('site.show.quiz');
         Route::post('/{course?}/quiz/{quiz}/take', [StudentsQuizzesController::class, 'takeQuiz'])->name('site.take.quiz');
         Route::post('/{course?}/quiz/{quiz}/results', [StudentsQuizzesController::class, 'showResults'])->name('site.show.quiz.results');
         Route::post('/{course?}/quiz/{quiz}/question/{question}/check/', [StudentsQuizzesController::class, 'checkQuestion'])->name('site.check.quiz.question');

@@ -15,6 +15,11 @@ class Lead extends Model
     {
         return $this->belongsTo(User::class, 'sales_employee_id');
     }
+    
+    public function follow_ups()
+    {
+        return $this->hasMany(LeadsFollowUp::class, 'lead_id');
+    }
 
     public function setCoursesIdsAttribute($value)
     {
@@ -59,6 +64,6 @@ class Lead extends Model
     }
     public function getCreatedAtAttribute($value)
     {
-        return date("d M, Y H:i", strtotime($value));
+        return date("Y-m-d H:i", strtotime($value));
     }
 }

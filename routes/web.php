@@ -8,6 +8,8 @@ use App\Http\Controllers\UserAuth;
 use App\Models\Course;
 use App\Models\CoursesUser;
 use App\Models\Dictionary;
+use App\Models\Lead;
+use App\Models\LeadsFollowUp;
 use App\Models\Lesson;
 use App\Models\Level;
 use App\Models\Notification;
@@ -55,6 +57,15 @@ Route::get('/migrate', function () {
 Route::get('/migrate-fresh', function () {
     Artisan::call('migrate:fresh',['--force' => true]);
     return "All is done";
+});
+Route::get('/fill_leads_last_contacted_at_field', function () {
+    $leads = Lead::has("follow_ups")->get();
+    foreach ($leads as $lead) {
+        $last_follow_up = LeadsFollowUp::select("id", "created_at")->where("lead_id", $lead->id)->orderBy("id", "DESC")->first();
+        $lead->last_contacted_at = date("Y-m-d H:i:s", strtotime($last_follow_up->created_at));
+        $lead->save();
+    }
+    return $leads;
 });
 Route::get('/seed', function () {
     Artisan::call('db:seed');
@@ -150,6 +161,7 @@ Route::get('fill-courses', function () {
 
 //test
 Route::get('/test', function (Request $request) {
+    return now();
     $string = "ﺪﯿﺴﻟا ﺪﻤﺤﻣ نﺎﻀﻣر ﺮﻤﺳ";
     header("content-type:text/html;charset=utf-8"); 
 
