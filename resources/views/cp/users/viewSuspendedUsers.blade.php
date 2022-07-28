@@ -193,11 +193,12 @@
                         "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],
                         fixedHeader: true,
                         "searching": true,
+                        "serverSide": true,
                         "order": [[ 1, "asc" ]],
                         autoWidth: false,
                         ajax:{
                             url:"{{route('view.users.ajax', ['type'=>$type])}}",
-                            dataSrc: "",
+                            dataSrc: "data",
                             data:{
                                 "_token": "{{csrf_token()}}"
                             },
@@ -221,38 +222,36 @@
                                     return "";
                                 }
                             },
+                            @if($hasAbility["edit_users"] or $hasAbility["suspend_users"])
                             {
                                 data: 'id',
                                 render: function ( data, type, row ) {
                                     var buttons = ''
-                                                @if ($hasAbility["suspend_users"])
-                                                    +'<a href="javascript:void(0)" data-toggle="modal" data-target="#unsuspendUserModal" data-userid="'+data+'" title="Unsuspend the user">'+
-                                                        '<span class="fa-stack" style="vertical-align: top;">'+
-                                                            '<i class="fas fa-circle fa-stack-2x"></i>'+
-                                                            '<i class="fas fa-user-check fa-stack-1x"></i>'+
-                                                        '</span>'+
-                                                    '</a>'
-                                                @endif;
+                                        @if ($hasAbility["suspend_users"])
+                                            +'<a href="javascript:void(0)" data-toggle="modal" data-target="#suspendUserModal" data-userid="'+data+'" title="Suspend the user">'+
+                                                '<span class="fa-stack" style="vertical-align: top;">'+
+                                                    '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                    '<i class="fas fa-user-slash fa-stack-1x"></i>'+
+                                                '</span>'+
+                                            '</a>'
+                                        @endif;
                                     return buttons;
                                 },
                                 
                                 title: 'Actions', 
                             },
+                            @endif
                             {
                                 data: 'link',
                                 render:function (data,type,row) {
-                                    return '<a href="' + data.link + '">'+ data.text +'</a>';
+                                    return data.text;
                                 },
                                 title: 'Name',
                                 className: "text-nowrap",
                             },
                             {
-                                data: 'role',
+                                data: 'name',
                                 title: 'Role',
-                                render: function ( data, type, row ) {
-                                    var text = data.name;
-                                    return text;
-                                },
                             },
                             {
                                 data: 'phone1',
@@ -291,7 +290,7 @@
                                 "sortable":true,
                             },
                             {
-                                "targets": [7,8,9],
+                                "targets": [7,8],
                                 "visible": false,
                             }
                         ],

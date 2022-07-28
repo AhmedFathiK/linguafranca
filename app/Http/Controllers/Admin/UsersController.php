@@ -132,13 +132,13 @@ class UsersController extends Controller
         $role_id = null;
         switch ($type) {
             case "instructors":
-                $users_type_sql = "users.role_id = '$site_settings->instructors_role_id'";
+                $users_type_sql = "users.role_id = '$site_settings->instructors_role_id' and users.suspended = '0'";
             break;
             case "students":
-                $users_type_sql = "users.role_id = '$site_settings->students_role_id'";
+                $users_type_sql = "users.role_id = '$site_settings->students_role_id'  and users.suspended = '0'";
             break;
             case "sales-employees":
-                $users_type_sql = "users.role_id = '$site_settings->sales_employees_role_id'";
+                $users_type_sql = "users.role_id = '$site_settings->sales_employees_role_id' and users.suspended = '0'";
             break;
             case "suspended":
                 //check permissions
@@ -148,7 +148,7 @@ class UsersController extends Controller
                 $users_type_sql = "users.suspended = '1'";
             break;
             default:
-                $users_type_sql = "users.id > 0";//get all users
+                $users_type_sql = "users.id > 0  and users.suspended = '0'";//get all unsuspended users
             break;
         }
         #################  </Getting_the_users_of_the_selected_role> #####################
