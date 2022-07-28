@@ -228,7 +228,7 @@
                                 render: function ( data, type, row ) {
                                     var buttons = ''
                                         @if ($hasAbility["suspend_users"])
-                                            +'<a href="javascript:void(0)" data-toggle="modal" data-target="#suspendUserModal" data-userid="'+data+'" title="Suspend the user">'+
+                                            +'<a href="javascript:void(0)" data-toggle="modal" data-target="#unsuspendUserModal" data-userid="'+data+'" title="Suspend the user">'+
                                                 '<span class="fa-stack" style="vertical-align: top;">'+
                                                     '<i class="fas fa-circle fa-stack-2x"></i>'+
                                                     '<i class="fas fa-user-slash fa-stack-1x"></i>'+
