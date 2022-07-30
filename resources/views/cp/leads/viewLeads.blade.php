@@ -6,6 +6,9 @@
             max-width: 70px !important;
             padding: 5px !important;
         }
+        .sales-employee-not-set{
+            background-color: #d3e8b3 !important;
+        }
     </style>
 @endsection
 @section('page-header')
@@ -303,6 +306,10 @@
                     },
                     "createdRow": function( row, data, dataIndex ) {
                         $(row).attr( 'id', "lead_" + data['id'] );
+                        var fullname = data.sales_first_name + " " + data.sales_surname;
+                        if(fullname == "null null"){
+                            $(row).addClass("sales-employee-not-set");
+                        }
                     },
                     "columns":[{
 
@@ -367,7 +374,7 @@
                             title: 'Sales Employee',
                             render: function(data, type, row) {
                                 var fullname = row.sales_first_name + " " + row.sales_surname;
-                                if(fullname){
+                                if(fullname && fullname != "null null"){
                                     return fullname;
                                 }else{
                                     return "Not Set";
