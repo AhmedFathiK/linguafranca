@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Models\Branch;
+use App\Models\Course;
 use App\Models\Dictionary;
 use App\Models\StudentsGrammarRule;
 use App\Models\StudentsVocab;
@@ -59,7 +60,7 @@ class StudentsController extends Controller
 
     public function registrationForm()
     {
-        $branches = Branch::all();
-        return view("students.registrationForm", compact("branches"));
+        $courses = Course::where("state", "Completed")->get();
+        return view("students.registrationForm", compact("courses"));
     }
 }
