@@ -34,10 +34,10 @@ class LeadsController extends Controller
     
         //put the abilities in an array in order not to use the function "hasAbility" a lot 
         //and reduce queries especially in loops
-        $hasAbility = hasAbility(['follow_up_leads', 'supervise_leads'], 'get_all');
+        $hasAbility = hasAbility(['view_leads', 'add_leads', 'edit_leads', 'follow_up_leads', 'view_leads_history', 'delete_leads'], 'get_all');
 
         //check permissions
-        if(!$hasAbility['follow_up_leads'] and !$hasAbility['supervise_leads']){
+        if(!$hasAbility['view_leads']){
             abort(403);
         }
         return view("cp.leads.viewLeads",compact('hasAbility', 'site_settings'));
@@ -52,15 +52,16 @@ class LeadsController extends Controller
     {
         //put the abilities in an array in order not to use the function "hasAbility" a lot 
         //and reduce queries especially in loops
-        $hasAbility = hasAbility(['follow_up_leads', 'supervise_leads'], 'get_all');
+        $hasAbility = hasAbility(['view_leads', 'edit_leads'], 'get_all');
 
         //check permissions
-        if(!$hasAbility['follow_up_leads'] and !$hasAbility['supervise_leads']){
-            abort(403);
+        //check permissions
+        if(!$hasAbility['view_leads']){
+            return ["error" => "You don't have sufficient permissions to perform this action."];
         }
         $leads_filtered_by_permission_sql = "leads.id > 0";
-        //filter leads if the current user is not a supervisor
-        if(!$hasAbility["supervise_leads"]){
+        //filter leads if the current user doesn't have the ability to edit leads (NOT a Supervisor)
+        if(!$hasAbility["edit_leads"]){
             $leads_filtered_by_permission_sql = "leads.sales_employee_id = '". session()->get("user") . "'";
         }
 
@@ -304,6 +305,59 @@ class LeadsController extends Controller
             return ["error"=> "Something went wrong."];
         }
     }
+    
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function storeRegistrationFormLeads(Request $request)
+    {
+        ############################### <validation of the form fields> ############################
+            
+            //check if the main phone number exists to another lead
+            if (Lead::where('phone1', $request->phone1)->count() > 0){
+                return ["error"=> "يوجد مستخدم أخر بنفس رقم الهاتف الأساسي"];
+            }
+            //check if the main phone number exists to another user
+            if (User::where('phone1', $request->phone1)->count() > 0){
+                return ["error"=> "يوجد مستخدم أخر بنفس رقم الهاتف الأساسي"];
+            }
+            
+            //check if the main phone number is the same as the alternative one
+            if ( $request->phone1 == $request->phone2){
+                return ["error"=> "يجب أن يكون رقم الهاتف البديل مختلف عن رقم الهاتف الأساسي"];
+            }
+            $messages = $this->getMessages('storeThroughForm');
+            $rules = $this->getRules('storeAndUpdate');
+            $validator = Validator::make($request->all(), $rules,$messages);
+            if($validator->fails()){
+                return $validator->errors();
+            }
+        ##############################</validation of the form fields>############################
+        try {
+            ############################## <inserting the lead data> ################################
+                $lead= new Lead;
+                $lead->first_name           = $request->first_name;
+                $lead->surname              = $request->surname;
+                $lead->phone1               = str_replace(" ", "",$request->phone1);
+                $lead->phone2               = str_replace(" ", "",$request->phone2);
+                $lead->address              = $request->address;
+                $lead->university           = $request->university;
+                $lead->faculty              = $request->faculty;
+                $lead->national_id          = $request->national_id;
+                $lead->state                = "new";
+                $lead->sales_employee_id    = $request->sales_employee;
+                $lead->courses_ids          = $request->courses;
+                $lead->save();
+                return ["success" => "The Lead was created successfully."];
+            ############################## </inserting the lead data> ################################
+        }catch(\Exception $ex){
+            return ["error"=> $ex->getMessage()];
+            return ["error"=> "Something went wrong."];
+        }
+    }
 
     /**
      * Display the specified resource.
@@ -346,15 +400,15 @@ class LeadsController extends Controller
      */
     public function followUp(Lead $lead)
     {
-        ############################### <check_permissions> ############################
-        $hasAbility = hasAbility(["follow_up_leads", "supervise_leads"], "get_all");
+        ########################### <check_permissions> ############################
+        $hasAbility = hasAbility(["follow_up_leads", "edit_leads", "view_leads_history"], "get_all");
         //check permissions
-        if(!$hasAbility['follow_up_leads'] and !$hasAbility['supervise_leads']){
+        if(!$hasAbility['follow_up_leads'] and !$hasAbility['view_leads_history']){
             abort(403);
         }
 
         //it will throw 404 in case the lead is not assigned to the current user (unless a supervisor)
-        if(!$hasAbility['supervise_leads']){
+        if(!$hasAbility['edit_leads']){
             if($lead->sales_employee_id != session()->get("user")){
                 abort(404);
             }
@@ -372,14 +426,14 @@ class LeadsController extends Controller
     public function addLeadActivity(Request $request, Lead $lead)
     {
         ############################### <check_permissions> ############################
-        $hasAbility = hasAbility(["follow_up_leads", "supervise_leads"], "get_all");
+        $hasAbility = hasAbility(["follow_up_leads"], "get_all");
         //check permissions
-        if(!$hasAbility['follow_up_leads'] and !$hasAbility['supervise_leads']){
+        if(!$hasAbility['follow_up_leads']){
             return ["error" => "You don't have sufficient permissions to perform this action."];
         }
 
         //it will throw 404 in case the lead is not assigned to the current user (unless a supervisor)
-        if(!$hasAbility['supervise_leads']){
+        if(!$hasAbility['edit_leads']){
             if($lead->sales_employee_id != session()->get("user")){
                 return ["error" => "You don't have sufficient permissions to perform this action."];
             }
@@ -393,6 +447,7 @@ class LeadsController extends Controller
             if($validator->fails()){
                 return $validator->errors();
             }
+
             if($lead->state == "done"){
                 return ["error"=> "This lead is done. To follow the user, go to student options"];
             }
@@ -426,14 +481,14 @@ class LeadsController extends Controller
     public function showReportAjax(Lead $lead)
     {
         ############################### <check_permissions> ############################
-        $hasAbility = hasAbility(["follow_up_leads", "supervise_leads"], "get_all");
+        $hasAbility = hasAbility(["view_leads_history", "edit_leads"], "get_all");
         //check permissions
-        if(!$hasAbility['follow_up_leads'] and !$hasAbility['supervise_leads']){
+        if(!$hasAbility['view_leads_history']){
             return ["error" => "You don't have sufficient permissions to perform this action."];
         }
 
         //it will throw 404 in case the lead is not assigned to the current user (unless a supervisor)
-        if(!$hasAbility['supervise_leads']){
+        if(!$hasAbility['edit_leads']){
             if($lead->sales_employee_id != session()->get("user")){
                 return ["error" => "You don't have sufficient permissions to perform this action."];
             }
@@ -453,6 +508,14 @@ class LeadsController extends Controller
      */
     public function update(Request $request, Lead $lead)
     {
+
+        ############################### <check_permissions> ############################
+        //check permissions
+        if(!hasAbility('edit_leads')){
+            return ["error" => "You don't have sufficient permissions to perform this action."];
+        }
+        ############################### </check_permissions> ############################
+
         ############################### <validation of the form fields> ############################
             
             //check if the main phone number exists to another lead
@@ -509,9 +572,43 @@ class LeadsController extends Controller
      * @param  \App\Models\Lead  $lead
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Lead $lead)
+    public function destroy(Request $request, Lead $lead)
     {
-        //
+        ############################### <check_permissions> ############################
+        //check permissions
+        if(!hasAbility('delete_leads')){
+            return ["error" => "You don't have sufficient permissions to perform this action."];
+        }
+        ############################### </check_permissions> ############################
+        $rules = $this->getRules("delete");
+        $messages= [];
+        $validator = validator::make($request->all(),$rules,$messages);
+        if($validator->fails()){
+            return $validator->errors();
+        }
+
+        //check user's password confirmation
+        $userData =  user::findOrFail(session()->get("user"));
+        if (!$userData) return ["error"=> "Your account seems to be deleted."];
+        //if the password is correct, check if the user is suspended
+        if (Hash::check($request->password, $userData->password)){
+            if($userData->suspended){
+                return ["error"=> "Your account is suspended."];
+            }
+        }else{
+            return ["error"=> "Wrong Password."];
+        }
+        try {
+            DB::transaction( function () use($lead)
+            {
+                LeadsFollowUp::where("lead_id", $lead->id)->delete();
+                $lead->delete();
+            });
+            return ["success" => "Lead deleted successfully."];
+        } catch (\Exception $ex) {
+            //return ['error' => $ex->getMessage()];
+            return ['error' => 'Something went wrong.'];
+        }
     }
 
         /**
@@ -547,7 +644,7 @@ class LeadsController extends Controller
             case "storeAndUpdate":
                 $rules = [
                         'first_name'        => 'required|min:1|max:20',
-                        'surname'           => 'required|min:1|max:20',
+                        'surname'           => 'required|min:1|max:50',
                         'phone1'            => 'required|numeric',
                         'phone2'            => 'nullable|numeric',
                         'address'           => 'max:255',
@@ -557,7 +654,7 @@ class LeadsController extends Controller
                         'state'             => [Rule::in(["new", "active", "dead", "done"])],
                         'sales_employee'    => [
                             Rule::exists('users', 'id')->where(function($query){
-                                $query->where('role_id', '=', $this->site_settings->sales_employees_role_id);
+                                $query->where('role_id', $this->site_settings->sales_employees_role_id);
                             })
                         ],
                         'courses'    => [ "required",
@@ -566,6 +663,12 @@ class LeadsController extends Controller
                                 $query->where('state', "Completed");
                             })
                         ],
+                ];
+                return $rules;
+            break;
+            case "delete":
+                $rules = [
+                    'password'   => 'required'
                 ];
                 return $rules;
             break;
@@ -590,11 +693,11 @@ class LeadsController extends Controller
             case "storeAndUpdate":
                 return $messages = [
                     'first_name.required'   => 'Please enter the first name.',
-                    'first_name.min'        => 'The first name should be at least 3 characters.',
+                    'first_name.min'        => 'The first name should be at least 1 character.',
                     'first_name.max'        => 'The first name should be maximum 20 characters.',
                     'surname.required'      => 'Please enter the surname.',
-                    'surname.min'           => 'The surname should be at least 3 characters.',
-                    'surname.max'           => 'The surname should be maximum 20 characters.',
+                    'surname.min'           => 'The surname should be at least 1 character.',
+                    'surname.max'           => 'The surname should be maximum 50 characters.',
                     'address.required'      => "Please enter the address",
                     'address.max'           => "The address should be maximum 255 characters.",
                     'phone1.required'       => "Please enter the main phone number.",
@@ -605,6 +708,20 @@ class LeadsController extends Controller
                     'national_id.max'       => "The national id is too long.",
                     'sales_employee.exists' => "The selected employee either doesn't exist or isn't a sales employee.",
                     'state.exists'          => "The selected employee either doesn't exist or isn't a sales employee.",
+                ];
+            break;
+            case "storeThroughForm":
+                return $messages = [
+                    'first_name.required'   => 'من فضلك أدخل إسمك الأول',
+                    'first_name.max'        => 'يجب أن لا يكون إسم الأول مكون من أكثر من 20 حرف.',
+                    'surname.required'      => 'من فضلك أدخل إسم العائلة (باقي اسمك)',
+                    'surname.max'           => 'يجب أن لا يتخطى إسم العائلة 50 حرف.',
+                    'phone1.required'       => "من فضلك أدخل رقم الهاتف الأساسي للتواصل.",
+                    'phone1.numeric'        => "رقم الهاتف الأساسي غير صحيح.", 
+                    'phone2.numeric'        => "رقم الهاتف البديل غير صحيح.", 
+                    'courses.required'      => "يجب إختيار الكورسات المطلوب الإستعلام عنها.", 
+                    'courses.array'         => "1يوجد خطأ بحقل الكورسات المطلوب الإستعلام عنها. من فضلك أعد تحميل الصفحة.", 
+                    'courses.exists'         => "2يوجد خطأ بحقل الكورسات المطلوب الإستعلام عنها. من فضلك أعد تحميل الصفحة.", 
                 ];
             break;
         }

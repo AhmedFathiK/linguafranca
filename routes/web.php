@@ -50,28 +50,28 @@ use Illuminate\Support\Facades\Storage;
 Route::get('/up', function () {
     Artisan::call('up');
 }); */
-Route::get('/migrate', function () {
+/* Route::get('/migrate', function () {
     Artisan::call('migrate',['--force' => true]);
     return "All is done";
-});
+}); */
 /* Route::get('/migrate-fresh', function () {
     Artisan::call('migrate:fresh',['--force' => true]);
     return "All is done";
 });
  */
-Route::get('/seed', function () {
+/* Route::get('/seed', function () {
     Artisan::call('db:seed');
     return "All is done";
-});
-Route::get('/run-commands-scheduler', function () {
+}); */
+/* Route::get('/run-commands-scheduler', function () {
     Artisan::call('schedule:run');
     return "All is done";
-});
-Route::get('/rollback', function () {
+}); */
+/* Route::get('/rollback', function () {
     Artisan::call('migrate:rollback');
     return "All is done";
-});
-Route::get('/optimize', function () {
+}); */
+/* Route::get('/optimize', function () {
     Artisan::call('optimize:clear');
     Artisan::call('view:clear');
     return "All is done";
@@ -87,8 +87,8 @@ Route::get('/addnotification', function () {
     $notification->save();
     return "All is done";
 });
-
-Route::get('fill-courses', function () {
+ */
+/* Route::get('fill-courses', function () {
     $courses    = 20;
     $levels     = 1;
     $lessons    = 1;
@@ -148,30 +148,10 @@ Route::get('fill-courses', function () {
         
     }
 });
-
+ */
 
 
 //test
 Route::get('/test', function (Request $request) {
-    return now();
-    $string = "ﺪﯿﺴﻟا ﺪﻤﺤﻣ نﺎﻀﻣر ﺮﻤﺳ";
-    header("content-type:text/html;charset=utf-8"); 
-
-    $words = explode(' ', $string);
-$words = array_map('strrev', $words);
-echo implode(' ', $words);
-return [null];
-    function get_string_between($string, $start, $end){
-        $string = ' ' . $string;
-        $ini = strpos($string, $start);
-        if ($ini == 0) return '';
-        $ini += strlen($start);
-        $len = strpos($string, $end, $ini) - $ini;
-        return substr($string, $ini, $len);
-    }
-    
-    $fullstring = 'this {is|\'s my dog';
-    return $parsed = get_string_between($fullstring, '{', '}');
-    
-    print_r(explode("|",$parsed)); // (result = dog)
+    abort(404);
 })->name("test");

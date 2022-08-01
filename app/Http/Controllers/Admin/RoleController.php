@@ -311,7 +311,7 @@ class RoleController extends Controller
             return ["error" => "Unassign this role from all users."];
         }
 
-        //check if the role is on of the fundamental roles
+        //check if the role is one of the fundamental roles
         $fundamental_roles_ids = collect(SiteSetting::select("students_role_id", "instructors_role_id", "sales_employees_role_id")->first())->values()->toArray();
         
         if (in_array($role->id, $fundamental_roles_ids)){

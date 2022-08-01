@@ -116,7 +116,7 @@
                     </ul>
                 </li>
             @endif
-            @if($hasAbility['follow_up_leads'] or $hasAbility['supervise_leads'])
+            @if($hasAbility['view_leads'])
                 <li class="slide">
                     <a class="side-menu__item" data-toggle="slide" href="javascript:void(0)">
                         <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="user-graduate"

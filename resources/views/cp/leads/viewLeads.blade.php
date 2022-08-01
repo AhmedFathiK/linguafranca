@@ -23,7 +23,7 @@
         <div class="pr-1 mb-3 mb-xl-0">
             <button type="button" id="refresh_table" class="btn btn-warning  btn-icon mr-2"><i class="mdi mdi-refresh"></i></button>
         </div>
-        @if ($hasAbility['supervise_leads'])
+        @if ($hasAbility['add_leads'])
             <div class="mb-3 mb-xl-0">
                 <button data-toggle="modal" data-target="#addAndEditModal" data-process="new" class="btn btn-info"><i class="fas fa-plus"></i> Create a new lead</button>
             </div>
@@ -108,7 +108,7 @@
             </div>
         </div>
 
-        @if($hasAbility["supervise_leads"])
+        @if($hasAbility["add_leads"] or $hasAbility["edit_leads"])
             <div class="modal fade" id="addAndEditModal" tabindex="-1" role="dialog" aria-hidden="true">
                 <form  id="addAndEditForm" action="{{route('store.lead')}}" method="post">
                     @method('POST')
@@ -183,6 +183,39 @@
                             <div class="modal-footer">
                                 <button id="closeAddAndEditModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
                                 <button id="AddAndEditModalSubmitBtn" type="submit" class="btn btn-primary" onclick="">Create</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        @endif
+
+        @if($hasAbility["delete_leads"])
+            <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <form method="POST" >
+                    @method('DELETE')
+                    @csrf
+                    <div class="modal-dialog" role="document">              
+                        <div class="modal-content">
+                            <form method="POST" >
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="exampleModalLabel">Delete</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <span style="font-size: 25px;">Are you sure you want to delete the role?</span><br>
+                                <small class="text-danger">You first have to change the role of each user having this role before you can delete it. It won't be deleted if it is one of the fundamental roles.</small><br>
+                                <div class="form-group">
+                                    <Label for="password">Confirm your password:</Label>
+                                    <input name="password" id="password" type="password" class="form-control"/>
+                                </div> 
+                            </div>
+                            <div class="modal-footer">
+                                <button id="closeDeleteModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <input type="hidden" id="delete_lead_id" name="delete_lead_id">
+                                <button id="confirm_deletion" type="button" class="btn btn-danger" onclick="delete_lead()">Delete</button>
                             </div>
                         </div>
                     </div>
@@ -322,7 +355,7 @@
                             data: 'id',
                             render: function ( data, type, row ) {
                                 var buttons = ''
-                                    @if ($hasAbility["supervise_leads"])
+                                    @if ($hasAbility["edit_leads"])
                                         +'<a data-leadid="'+data+'" data-process="edit" data-toggle="modal" data-target="#addAndEditModal" href="javascript:void(0)" title="Edit The Course">'+
                                             '<span class="fa-stack" style="vertical-align: top;">'+
                                                 '<i class="fas fa-circle fa-stack-2x"></i>'+
@@ -330,6 +363,14 @@
                                             '</span>'+
                                         '</a> '
                                     @endif
+                                    @if ($hasAbility["delete_leads"])
+                                        +'<a href="javascript:void(0)" data-toggle="modal" data-target="#deleteModal" data-leadid="'+data+'" title="Delete The Lead">'+
+                                            '<span class="fa-stack" style="vertical-align: top;">'+
+                                                '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                '<i class="fas fa-trash-alt fa-stack-1x"></i>'+
+                                            '</span>'+
+                                        '</a>'
+                                    @endif;
                                 return buttons;
                             },
                             
@@ -339,11 +380,15 @@
                             data: 'fullname',
                             title: 'Name',
                             render: function ( data, type, row ) {
-                                var follow_up_link = ''+
+                                @if ($hasAbility["follow_up_leads"] or $hasAbility["view_leads_history"])
+                                var name = ''+
                                     '<a href="leads/follow-up/' + row['id'] + '" title="Follow Up">'+
                                         data+ 
                                     '</a>';
-                                return follow_up_link;
+                                @else
+                                    var name = data;
+                                @endif
+                                return name;
                             },
                             className: "text-nowrap",
                         },
@@ -469,7 +514,7 @@
 
             
             
-            @if($hasAbility["supervise_leads"])
+            @if($hasAbility["add_leads"] or $hasAbility["edit_leads"])
             //{{--############################# <submit_user_data> #############################--}}
                 $("#addAndEditForm").submit(function(e){
                     e.preventDefault();
@@ -532,47 +577,95 @@
                         $("#AddAndEditModalLabel").html('Add a new lead');
                         $("#AddAndEditModalSubmitBtn").html("Create");
                     }else if(process == "edit"){
-                        var lead_id = button.data('leadid'); // Extract info from data-* attributes
-                        var row =   table.row( button.closest("tr") );
-                        var row_data =   row.data();
-                        modal.find('form').attr('action', '/admincp/leads/' + lead_id);
-                        modal.find('input[name="_method"]').val('PATCH');
-                        $("#state_col").show();
-                        $("#state").val(row_data["state"].toLowerCase()).trigger("change");
-                        $("#AddAndEditModalLabel").html('Edit a lead');
-                        if(row_data['sales_employee']){
-                            $("#sales_employee").append("<option value='" + row_data['sales_employee']['id'] + "'>" + row_data['sales_employee']['fullname'] + "</option>");
-                            $("#sales_employee").val(row_data['sales_employee']['id']).trigger("change");
-                        }else{
-                            $("#sales_employee").val(null).trigger("change");
-                            $("#sales_employee").html("");
-                        }
-                        if(row_data['courses']){
-                            $("#courses").html("");
-                            for (let i = 0; i < row_data["courses"].length; i++) {
-                                const course = row_data["courses"][i];
-                                $("#courses").append("<option value='" + course['id'] + "' selected>" + course['name'] + "</option>");
+                        @if($hasAbility["edit_leads"])
+                            var lead_id = button.data('leadid'); // Extract info from data-* attributes
+                            var row =   table.row( button.closest("tr") );
+                            var row_data =   row.data();
+                            modal.find('form').attr('action', '/admincp/leads/' + lead_id);
+                            modal.find('input[name="_method"]').val('PATCH');
+                            $("#state_col").show();
+                            $("#state").val(row_data["state"].toLowerCase()).trigger("change");
+                            $("#AddAndEditModalLabel").html('Edit a lead');
+                            if(row_data['sales_employee']){
+                                $("#sales_employee").append("<option value='" + row_data['sales_employee']['id'] + "'>" + row_data['sales_employee']['fullname'] + "</option>");
+                                $("#sales_employee").val(row_data['sales_employee']['id']).trigger("change");
+                            }else{
+                                $("#sales_employee").val(null).trigger("change");
+                                $("#sales_employee").html("");
                             }
-                            $("#courses").trigger("change");
-                        }else{
-                            $("#course").val(null).trigger("change");
-                            $("#course").html("");
-                        }
-                        $("#first_name").val(row_data["first_name"]);
-                        $("#surname").val(row_data["surname"]);
-                        $("#phone1").val(row_data["phone1"]);
-                        $("#phone2").val(row_data["phone2"]);
-                        $("#address").val(row_data["address"]);
-                        $("#university").val(row_data["university"]);
-                        $("#faculty").val(row_data["faculty"]);
-                        $("#national_id").val(row_data["national id"]);
-                        $("#AddAndEditModalSubmitBtn").html("Update");
+                            if(row_data['courses']){
+                                $("#courses").html("");
+                                for (let i = 0; i < row_data["courses"].length; i++) {
+                                    const course = row_data["courses"][i];
+                                    $("#courses").append("<option value='" + course['id'] + "' selected>" + course['name'] + "</option>");
+                                }
+                                $("#courses").trigger("change");
+                            }else{
+                                $("#course").val(null).trigger("change");
+                                $("#course").html("");
+                            }
+                            $("#first_name").val(row_data["first_name"]);
+                            $("#surname").val(row_data["surname"]);
+                            $("#phone1").val(row_data["phone1"]);
+                            $("#phone2").val(row_data["phone2"]);
+                            $("#address").val(row_data["address"]);
+                            $("#university").val(row_data["university"]);
+                            $("#faculty").val(row_data["faculty"]);
+                            $("#national_id").val(row_data["national id"]);
+                            $("#AddAndEditModalSubmitBtn").html("Update");
+                        @endif
                     }
                 })
             //{{--############################# </submit_user_data> #############################--}}
             @endif
         });
 
+        $('#deleteModal').on('show.bs.modal', function (event) {
+            var button = $(event.relatedTarget); // Button that triggered the modal
+            var lead_id = button.data('leadid');// Extract info from data-* attributes
+            // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
+            // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
+            var modal = $(this);
+            modal.find('.modal-footer #delete_lead_id').val(lead_id);
+            modal.find('form').attr('action', '/admincp/leads/' + lead_id);
+        })
+        function delete_lead(){
+            var submitButton = $("#confirm_deletion");
+            submitButton.prop( 'disabled', true );
+            var buttonText = submitButton.text();
+            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+            
+            $.ajax({
+                url:"/admincp/leads/" + $("#delete_lead_id").val(),
+                type: 'post',
+                data: {
+                    '_token':'{{csrf_token()}}',
+                    '_method': 'DELETE',
+                    'password': $("#password").val()
+                    },
+                success: function(Messages){
+                    for (var key in Messages) {
+                        console.log(Messages);
+
+                        if (key == "success"){//{{--if there is no error--}}
+                            toastr.success(Messages[key]);
+                            submitButton.prop( 'disabled', false );
+                            submitButton.html(buttonText);
+                            $("#closeDeleteModal").click();
+                            $('#roles').DataTable().ajax.reload(null, false);
+                        }else if (key == "error") {//{{--if there is a handeled error--}}
+                            toastr.error(Messages[key]);
+                            submitButton.prop( 'disabled', false );
+                            submitButton.html(buttonText);
+                        }else if(key != "success" && key != "error" && key != "data"){//{{--if there is another validation error or an unhandeled one--}}
+                            toastr.error(Messages[key]);
+                            submitButton.prop( 'disabled', false );
+                            submitButton.html(buttonText);
+                        }
+                    }
+                }
+            });
+        }
     </script>
     
 @endsection

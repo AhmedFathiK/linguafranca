@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\LeadsController;
 use App\Http\Controllers\Admin\NotificationsController;
 use App\Http\Controllers\Site\CoursesController;
 use App\Http\Controllers\Site\GroupsController;
@@ -35,6 +36,7 @@ use Illuminate\Support\Facades\Session;
 //login
 Route::post('/session', [UserAuth::class, 'userLogin'])->name("check.login");
 Route::get('/registration_form', [StudentsController::class, 'registrationForm'])->name("registration.form");
+Route::post('/registration_form', [LeadsController::class, 'storeRegistrationFormLeads'])->name("register.new.lead");
 Route::get('/facebook_page', function () {
     return redirect("https://facebook.com/topnotch.academy.official");
 })->name("facebook.page");

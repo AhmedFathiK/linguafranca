@@ -11,12 +11,12 @@ use Illuminate\Support\Facades\Auth;
 class UserAuth extends Controller
 {
  
-    function userLogin(Request $rec){
+    function userLogin(Request $request){
         
         // <validation of login fields>
         $rules = $this->getRules();
         $messages = $this->getMessages();
-        $validator = Validator::make($rec->all(),$rules,$messages);
+        $validator = Validator::make($request->all(),$rules,$messages);
         
         if($validator->fails()){
             return $validator->errors();
@@ -24,7 +24,7 @@ class UserAuth extends Controller
          // </validation of login fields>
         
          //<checking_user_credentials_by_function_checkCredentials>
-        $userData = $this->checkCredentials($rec->input('email'), $rec->input('password'));
+        $userData = $this->checkCredentials($request->input('email'), $request->input('password'));
         if(!$userData){
             return json_encode(["message"=>"The email address that you've entered doesn't match any account."]);
         }elseif($userData == "wrong_password"){
@@ -32,8 +32,8 @@ class UserAuth extends Controller
         }elseif($userData == "suspended"){
             return json_encode(["message"=>__("messaages.This_account_is_suspended.")]);
         }else{
-            $rec->session()->put('user',$userData->id);
-            $rec->session()->put('locale',$userData->locale);
+            $request->session()->put('user',$userData->id);
+            $request->session()->put('locale',$userData->locale);
             return json_encode(["message" => __("messaages.you_have_logged_in_successfully.")]);
         }
 

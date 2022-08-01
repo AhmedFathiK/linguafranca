@@ -4,7 +4,6 @@ $(function() {
 		headerTag: 'h3',
 		bodyTag: 'section',
 		autoFocus: true,
-		forceMoveForward: true,
 		titleTemplate: '<span class="number">#index#<\/span> <span class="title">#title#<\/span>',
 		onStepChanging: function(event, currentIndex, newIndex) {
 			if (currentIndex < newIndex) {
@@ -14,30 +13,24 @@ $(function() {
 					var lname = $('#lastname').parsley();
 					var phone1 = $('#phone1').parsley();
 					var phone2 = $('#phone2').parsley();
-					var branch = $('#branch').parsley();
-					if (fname.isValid() && lname.isValid() && phone1.isValid() && phone2.isValid() && branch.isValid()) {
+					var courses = $('#courses').parsley();
+					if (fname.isValid() && lname.isValid() && phone1.isValid() && phone2.isValid() && courses.isValid() ) {
 						return true;
 					} else {
 						fname.validate();
 						lname.validate();
 						phone1.validate();
 						phone2.validate();
-						branch.validate();
-					}
-				}
-				// Step 2 form validation
-				if (currentIndex === 1) {
-					var email = $('#email').parsley();
-					if (email.isValid()) {
-						return true;
-					} else {
-						email.validate();
+						courses.validate();
 					}
 				}
 				// Always allow step back to the previous step even if the current step is not valid.
 			} else {
 				return true;
 			}
+		},
+		onFinished: function (event, currentIndex) {
+			$("#form").submit();
 		},
 		/* Labels */
 		labels: {

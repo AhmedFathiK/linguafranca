@@ -22,8 +22,12 @@ return [
             'follow_up'                     => 'Follow Up'
         ],        
         'leads' => [
+            'view_leads'                    => 'View Leads',
+            'add_leads'                     => 'Add Leads',
+            'edit_leads'                    => 'Edit Leads',
             'follow_up_leads'               => 'Follow Up Leads',
-            'supervise_leads'               => 'Supervise Leads'
+            'view_leads_history'            => 'View Leads History',
+            'delete_leads'                  => 'Delete Lead',
         ],
         'instructors' => [
             'view_instructors_sessions'     => 'View Instructors\' Sessions',
