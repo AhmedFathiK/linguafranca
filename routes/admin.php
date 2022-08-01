@@ -268,6 +268,7 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::post('/change-to-dead/{lead}', [LeadsController::class, 'changeStateToDead'])->name('change.lead.to.dead');
         Route::post('/', [LeadsController::class, 'store'])->name('store.lead');
         Route::patch('/{lead}', [LeadsController::class, 'update'])->name('update.lead');
+        Route::delete('/{lead}', [LeadsController::class, 'destroy'])->name('delete.lead');
     });
     ################################# End Leads #############################################
 
