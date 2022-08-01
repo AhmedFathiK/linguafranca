@@ -663,6 +663,11 @@
                             submitButton.html(buttonText);
                         }
                     }
+                },
+                error: function (Messages) {
+                    toastr.error(Messages[key]);
+                    submitButton.prop( 'disabled', false );
+                    submitButton.html(buttonText);
                 }
             });
         }
