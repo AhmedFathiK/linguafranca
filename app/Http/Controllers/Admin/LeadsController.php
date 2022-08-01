@@ -426,7 +426,7 @@ class LeadsController extends Controller
     public function addLeadActivity(Request $request, Lead $lead)
     {
         ############################### <check_permissions> ############################
-        $hasAbility = hasAbility(["follow_up_leads"], "get_all");
+        $hasAbility = hasAbility(["follow_up_leads", "edit_leads"], "get_all");
         //check permissions
         if(!$hasAbility['follow_up_leads']){
             return ["error" => "You don't have sufficient permissions to perform this action."];
