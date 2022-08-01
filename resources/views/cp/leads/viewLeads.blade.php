@@ -652,7 +652,7 @@
                             submitButton.prop( 'disabled', false );
                             submitButton.html(buttonText);
                             $("#closeDeleteModal").click();
-                            $('#roles').DataTable().ajax.reload(null, false);
+                            $('#leads').DataTable().ajax.reload(null, false);
                         }else if (key == "error") {//{{--if there is a handeled error--}}
                             toastr.error(Messages[key]);
                             submitButton.prop( 'disabled', false );
