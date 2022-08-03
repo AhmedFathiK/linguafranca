@@ -47,21 +47,24 @@
                                 <h3>من فضلك ادخل بياناتك</h3>
                                 <section>
                                     <div class="row row-sm ">
-                                        <div class="col-md-5 col-lg-4">
+                                        <div class="d-none d-lg-block col-lg-3"></div>
+                                        <div class="col-lg-4 offset-lg-5 mg-t-20">
                                             <label class="form-control-label">الاسم الأول: <span
                                                     class="tx-danger">*</span></label>
                                             <input class="form-control" id="firstname" name="first_name"
                                                 placeholder="أدخل اسمك الأول" required type="text"
                                                 data-parsley-required-message="من فضلك أدخل اسمك الأول">
                                         </div>
-                                        <div class="col-md-5 col-lg-4 mg-t-20 mg-md-t-0">
+                                        <div class="d-none d-lg-block col-lg-3"></div>
+                                        <div class="col-lg-4 offset-lg-5 mg-t-20">
                                             <label class="form-control-label"> اسم العائلة: <span
                                                     class="tx-danger">*</span></label>
                                             <input class="form-control" id="lastname" name="surname"
                                                 placeholder="أدخل باقي اسمك الرباعي" required type="text"
                                                 data-parsley-required-message="من فضلك أدخل باقي اسمك الرباعي">
                                         </div>
-                                        <div class="col-md-5 col-lg-4 mg-t-20 mg-md-t-0">
+                                        <div class="d-none d-lg-block col-lg-3"></div>
+                                        <div class="col-lg-4 offset-lg-5 mg-t-20">
                                             <label class="form-control-label">رقم هاتف التواصل الأساسي: <span
                                                     class="tx-danger">*</span></label>
                                             <input class="form-control" id="phone1"
@@ -70,14 +73,16 @@
                                                 data-parsley-pattern="^01[0125][0-9]{8}$" name="phone1"
                                                 placeholder="أدخل رقم هاتفك الأساسي" required type="tel" maxlength="11">
                                         </div>
-                                        <div class="col-md-5 col-lg-4 mg-t-20 mg-md-t-0">
+                                        <div class="d-none d-lg-block col-lg-3"></div>
+                                        <div class="col-lg-4 offset-lg-5 mg-t-20">
                                             <label class="form-control-label"> رقم بديل للتواصل:</label>
                                             <input class="form-control" id="phone2" name="phone2"
                                                 data-parsley-pattern-message="رقم الهاتف المحمول غير صحيح"
-                                                data-parsley-pattern="^01[0125][0-9]{8}$" placeholder="أدخل رقم هاتف أخر"
+                                                data-parsley-pattern="^01[0125][0-9]{8}$" placeholder="أدخل رقم بديل للتواصل في حالة كان الرقم الأول غير متاح (إختياري)"
                                                 type="tel" maxlength="11">
                                         </div>
-                                        <div class="col-md-5 col-lg-4 mg-t-20 mg-md-t-0">
+                                        <div class="d-none d-lg-block col-lg-3"></div>
+                                        <div class="col-lg-4 offset-lg-5 mg-t-20">
                                             <label class="form-control-label">الكورسات المطلوب الإستعلام عنها: <span
                                                     class="tx-danger">*</span></label>
                                             <select name="courses[]" id="courses" class="form-control" required multiple data-parsley-required-message="من فضلك إختر الكورسات المطلوب الإستعلام عنها">
@@ -92,15 +97,18 @@
                                 <h3>بيانات إضافية</h3>
                                 <section>
                                     <div class="row row-sm ">
-                                        <div class="col-md-5 col-lg-4">
+                                        <div class="d-none d-lg-block col-lg-3"></div>
+                                        <div class="col-lg-4 offset-lg-5 mg-t-20">
                                             <label class="form-control-label"> المحافظة:</label>
                                             <input class="form-control" id="address" name="address" placeholder="أدخل المحافظة والمنطقة" type="text">
                                         </div>
-                                        <div class="col-md-5 col-lg-4 mg-t-20 mg-md-t-0">
+                                        <div class="d-none d-lg-block col-lg-3"></div>
+                                        <div class="col-lg-4 offset-lg-5 mg-t-20">
                                             <label class="form-control-label"> الجامعة / المرحلة الدراسية :</label>
                                             <input class="form-control" id="university" name="university" placeholder="اسم الجامعة الملتحق بها." type="text">
                                         </div>
-                                        <div class="col-md-5 col-lg-4 mg-t-20 mg-md-t-0">
+                                        <div class="d-none d-lg-block col-lg-3"></div>
+                                        <div class="col-lg-4 offset-lg-5 mg-t-20">
                                             <label class="form-control-label"> الكلية / المدرسة  :</label>
                                             <input class="form-control" id="university" name="university" placeholder="اسم الجامعة الملتحق بها." type="text">
                                         </div>

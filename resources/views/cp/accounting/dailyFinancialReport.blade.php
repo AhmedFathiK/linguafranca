@@ -1,4 +1,4 @@
-@extends('layouts.admin-master', ['datatable' => true])
+@extends('layouts.admin-master', ['datatable' => true, 'datepicker'=> true])
 @section('css')
     <style>
         .actionsIcons{
@@ -31,12 +31,17 @@
 
 @section('page-header')
 <div class="breadcrumb-header justify-content-between">
+    
     <div class="my-auto">
         <div class="d-flex">
             <h4 class="content-title mb-0 my-auto">Accounting</h4> <span class="text-muted mt-1 tx-13 mx-2 mb-0"> / Reports / Daily Financial Report</span>
         </div>
     </div>
-    <div class="d-flex my-xl-auto right-content"></div>
+    <div class="d-flex my-xl-auto right-content">
+        <div class="pr-1 mb-3 mb-xl-0">
+            <a type="button" id="show_filter" data-toggle="collapse" href="#table_date_filter" class="btn btn-info  btn-icon mr-2"><i class="mdi mdi-filter-variant"></i></a>
+        </div>
+    </div>
 </div>
 @endsection
 
@@ -47,12 +52,38 @@
             <div class="col-12">
                 <div class="card">
                     <div class="card-header">
-                        <h3 class="card-title">
-                            Report:
-                            @if ($date)
-                                {{$date}}
-                            @endif
-                        </h3>
+                        <h3 class="card-title"></h3>
+                        <div class="container">
+                            <div class="row collapse"  id="table_date_filter">
+                                <div class="col-12 col-lg-5 pb-3">
+                                    <div class="input-group date" id="filter_from" data-target-input="nearest">
+                                        <div class="input-group-prepend" data-target="#filter_from" data-toggle="datetimepicker">
+                                            <div class="input-group-text">From:</div>
+                                        </div>
+                                        <input id="input_filter_from" name="from" type="text" class="form-control datetimepicker-input" data-target="#filter_from"/>
+                                        <div class="input-group-append" data-target="#filter_from" data-toggle="datetimepicker">
+                                            <div class="input-group-text"><i class="fa fa-clock"></i></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12  col-lg-5  pb-3">
+                                        <div class="input-group date" id="filter_to" data-target-input="nearest">
+                                            <div class="input-group-prepend" data-target="#filter_from" data-toggle="datetimepicker">
+                                                <div class="input-group-text">To:</div>
+                                            </div>
+                                            <input id="input_filter_to" name="to" type="text" class="form-control datetimepicker-input" data-target="#filter_to"/>
+                                            <div class="input-group-append" data-target="#filter_to" data-toggle="datetimepicker">
+                                                <div class="input-group-text"><i class="fa fa-clock"></i></div>
+                                            </div>
+                                        </div>
+                                </div>
+                                <div class="col-12 col-lg-2 d-flex justify-content-end justify-content-lg-start">
+                                    <div class="pr-1 mb-3 mb-xl-0">
+                                        <button id="filterbtn" class="btn btn-secondary btn-icon"><i class="fas fa-filter"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <!-- /.card-header -->
                     <div class="card-body table-responsive">
@@ -98,7 +129,7 @@
                                     <input class="form-control" value="{{$page_data['manual_transactions']}} EGP" readonly disabled>
                                 </div>
                             </div>
-                            <div class="col-12 col-sm-4">
+                            <div class="col-12 col-sm-3">
                                 <div class="form-group">
                                     <label>Vouchers</label>
                                     <input class="form-control" value="{{$page_data['vouchers']}} EGP" readonly disabled>
@@ -114,6 +145,12 @@
                                 <div class="form-group">
                                     <label>Books</label>
                                     <input class="form-control" value="{{$page_data['books']}} EGP" readonly disabled>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-3">
+                                <div class="form-group">
+                                    <label>Offers</label>
+                                    <input class="form-control" value="{{$page_data['offers']}} EGP" readonly disabled>
                                 </div>
                             </div>
                             <div class="col-12 col-sm-3">
@@ -244,6 +281,18 @@
 @section('js')
         <script>
             $(document).ready(function () {
+
+                //{{--############################# <initialize_tempusdominus-datetime-picker> #############################--}}
+                    $('#filter_from').datetimepicker({
+                        format: 'YYYY-MM-DD',
+                        date: moment()
+                    });
+                    $('#filter_to').datetimepicker({
+                        format: 'YYYY-MM-DD',
+                        date: moment()
+                    });
+                //{{--############################# </initialize_tempusdominus-datetime-picker> #############################--}}
+
                 //{{--############################# <tables_options> #############################--}}
                     var table = $('#transactions').DataTable({
                         orderCellsTop: true,
@@ -254,7 +303,7 @@
                         "order": [[ 1, "asc" ]],
                         autoWidth: false,
                         ajax:{
-                            url:"{{route('get.report.ajax', ['date'=>"$date"])}}",
+                            url:"{{route('get.transactions.ajax', ['from'=>"$from", 'to' => "$to"])}}",
                             dataSrc: "",
                             data:{
                                 "_token": "{{csrf_token()}}"
@@ -351,6 +400,10 @@
                                     .draw();
                             }
                         });
+                    });
+
+                    $(document).on('click','#filterbtn', function (event) {
+                        window.location.replace("{{route('daily.financial.report')}}/" + $("#input_filter_from").val() + "/" + $("#input_filter_to").val());
                     });
                 //{{--############################# </tables_options> #############################--}}
 

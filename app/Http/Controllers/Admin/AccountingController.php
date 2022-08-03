@@ -8,6 +8,7 @@ use App\Models\Expense;
 use App\Models\ExpensesCategory;
 use App\Models\FinancialTransaction;
 use App\Models\Receipt;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -19,7 +20,7 @@ class AccountingController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function dailyReport($date = null)
+    public function dailyReport($from = null, $to = null)
     {
         $hasAbility = hasAbility(
             [
@@ -34,9 +35,8 @@ class AccountingController extends Controller
         if(!$hasAbility["view_daily_financial_report"]){
             abort(403);
         }
-        if (!$date){
-            $date = date("Y-m-d", strtotime(now()));
-        } 
+        
+        $date = date("Y-m-d", strtotime(now()));
         $page_data= [
             'enrollments' => 0,
             'income' => 0,
@@ -52,11 +52,24 @@ class AccountingController extends Controller
             'outgoing' => 0,
             'treasury' => 0,
         ];
+        //get branches for the select in editing dialogue
         $page_data["branches"] = Branch::whereIn("id", auth()->user()->switchable_branches)->get();
-        $transactions = FinancialTransaction::whereDate('created_at', $date)
-                                            ->where('confirmed', '1')
-                                            ->where('branch_id', session()->get("used_branch"))
-                                            ->get();
+        if ($from and $to){
+            $transactions = FinancialTransaction::wheredate("created_at", ">=", $from)
+                ->wheredate("created_at", "<=", $to)
+                ->where('confirmed', '1')
+                ->where('branch_id', session()->get("used_branch"))
+                ->get();
+        }else{
+            $from = date("Y-m-d");
+            $to = date("Y-m-d");
+            $transactions = FinancialTransaction::wheredate("created_at", ">=", $from)
+                ->wheredate("created_at", "<=", $to)
+                ->where('confirmed', '1')
+                ->where('branch_id', session()->get("used_branch"))
+                ->get();
+        }
+
         $page_data['treasury'] = FinancialTransaction::where("confirmed", 1)
         ->where('branch_id', session()->get("used_branch"))
         ->sum("amount");
@@ -111,7 +124,7 @@ class AccountingController extends Controller
             }
         }
 
-        return view("cp.accounting.dailyFinancialReport", compact('page_data', 'date', 'hasAbility'));
+        return view("cp.accounting.dailyFinancialReport", compact('page_data', 'date', 'hasAbility', "from", "to"));
     }
 
     /**
@@ -119,19 +132,28 @@ class AccountingController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function getDailyReportTransactionsByDateAjax($date = null)
+    public function getDailyReportTransactionsByDateAjax($from = null, $to = null)
     {
         //check if the user has the ability to view the daily financial report
         if(!hasAbility("view_daily_financial_report")){
             abort(403);
         }
-        if (!$date){
-            $date = date("Y-m-d", strtotime(now()));
+        
+        if ($from and $to){
+            $transactions = FinancialTransaction::wheredate("created_at", ">=", $from)
+                                                ->wheredate("created_at", "<=", $to)
+                                                ->where('branch_id', session()->get("used_branch"))
+                                                ->orderBy("id", "ASC")
+                                                ->get();
+        }else{
+            $from = date("Y-m-d");
+            $to = date("Y-m-d");
+            $transactions = FinancialTransaction::wheredate("created_at", ">=", $from)
+                                                ->wheredate("created_at", "<=", $to)
+                                                ->where('branch_id', session()->get("used_branch"))
+                                                ->orderBy("id", "ASC")
+                                                ->get();
         }
-        $transactions = FinancialTransaction::whereDate('created_at', $date)
-                                            ->where('branch_id', session()->get("used_branch"))
-                                            ->orderBy("id", "ASC")
-                                            ->get();
         return $transactions;
     }
 

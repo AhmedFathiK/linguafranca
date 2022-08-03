@@ -220,7 +220,7 @@
                                     </div>
                                 </div>
                                 <div class="modal-footer">
-                                    <button id="closeCreateModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                    <button id="closeAddAndEditModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
                                     <button id="group_submit" type="submit" class="btn btn-success" onclick="">Create</button>
                                 </div>
                             </div>
@@ -629,82 +629,8 @@
                                 toastr.success(Messages[key]);
                                 submitButton.prop( 'disabled', false );
                                 submitButton.html(buttonText);
-                                var instructor_fullName = Messages['data']['instructor']['first_name'] + " " + Messages['data']['instructor']['surname'];
-                                var creator_fullName = Messages['data']['creator']['first_name'] + " " + Messages['data']['creator']['surname'];
-                                var groupID = Messages['data']['id'];
-                                //add row when creating a new group
-                                if (buttonText == "Create") {
-                                    var table = $("#groups").DataTable(); 
-                                    table.row.add( [
-                                        @if ($hasAbility['view_groups_attendance'])
-                                            '<a href="{{url("/")}}/admincp/groups/'+groupID+'/attendance" title="Group Attendance">'+
-                                                '<span class="fa-stack" style="vertical-align: top;">' + 
-                                                    '<i class="fas fa-circle fa-stack-2x"></i>'+
-                                                    '<i class="fas fa-users fa-stack-1x"></i>'+
-                                                '</span>'+
-                                            '</a>'
-                                        @endif
-                                        @if ($hasAbility['edit_group_timeline'])
-                                            +'<a data-groupid="'+groupID+'" href="{{url("/")}}/admincp/groups/'+groupID+'/timeline" title="Group Timeline">'+
-                                                '<span class="fa-stack" style="vertical-align: top;">'+
-                                                    '<i class="fas fa-circle fa-stack-2x"></i>'+
-                                                    '<i  class="fas fa-list fa-stack-1x"></i>'+
-                                                '</span>'+
-                                            '</a>'
-                                        @endif
-                                        @if ($hasAbility['edit_groups'])
-                                            +'<a data-groupid="'+groupID+'" data-process="edit" data-toggle="modal" data-target="#groupModal" href="javascript:void(0)" title="Edit The Group">'+
-                                                '<span class="fa-stack" style="vertical-align: top;">'+
-                                                    '<i class="fas fa-circle fa-stack-2x"></i>'+
-                                                    '<i  class="fas fa-edit fa-stack-1x"></i>'+
-                                                '</span>'+
-                                            '</a>'
-                                        @endif
-                                        @if ($hasAbility['delete_groups'])
-                                            +'<a href="javascript:void(0)" data-toggle="modal" data-target="#deleteModal" data-groupid="'+groupID+'" title="Delete The Group">'+
-                                                '<span class="fa-stack" style="vertical-align: top;">'+
-                                                    '<i class="fas fa-circle fa-stack-2x"></i>'+
-                                                    '<i class="fas fa-trash-alt fa-stack-1x"></i>'+
-                                                '</span>'+
-                                            '</a>'
-                                        @endif,
-                                        groupID,
-                                        Messages['data']['name'],
-                                        Messages['data']['description'],
-                                        '<a href="/admincp/users/' + Messages['data']['instructor']['id'] +'">' + instructor_fullName + '</a>',
-                                        Messages['data']['capacity'],
-                                        Messages['data']['remaining'],
-                                        Messages['data']['course']['name'],
-                                        Messages['data']['level']['name'],
-                                        Messages['data']['session'],
-                                        Messages['data']['state'],
-                                        Messages['data']['created_at'],
-                                        '<a href="/admincp/users/' + Messages['data']['creator']['id'] +'">' + creator_fullName + '</a>',
-                                    ] ).node().id = 'group_' + groupID;
-                                    table.draw( false );
-                                    $("#group").trigger('reset');
-                                    $("#closeCreateModal").click();
-                                }else if(buttonText == "Update"){ //edit a group row when updating a group
-                                    $(table.cell(row,3).node()).html(Messages['data']['name']);
-                                    $("#group_"+ groupID).attr("data-search",Messages['data']['name']);
-                                    $(table.cell(row,4).node()).html(Messages['data']['description']);
-                                    $(table.cell(row,5).node()).attr('data-id',Messages['data']['instructor']['id']);
-                                    $(table.cell(row,5).node()).data('id',Messages['data']['instructor']['id']);
-                                    $(table.cell(row,5).node()).html('<a href="/admincp/users/' + Messages['data']['instructor']['id'] +'">' + instructor_fullName + '</a>');
-                                    $(table.cell(row,6).node()).html(Messages['data']['capacity']);
-                                    $(table.cell(row,7).node()).html(Messages['data']['remaining']);
-                                    $("#group_"+ groupID + " td:eq(7)").attr('data-id',Messages['data']['course']['id']);
-                                    $("#group_"+ groupID + " td:eq(7)").data('id',Messages['data']['course']['id']);
-                                    $("#group_"+ groupID + " td:eq(7)").html(Messages['data']['course']['name']);
-                                    $("#group_"+ groupID + " td:eq(8)").attr('data-id',Messages['data']['level']['id']);
-                                    $("#group_"+ groupID + " td:eq(8)").data('id',Messages['data']['level']['id']);
-                                    $("#group_"+ groupID + " td:eq(8)").html(Messages['data']['level']['name']);
-                                    $(table.cell(row,10).node()).html(Messages['data']['session']);
-                                    $(table.cell(row,11).node()).html(Messages['data']['state']);
-                                    $("#groups").row( $("#group_"+ groupID) ).invalidate().draw();
-
-
-                                }
+                                $('#groups').DataTable().ajax.reload(null, false);
+                                $("#closeAddAndEditModal").click();
                                 
                             }else if (key == "error") {
                                 toastr.error(Messages[key]);

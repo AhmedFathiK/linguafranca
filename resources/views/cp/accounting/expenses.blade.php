@@ -360,13 +360,18 @@
                         {
                             data: 'id',
                             render: function ( data, type, row ) {
-                                var buttons = '<a data-expenseid="' + data + '" data-process="edit" data-toggle="modal" data-target="#expenseModal" href="javascript:void(0)" title="Edit The Expense">'+
+                                var buttons = '';
+                                @if($hasAbility['edit_expenses'])
+                                buttons = '<a data-expenseid="' + data + '" data-process="edit" data-toggle="modal" data-target="#expenseModal" href="javascript:void(0)" title="Edit The Expense">'+
                                                             '<span class="fa-stack" style="vertical-align: top;">'+
                                                                 '<i class="fas fa-circle fa-stack-2x"></i>'+
                                                                 '<i  class="fas fa-edit fa-stack-1x"></i>'+
                                                             '</span>'+
                                                         '</a>';
+                                
+                                @endif
                                 return buttons;
+                                
                             },
                             className: "actionsIcons",
                             title: 'Actions',
