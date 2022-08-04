@@ -15,7 +15,7 @@
 						</div>
 					</div>
 					<div class="main-dashboard-header-right">
-						{{-- <div>
+						<div>
 							<label class="tx-13">Customer Ratings</label>
 							<div class="main-star">
 								<i class="typcn typcn-star active"></i> <i class="typcn typcn-star active"></i> <i class="typcn typcn-star active"></i> <i class="typcn typcn-star active"></i> <i class="typcn typcn-star"></i> <span>(14,873)</span>
@@ -28,7 +28,7 @@
 						<div>
 							<label class="tx-13">Offline Sales</label>
 							<h5>783,675</h5>
-						</div> --}}
+						</div>
 					</div>
 				</div>
 				<!-- /breadcrumb -->
@@ -79,7 +79,9 @@
 													
 														<p class="mb-0 tx-12 text-white op-7">
 															@if ($stats->net_income_last_month == 0)
-																Last month income was zero
+																The net income of last month was zero
+															@elseif($stats->net_income_this_month == 0)
+																The net income of this month is zero
 															@else
 																Compared to last month
 															@endif
@@ -90,7 +92,7 @@
 													@if ($stats->net_income_change_percentage >= 0)
 														<span class="float-right my-auto m{{themeRTL("l")}}-auto">
 															<i class="fas fa-arrow-circle-up text-white"></i>
-															<span class="text-white op-7"> +{{$stats->net_income_change_percentage}}%</span>
+															<span class="text-white op-7"> {{$stats->net_income_change_percentage}}%</span>
 														</span>
 													@else
 														<span class="float-right my-auto m{{themeRTL("l")}}-auto">
@@ -98,6 +100,12 @@
 															<span class="text-white op-7"> {{$stats->net_income_change_percentage}}%</span>
 														</span>
 													@endif
+													
+												@else
+													<span class="float-right my-auto m{{themeRTL("l")}}-auto">
+														<i class="fas fa-arrow-circle-down text-white"></i>
+														<span class="text-white op-7"> ∞%</span>
+													</span>
 												@endif
 											</div>
 										</div>

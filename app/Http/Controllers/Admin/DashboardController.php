@@ -61,6 +61,7 @@ class DashboardController extends Controller
         $transactions_this_month = FinancialTransaction::select("id", "amount", "created_at", "in_out", "confirmed")
                                                                 ->where("confirmed", 1)
                                                                 ->whereDate("created_at", ">=", $startOfThisMonth)
+                                                                ->where("type", "!=", "withdraw")
                                                                 ->get()
                                                                 ->groupBy(function($data){
                                                                     return date("Y-m-d",strtotime($data->created_at));
@@ -69,6 +70,7 @@ class DashboardController extends Controller
                                                                 ->sum("amount");
         $transactions_last_month = FinancialTransaction::select("id", "amount", "created_at", "in_out", "confirmed")
                                                                 ->where("confirmed", 1)
+                                                                ->where("type", "!=", "withdraw")
                                                                 ->whereDate("created_at", ">=", $startOfLastMonth)
                                                                 ->whereDate("created_at", "<=", $endOfLastMonth)
                                                                 ->get()
@@ -80,9 +82,10 @@ class DashboardController extends Controller
         $stats->net_income_this_month = $transactions_this_month->sum();
         $stats->net_income_last_month = $transactions_last_month->sum();
         if($stats->net_income_last_month != 0){
-            $stats->net_income_change_percentage = round(($stats->net_income_last_month - $stats->net_income_this_month) * 100 / $stats->net_income_last_month, 2);
+            $net_income_increase = $stats->net_income_this_month - $stats->net_income_last_month;
+            $stats->net_income_change_percentage = round($net_income_increase / $stats->net_income_last_month * 100, 2);
         }
-        //show line chart of enrolments for the last 30 days
+        //show line chart of net income for the last 30 days
         $last_30_days_dates_with_net_income = collect();
         foreach( range( -29, 0 ) AS $i ) {
             $date = Carbon::now()->addDays( $i )->format( 'Y-m-d' );
@@ -92,6 +95,7 @@ class DashboardController extends Controller
             ->where("confirmed", 1)
             ->whereDate("created_at", ">=", Carbon::today()->subDays(30)->format('Y-m-d'))
             ->whereDate("created_at", "<=", Carbon::today()->format('Y-m-d'))
+            ->where("type", "!=", "withdraw")
             ->get()
             ->groupBy(function($data){
                 return date("Y-m-d",strtotime($data->created_at));
