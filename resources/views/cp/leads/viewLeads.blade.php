@@ -40,6 +40,18 @@
                 <div class="card">
                     <div class="card-header">
                         <div class="table-buttons"></div>
+                        <div>
+                            <div class="custom-control custom-radio custom-control-inline">
+                                <input name="rules_filter" id="rules_filter_primary" type="radio"
+                                    required="required" class="custom-control-input filter" value="{{route('view.leads.ajax', ['type' => 'ongoing'])}}" checked>
+                                <label for="rules_filter_primary" class="custom-control-label">Ongoing</label>
+                            </div>
+                            <div class="custom-control custom-radio custom-control-inline">
+                                <input name="rules_filter" id="rules_filter_sub" type="radio"
+                                    required="required" class="custom-control-input filter" value="{{route('view.leads.ajax', ['type' => 'archived'])}}">
+                                <label for="rules_filter_sub" class="custom-control-label">Archived</label>
+                            </div>
+                        </div> 
                     </div>
                     <!-- /.card-header -->
                     <div class="card-body">
@@ -205,8 +217,8 @@
                                 </button>
                             </div>
                             <div class="modal-body">
-                                <span style="font-size: 25px;">Are you sure you want to delete the role?</span><br>
-                                <small class="text-danger">You first have to change the role of each user having this role before you can delete it. It won't be deleted if it is one of the fundamental roles.</small><br>
+                                <span style="font-size: 25px;">Are you sure you want to delete the lead?</span><br>
+                                <small class="text-danger">Be careful! All the follow-ups of the lead will be deleted.</small><br>
                                 <div class="form-group">
                                     <Label for="password">Confirm your password:</Label>
                                     <input name="password" id="password" type="password" class="form-control"/>
@@ -229,6 +241,10 @@
 
     <script>
         $(document).ready(function () {
+            $(".filter").click(function () {
+                    table.ajax.url($(".filter:checked").val()).load();
+            })
+
             $("#state_filter").select2({
                 theme: 'bootstrap4',
                 placeholder: "Select State",

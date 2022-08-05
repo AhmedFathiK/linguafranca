@@ -66,7 +66,7 @@
                         <div>
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input name="rules_filter" id="rules_filter_primary" type="radio"
-                                    required="required" class="custom-control-input filter" value="{{route('view.grammar.rules.ajax', ['dictionary' => $dictionary->id, 'type'=>'primary_rules'])}}" checked>
+                                    required="required" class="custom-control-input filter" value="{{route('view.grammar.rules.ajax', ['dictionary' => $dictionary->id, 'type'=>'primary_rules'])}}">
                                 <label for="rules_filter_primary" class="custom-control-label">Primary Rule</label>
                             </div>
                             <div class="custom-control custom-radio custom-control-inline">
@@ -404,36 +404,36 @@
                     $("#main_rule_select_section").hide();
                     $("#primary_rules").prop("required", false);
 
-                $("input[name='primary']").on("change", function(){
-                    if($(this).val() == 0){
-                        $("#main_rule_select_section").show();
-                        $("#primary_rules").prop("required", true);
-                    }else{
-                        $("#main_rule_select_section").hide();
-                        $("#primary_rules").prop("required", false);
-                    }
-                })
-                //{{-- initialize the select2 --}}
-                $('#primary_rules').select2({
-                    theme: 'bootstrap4',
-                    minimumInputLength: 1,
-                    ajax: {
-                        url: function(params) {
-                            return '{{route("get.primary.grammar.ajax", ["dictionary" => $dictionary])}}/' + params.term;
+                    $("input[name='primary']").on("change", function(){
+                        if($(this).val() == 0){
+                            $("#main_rule_select_section").show();
+                            $("#primary_rules").prop("required", true);
+                        }else{
+                            $("#main_rule_select_section").hide();
+                            $("#primary_rules").prop("required", false);
+                        }
+                    })
+                    //{{-- initialize the select2 --}}
+                    $('#primary_rules').select2({
+                        theme: 'bootstrap4',
+                        minimumInputLength: 1,
+                        ajax: {
+                            url: function(params) {
+                                return '{{route("get.primary.grammar.ajax", ["dictionary" => $dictionary])}}/' + params.term;
+                            },
+                            type: "post",
+                            data: {
+                                "_token": "{{ csrf_token() }}"
+                            },
+                            processResults: function(response) {
+                                return {
+                                    results: response
+                                }
+                            },
+                            delay: 250
                         },
-                        type: "post",
-                        data: {
-                            "_token": "{{ csrf_token() }}"
-                        },
-                        processResults: function(response) {
-                            return {
-                                results: response
-                            }
-                        },
-                        delay: 250
-                    },
-                    dropdownParent: "#addAndEditModal",
-                });
+                        dropdownParent: "#addAndEditModal",
+                    });
                 //{{--############################# </primary_grammar_rules> #############################--}}
  
 

@@ -48,7 +48,7 @@ class LeadsController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function showLeadsAjax(Request $request)
+    public function showLeadsAjax(Request $request, $type = "")
     {
         //put the abilities in an array in order not to use the function "hasAbility" a lot 
         //and reduce queries especially in loops
@@ -112,6 +112,18 @@ class LeadsController extends Controller
         }
         ###################### End Order Info #########################
 
+        ###################### Type Info #########################
+        switch ($type) {
+            case 'archived':
+                $type_search = "leads.archived = '1'";
+            break;
+            
+            default:
+                $type_search = "leads.archived = '0'";
+            break;
+        }
+        ###################### End Type Info #####################
+
 
         #################  <leads_Page_with_filter> #####################
         $global_search_value = $request->search["value"];
@@ -152,6 +164,7 @@ class LeadsController extends Controller
             ->whereRaw("COALESCE(leads.done_date, '') like ?", [$done_date_search])
             ->whereRaw("COALESCE(leads.created_at, '') like ?", [$created_at_search])
             ->whereRaw("$leads_filtered_by_permission_sql")
+            ->whereRaw("$type_search")
             ->skip($request->start)
             ->take($request->length)
             ->orderByRaw("$order_by_field $order_dir")
@@ -187,6 +200,7 @@ class LeadsController extends Controller
             ->whereRaw("COALESCE(leads.done_date, '') like ?", [$done_date_search])
             ->whereRaw("COALESCE(leads.created_at, '') like ?", [$created_at_search])
             ->whereRaw("$leads_filtered_by_permission_sql")
+            ->whereRaw("$type_search")
         ->orderByRaw("$order_by_field $order_dir")
         ->count();
         
@@ -360,7 +374,7 @@ class LeadsController extends Controller
     }
 
     /**
-     * Display the specified resource.
+     * Change lead state to dead.
      *
      * @param  \App\Models\Lead  $lead
      * @return \Illuminate\Http\Response
@@ -368,14 +382,14 @@ class LeadsController extends Controller
     public function changeStateToDead(Lead $lead)
     {
         ############################### <check_permissions> ############################
-        $hasAbility = hasAbility(["follow_up_leads", "supervise_leads"], "get_all");
+        $hasAbility = hasAbility(["follow_up_leads", "edit_leads"], "get_all");
         //check permissions
-        if(!$hasAbility['follow_up_leads'] and !$hasAbility['supervise_leads']){
+        if(!$hasAbility['follow_up_leads'] and !$hasAbility['edit_leads']){
             abort(403);
         }
 
         //it will throw 404 in case the lead is not assigned to the current user (unless a supervisor)
-        if(!$hasAbility['supervise_leads']){
+        if(!$hasAbility['edit_leads']){
             if($lead->sales_employee_id != session()->get("user")){
                 abort(404);
             }
@@ -383,6 +397,43 @@ class LeadsController extends Controller
         ############################### </check_permissions> ############################
 
         $lead->state = "dead";
+        try {
+            $lead->save();
+        } catch (\Exception $ex) {
+            return ["error" => "Something went wrong."];
+        }
+        
+        return redirect()->back();
+    }
+
+    /**
+     * Add lead to archive.
+     *
+     * @param  \App\Models\Lead  $lead
+     * @return \Illuminate\Http\Response
+     */
+    public function switchArchive(Lead $lead)
+    {
+        ############################### <check_permissions> ############################
+        $hasAbility = hasAbility(["follow_up_leads", "edit_leads"], "get_all");
+        //check permissions
+        if(!$hasAbility['follow_up_leads'] and !$hasAbility['edit_leads']){
+            abort(403);
+        }
+
+        //it will throw 404 in case the lead is not assigned to the current user (unless a supervisor)
+        if(!$hasAbility['edit_leads']){
+            if($lead->sales_employee_id != session()->get("user")){
+                abort(404);
+            }
+        }
+        ############################### </check_permissions> ############################
+        if($lead->archived == 1){
+            $lead->archived = 0;
+        }else{
+            $lead->archived = 1;
+        }
+        
         try {
             $lead->save();
         } catch (\Exception $ex) {

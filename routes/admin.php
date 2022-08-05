@@ -264,8 +264,9 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::get('/follow-up/{lead}', [LeadsController::class, 'followUp'])->name('follow.up.lead');
         Route::post('/follow-up/{lead}', [LeadsController::class, 'addLeadActivity'])->name('add.lead.follow.up.activity');
         Route::post('/follow-up-report/{lead}', [LeadsController::class, 'showReportAjax'])->name('lead.follow.up.report.ajax');
-        Route::post('/ajax', [LeadsController::class, 'showLeadsAjax'])->name('view.leads.ajax');
+        Route::post('/ajax/{type?}', [LeadsController::class, 'showLeadsAjax'])->name('view.leads.ajax');
         Route::post('/change-to-dead/{lead}', [LeadsController::class, 'changeStateToDead'])->name('change.lead.to.dead');
+        Route::post('/switch-to-archive/{lead}', [LeadsController::class, 'switchArchive'])->name('switch.lead.archive');
         Route::post('/', [LeadsController::class, 'store'])->name('store.lead');
         Route::patch('/{lead}', [LeadsController::class, 'update'])->name('update.lead');
         Route::delete('/{lead}', [LeadsController::class, 'destroy'])->name('delete.lead');
@@ -287,11 +288,12 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
 
     ################################### Receipts ###############################################
     Route::prefix('admincp/receipts')->group(function () {
+        Route::get('/{from?}/{to?}', [ReceiptsController::class, 'index'])->name('view.receipts');
+        Route::post('/{from?}/{to?}', [ReceiptsController::class, 'getReceiptsByAjax'])->name('view.receipts.ajax');
         Route::get('/print/{receipt}', [ReceiptsController::class, 'print'])->name('print.receipt');
         Route::post('/last_receipt', [ReceiptsController::class, 'lastReceiptByEmployee'])->name('last.receipt');
         Route::post('/installments/ajax/{user}', [ReceiptsController::class, 'installmentsAjax'])->name('get.installments');
         Route::patch('/installments/pay/{receipt?}', [ReceiptsController::class, 'payInstallments'])->name('pay.installment');
-
     });
     ################################### End Receipts ###########################################
 

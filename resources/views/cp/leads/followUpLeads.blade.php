@@ -40,6 +40,10 @@
             <div class="pr-1 mb-3 mb-xl-0">
                 <button type="submit" data-toggle="modal" data-target="#deadModal" class="btn btn-danger btn-icon mr-2"><i class="fas fa-skull-crossbones"></i></button>
             </div>
+            
+            <div class="pr-1 mb-3 mb-xl-0">
+                <button type="submit" data-toggle="modal" data-target="#archiveModal" class="btn btn-secondary btn-icon mr-2"><i class="fas fa-archive"></i></button>
+            </div>
         @endif
         <div class="pr-1 mb-3 mb-xl-0">
             <button type="button" id="refresh_table" class="btn btn-warning  btn-icon mr-2"><i class="mdi mdi-refresh"></i></button>
@@ -80,16 +84,26 @@
                                         <input class="form-control" value="{{$lead->fullname}}" readonly disabled>
                                     </div>
                                 </div>
-                                <div class="col-12 col-sm-4">
+                                <div class="col-12 col-sm-3">
                                     <div class="form-group">
                                         <label>Phone</label>
                                         <input class="form-control" value="{{$lead->phone1}}" readonly disabled>
                                     </div>
                                 </div>
-                                <div class="col-12 col-sm-4">
+                                <div class="col-12 col-sm-3">
                                     <div class="form-group">
                                         <label>Phone2</label>
                                         <input class="form-control" value="{{$lead->phone2}}" readonly disabled>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-2">
+                                    <div class="form-group">
+                                        <label>Archived</label>
+                                        @if($lead->archived == 1)
+                                            <input class="form-control" value="YES" readonly disabled>
+                                        @else
+                                            <input class="form-control" value="NO" readonly disabled>
+                                        @endif
                                     </div>
                                 </div>
                                 <div class="col-12 col-sm-3">
@@ -298,6 +312,30 @@
                                         @method('POST')
                                         @csrf
                                         <button type="submit" class="btn btn-danger">Change</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="modal fade" id="archiveModal" tabindex="-1" role="dialog" aria-hidden="true">
+                        <form method="POST" action="{{route('switch.lead.archive', ['lead' => $lead->id])}}">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Add to Archive</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <span style="font-size: 25px;">Are you sure you want to switch this lead's archive states?</span><br>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button id="closeDeleteModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                        @method('POST')
+                                        @csrf
+                                        <button type="submit" class="btn btn-primary">Change</button>
                                     </div>
                                 </div>
                             </div>
