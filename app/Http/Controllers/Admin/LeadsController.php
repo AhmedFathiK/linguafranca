@@ -124,7 +124,6 @@ class LeadsController extends Controller
         }
         ###################### End Type Info #####################
 
-
         #################  <leads_Page_with_filter> #####################
         $global_search_value = $request->search["value"];
         $fullname_search = $request->columns[2]["search"]["value"] .'%';
@@ -140,7 +139,7 @@ class LeadsController extends Controller
         $last_contacted_at_search = $request->columns[7]["search"]["value"] .'%';
         $created_at_search = $request->columns[8]["search"]["value"] .'%';
         $done_date_search = $request->columns[9]["search"]["value"] .'%';
-        $filtered_leads = Lead::select("users.first_name as sales_first_name", "users.surname as sales_surname", "leads.first_name", "leads.surname", "leads.id", "leads.phone1", "leads.state", "leads.courses_ids", "leads.national_id", "leads.university", "leads.faculty", "leads.address", "leads.done_date", "leads.created_at", "leads.last_contacted_at")
+        $filtered_leads = Lead::select("users.first_name as sales_first_name", "users.surname as sales_surname", "leads.first_name", "leads.surname", "leads.id", "leads.phone1", "leads.state", "leads.courses_ids", "leads.national_id", "leads.university", "leads.faculty", "leads.address", "leads.sales_employee_id", "leads.done_date", "leads.created_at", "leads.last_contacted_at")
             ->leftJoin("users", "users.id", "=", "leads.sales_employee_id")
             ->where(function ($query) use ($global_search_value) {
                 $query->where(DB::raw('CONCAT_WS(" ", leads.first_name, leads.surname)'), "like", "%$global_search_value%")
@@ -165,18 +164,18 @@ class LeadsController extends Controller
             ->whereRaw("COALESCE(leads.created_at, '') like ?", [$created_at_search])
             ->whereRaw("$leads_filtered_by_permission_sql")
             ->whereRaw("$type_search")
+            ->with("sales_employee")
             ->skip($request->start)
             ->take($request->length)
             ->orderByRaw("$order_by_field $order_dir")
-            
             ->get();
             $filtered_leads->append('courses');
         #################  </leads_Page_with_filter> #################
         
         ################# <pagination_info> ##########################
         $total_leads_count = Lead::count();
-        
-        $filtered_leads_count = Lead::select("users.first_name as sales_first_name", "users.surname as sales_surname", "leads.first_name", "leads.surname", "leads.id", "leads.phone1", "leads.state", "leads.national_id", "leads.university", "leads.faculty", "leads.address", "leads.done_date", "leads.created_at", "leads.last_contacted_at")
+
+        $filtered_leads_count = Lead::select("users.first_name as sales_first_name", "users.surname as sales_surname", "leads.first_name", "leads.surname", "leads.id", "leads.phone1", "leads.state", "leads.courses_ids", "leads.national_id", "leads.university", "leads.faculty", "leads.address", "leads.sales_employee_id", "leads.done_date", "leads.created_at", "leads.last_contacted_at")
         ->leftJoin("users", "users.id", "=", "leads.sales_employee_id")
         ->where(function ($query) use ($global_search_value) {
             $query->where(DB::raw('CONCAT_WS(" ", leads.first_name, leads.surname)'), "like", "%$global_search_value%")
