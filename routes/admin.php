@@ -288,9 +288,13 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
 
     ################################### Receipts ###############################################
     Route::prefix('admincp/receipts')->group(function () {
+        Route::get('/print/{receipt}', [ReceiptsController::class, 'print'])->name('print.receipt');
         Route::get('/{from?}/{to?}', [ReceiptsController::class, 'index'])->name('view.receipts');
         Route::post('/{from?}/{to?}', [ReceiptsController::class, 'getReceiptsByAjax'])->name('view.receipts.ajax');
-        Route::get('/print/{receipt}', [ReceiptsController::class, 'print'])->name('print.receipt');
+        Route::post('/', [ReceiptsController::class, 'store'])->name('store.receipt');
+        Route::patch('/{receipt}', [ReceiptsController::class, 'update'])->name('update.receipt');
+        Route::delete('/{receipt}', [ReceiptsController::class, 'destroy'])->name('update.receipt');
+        
         Route::post('/last_receipt', [ReceiptsController::class, 'lastReceiptByEmployee'])->name('last.receipt');
         Route::post('/installments/ajax/{user}', [ReceiptsController::class, 'installmentsAjax'])->name('get.installments');
         Route::patch('/installments/pay/{receipt?}', [ReceiptsController::class, 'payInstallments'])->name('pay.installment');
