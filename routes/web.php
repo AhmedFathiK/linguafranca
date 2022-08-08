@@ -50,10 +50,8 @@ use Illuminate\Support\Facades\Storage;
 Route::get('/up', function () {
     Artisan::call('up');
 }); */
-/* Route::get('/migrate', function () {
-    Artisan::call('migrate',['--force' => true]);
-    return "All is done";
-}); */
+
+
 /* Route::get('/migrate-fresh', function () {
     Artisan::call('migrate:fresh',['--force' => true]);
     return "All is done";

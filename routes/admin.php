@@ -42,6 +42,14 @@ use Illuminate\Support\Facades\Artisan;
 */
 //AdminCP Routes
 Route::group(['middleware' => ['controlPanel', 'auth']], function () {
+    
+        Route::get('/migrate', function () {
+            if(userDetails('logged','role')['authority'] == 1){
+                Artisan::call('migrate',['--force' => true]);
+                return "All is done";
+            }
+        });
+    
 
     //dashboard
     Route::get('/admincp', [DashboardController::class, 'getStatistics'])->name('dashboard');
