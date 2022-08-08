@@ -400,7 +400,7 @@ class UsersController extends Controller
             [
                 'add_users',
                 'enroll_courses_students',
-                'edit_reciepts',
+                'pay_installments',
                 'change_student_course_level',
                 'change_student_course_group',
                 'change_student_course_branch',

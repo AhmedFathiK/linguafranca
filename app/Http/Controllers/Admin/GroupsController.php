@@ -227,7 +227,12 @@ class GroupsController extends Controller
                 }
             }
 
-            //check if the user is expelled or postponed
+            
+            //check if the user is expelled, postponed or suspended
+            if ($user->student->suspended == "1") {
+                return ["error" => "The student is suspended."];
+            }
+
             if($user->state == "expelled"){
                 return ["error" => "The student is expelled."];
             }

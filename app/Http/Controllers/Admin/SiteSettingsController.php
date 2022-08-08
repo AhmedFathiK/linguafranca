@@ -102,6 +102,7 @@ class SiteSettingsController extends Controller
             $settings->day_postpone_price           = $request->student_day_postpone_price;
             $settings->change_course_branch_price   = $request->change_course_branch_price;
             $settings->currency_to_coins            = $request->currency_to_coins;
+            $settings->rejoin_course_price          = $request->rejoin_course_price;
             $settings->save();
             ############################# </Updating_the_settings> #################################
 

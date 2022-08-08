@@ -54,6 +54,11 @@ class LevelsController extends Controller
                 "user_enrolment" =>  $course_user,//Pass the user enrolment details with the rules
                 "level_id"  =>  $request->level, //to check if the selected level belongs to the course
             ]);
+
+            if ($course_user->student->suspended == "1") {
+                return ["error" => "The student is suspended."];
+            }
+            
             //push the user id in the request so that it can be checked and validatedif it is suspended
             $request->user = $course_user->id;
             $messages = $this->getMessages('ChangeStudentCourseLevel');

@@ -176,7 +176,7 @@ class LeadsController extends Controller
         $total_leads_count = Lead::count();
 
         $filtered_leads_count = Lead::select("users.first_name as sales_first_name", "users.surname as sales_surname", "leads.first_name", "leads.surname", "leads.id", "leads.phone1", "leads.state", "leads.courses_ids", "leads.national_id", "leads.university", "leads.faculty", "leads.address", "leads.sales_employee_id", "leads.done_date", "leads.created_at", "leads.last_contacted_at")
-        ->leftJoin("users", "users.id", "=", "leads.sales_employee_id")
+        ->leftJoin("users as sales_employee_info", "sales_employee_info.id", "=", "leads.sales_employee_id")
         ->where(function ($query) use ($global_search_value) {
             $query->where(DB::raw('CONCAT_WS(" ", leads.first_name, leads.surname)'), "like", "%$global_search_value%")
                 ->orWhere(DB::raw('leads.state'), "like", "%$global_search_value%")
@@ -191,7 +191,7 @@ class LeadsController extends Controller
                 ->orWhere(DB::raw('leads.last_contacted_at'), "like", "%$global_search_value%");
         })
         ->whereRaw("COALESCE(CONCAT_WS(' ', leads.first_name, leads.surname), '') like ?", [$fullname_search])
-            ->whereRaw("COALESCE(CONCAT_WS(' ', users.first_name, users.surname), '') like ?", [$sales_employee_search])
+            ->whereRaw("COALESCE(CONCAT_WS(' ', sales_employee_info.first_name, sales_employee_info.surname), '') like ?", [$sales_employee_search])
             ->WhereRaw("COALESCE(leads.state, '') like ?", [$state_search])
             ->whereRaw("COALESCE(leads.phone1, '') like ?", [$phone1_search])
             ->whereRaw("COALESCE(leads.courses_ids, '') like ?", [$courses_ids_search])
@@ -202,7 +202,6 @@ class LeadsController extends Controller
             ->whereRaw("$type_search")
         ->orderByRaw("$order_by_field $order_dir")
         ->count();
-        
         ################# </pagination_info> ########################
 
 

@@ -138,7 +138,7 @@
                                         @if($hasAbility["enroll_courses_students"])
                                             <button type="button" class="btn option-button" data-toggle="modal" data-target="#new_course_modal">New Course <i class="fas fa-plus"></i></button>
                                         @endif
-                                        @if($hasAbility["edit_reciepts"])
+                                        @if($hasAbility["pay_installments"])
                                             <button type="button" class="btn option-button" data-toggle="modal" data-target="#installment_modal">Installment <i class="fas fa-money-check"></i></button>
                                         @endif
                                         @if($hasAbility["change_student_course_level"])
@@ -370,7 +370,7 @@
                 </form>
             </div>
         @endif
-        @if($hasAbility["edit_reciepts"])
+        @if($hasAbility["pay_installments"])
             <div class="modal fade" id="installment_modal" tabindex="-1" role="dialog" aria-hidden="true">
                 <form  id="installment" action="#" method="post">
                     @method('PATCH')
@@ -1398,7 +1398,7 @@
                     //{{--############################# </new_course> ##################################--}}
                 @endif
 
-                @if($hasAbility['edit_reciepts'])
+                @if($hasAbility['pay_installments'])
                     //{{--############################# <Installments> ##################################--}}
                         //{{--initialize installment select2 in the installments modal--}}
                         $("#installments").select2({

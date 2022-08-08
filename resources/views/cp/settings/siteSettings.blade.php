@@ -191,6 +191,10 @@
                                             <input id="change_course_branch_price" step="any" name="change_course_branch_price" type="number" min="0" value="{{$site_settings->change_course_branch_price}}" class="form-control" required>                                    
                                         </div>
                                         <div class="col-12 form-group">
+                                            <label for="rejoin_course_price">Rejoin Courses Price</label>
+                                            <input id="rejoin_course_price" step="any" name="rejoin_course_price" type="number" min="0" value="{{$site_settings->rejoin_course_price}}" class="form-control" required>                                    
+                                        </div>
+                                        <div class="col-12 form-group">
                                             <label for="currency_to_coins">1 Currency unit = ... Site Coins</label>
                                             <input id="currency_to_coins" name="currency_to_coins"  type="number" min="1" value="{{$site_settings->currency_to_coins}}" class="form-control" required>                                    
                                         </div>

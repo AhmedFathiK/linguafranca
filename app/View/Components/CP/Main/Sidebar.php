@@ -52,7 +52,7 @@ class Sidebar extends Component
             "view_all_invoices",
             "view_daily_financial_report",
             "view_expenses",
-            "view_all_receipts",
+            "view_receipts",
             "view_receipts_user_created",
             "view_vouchers",
             "view_courses",

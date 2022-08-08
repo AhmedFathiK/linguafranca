@@ -45,6 +45,7 @@ return [
             'delete_student_report'         => 'Delete Student Report',
             'reserve_student_exam'          => 'Reserve Exams To student',
             'apply_offers'                  => 'Apply Offers to Students',
+            'pay_installments'              => 'Pay Installment',
         ],
         'roles' => [
             'add_roles'                     => 'Add Roles',
@@ -109,9 +110,10 @@ return [
             'view_students_taken_quizzes'   => 'View Students Taken Quizzes',
         ],
         'receipts' => [
-            'view_all_receipts'             => 'View all receipts',
-            'view_receipts_user_created'    => 'View Receipts User Created',
-            'edit_reciepts'                 => 'Edit Receipts'
+            'add_receipts'                  => 'Add receipts',
+            'view_receipts'                 => 'View receipts',
+            'edit_receipts'                 => 'Edit Receipts',
+            'delete_receipts'               => 'Delete Receipts'
         ],
         'finance' => [
             'view_daily_financial_report'   => 'View Daily Financial Report',

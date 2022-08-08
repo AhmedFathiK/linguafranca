@@ -4,10 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Receipt extends Model
 {
     use HasFactory;
+    use SoftDeletes;
     public function student()
     {
         return $this->belongsTo(User::class,  'student_id');
@@ -16,6 +18,11 @@ class Receipt extends Model
     public function course()
     {
         return $this->belongsTo(Course::class, 'course_id');
+    }
+    
+    public function branch()
+    {
+        return $this->belongsTo(Branch::class, 'branch_id');
     }
 
     public function voucher()
