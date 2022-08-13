@@ -194,7 +194,7 @@
         <!-- row closed -->
     @endif
 
-	@if ($hasAbility['follow_up_leads'] or $hasAbility['edit_leads'])
+	@if ($hasAbility['edit_leads'])
 		<div class="row row-sm">
 			<div class="col-12">
 				<div class="col-md-12 col-lg-12 col-xl-4 leaderboard text-center table-wrapper-scroll-y my-custom-scrollbar">
