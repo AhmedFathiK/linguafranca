@@ -20,36 +20,38 @@
 	</style>
 @endsection
 @section('page-header')
-    <!-- breadcrumb -->
-    <div class="breadcrumb-header justify-content-between">
-        <div class="left-content">
-            <div>
-                <h2 class="main-content-title tx-24 mg-b-1 mg-b-lg-1">Dashboard</h2>
-                <p class="mg-b-0">Statistics monitoring dashboard.</p>
-            </div>
-        </div>
-        <div class="main-dashboard-header-right">
-            {{-- <div>
-							<label class="tx-13">Customer Ratings</label>
-							<div class="main-star">
-								<i class="typcn typcn-star active"></i> <i class="typcn typcn-star active"></i> <i class="typcn typcn-star active"></i> <i class="typcn typcn-star active"></i> <i class="typcn typcn-star"></i> <span>(14,873)</span>
-							</div>
-						</div> --}}
-            <div>
-                <label class="tx-13">Uncollected Money</label>
-                <h5>{{ $stats->uncollected_money }}</h5>
-            </div>
-            <div>
-                <label class="tx-13">Total Students</label>
-                <h5>{{ $stats->total_students }}</h5>
-            </div>
-            <div>
-                <label class="tx-13">Active Students</label>
-                <h5>{{ $stats->active_students }}</h5>
-            </div>
-        </div>
-    </div>
-    <!-- /breadcrumb -->
+	@if ($hasAbility['view_dashboard_stats'])
+		<!-- breadcrumb -->
+		<div class="breadcrumb-header justify-content-between">
+			<div class="left-content">
+				<div>
+					<h2 class="main-content-title tx-24 mg-b-1 mg-b-lg-1">Dashboard</h2>
+					<p class="mg-b-0">Statistics monitoring dashboard.</p>
+				</div>
+			</div>
+			<div class="main-dashboard-header-right">
+				{{-- <div>
+								<label class="tx-13">Customer Ratings</label>
+								<div class="main-star">
+									<i class="typcn typcn-star active"></i> <i class="typcn typcn-star active"></i> <i class="typcn typcn-star active"></i> <i class="typcn typcn-star active"></i> <i class="typcn typcn-star"></i> <span>(14,873)</span>
+								</div>
+							</div> --}}
+				<div>
+					<label class="tx-13">Uncollected Money</label>
+					<h5>{{ $stats->uncollected_money }}</h5>
+				</div>
+				<div>
+					<label class="tx-13">Total Students</label>
+					<h5>{{ $stats->total_students }}</h5>
+				</div>
+				<div>
+					<label class="tx-13">Active Students</label>
+					<h5>{{ $stats->active_students }}</h5>
+				</div>
+			</div>
+		</div>
+		<!-- /breadcrumb -->
+	@endif
 @endsection
 @section('content')
     @if ($hasAbility['view_dashboard_stats'])
