@@ -1,148 +1,174 @@
 @extends('layouts.admin-master')
 @section('css')
-<!--  Owl-carousel css-->
-<link href="{{URL::asset('public/assets/plugins/owl-carousel/owl.carousel.css')}}" rel="stylesheet" />
-<!-- Maps css -->
-<link href="{{URL::asset('public/assets/plugins/jqvmap/jqvmap.min.css')}}" rel="stylesheet">
+    <!--  Owl-carousel css-->
+    <link href="{{ URL::asset('public/assets/plugins/owl-carousel/owl.carousel.css') }}" rel="stylesheet" />
+    <!-- Maps css -->
+    <link href="{{ URL::asset('public/assets/plugins/jqvmap/jqvmap.min.css') }}" rel="stylesheet">
+	<style>
+		    .leaderboard{
+        background-color: #f3a5aaa8;
+        height: 100%;
+        border-radius: 20px;
+        min-height: 200px;
+        padding: 10px;
+        
+    }
+    .leaderboard-list{
+        height: 200px;
+        overflow-y: auto;
+    }
+	</style>
 @endsection
 @section('page-header')
-				<!-- breadcrumb -->
-				<div class="breadcrumb-header justify-content-between">
-					<div class="left-content">
-						<div>
-							<h2 class="main-content-title tx-24 mg-b-1 mg-b-lg-1">Dashboard</h2>
-							<p class="mg-b-0">Statistics monitoring dashboard.</p>
-						</div>
-					</div>
-					<div class="main-dashboard-header-right">
-						<div>
+    <!-- breadcrumb -->
+    <div class="breadcrumb-header justify-content-between">
+        <div class="left-content">
+            <div>
+                <h2 class="main-content-title tx-24 mg-b-1 mg-b-lg-1">Dashboard</h2>
+                <p class="mg-b-0">Statistics monitoring dashboard.</p>
+            </div>
+        </div>
+        <div class="main-dashboard-header-right">
+            {{-- <div>
 							<label class="tx-13">Customer Ratings</label>
 							<div class="main-star">
 								<i class="typcn typcn-star active"></i> <i class="typcn typcn-star active"></i> <i class="typcn typcn-star active"></i> <i class="typcn typcn-star active"></i> <i class="typcn typcn-star"></i> <span>(14,873)</span>
 							</div>
-						</div>
-						<div>
-							<label class="tx-13">Online Sales</label>
-							<h5>563,275</h5>
-						</div>
-						<div>
-							<label class="tx-13">Offline Sales</label>
-							<h5>783,675</h5>
-						</div>
-					</div>
-				</div>
-				<!-- /breadcrumb -->
+						</div> --}}
+            <div>
+                <label class="tx-13">Uncollected Money</label>
+                <h5>{{ $stats->uncollected_money }}</h5>
+            </div>
+            <div>
+                <label class="tx-13">Total Students</label>
+                <h5>{{ $stats->total_students }}</h5>
+            </div>
+            <div>
+                <label class="tx-13">Active Students</label>
+                <h5>{{ $stats->active_students }}</h5>
+            </div>
+        </div>
+    </div>
+    <!-- /breadcrumb -->
 @endsection
 @section('content')
-				@if($hasAbility["view_dashboard_stats"])
-					<!-- row -->
-					<div class="row row-sm">
-							<div class="col-xl-3 col-lg-6 col-md-6 col-xm-12">
-								<div class="card overflow-hidden sales-card bg-primary-gradient">
-									<div class="pl-3 pt-3 pr-3 pb-2 pt-0">
-										<div class="">
-											<h6 class="mb-3 tx-12 text-white">NEW ENROLMENTS THIS WEEK</h6>
-										</div>
-										<div class="pb-0 mt-0">
-											<div class="d-flex">
-												<div class="">
-													<h4 class="tx-20 font-weight-bold mb-1 text-white">{{$stats->new_enrolments_this_week}}</h4>
-													<p class="mb-0 tx-12 text-white op-7">Compared to last week</p>
-												</div>
-												@if(($stats->new_enrolments_this_week - $stats->new_enrolments_last_week) >= 0)
-													<span class="float-right my-auto m{{themeRTL("l")}}-auto">
-														<i class="fas fa-arrow-circle-up text-white"></i>
-														<span class="text-white op-7"> +{{$stats->new_enrolments_this_week - $stats->new_enrolments_last_week}}</span>
-													</span>
-												@else
-													<span class="float-right my-auto m{{themeRTL("l")}}-auto">
-														<i class="fas fa-arrow-circle-down text-white"></i>
-														<span class="text-white op-7"> -{{$stats->new_enrolments_this_week - $stats->new_enrolments_last_week}}</span>
-													</span>
-												@endif
-											</div>
-										</div>
-									</div>
-									<span id="compositeline" class="pt-1">{{$stats->last_14_days_enrolments_by_day}}</span>
-								</div>
-							</div>
-							<div class="col-xl-3 col-lg-6 col-md-6 col-xm-12">
-								<div class="card overflow-hidden sales-card bg-danger-gradient">
-									<div class="pl-3 pt-3 pr-3 pb-2 pt-0">
-										<div class="">
-											<h6 class="mb-3 tx-12 text-white">NET INCOME THIS MONTH</h6>
-										</div>
-										<div class="pb-0 mt-0">
-											<div class="d-flex">
-												<div class="">
-													<h4 class="tx-20 font-weight-bold mb-1 text-white">{{$stats->net_income_this_month}} EGP</h4>
-													
-														<p class="mb-0 tx-12 text-white op-7">
-															@if ($stats->net_income_last_month == 0)
-																The net income of last month was zero
-															@elseif($stats->net_income_this_month == 0)
-																The net income of this month is zero
-															@else
-																Compared to last month
-															@endif
-														</p>
-													
-												</div>
-												@if ($stats->net_income_last_month != 0)
-													@if ($stats->net_income_change_percentage >= 0)
-														<span class="float-right my-auto m{{themeRTL("l")}}-auto">
-															<i class="fas fa-arrow-circle-up text-white"></i>
-															<span class="text-white op-7"> {{$stats->net_income_change_percentage}}%</span>
-														</span>
-													@else
-														<span class="float-right my-auto m{{themeRTL("l")}}-auto">
-															<i class="fas fa-arrow-circle-down text-white"></i>
-															<span class="text-white op-7"> {{$stats->net_income_change_percentage}}%</span>
-														</span>
-													@endif
-													
-												@else
-													<span class="float-right my-auto m{{themeRTL("l")}}-auto">
-														<i class="fas fa-arrow-circle-down text-white"></i>
-														<span class="text-white op-7"> ∞%</span>
-													</span>
-												@endif
-											</div>
-										</div>
-									</div>
-									<span id="compositeline2" class="pt-1">{{$stats->last_30_days_dates_with_net_income}}</span>
-								</div>
-							</div>
-							<div class="col-xl-3 col-lg-6 col-md-6 col-xm-12">
-								<div class="card overflow-hidden sales-card bg-success-gradient">
-									<div class="pl-3 pt-3 pr-3 pb-2 pt-0">
-										<div class="">
-											<h6 class="mb-3 tx-12 text-white">NEW LEADS THIS MONTH</h6>
-										</div>
-										<div class="pb-0 mt-0">
-											<div class="d-flex">
-												<div class="">
-													<h4 class="tx-20 font-weight-bold mb-1 text-white">{{$stats->new_leads_this_month}}</h4>
-													<p class="mb-0 tx-12 text-white op-7">Compared to last month</p>
-												</div>
-												@if(($stats->new_leads_this_month - $stats->new_leads_last_month) >= 0)
-													<span class="float-right my-auto m{{themeRTL("l")}}-auto">
-														<i class="fas fa-arrow-circle-up text-white"></i>
-														<span class="text-white op-7"> +{{$stats->new_leads_this_month - $stats->new_leads_last_month}}</span>
-													</span>
-												@else
-													<span class="float-right my-auto m{{themeRTL("l")}}-auto">
-														<i class="fas fa-arrow-circle-up text-white"></i>
-														<span class="text-white op-7"> -{{$stats->new_leads_this_month - $stats->new_leads_last_month}}</span>
-													</span>
-												@endif
-											</div>
-										</div>
-									</div>
-									<span id="compositeline3" class="pt-1">{{$stats->last_30_days_leads_by_day}}</span>
-								</div>
-							</div>
-							{{-- <div class="col-xl-3 col-lg-6 col-md-6 col-xm-12">
+    @if ($hasAbility['view_dashboard_stats'])
+        <!-- row -->
+        <div class="row row-sm">
+            <div class="col-xl-3 col-lg-6 col-md-6 col-xm-12">
+                <div class="card overflow-hidden sales-card bg-primary-gradient">
+                    <div class="pl-3 pt-3 pr-3 pb-2 pt-0">
+                        <div class="">
+                            <h6 class="mb-3 tx-12 text-white">NEW ENROLMENTS THIS MONTH</h6>
+                        </div>
+                        <div class="pb-0 mt-0">
+                            <div class="d-flex">
+                                <div class="">
+                                    <h4 class="tx-20 font-weight-bold mb-1 text-white">
+                                        {{ $stats->new_enrolments_this_week }}</h4>
+                                    <p class="mb-0 tx-12 text-white op-7">Compared to last month</p>
+                                </div>
+                                @if ($stats->new_enrolments_this_week - $stats->new_enrolments_last_week >= 0)
+                                    <span class="float-right my-auto m{{ themeRTL('l') }}-auto">
+                                        <i class="fas fa-arrow-circle-up text-white"></i>
+                                        <span class="text-white op-7">
+                                            +{{ $stats->new_enrolments_this_week - $stats->new_enrolments_last_week }}</span>
+                                    </span>
+                                @else
+                                    <span class="float-right my-auto m{{ themeRTL('l') }}-auto">
+                                        <i class="fas fa-arrow-circle-down text-white"></i>
+                                        <span class="text-white op-7">
+                                            -{{ $stats->new_enrolments_this_week - $stats->new_enrolments_last_week }}</span>
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                    <span id="compositeline" class="pt-1">{{ $stats->last_30_days_enrolments_by_day }}</span>
+                </div>
+            </div>
+            <div class="col-xl-3 col-lg-6 col-md-6 col-xm-12">
+                <div class="card overflow-hidden sales-card bg-danger-gradient">
+                    <div class="pl-3 pt-3 pr-3 pb-2 pt-0">
+                        <div class="">
+                            <h6 class="mb-3 tx-12 text-white">NET INCOME THIS MONTH</h6>
+                        </div>
+                        <div class="pb-0 mt-0">
+                            <div class="d-flex">
+                                <div class="">
+                                    <h4 class="tx-20 font-weight-bold mb-1 text-white">{{ $stats->net_income_this_month }}
+                                        EGP</h4>
+
+                                    <p class="mb-0 tx-12 text-white op-7">
+                                        @if ($stats->net_income_last_month == 0)
+                                            The net income of last month was zero
+                                        @elseif($stats->net_income_this_month == 0)
+                                            The net income of this month is zero
+                                        @else
+                                            Compared to last month
+                                        @endif
+                                    </p>
+
+                                </div>
+                                @if ($stats->net_income_last_month != 0)
+                                    @if ($stats->net_income_change_percentage >= 0)
+                                        <span class="float-right my-auto m{{ themeRTL('l') }}-auto">
+                                            <i class="fas fa-arrow-circle-up text-white"></i>
+                                            <span class="text-white op-7">
+                                                {{ $stats->net_income_change_percentage }}%</span>
+                                        </span>
+                                    @else
+                                        <span class="float-right my-auto m{{ themeRTL('l') }}-auto">
+                                            <i class="fas fa-arrow-circle-down text-white"></i>
+                                            <span class="text-white op-7">
+                                                {{ $stats->net_income_change_percentage }}%</span>
+                                        </span>
+                                    @endif
+                                @else
+                                    <span class="float-right my-auto m{{ themeRTL('l') }}-auto">
+                                        <i class="fas fa-arrow-circle-down text-white"></i>
+                                        <span class="text-white op-7"> ∞%</span>
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                    <span id="compositeline2" class="pt-1">{{ $stats->last_30_days_dates_with_net_income }}</span>
+                </div>
+            </div>
+            <div class="col-xl-3 col-lg-6 col-md-6 col-xm-12">
+                <div class="card overflow-hidden sales-card bg-success-gradient">
+                    <div class="pl-3 pt-3 pr-3 pb-2 pt-0">
+                        <div class="">
+                            <h6 class="mb-3 tx-12 text-white">NEW LEADS THIS MONTH</h6>
+                        </div>
+                        <div class="pb-0 mt-0">
+                            <div class="d-flex">
+                                <div class="">
+                                    <h4 class="tx-20 font-weight-bold mb-1 text-white">{{ $stats->new_leads_this_month }}
+                                    </h4>
+                                    <p class="mb-0 tx-12 text-white op-7">Compared to last month</p>
+                                </div>
+                                @if ($stats->new_leads_this_month - $stats->new_leads_last_month >= 0)
+                                    <span class="float-right my-auto m{{ themeRTL('l') }}-auto">
+                                        <i class="fas fa-arrow-circle-up text-white"></i>
+                                        <span class="text-white op-7">
+                                            +{{ $stats->new_leads_this_month - $stats->new_leads_last_month }}</span>
+                                    </span>
+                                @else
+                                    <span class="float-right my-auto m{{ themeRTL('l') }}-auto">
+                                        <i class="fas fa-arrow-circle-up text-white"></i>
+                                        <span class="text-white op-7">
+                                            -{{ $stats->new_leads_this_month - $stats->new_leads_last_month }}</span>
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                    <span id="compositeline3" class="pt-1">{{ $stats->last_30_days_leads_by_day }}</span>
+                </div>
+            </div>
+            {{-- <div class="col-xl-3 col-lg-6 col-md-6 col-xm-12">
 								<div class="card overflow-hidden sales-card bg-warning-gradient">
 									<div class="pl-3 pt-3 pr-3 pb-2 pt-0">
 										<div class="">
@@ -164,11 +190,45 @@
 									<span id="compositeline4" class="pt-1">5,9,5,6,4,12,18,14,10,15,12,5,8,5,12,5,12,10,16,12</span>
 								</div>
 							</div> --}}
+        </div>
+        <!-- row closed -->
+    @endif
+
+	@if ($hasAbility['follow_up_leads'] or $hasAbility['edit_leads'])
+		<div class="row row-sm">
+			<div class="col-12">
+				<div class="col-md-12 col-lg-12 col-xl-4 leaderboard text-center table-wrapper-scroll-y my-custom-scrollbar">
+					<h3><i class="fas fa-trophy"></i> Sales Employees Leaderboard</h3>
+					<div class="leaderboard-list custom-scroll">
+						<table class="table table-borderless table-striped margin-bottom-0">
+							<thead>
+								<tr>
+									<th>Rank</th>
+									<th>Name</th>
+									<th>Score</th>
+								</tr>
+							</thead>
+							<tbody>
+								@foreach ($stats->sales_employees_stats as $employee)
+								<tr style="box-shadow: 0px 1px 4px black;">
+									<th scope="row">{{$loop->iteration}}</th>
+									<td>
+										{{$employee["sales_employee_name"]}}
+									</td>
+									<td>{{$employee["score"]}}</td>
+								</tr>
+								@endforeach
+								
+
+							</tbody>
+						</table>
 					</div>
-					<!-- row closed -->
-				@endif
-{{-- 
-				<!-- row opened -->
+			</div>
+			</div>
+		</div>
+	@endif
+	
+    {{-- <!-- row opened -->
 				<div class="row row-sm">
 					<div class="col-md-12 col-lg-12 col-xl-7">
 						<div class="card">
@@ -478,24 +538,24 @@
 				<!-- /row --> --}}
 @endsection
 @section('js')
-<!--Internal  Chart.bundle js -->
-<script src="{{URL::asset('public/assets/plugins/chart.js/Chart.bundle.min.js')}}"></script>
-<!-- Moment js -->
-<script src="{{URL::asset('public/assets/plugins/raphael/raphael.min.js')}}"></script>
-<!--Internal  Flot js-->
-<script src="{{URL::asset('public/assets/plugins/jquery.flot/jquery.flot.js')}}"></script>
-<script src="{{URL::asset('public/assets/plugins/jquery.flot/jquery.flot.pie.js')}}"></script>
-<script src="{{URL::asset('public/assets/plugins/jquery.flot/jquery.flot.resize.js')}}"></script>
-<script src="{{URL::asset('public/assets/plugins/jquery.flot/jquery.flot.categories.js')}}"></script>
-<script src="{{URL::asset('public/assets/js/dashboard.sampledata.js')}}"></script>
-<script src="{{URL::asset('public/assets/js/chart.flot.sampledata.js')}}"></script>
-<!--Internal Apexchart js-->
-<script src="{{URL::asset('public/assets/js/apexcharts.js')}}"></script>
-<!-- Internal Map -->
-<script src="{{URL::asset('public/assets/plugins/jqvmap/jquery.vmap.min.js')}}"></script>
-<script src="{{URL::asset('public/assets/plugins/jqvmap/maps/jquery.vmap.usa.js')}}"></script>
-<script src="{{URL::asset('public/assets/js/modal-popup.js')}}"></script>
-<!--Internal  index js -->
-<script src="{{URL::asset('public/assets/js/index.js')}}"></script>
-<script src="{{URL::asset('public/assets/js/jquery.vmap.sampledata.js')}}"></script>	
+    <!--Internal  Chart.bundle js -->
+    <script src="{{ URL::asset('public/assets/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+    <!-- Moment js -->
+    <script src="{{ URL::asset('public/assets/plugins/raphael/raphael.min.js') }}"></script>
+    <!--Internal  Flot js-->
+    <script src="{{ URL::asset('public/assets/plugins/jquery.flot/jquery.flot.js') }}"></script>
+    <script src="{{ URL::asset('public/assets/plugins/jquery.flot/jquery.flot.pie.js') }}"></script>
+    <script src="{{ URL::asset('public/assets/plugins/jquery.flot/jquery.flot.resize.js') }}"></script>
+    <script src="{{ URL::asset('public/assets/plugins/jquery.flot/jquery.flot.categories.js') }}"></script>
+    <script src="{{ URL::asset('public/assets/js/dashboard.sampledata.js') }}"></script>
+    <script src="{{ URL::asset('public/assets/js/chart.flot.sampledata.js') }}"></script>
+    <!--Internal Apexchart js-->
+    <script src="{{ URL::asset('public/assets/js/apexcharts.js') }}"></script>
+    <!-- Internal Map -->
+    <script src="{{ URL::asset('public/assets/plugins/jqvmap/jquery.vmap.min.js') }}"></script>
+    <script src="{{ URL::asset('public/assets/plugins/jqvmap/maps/jquery.vmap.usa.js') }}"></script>
+    <script src="{{ URL::asset('public/assets/js/modal-popup.js') }}"></script>
+    <!--Internal  index js -->
+    <script src="{{ URL::asset('public/assets/js/index.js') }}"></script>
+    <script src="{{ URL::asset('public/assets/js/jquery.vmap.sampledata.js') }}"></script>
 @endsection

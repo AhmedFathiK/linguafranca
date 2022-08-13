@@ -366,7 +366,7 @@
                 autoWidth: false,
                 "serverSide": true,
                 ajax:{
-                    url:"{{route('view.receipts.ajax')}}",
+                    url:"{{route('view.receipts.ajax')}}/" + $("#input_filter_from").val() + "/" + $("#input_filter_to").val(),
                     dataSrc: "data",
                     data:{
                         "_token": "{{csrf_token()}}"
@@ -547,8 +547,13 @@
                 $('.dataTable thead select2').val(null).trigger("change");
                 $('.searchable input').val(null).trigger("change");
             });
-        //{{--############################# </tables_options> #############################--}}
 
+            //filter the table by date range
+            $(document).on('click','#filterbtn', function (event) {
+                $('#receipts').DataTable().ajax.url( "{{route('view.receipts.ajax')}}/" + $("#input_filter_from").val() + "/" + $("#input_filter_to").val()).load();
+            });
+        //{{--############################# </tables_options> #############################--}}
+        
         
         
         @if($hasAbility["add_receipts"] or $hasAbility["edit_receipts"])

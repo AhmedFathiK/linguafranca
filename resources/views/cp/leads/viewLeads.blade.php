@@ -42,14 +42,19 @@
                         <div class="table-buttons"></div>
                         <div>
                             <div class="custom-control custom-radio custom-control-inline">
-                                <input name="rules_filter" id="rules_filter_primary" type="radio"
+                                <input name="rules_filter" id="ongoing_leads_filter" type="radio"
                                     required="required" class="custom-control-input filter" value="{{route('view.leads.ajax', ['type' => 'ongoing'])}}" checked>
-                                <label for="rules_filter_primary" class="custom-control-label">Ongoing</label>
+                                <label for="ongoing_leads_filter" class="custom-control-label">Ongoing</label>
                             </div>
                             <div class="custom-control custom-radio custom-control-inline">
-                                <input name="rules_filter" id="rules_filter_sub" type="radio"
+                                <input name="rules_filter" id="archived_leads_filter" type="radio"
                                     required="required" class="custom-control-input filter" value="{{route('view.leads.ajax', ['type' => 'archived'])}}">
-                                <label for="rules_filter_sub" class="custom-control-label">Archived</label>
+                                <label for="archived_leads_filter" class="custom-control-label">Archived</label>
+                            </div> 
+                            <div class="custom-control custom-radio custom-control-inline">
+                                <input name="rules_filter" id="all_leads_filter" type="radio"
+                                    required="required" class="custom-control-input filter" value="{{route('view.leads.ajax', ['type' => 'all'])}}">
+                                <label for="all_leads_filter" class="custom-control-label">All</label>
                             </div>
                         </div> 
                     </div>

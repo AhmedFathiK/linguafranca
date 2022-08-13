@@ -34,9 +34,8 @@ class StudentsReportsController extends Controller
             }
         }
         
-        $hasAbility['issue_books']                  = hasAbility('issue_books');
-        $hasAbility['edit_student_report']          = hasAbility('edit_student_report');
-        $hasAbility['Delete_student_report']        = hasAbility('Delete_student_report');
+        $hasAbility = hasAbility(["edit_student_course_manually", "issue_books", "edit_student_report", "Delete_student_report"], "get_all");
+        
         return view("cp.users.viewStudentsReports",compact('hasAbility', 'user', 'site_settings'));
     }
 
@@ -112,7 +111,9 @@ class StudentsReportsController extends Controller
                 case 'courses':
                     $reports_data = CoursesUser::with("group:id,name")
                                             ->with("course:id,name")
+                                            ->with("course_package:id,name")
                                             ->with("level:id,name")
+                                            ->with("max_level:id,name")
                                             ->where("user_id", "=", $user)
                                             ->get();
                 break;

@@ -40,7 +40,8 @@
             <div class="pr-1 mb-3 mb-xl-0">
                 <button type="submit" data-toggle="modal" data-target="#deadModal" class="btn btn-danger btn-icon mr-2"><i class="fas fa-skull-crossbones"></i></button>
             </div>
-            
+        @endif
+        @if (in_array($lead->state, ["Active", "Dead", "Done"]))
             <div class="pr-1 mb-3 mb-xl-0">
                 <button type="submit" data-toggle="modal" data-target="#archiveModal" class="btn btn-secondary btn-icon mr-2"><i class="fas fa-archive"></i></button>
             </div>
@@ -55,7 +56,7 @@
                 </div>
             @endif
         @else
-            @if ($hasAbility["follow_up_leads"])
+            @if ($hasAbility["follow_up_leads"] or $hasAbility["edit_leads"])
                 <div class="mb-3 mb-xl-0">
                     <button data-toggle="modal" data-target="#addActivityModal" data-process="new" class="btn btn-info"><i class="fas fa-plus"></i> Add Activity</button>
                 </div>

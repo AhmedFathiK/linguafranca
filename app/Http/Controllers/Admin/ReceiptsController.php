@@ -45,7 +45,7 @@ class ReceiptsController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function getReceiptsByAjax(Request $request)
+    public function getReceiptsByAjax(Request $request, $from = null, $to = null)
     {
         //put the abilities in an array in order not to use the function "hasAbility" a lot 
         //and reduce queries especially in loops
@@ -63,6 +63,12 @@ class ReceiptsController extends Controller
             $leads_filtered_by_permission_sql = "receipts.creator_id = '". session()->get("user") . "'";
         }
 
+        //set defaults for date ragne filter
+        if(!$from or !$to){
+            $from = date("Y-m-d");
+            $to = date("Y-m-d");
+        }
+        
         ####################### Validation ############################
         //check if the user manipulated datatable page length input to get results more than 100 per page
         if ($request->length > 100) {
@@ -160,7 +166,8 @@ class ReceiptsController extends Controller
             ->skip($request->start)
             ->take($request->length)
             ->orderByRaw("$order_by_field $order_dir")
-            
+            ->wheredate("receipts.created_at", ">=", $from)
+            ->wheredate("receipts.created_at", "<=", $to)
             ->get();
         #################  </leads_Page_with_filter> #################
         
@@ -205,6 +212,8 @@ class ReceiptsController extends Controller
         ->whereRaw("COALESCE(receipts.updated_at, '') like ?", [$updated_at_search])
         ->whereRaw("$leads_filtered_by_permission_sql")
         ->orderByRaw("$order_by_field $order_dir")
+        ->wheredate("receipts.created_at", ">=", $from)
+        ->wheredate("receipts.created_at", "<=", $to)
         ->count();
         
         ################# </pagination_info> ########################

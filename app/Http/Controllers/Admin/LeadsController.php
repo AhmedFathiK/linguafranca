@@ -117,9 +117,13 @@ class LeadsController extends Controller
             case 'archived':
                 $type_search = "leads.archived = '1'";
             break;
-            
-            default:
+
+            case 'ongoing':
                 $type_search = "leads.archived = '0'";
+            break;
+
+            default:
+                $type_search = "leads.id != '0'";//to get all leads
             break;
         }
         ###################### End Type Info #####################

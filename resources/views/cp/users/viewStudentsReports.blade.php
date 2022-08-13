@@ -364,15 +364,19 @@
                                     <table id="courses_table" class="table table-bordered table-striped">
                                         <thead>
                                             <tr>
+                                                <th class="searchable">Actions</th>
                                                 <th class="searchable">Course</th>
                                                 <th class="searchable">Group</th>
                                                 <th class="searchable">Level</th>
+                                                <th class="searchable">Max Level</th>
                                             </tr>
                                             <tr>
                                                 <form autocomplete="off">
+                                                    <th  class="padding-10"><button id="reset_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
                                                     <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
                                                     <th class="searchable"><input class="form-control" placeholder="Search Group" type="text"></th>
                                                     <th class="searchable"><input class="form-control" placeholder="Search Level" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Max Level" type="text"></th>
                                                 </form>
                                             </tr>
                                             
@@ -382,9 +386,11 @@
                                         </tbody>
                                         <tfoot>
                                             <tr>
+                                                <th class="searchable">Actions</th>
                                                 <th class="searchable">Course</th>
                                                 <th class="searchable">Group</th>
                                                 <th class="searchable">Level</th>
+                                                <th class="searchable">Max Level</th>
                                             </tr>
                                         </tfoot>
                                     </table>
@@ -935,6 +941,24 @@
                         },
                         "columns":[
                             {
+                                data: 'id',
+                                render: function ( data, type, row ) {
+                                var buttons = ''
+                                    @if ($hasAbility["edit_student_course_manually"])
+                                        +'<a data-leadid="'+data+'" data-process="edit" data-toggle="modal" data-target="#addAndEditModal" href="javascript:void(0)" title="Edit The Course">'+
+                                            '<span class="fa-stack" style="vertical-align: top;">'+
+                                                '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                '<i  class="fas fa-edit fa-stack-1x"></i>'+
+                                            '</span>'+
+                                        '</a> ';
+                                    @endif
+                                return buttons;
+                            },
+                            
+                                title: 'Actions',
+                                class: 'text-nowrap'
+                            },
+                            {
                                 data: 'course.name',
                                 title: 'Course',
                                 class: 'text-nowrap'
@@ -947,6 +971,11 @@
                             {
                                 data: 'level.name',
                                 title: 'Level',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'max_level.name',
+                                title: 'Max Level',
                                 class: 'text-nowrap'
                             },
                         ]
