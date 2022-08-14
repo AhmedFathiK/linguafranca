@@ -195,7 +195,14 @@
         </div>
         <!-- row closed -->
     @endif
-
+	@if($hasAbility['view_leads_history'])
+		<div class="row pb-3">
+			<div class="col-md-12 ">Get A Lead</div>
+			<div class="col-md-12 col-lg-12 col-xl-4">
+				<select name="leads_search" id="leads_search"></select>
+			</div>
+		</div>
+	@endif
 	@if ($hasAbility['edit_leads'])
 		<div class="row row-sm">
 			<div class="col-12">
@@ -560,4 +567,34 @@
     <!--Internal  index js -->
     <script src="{{ URL::asset('public/assets/js/index.js') }}"></script>
     <script src="{{ URL::asset('public/assets/js/jquery.vmap.sampledata.js') }}"></script>
+
+	<script>
+		$(document).ready(function () {
+			@if($hasAbility['view_leads_history'])
+			//{{--############################# <initialize_the_select2_leads> #############################--}}
+				$("#leads_search").select2({
+					theme: 'bootstrap4',
+					placeholder: "Select A Lead",
+					allowClear: true,
+					minimumInputLength: 4,
+					ajax: {
+							url: function (params) {
+								return '/admincp/leads/lead-search/' + params.term;
+							},
+							type:"post",
+							data:{"_token":"{{csrf_token()}}"},
+							processResults:function(response){
+								return {results: JSON.parse(response)}
+							},
+							delay:250
+					}
+				});
+				$('#leads_search').on('select2:select', function (e) {
+					student_data = e.params.data;
+					window.location.replace(student_data["follow_up_lead_link"]);
+				});
+			//{{--############################# </initialize_the_select2_leads> #############################--}}
+			@endif
+		})
+	</script>
 @endsection

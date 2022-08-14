@@ -238,7 +238,6 @@ class LeadsController extends Controller
                                 $query->where('phone1', 'like', "%$term%")
                                 ->orWhere(DB::raw('concat(first_name, " ", surname)'), 'like', "%$term%");
                             })
-                            ->where("state", "active")
                             ->limit(4)
                             ->get();
             $ajax_data=array();
@@ -254,7 +253,8 @@ class LeadsController extends Controller
                         "national_id" => $lead->national_id,
                         "university" => $lead->university,
                         "faculty" => $lead->faculty,
-                        "add_student_link" => route('add.student', ['lead' => $lead->id])
+                        "add_student_link" => route('add.student', ['lead' => $lead->id]),
+                        "follow_up_lead_link" => route('follow.up.lead', ['lead' => $lead->id])
                     );
                 }
             }
