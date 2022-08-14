@@ -18,7 +18,7 @@ class DashboardController extends Controller
 {
     public function getStatistics(){
 
-        $hasAbility = hasAbility(["view_dashboard_stats", 'edit_leads', 'follow_up_leads'], "get_all");
+        $hasAbility = hasAbility(["view_dashboard_stats", 'edit_leads', 'follow_up_leads', 'view_leads_history'], "get_all");
         $stats = new stdClass;
         $today = Carbon::today()->format('Y-m-d');
         $startOfLastWeek = Carbon::now()->startOfWeek(Carbon::SATURDAY)->subDays(7)->format('Y-m-d');
