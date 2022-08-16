@@ -38,7 +38,75 @@
                         @endforeach
                 </div>
             @break
+            @case("true_false_question")
+                <div class="mcq-answers-container">
+                        @foreach ($answers as $answer)
+                            @if($next_question->with_answers)
+                                @if(is_array($next_question->student_answers) and count($next_question->student_answers) > 0 and in_array($answer->answer,$next_question->student_answers))
+                                    <div class="mcq-answer">
+                                        <input type="{{$next_question->question->type['input']}}" class="mcq-choice-input" id="mcq_choice_{{$loop->iteration}}"
+                                            name="choices[]" value="{{$answer->answer}}" checked>
+                                        <label class="mcq-choice-label" for="mcq_choice_{{$loop->iteration}}">{{$answer->answer}}</label>
+                                    </div>
+                                @else
+                                
+                                    <div class="mcq-answer">
+                                        <input type="{{$next_question->question->type['input']}}" class="mcq-choice-input" id="mcq_choice_{{$loop->iteration}}"
+                                            name="choices[]" value="{{$answer->answer}}">
+                                        <label class="mcq-choice-label" for="mcq_choice_{{$loop->iteration}}">{{$answer->answer}}</label>
+                                    </div>
+                                @endif
+                                
+                            @else
+                                <div class="mcq-answer">
+                                    <input type="{{$next_question->question->type['input']}}" class="mcq-choice-input" id="mcq_choice_{{$loop->iteration}}"
+                                        name="choices[]" value="{{$answer->answer}}">
+                                    <label class="mcq-choice-label" for="mcq_choice_{{$loop->iteration}}">{{$answer->answer}}</label>
+                                </div>
+                            @endif
+                            
+                        @endforeach
+                </div>
+            @break
             
+            @case("fill_in_blanks_question")
+                <div class="fib-answers-container">
+                    <ol  class="row" style="width: 100%">
+                        @foreach ($answers as $answer)
+                            
+                            @if($next_question->with_answers)
+                                @if(is_array($next_question->student_answers) and count($next_question->student_answers) == count($answers) )
+                                    <li class="col-12 mb-2 fib_answer_row" id="fib_answer_row_{{$loop->iteration}}" data-row="{{$loop->iteration}}">
+                                        <div class="row fib_answer_row_inputs" >
+                                            <div class="col-12 fib_answer_row_inputs_text">
+                                                <input type="text" id="fib_answer_{{$loop->iteration}}" value="{{$next_question->student_answers[$loop->iteration - 1]}}" name="fib_answers_texts[]" class="form-control fib-answer check-rtl-dir">
+                                            </div>
+                                        </div>
+                                    </li>
+                                @else
+                                    <li class="col-12 mb-2 fib_answer_row" id="fib_answer_row_{{$loop->iteration}}" data-row="{{$loop->iteration}}">
+                                        <div class="row fib_answer_row_inputs" >
+                                            <div class="col-12 fib_answer_row_inputs_text">
+                                                <input type="text" id="fib_answer_{{$loop->iteration}}" value="Not Answered" name="fib_answers_texts[]" class="form-control fib-answer check-rtl-dir">
+                                            </div>
+                                        </div>
+                                    </li>
+                                @endif
+                                
+                            @else
+                                <li class="col-12 mb-2 fib_answer_row" id="fib_answer_row_{{$loop->iteration}}" data-row="{{$loop->iteration}}">
+                                    <div class="row fib_answer_row_inputs" >
+                                        <div class="col-12 fib_answer_row_inputs_text">
+                                            <input type="text" id="fib_answer_{{$loop->iteration}}" value="" name="fib_answers_texts[]" class="form-control fib-answer check-rtl-dir">
+                                        </div>
+                                    </div>
+                                </li>
+                            @endif
+                            
+                        @endforeach
+                    </ol>
+                </div>
+            @break
             @default
                 
         @endswitch

@@ -327,14 +327,14 @@ class AccountingController extends Controller
             }
             ##############################</validation of the form fields>############################
 
-            ##############################<inserting_expense_details>############################
+            ##############################<updating_expense_details>############################
             $current_expense_details    = $expense; //for rollback in case of errors
             $expense->category_id       = $request->expense_category;
             $expense->updated_by        = session()->get('user');
             $expense->save();
-            ##############################</inserting_expense_details>############################
+            ##############################</updating_expense_details>############################
 
-            ##############################<inserting_transaction_details>############################
+            ##############################<updating_transaction_details>############################
             $current_transaction_details    = $expense->transaction; //for rollback in case of errors
             $transaction                    = $expense->transaction;
             $transaction->amount            = -$request->amount;
@@ -346,7 +346,7 @@ class AccountingController extends Controller
             $transaction->type              = "expense";
             $transaction->updated_by        = session()->get("user");
             $transaction->save();
-            ##############################</inserting_transaction_details>############################ 
+            ##############################</updating_transaction_details>############################ 
             $response["success"] = "The expense was updated successfully.";
             return $response;
         } catch (\Exception $ex) {
