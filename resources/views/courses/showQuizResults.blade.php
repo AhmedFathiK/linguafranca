@@ -91,7 +91,7 @@
                         </div>
                     @break
                     @case('fill_in_blanks_question')
-                    <div class="row results_mcq">
+                        <div class="row results_fib">
                             <div class="col-12">
                                 @if ($question->answered_right === 1)
                                     <span class="badge badge-success">correct</span><br>
@@ -133,6 +133,12 @@
                     @break
                 @endswitch
             @endforeach
-    </div>
-@endif
+        </div>
+    @endif
+
+    @if ($quiz->allow_retake)
+        @if ($student_quiz->max_addon_marks == 0 or $student_quiz->max_addon_marks > 0 and $student_quiz->addon_marks != null)
+            <a class="btn btn-primary" href="{{route('site.show.quiz', ['course'=> $quiz->course_id, 'quiz' => $quiz->id, 'retake' => 'retake'])}}">Retake</a>
+        @endif
+    @endif
 </div>

@@ -293,37 +293,85 @@ class StudentsQuizzesController extends Controller
 
 
     /**
-     * Show the quiz to the students.
+     * Show the quiz to the students and reserve it if it's free.
      *
      * @param  \App\Models\Course  $course
      * @param  \App\Models\quiz  $course
      * @return \Illuminate\Http\Response
      */
-    public function showQuiz(Course $course, Quiz $quiz)
+    public function showQuiz(Course $course, Quiz $quiz, $retake = null)
     {
-        try {
-            $user_id = session()->get("user");
-            $quiz->locked = false; //lock checker
-            if (count($quiz->unlocked_by) > 0) {
-                foreach ($quiz->unlocked_by as $quiz_id) {
-                    $quiz_passed_check  = StudentsQuiz::where("student_id", "=", $user_id)
-                        ->where("quiz_id", "=", $quiz_id)
-                        ->where("passed", "=", "1")
-                        ->count();
-                    if ($quiz_passed_check < 1) { //lock the quiz if the student didn't pass any of the required quizzes
-                        $quiz->locked = true;
-                    }
+        if ($quiz->course_id != $course->id) {
+            abort(404);
+        }
+
+        $user_id = session()->get("user");
+        $quiz->locked = false; //lock checker
+        if (count($quiz->unlocked_by) > 0) {
+            foreach ($quiz->unlocked_by as $quiz_id) {
+                $quiz_passed_check  = StudentsQuiz::where("student_id", $user_id)
+                    ->where("quiz_id", $quiz_id)
+                    ->where("passed", "1")
+                    ->count();
+                if ($quiz_passed_check < 1) { //lock the quiz if the student didn't pass any of the required quizzes
+                    $quiz->locked = true;
+                }
+            }
+        }
+
+        // check if this quiz has been reserved to this student before
+        $reserved_quizzes  = StudentsQuiz::where("student_id", $user_id)
+        ->where("quiz_id", $quiz->id)
+        ->orderBy("id", "Asc")
+        ->get();
+        if (count($reserved_quizzes) < 1) {
+            // if the quiz hasn't been reserved to the student before>> check if it's free to reserve it automatically
+            if ($quiz->price == 0) {
+                $student_quiz = new StudentsQuiz;
+                $student_quiz->student_id = $user_id;
+                //get course user id 
+                $course_user = CoursesUser::where("course_id", $course->id)->where("user_id", $user_id)->first();
+                if ($course_user) {
+                    $student_quiz->course_user_id = $course_user->id;
+                }
+                $student_quiz->quiz_id = $quiz->id;
+                $student_quiz->score = 0;
+                $student_quiz->final_score = 0;
+                $student_quiz->passed = -1;
+                $student_quiz->paid = 0;
+                $student_quiz->addon_marks = null;
+                $student_quiz->max_addon_marks = $quiz->addon_marks;
+                $student_quiz->creator_id = $user_id;
+                $student_quiz->updated_by = $user_id;
+                try {
+                    $student_quiz->save();
+                } catch (\Exception $ex) {
+                    //return ["error" => $ex->getMessage()];
+                    return abort(405);
+                }
+                
+                $quiz->reserved = true;
+                $quiz->currentReservation = $student_quiz;
+                
+            } else { //if it's not free return reserved false state
+                $quiz->reserved = false;
+            }
+        } else {
+            //if the quiz has been reserved to the student before>> check if there is at least one time hasn't been taken
+            $quiz->reserved = false;
+            foreach ($reserved_quizzes as $reserved_quiz) {
+                //check reserved quiz but not finished or taken
+                if ($reserved_quiz->passed == -1) {
+                    $quiz->reserved = true;
+                    $quiz->currentReservation = $reserved_quiz;
+                    goto loadQuestions; //skip loop because we've found the first available reservation
                 }
             }
 
-            // check if this quiz has been reserved to this student before
-            $reserved_quizzes  = StudentsQuiz::where("student_id", "=", $user_id)
-                ->where("quiz_id", $quiz->id)
-                ->orderBy("id", "Asc")
-                ->get();
-            if (count($reserved_quizzes) < 1) {
-                // if the quiz hasn't been reserved to the student before>> check if it's free to reserve it automatically
-                if ($quiz->price == 0) {
+            //if there is no unfinished quiz check if the student pressed the retake button
+            if($retake == "retake"){
+                //allow the student to retake the quiz by themself only if it's free and retakable
+                if ($quiz->price == 0 and $quiz->allow_retake) {
                     $student_quiz = new StudentsQuiz;
                     $student_quiz->student_id = $user_id;
                     //get course user id 
@@ -340,42 +388,34 @@ class StudentsQuizzesController extends Controller
                     $student_quiz->max_addon_marks = $quiz->addon_marks;
                     $student_quiz->creator_id = $user_id;
                     $student_quiz->updated_by = $user_id;
-                    $student_quiz->save();
+                    try {
+                        $student_quiz->save();
+                    } catch (\Exception $ex) {
+                        //return ["error" => $ex->getMessage()];
+                        return abort(405);
+                    }
+                    
                     $quiz->reserved = true;
                     $quiz->currentReservation = $student_quiz;
-                } else { //if it's not free return reserved false state
-                    $quiz->reserved = false;
-                }
-            } else {
-                //if the quiz has been reserved to the student before>> check if there is at least one time hasn't been taken
-                $quiz->reserved = false;
-                foreach ($reserved_quizzes as $reserved_quiz) {
-                    //check reserved quiz but not finished or taken
-                    if ($reserved_quiz->passed == -1) {
-                        $quiz->reserved = true;
-                        $quiz->currentReservation = $reserved_quiz;
-                        goto loadQuestions; //skip loop because we've found the first available reservation
-                    }
                 }
             }
-
-            if (!$quiz->currentReservation) {
-                $quiz->last_reserved_quiz  = StudentsQuiz::where("student_id", "=", $user_id)
-                    ->where("quiz_id", $quiz->id)
-                    ->orderBy("id", "DESC")
-                    ->first();
-            }
-
-            loadQuestions:
-            //load quizzes questions
-            $quiz->load("questions");
-
-            return view("courses.showQuiz", compact("course", "quiz"));
-        } catch (\Exception $ex) {
-            //return ["error" => $ex->getMessage()];
-            return abort(405);
+            
         }
+
+        if (!$quiz->currentReservation) {
+            $quiz->last_reserved_quiz  = StudentsQuiz::where("student_id", $user_id)
+                ->where("quiz_id", $quiz->id)
+                ->orderBy("id", "DESC")
+                ->first();
+        }
+
+        loadQuestions:
+        //load quizzes questions
+        $quiz->load("questions");
+
+        return view("courses.showQuiz", compact("course", "quiz"));
     }
+
 
     /**
      * get the next question, enroll the student to the quiz get remaining time and questions during the quiz
@@ -391,31 +431,32 @@ class StudentsQuizzesController extends Controller
         if ($quiz->course_id != $course->id) {
             return ["error" => "Quiz Not Found"];
         }
-        try {
 
-            $user_id = session()->get("user");
-            $quiz->locked = false; //lock checker
-            if (count($quiz->unlocked_by) > 0) {
-                foreach ($quiz->unlocked_by as $quiz_id) {
-                    $quiz_passed_check  = StudentsQuiz::where("student_id", $user_id)
-                        ->where("quiz_id", $quiz_id)
-                        ->where("passed", "1")
-                        ->count();
-                    if ($quiz_passed_check < 1) { //lock the quiz if the student didn't pass any of the required quizzes
-                        return ["error" => "Oops! It seems that this quiz is locked for you."];
-                    }
+        $user_id = session()->get("user");
+        $quiz->locked = false; //lock checker
+        if (count($quiz->unlocked_by) > 0) {
+            foreach ($quiz->unlocked_by as $quiz_id) {
+                $quiz_passed_check  = StudentsQuiz::where("student_id", $user_id)
+                    ->where("quiz_id", $quiz_id)
+                    ->where("passed", "1")
+                    ->count();
+                if ($quiz_passed_check < 1) { //lock the quiz if the student didn't pass any of the required quizzes
+                    return ["error" => "Oops! It seems that this quiz is locked for you."];
                 }
             }
-            //check if the student quiz reservation id is sent 
-            if (!$request->student_quiz) {
-                return ["error" => "Something is missing!"];
-            }
+        }
+        //check if the student quiz reservation id is sent 
+        if (!$request->student_quiz) {
+            return ["error" => "Something is missing!"];
+        }
+
+        try {
 
             //get the requested student quiz reservation
-            $student_quiz = StudentsQuiz::where("student_id", "=", $user_id)
-                ->where("quiz_id", "=", $quiz->id)
-                ->where("id", "=", $request->student_quiz)
-                ->where("passed", "=", "-1") // to make sure that this quiz reservation hasn't been already finished
+            $student_quiz = StudentsQuiz::where("student_id", $user_id)
+                ->where("quiz_id", $quiz->id)
+                ->where("id", $request->student_quiz)
+                ->where("passed", "-1") // to make sure that this quiz reservation hasn't been already finished
                 ->first();
 
             if ($student_quiz) { //if the quiz reservation exists
@@ -442,7 +483,7 @@ class StudentsQuizzesController extends Controller
                     }
 
                     //add the quiz's questions to the student quiz
-                    foreach ($questions as $question) {
+                    foreach ($quiz->questions as $question) {
                         $student_quiz_question = new StudentsQuizzesQuestion;
                         $student_quiz_question->quiz_id = $quiz->id;
                         $student_quiz_question->student_quiz_reservation_id = $student_quiz->id;
@@ -1002,41 +1043,71 @@ class StudentsQuizzesController extends Controller
 
             if ($student_quiz) {
                 if ($student_quiz->passed == -1) { //if it's the first time to get results>>
-                    $quiz_qeustions_count = count($student_quiz->questions);
+                    $total_quiz_marks = 0;
                     $collected_marks = 0;
                     $student_collected_points = 0;
+                
                     //collect right marks
                     foreach ($student_quiz->questions as $question) {
-                        if ($question->answered_right == 1) {
-                            $collected_marks++;
-                            $student_collected_points++;
+                        $student_answers = $question->student_answers;
+                        $question_info = $question->question;
+                        
+                        switch ($question_info->type['slug']) {
+                            case 'fill_in_blanks_question':
+                                $all_answers_count = count($question_info->answers);
+                                $right_answers_count = 0;
+                                if($student_quiz->max_addon_marks == 0 or !$student_quiz->max_addon_marks){
+                                    $total_quiz_marks += count($question_info->answers);
+                                }                                
+                                $student_right_answers_indexes = [];
+                                for ($i=0; $i < count($question_info->answers); $i++) { 
+                                    $answer_possibilities = explode("|", $question_info->answers[$i]);
+                                    if(!in_array($student_answers[$i], $answer_possibilities)){
+                                        $all_answers_right = false;
+                                    }else{
+                                        $right_answers_count++;
+                                    }
+                                }
+                                $collected_marks += $right_answers_count;
+                                $student_collected_points += $right_answers_count;
+                                $total_quiz_marks += $all_answers_count;
+                            break;
+                            
+                            default:
+                                $collected_marks ++;
+                                $student_collected_points++;
+                                $total_quiz_marks += 5;
+                            break;
                         }
+
+                    }
+                    //check if (the quiz should have addon marks [addon_marks > 0])  to determine whether 
+                    //to update the total marks and make it equal to the score or wait for the instructor to put the addon marks 
+                    if ($student_quiz->max_addon_marks == 0 or !$student_quiz->max_addon_marks) {
+                        $student_quiz->score = round($collected_marks * 100 / $total_quiz_marks, 2);
+                        $student_quiz->final_score = $student_quiz->score;
+                    } else {
+                        //set the total marks to the adjusted student score as a result of the existence of some percentages for the addon marks
+                        //get the remaining percentage that will be for the quiz itself after removing the part of addon marks
+                        $quiz_percentage = 100 - $student_quiz->max_addon_marks;
+                        //to avoid any quiz setting mistakes that would lead to negative percentage
+                        if ($quiz_percentage < 0) {
+                            $quiz_percentage = 0;
+                        }
+                        
+                        //adjust student score in the quiz to the new $quiz_percentage
+                        $student_quiz->score   =   round($collected_marks * $quiz_percentage / $total_quiz_marks, 2);
+                        $student_quiz->final_score   =   $student_quiz->score + $student_quiz->addon_marks;
                     }
 
                     //determine whether the student has passed the half or not
-                    if ($collected_marks >= $quiz_qeustions_count / 2) {//Student passed
-                        $student_quiz->score = round($collected_marks * 100 / $quiz_qeustions_count, 2);
-                        //check if (the quiz should have addon marks [addon_marks > 0])  to determine whether 
-                        //to update the final score or wait for the instructor to put the addon marks 
-                        if ($student_quiz->max_addon_marks == 0 or !$student_quiz->max_addon_marks) {
-                            $student_quiz->final_score = $student_quiz->score;
-                        } else {
-                            //set the final score to the adjusted student score as a resut of the existence a portion for the addon marks
-                            //get the remaining percentage that will be for the quiz itself after removing the part of addon marks
-                            $quiz_percentage = 100 - $student_quiz->max_addon_marks;
-                            //to avoid any quiz setting mistakes that would lead to negative percentage
-                            if ($quiz_percentage < 0) {
-                                $quiz_percentage = 0;
-                            }
-                            //adjust student score in the quiz to the new $quiz_percentage
-                            $student_quiz->final_score   =   round($student_quiz->score / 100 * $quiz_percentage, 2);
-                        }
-
+                    if ($student_quiz->final_score >= 50) { //Student passed
                         $student_quiz->passed = 1;
                         $student_quiz->save();
+
                         //Add extra points on getting full mark
                         $extra_points = 5;
-                        if ($collected_marks == $quiz_qeustions_count) {
+                        if ($collected_marks == $total_quiz_marks) {
                             $student_collected_points += $extra_points;
                         }
 
@@ -1054,23 +1125,6 @@ class StudentsQuizzesController extends Controller
                             $user->save();
                         }
                     } else {
-                        $student_quiz->score = round($collected_marks * 100 / $quiz_qeustions_count, 2);
-                        //check if (the quiz should have addon marks [addon_marks > 0])  to determine whether 
-                        //to update the total marks and make it equal to the score or wait for the instructor to put the addon marks 
-                        if ($student_quiz->max_addon_marks == 0 or !$student_quiz->max_addon_marks) {
-                            $student_quiz->final_score = $collected_marks * 100 / $quiz_qeustions_count;
-                        } else {
-                            //set the total marks to the adjusted student score as a resut of the existence of some percentages for the addon marks
-                            //get the remaining percentage that will be for the quiz itself after removing the part of addon marks
-                            $quiz_percentage = 100 - $student_quiz->max_addon_marks;
-                            //to avoid any quiz setting mistakes that would lead to negative percentage
-                            if ($quiz_percentage < 0) {
-                                $quiz_percentage = 0;
-                            }
-                            //adjust student score in the quiz to the new $quiz_percentage
-                            $student_quiz->score   =   round($collected_marks * $quiz_percentage / $quiz_qeustions_count, 2);
-                            $student_quiz->final_score   =   $student_quiz->score + $student_quiz->addon_marks;
-                        }
                         $student_quiz->passed = 0;
                         $student_quiz->save();
                     }
@@ -1511,6 +1565,7 @@ class StudentsQuizzesController extends Controller
             switch ($question_type) {
                 case "multiple_choice_question":
                 case "multiple_answer_question":
+                case "true_false_question":
 
                     //assign student's answers to a variable
                     $student_answers = $request->choices;
@@ -1643,7 +1698,131 @@ class StudentsQuizzesController extends Controller
                     //return response
                     return $response;
                     ################# End in case of wrong answer ######################
-                    break;
+                break;
+                case "fill_in_blanks_question":
+                    //assign student's answers to a variable
+                    $student_answers = $request->fib_answers_texts;
+                    if (!$student_answers or !is_array($student_answers)) {
+                        return ["error" => "Select an answer."];
+                    }
+
+                    $all_answers_right = true;
+                    $student_right_answers_indexes = []; //this is to mark the student's right answers with a green background
+                    for ($i=0; $i < count($question->question->answers); $i++) { 
+                        $answer_possibilities = explode("|", $question->question->answers[$i]);
+                        if(!in_array($student_answers[$i], $answer_possibilities)){
+                            $all_answers_right = false;
+                        }else{
+                            $student_right_answers_indexes[] = $i + 1;
+                        }
+
+                    }
+                    $response["right_answers_indexes"] = $student_right_answers_indexes;
+                    ################### <right_answer_check> ###############################
+                    //if the student's answer is among the possible answers, it is a right answer. Otherwise, it will be wrong.
+                    
+                    if($all_answers_right){
+                        $response["success"] = 1; //this is to show that everything is OK and move to the next question
+                        //if quiz show_comments option is enabled>>send back the comments
+                        
+                        $response["right"] = "1";
+                        $response["comment"] = $question->question->comment_right;
+                        
+                        //save student's answers
+                        $question->answered_right = 1;
+                        $question->student_answers = $student_answers;
+                        $question->save();
+
+                        //collect statistics of how many times this question has been answered right
+                        $question_details = $question->question;
+                        $question_details->answered_right_times += 1;
+                        $question_details->total_answered_times += 1;
+                        $question_details->save();
+
+
+
+                        //check if the question has vocabs to strengthen them to the student because of his/her right answer
+                        if ($question->question->vocab) {
+                            foreach ($question->question->vocab as $word) {
+                                $student_learned_word = StudentsVocab::where("student_id", $user_id)
+                                    ->where("word_id", $word->id)
+                                    ->first();
+                                if ($student_learned_word) { //in case the student had learned this word before answering this question>> the word strength will increase +1
+                                    $student_learned_word->strength += 1;
+                                    $student_learned_word->save();
+                                }
+                            }
+                        }
+
+                        //check if the question has grammar rules to strengthen them to the student because of his/her right answer
+                        if ($question->question->grammar_rules) {
+                            foreach ($question->question->grammar_rules as $grammar_rule) {
+                                $student_learned_rule = StudentsGrammarRule::where("student_id", "=", $user_id)
+                                    ->where("rule_id", "=", $grammar_rule->id)
+                                    ->first();
+                                if ($student_learned_rule) { //in case the student had learned this rule before answering this question>> the rule strength will increase +1
+                                    $student_learned_rule->strength += 1;
+                                    $student_learned_rule->save();
+                                }
+                            }
+                        }
+                        //return response
+                        return $response;
+                    }
+                    ################### </right_answer_check> ###############################
+
+                    ############### in case of wrong answer ##############################
+                    //in case of student's wrong answers>> the right above code will be ignored and the following will be returned 
+                    if(!$all_answers_right){
+                        $response["success"] = 1; //this is to show that everything is OK and move to the next question
+
+                        //if quiz show_comments option is enabled>>send back the comments
+                        
+                        $response["right"] = "0";
+                        $response["comment"] = $question->question->comment_wrong;
+                        
+                        //save student's answers
+                        $question->answered_right = 0;
+                        $question->student_answers = $student_answers;
+                        $question->save();
+
+                        //collect statistics of how many times this question has been answered
+                        $question_details = $question->question;
+                        $question_details->total_answered_times += 1;
+                        $question_details->save();
+
+                        //check if the question has vocab and if the student studied them before>>if not, add them to the student with 0 strength
+                        if ($question->question->vocab) {
+                            foreach ($question->question->vocab as $word) {
+                                $student_learned_word = StudentsVocab::where("student_id", $user_id)
+                                    ->where("word_id", $word->id)
+                                    ->first();
+                                if ($student_learned_word) { //in case the student had learned this word before answering this question>> the word strength will decrease -1
+                                    $student_learned_word->strength -= 1;
+                                    $student_learned_word->save();
+                                }
+                            }
+                        }
+
+                        //check if the question has grammar rules and if the student studied them before>>if not, add it to the student with 0 strength
+                        if ($question->question->grammar_rules) {
+                            foreach ($question->question->grammar_rules as $grammar_rule) {
+                                $student_learned_rule = StudentsGrammarRule::where("student_id", $user_id)
+                                    ->where("rule_id", $grammar_rule->id)
+                                    ->first();
+                                if ($student_learned_rule) {
+                                    //in case the student has learned this rule before answering this question>> the rule strength will decrease -1 because of his/her wrong answer
+                                    $student_learned_rule->strength -= 1;
+                                    $student_learned_rule->save();
+                                }
+                            }
+                        }
+
+                        //return response
+                        return $response;
+                    }
+                    ################# End in case of wrong answer ######################
+                break;
             }
         } catch (\Exception $ex) {
             return ["error" => $ex->getMessage()];
