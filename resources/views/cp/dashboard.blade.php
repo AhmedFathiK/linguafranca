@@ -196,7 +196,7 @@
         <!-- row closed -->
     @endif
 	@if($hasAbility['view_leads_history'])
-		<div class="row pb-3">
+		<div class="row pb-3 pt-3">
 			<div class="col-md-12 ">Get A Lead</div>
 			<div class="col-md-12 col-lg-12 col-xl-4">
 				<select name="leads_search" id="leads_search"></select>
