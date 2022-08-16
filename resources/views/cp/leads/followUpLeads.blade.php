@@ -36,15 +36,19 @@
         </div>
     </div>
     <div class="d-flex my-xl-auto right-content">
-        @if ($lead->state == "Active")
-            <div class="pr-1 mb-3 mb-xl-0">
-                <button type="submit" data-toggle="modal" data-target="#deadModal" class="btn btn-danger btn-icon mr-2"><i class="fas fa-skull-crossbones"></i></button>
-            </div>
+        @if ($hasAbility["follow_up_leads"] or $hasAbility["edit_leads"])
+            @if ($lead->state == "Active")
+                <div class="pr-1 mb-3 mb-xl-0">
+                    <button type="submit" data-toggle="modal" data-target="#deadModal" class="btn btn-danger btn-icon mr-2"><i class="fas fa-skull-crossbones"></i></button>
+                </div>
+            @endif
         @endif
-        @if (in_array($lead->state, ["Active", "Dead", "Done"]))
-            <div class="pr-1 mb-3 mb-xl-0">
-                <button type="submit" data-toggle="modal" data-target="#archiveModal" class="btn btn-secondary btn-icon mr-2"><i class="fas fa-archive"></i></button>
-            </div>
+        @if ($hasAbility["follow_up_leads"] or $hasAbility["edit_leads"])
+            @if (in_array($lead->state, ["Active", "Dead", "Done"]))
+                <div class="pr-1 mb-3 mb-xl-0">
+                    <button type="submit" data-toggle="modal" data-target="#archiveModal" class="btn btn-secondary btn-icon mr-2"><i class="fas fa-archive"></i></button>
+                </div>
+            @endif
         @endif
         <div class="pr-1 mb-3 mb-xl-0">
             <button type="button" id="refresh_table" class="btn btn-warning  btn-icon mr-2"><i class="mdi mdi-refresh"></i></button>
