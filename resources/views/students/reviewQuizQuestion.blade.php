@@ -3,7 +3,7 @@
         {{$next_question->question->title}}
     </div>
     <div class="question-text">
-        {{$next_question->question->question}}
+        {!!safeHtml($next_question->question->question)!!}
     </div>
     <div class="question-answers">
         @switch($next_question->question->type['slug'])
