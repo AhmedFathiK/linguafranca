@@ -461,9 +461,11 @@ class LeadsController extends Controller
         }
 
         //it will throw 404 in case the lead is not assigned to the current user (unless a supervisor)
-        if(!$hasAbility['edit_leads'] or !$hasAbility['add_leads']){
-            if($lead->sales_employee_id != session()->get("user")){
-                abort(404);
+        if(!$hasAbility['edit_leads']){
+            if (!$hasAbility['add_leads']) {//this permission is checked here for people with less superiority
+                if($lead->sales_employee_id != session()->get("user")){
+                    abort(404);
+                }
             }
         }
         ############################### </check_permissions> ############################
