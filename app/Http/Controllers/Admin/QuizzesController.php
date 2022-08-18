@@ -251,9 +251,6 @@ class QuizzesController extends Controller
         ->get();
         $hasAbility['edit_quizzes'] = hasAbility('edit_quizzes');
         $index = 1;
-        foreach($questions as $question){
-            $question->tags = explode(',', $question->tags);
-        }
         return view('cp.quizzes.showQuiz', compact('questions', 'hasAbility', 'index', 'quiz'));
     }
 

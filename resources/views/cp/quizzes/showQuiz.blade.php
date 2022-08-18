@@ -56,7 +56,7 @@
                                         <td>
                                             <ul class="tags_list">
                                                 @foreach ($question->tags as  $tag)
-                                                    <li>{{$tag}}</li>
+                                                    <li>{{$tag->name}}</li>
                                                 @endforeach
                                             </ul>
                                         </td>

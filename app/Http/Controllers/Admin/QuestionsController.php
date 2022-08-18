@@ -139,7 +139,7 @@ class QuestionsController extends Controller
             }
 
             //add tag to tags table in case it doesn't exist in it (they are new)
-            $new_added_tags_ids = []; //I will put the new generated ids of the new tags in te array
+            $new_added_tags_ids = []; //I will put the new generated ids of the new tags in the array
             foreach ($request->tags as $tag) {
                 //if the $tag doesn't exist, this means it's new.
                 if(!in_array($tag, $existed_tags_ids)){
@@ -276,7 +276,7 @@ class QuestionsController extends Controller
                     }
         
                     //add tag to tags table in case it doesn't exist in it (they are new)
-                    $new_added_tags_ids = []; //I will put the new generated ids of the new tags in te array
+                    $new_added_tags_ids = []; //I will put the new generated ids of the new tags in the array
                     foreach ($request->tags as $tag) {
                         //if the $tag doesn't exist, this means it's new.
                         if(!in_array($tag, $existed_tags_ids)){
