@@ -469,8 +469,17 @@
                                             '<i class="fas fa-circle fa-stack-2x"></i>'+
                                             '<i class="fas fa-trash-alt fa-stack-1x"></i>'+
                                         '</span>'+
+                                    '</a> '
+                                @endif
+                                @if ($hasAbility["add_questions"])
+                                    +'<a href="javascript:void(0)" data-toggle="modal" data-process="copy" data-target="#questionModal" data-questionid="'+data+'" title="Copy The Question">'+
+                                        '<span class="fa-stack" style="vertical-align: top;">'+
+                                            '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                            '<i class="fas fa-copy fa-stack-1x"></i>'+
+                                        '</span>'+
                                     '</a>'
-                                @endif;
+                                @endif
+                                + '';
                             return buttons;
                         },
                         className: "actionsIcons",
@@ -718,7 +727,6 @@
                 // modal of adding and editing a question
                 $(document).on('show.bs.modal','#questionModal', function (event) {
                     var button = $(event.relatedTarget); // Button that triggered the modal
-                    var question_id = button.data('questionid'); // Extract info from data-* attributes
                     var modal = $(this);
                     var row = $("#question_" + question_id);
                     $("#audio_preview").hide(); //{{--hide audio player until data loads (if there's an audio it will show again after loading)--}}
@@ -741,6 +749,7 @@
                         $('#question_type').closest("div[class=form-group]").show();
                         $("#question_type").val("multiple_choice_question").trigger("change");
                     }else if (button.data('process') == "edit"){
+                        var question_id = button.data('questionid'); // Extract info from data-* attributes
                         $("#question").find('input[name="_method"]').val("Patch");
                         $("#question").attr('action', "{{route('update.question', ['dictionary'=>$dictionary->id])}}/"+ question_id);
                         $("#question_title").val("Loading...");
@@ -758,170 +767,354 @@
 
                         //{{--load data of the question via ajax--}}
                         $.ajax({
-                        url: "{{route('get.question.ajax', ['dictionary'=>$dictionary->id])}}/" + question_id,
-                        type: 'post',
-                        data: {
-                            "_token": '{{csrf_token()}}'
-                        },
-                        success:function(Messages){
-                            for (var key in Messages) {
-                                if (key == "question"){//{{--if there is no error--}}
-                                    var question_title              = Messages['question']['title'];
-                                    var question_text               = Messages['question']['question'];
-                                    var audio                       = Messages['question']['audio'];
-                                    var right_answer_comment        = Messages['question']['comment_right'];
-                                    var wrong_answer_comment        = Messages['question']['comment_wrong'];
-                                    var tags                        = Messages['question']['tags'];
-                                    var vocabulary                  = Messages['question']['vocab'];
-                                    var grammar_rules               = Messages['question']['grammar_rules'];
-                                    var native                      = Messages['question']['native'];
+                            url: "{{route('get.question.ajax', ['dictionary'=>$dictionary->id])}}/" + question_id,
+                            type: 'post',
+                            data: {
+                                "_token": '{{csrf_token()}}'
+                            },
+                            success:function(Messages){
+                                for (var key in Messages) {
+                                    if (key == "question"){//{{--if there is no error--}}
+                                        var question_title              = Messages['question']['title'];
+                                        var question_text               = Messages['question']['question'];
+                                        var audio                       = Messages['question']['audio'];
+                                        var right_answer_comment        = Messages['question']['comment_right'];
+                                        var wrong_answer_comment        = Messages['question']['comment_wrong'];
+                                        var tags                        = Messages['question']['tags'];
+                                        var vocabulary                  = Messages['question']['vocab'];
+                                        var grammar_rules               = Messages['question']['grammar_rules'];
+                                        var native                      = Messages['question']['native'];
 
-                                    $("#native_site_question_" + native).prop("checked", true);
-                                    $("#question_title").val(question_title);
-                                    $("#right_answer_comment").val(right_answer_comment);
-                                    $("#wrong_answer_comment").val(wrong_answer_comment);
-                                    $("#question_text").summernote("code", question_text);
-                                    
-                                    if(audio != '' && audio != null){
-                                        $("#track").attr('src', audio);
-                                        $("#audio_preview").show();
-                                    }else{
-                                        $("#track").attr('src', '');
-                                    }
-                                    //tags
-                                    $('#tags').val("").empty();
-                                    for(tag_key in tags){
-                                        var tag = tags[tag_key];
-                                        $("#tags").append("<option value='" + tag['id'] + "' selected>" + tag['name'] + "</option>");
-                                    }
-                                    $("#tags").trigger('change');
+                                        $("#native_site_question_" + native).prop("checked", true);
+                                        $("#question_title").val(question_title);
+                                        $("#right_answer_comment").val(right_answer_comment);
+                                        $("#wrong_answer_comment").val(wrong_answer_comment);
+                                        $("#question_text").summernote("code", question_text);
+                                        
+                                        if(audio != '' && audio != null){
+                                            $("#track").attr('src', audio);
+                                            $("#audio_preview").show();
+                                        }else{
+                                            $("#track").attr('src', '');
+                                        }
+                                        //tags
+                                        $('#tags').val("").empty();
+                                        for(tag_key in tags){
+                                            var tag = tags[tag_key];
+                                            $("#tags").append("<option value='" + tag['id'] + "' selected>" + tag['name'] + "</option>");
+                                        }
+                                        $("#tags").trigger('change');
 
-                                    //vocab
-                                    $('#vocab').val("").empty();
-                                    for(vocab_key in vocabulary){
-                                        var vocab = vocabulary[vocab_key];
-                                        $("#vocab").append("<option value='" + vocab['id'] + "' selected>" + vocab['word'] + "</option>");
-                                    }
-                                    $("#vocab").trigger('change');
+                                        //vocab
+                                        $('#vocab').val("").empty();
+                                        for(vocab_key in vocabulary){
+                                            var vocab = vocabulary[vocab_key];
+                                            $("#vocab").append("<option value='" + vocab['id'] + "' selected>" + vocab['word'] + "</option>");
+                                        }
+                                        $("#vocab").trigger('change');
 
-                                    //grammar_rules
-                                    $('#grammar_rules').val("").empty();
-                                    for(grammar_rule_key in grammar_rules){
-                                        var grammar_rule = grammar_rules[grammar_rule_key];
-                                        $("#grammar_rules").append("<option value='" + grammar_rule['id'] + "' selected>" + grammar_rule['name'] + "</option>");
-                                    }
-                                    $("#grammar_rules").trigger('change');
-                                    
+                                        //grammar_rules
+                                        $('#grammar_rules').val("").empty();
+                                        for(grammar_rule_key in grammar_rules){
+                                            var grammar_rule = grammar_rules[grammar_rule_key];
+                                            $("#grammar_rules").append("<option value='" + grammar_rule['id'] + "' selected>" + grammar_rule['name'] + "</option>");
+                                        }
+                                        $("#grammar_rules").trigger('change');
+                                        
 
-                                    //answers fields
-                                    $('.answers_type').hide();
-                                    $( "#question_type option" ).val(Messages['question']['type']['slug']).trigger("change");
-                                    $("#"+ Messages['question']['type']['slug']).fadeIn();
+                                        //answers fields
+                                        $('.answers_type').hide();
+                                        $( "#question_type option" ).val(Messages['question']['type']['slug']).trigger("change");
+                                        $("#"+ Messages['question']['type']['slug']).fadeIn();
 
-                                    var answers = Messages['question']['answers'];
-                                    var MSQs_types = ['multiple_choice_question', 'multiple_answer_question', 'true_false_question']; // put the MCQs types in one array as ther have the same html structure
-                                    if(jQuery.inArray(Messages['question']['type']['slug'], MSQs_types) != -1) { //check if the type of this question is one of the MCQs types
-                                        if(answers.length <= 2 ){//in case the answers are only 2, so no need to add new rows to show answers as ther are 2 row by default
-                                            switch (Messages['question']['type']['slug']) {
-                                                case 'multiple_choice_question':
-                                                    $("#mcq_answer_row_1 input[type=text]").val(answers[0]['answer']);
-                                                    if(answers[0]['right'] == 1){
-                                                        $("#mcq_answer_row_1 input[type=radio]").prop("checked", true);
-                                                    }else{
-                                                        $("#mcq_answer_row_1 input[type=radio]").prop("checked", false);
-                                                    }
-                                                    
-                                                    $("#mcq_answer_row_2 input[type=text]").val(answers[1]['answer']);
-                                                    if(answers[1]['right'] == 1){
-                                                        $("#mcq_answer_row_2 input[type=radio]").prop("checked", true);
-                                                    }else{
-                                                        $("#mcq_answer_row_2 input[type=radio]").prop("checked", false);
-                                                    }
-                                                break;
-                                                case 'multiple_answer_question':
-                                                    $("#maq_answer_row_1 input[type=text]").val(answers[0]['answer']);
-                                                    if(answers[0]['right'] == 1){
-                                                        $("#maq_answer_row_1 input[type=checkbox]").prop("checked", true);
-                                                    }else{
-                                                        $("#maq_answer_row_1 input[type=checkbox]").prop("checked", false);
-                                                    }
-                                                    
-                                                    $("#maq_answer_row_2 input[type=text]").val(answers[1]['answer']);
-                                                    if(answers[1]['right'] == 1){
-                                                        $("#maq_answer_row_2 input[type=checkbox]").prop("checked", true);
-                                                    }else{
-                                                        $("#maq_answer_row_2 input[type=checkbox]").prop("checked", false);
-                                                    }
-                                                break;
-                                            
-                                                default:
+                                        var answers = Messages['question']['answers'];
+                                        var MSQs_types = ['multiple_choice_question', 'multiple_answer_question', 'true_false_question']; // put the MCQs types in one array as ther have the same html structure
+                                        if(jQuery.inArray(Messages['question']['type']['slug'], MSQs_types) != -1) { //check if the type of this question is one of the MCQs types
+                                            if(answers.length <= 2 ){//in case the answers are only 2, so no need to add new rows to show answers as ther are 2 row by default
+                                                switch (Messages['question']['type']['slug']) {
+                                                    case 'multiple_choice_question':
+                                                        $("#mcq_answer_row_1 input[type=text]").val(answers[0]['answer']);
+                                                        if(answers[0]['right'] == 1){
+                                                            $("#mcq_answer_row_1 input[type=radio]").prop("checked", true);
+                                                        }else{
+                                                            $("#mcq_answer_row_1 input[type=radio]").prop("checked", false);
+                                                        }
+                                                        
+                                                        $("#mcq_answer_row_2 input[type=text]").val(answers[1]['answer']);
+                                                        if(answers[1]['right'] == 1){
+                                                            $("#mcq_answer_row_2 input[type=radio]").prop("checked", true);
+                                                        }else{
+                                                            $("#mcq_answer_row_2 input[type=radio]").prop("checked", false);
+                                                        }
                                                     break;
+                                                    case 'multiple_answer_question':
+                                                        $("#maq_answer_row_1 input[type=text]").val(answers[0]['answer']);
+                                                        if(answers[0]['right'] == 1){
+                                                            $("#maq_answer_row_1 input[type=checkbox]").prop("checked", true);
+                                                        }else{
+                                                            $("#maq_answer_row_1 input[type=checkbox]").prop("checked", false);
+                                                        }
+                                                        
+                                                        $("#maq_answer_row_2 input[type=text]").val(answers[1]['answer']);
+                                                        if(answers[1]['right'] == 1){
+                                                            $("#maq_answer_row_2 input[type=checkbox]").prop("checked", true);
+                                                        }else{
+                                                            $("#maq_answer_row_2 input[type=checkbox]").prop("checked", false);
+                                                        }
+                                                    break;
+                                                
+                                                    default:
+                                                        break;
+                                                }
+                                            }else{//in case the answers are more than two answers
+                                                $(".additional-row").remove(); //remove all of the other additional rows if existed and leave only the first 2 default rows
+                                                var count = 1;
+                                                for(answer_key in answers){
+                                                    if(answers[answer_key]["right"] == 1){// in case the answer is among the right answers, it will be checked
+                                                        if(count<=2){ // check this to put the first two answers in the default existing inputs
+                                                            switch (Messages['question']['type']['slug']) {
+                                                                case 'multiple_choice_question':
+                                                                    $("#mcq_answer_row_"+count+" input[type=text]").val(answers[answer_key]['answer']);
+                                                                    $("#mcq_answer_row_"+count+" input[type=radio]").prop("checked", true);
+                                                                break;
+                                                                case 'multiple_answer_question':
+                                                                    $("#maq_answer_row_"+count+" input[type=text]").val(answers[answer_key]['answer']);
+                                                                    $("#maq_answer_row_"+count+" input[type=checkbox]").prop("checked", true);
+                                                                break;
+                                                            }
+                                                        }else{//add additional answers in new rows
+                                                            addAnswerRow(answers[answer_key]["answer"], 'checked');
+                                                        }
+                                                        count++;
+                                                    }else{// in case the answers is wrong, the readio or checknox won't be checked [just add the answers texts]
+                                                        if(count<=2){ // check this to put the first two answers in the default existing inputs
+                                                            switch (Messages['question']['type']['slug']) {
+                                                                case 'multiple_choice_question':
+                                                                    $("#mcq_answer_row_"+count+" input[type=text]").val(answers[answer_key]['answer']);
+                                                                break;
+                                                                case 'multiple_answer_question':
+                                                                    $("#maq_answer_row_"+count+" input[type=text]").val(answers[answer_key]['answer']);
+                                                                break;
+                                                            }
+                                                        }else{//add additional answers in new rows
+                                                            addAnswerRow(answers[answer_key]["answer"]);
+                                                        }
+                                                        count++;
+                                                    }
+                                                    
+                                                }
                                             }
-                                        }else{//in case the answers are more than two answers
+                                        }else if(Messages['question']['type']['slug'] == "fill_in_blanks_question"){
+                                            
+                                            $('#fill_in_blanks_question').fadeIn();
                                             $(".additional-row").remove(); //remove all of the other additional rows if existed and leave only the first 2 default rows
                                             var count = 1;
                                             for(answer_key in answers){
-                                                if(answers[answer_key]["right"] == 1){// in case the answer is among the right answers, it will be checked
-                                                    if(count<=2){ // check this to put the first two answers in the default existing inputs
-                                                        switch (Messages['question']['type']['slug']) {
-                                                            case 'multiple_choice_question':
-                                                                $("#mcq_answer_row_"+count+" input[type=text]").val(answers[answer_key]['answer']);
-                                                                $("#mcq_answer_row_"+count+" input[type=radio]").prop("checked", true);
-                                                            break;
-                                                            case 'multiple_answer_question':
-                                                                $("#maq_answer_row_"+count+" input[type=text]").val(answers[answer_key]['answer']);
-                                                                $("#maq_answer_row_"+count+" input[type=checkbox]").prop("checked", true);
-                                                            break;
-                                                        }
-                                                    }else{//add additional answers in new rows
-                                                        addAnswerRow(answers[answer_key]["answer"], 'checked');
-                                                    }
-                                                    count++;
-                                                }else{// in case the answers is wrong, the readio or checknox won't be checked [just add the answers texts]
-                                                    if(count<=2){ // check this to put the first two answers in the default existing inputs
-                                                        switch (Messages['question']['type']['slug']) {
-                                                            case 'multiple_choice_question':
-                                                                $("#mcq_answer_row_"+count+" input[type=text]").val(answers[answer_key]['answer']);
-                                                            break;
-                                                            case 'multiple_answer_question':
-                                                                $("#maq_answer_row_"+count+" input[type=text]").val(answers[answer_key]['answer']);
-                                                            break;
-                                                        }
-                                                    }else{//add additional answers in new rows
-                                                        addAnswerRow(answers[answer_key]["answer"]);
-                                                    }
-                                                    count++;
+                                                if(count<=1){ // check this to put the first two answers in the default existing inputs
+                                                    $("#fib_answer_"+count).val(answers[answer_key]);
+                                                }else{//add additional answers in new rows
+                                                    addAnswerRow(answers[answer_key]);
                                                 }
-                                                
+                                                count++;
                                             }
                                         }
-                                    }else if(Messages['question']['type']['slug'] == "fill_in_blanks_question"){
-                                        
-                                        $('#fill_in_blanks_question').fadeIn();
-                                        $(".additional-row").remove(); //remove all of the other additional rows if existed and leave only the first 2 default rows
-                                        var count = 1;
-                                        for(answer_key in answers){
-                                            if(count<=1){ // check this to put the first two answers in the default existing inputs
-                                                $("#fib_answer_"+count).val(answers[answer_key]);
-                                            }else{//add additional answers in new rows
-                                                addAnswerRow(answers[answer_key]);
-                                            }
-                                            count++;
-                                        }
+                                    }else if (key == "error") {//{{--if there is a handeled error--}}
+                                        toastr.error(Messages[key]);
+                                        $("#closeQuestionModal").click();
+                                    }else if(key != "question" && key != "error"){//{{--if there is another validation error or an unhandeled one--}}
+                                        toastr.error(Messages[key]);
+                                        $("#closeQuestionModal").click();
                                     }
-                                }else if (key == "error") {//{{--if there is a handeled error--}}
-                                    toastr.error(Messages[key]);
-                                    $("#closeQuestionModal").click();
-                                }else if(key != "question" && key != "error"){//{{--if there is another validation error or an unhandeled one--}}
-                                    toastr.error(Messages[key]);
-                                    $("#closeQuestionModal").click();
                                 }
-                            }
-                        },
-                        error: function(XMLHttpRequest, textStatus, errorThrown) {
-                            toastr.error("Failed to load data.");
-                        } 
-                    })
+                            },
+                            error: function(XMLHttpRequest, textStatus, errorThrown) {
+                                toastr.error("Failed to load data.");
+                            } 
+                        })
+                    }else if (button.data('process') == "copy"){
+                        var question_id = button.data('questionid'); // Extract info from data-* attributes
+                        $("#question").find('input[name="_method"]').val("Post");
+                        $("#question").attr('action', "{{route('store.question', ['dictionary'=>$dictionary->id])}}");
+                        $("#question_title").val("Loading...");
+                        $("#question_text").val("Loading...");
+                        $("#right_answer_comment").val("Loading...");
+                        $("#wrong_answer_comment").val("Loading...");
+                        $("#question_text").summernote("code", "Loading...");
+                        $("#audio").val('');
+                        $("#track").attr('src', '');
+                        $("#questionsubmitBtn").html("Create");
+                        $("#delete_audio").prop("checked", false);
+                        $("#native_site_question_1").prop("checked", true);
+
+                        //answers' type
+                        $('#question_type').closest("div[class=form-group]").hide();
+
+                        //{{--load data of the question via ajax--}}
+                        $.ajax({
+                            url: "{{route('get.question.ajax', ['dictionary'=>$dictionary->id])}}/" + question_id,
+                            type: 'post',
+                            data: {
+                                "_token": '{{csrf_token()}}'
+                            },
+                            success:function(Messages){
+                                for (var key in Messages) {
+                                    if (key == "question"){//{{--if there is no error--}}
+                                        var question_title              = Messages['question']['title'];
+                                        var question_text               = Messages['question']['question'];
+                                        var audio                       = Messages['question']['audio'];
+                                        var right_answer_comment        = Messages['question']['comment_right'];
+                                        var wrong_answer_comment        = Messages['question']['comment_wrong'];
+                                        var tags                        = Messages['question']['tags'];
+                                        var vocabulary                  = Messages['question']['vocab'];
+                                        var grammar_rules               = Messages['question']['grammar_rules'];
+                                        var native                      = Messages['question']['native'];
+
+                                        $("#native_site_question_" + native).prop("checked", true);
+                                        $("#question_title").val(question_title);
+                                        $("#right_answer_comment").val(right_answer_comment);
+                                        $("#wrong_answer_comment").val(wrong_answer_comment);
+                                        $("#question_text").summernote("code", question_text);
+                                        
+                                        if(audio != '' && audio != null){
+                                            $("#track").attr('src', audio);
+                                            $("#audio_preview").show();
+                                        }else{
+                                            $("#track").attr('src', '');
+                                        }
+                                        //tags
+                                        $('#tags').val("").empty();
+                                        for(tag_key in tags){
+                                            var tag = tags[tag_key];
+                                            $("#tags").append("<option value='" + tag['id'] + "' selected>" + tag['name'] + "</option>");
+                                        }
+                                        $("#tags").trigger('change');
+
+                                        //vocab
+                                        $('#vocab').val("").empty();
+                                        for(vocab_key in vocabulary){
+                                            var vocab = vocabulary[vocab_key];
+                                            $("#vocab").append("<option value='" + vocab['id'] + "' selected>" + vocab['word'] + "</option>");
+                                        }
+                                        $("#vocab").trigger('change');
+
+                                        //grammar_rules
+                                        $('#grammar_rules').val("").empty();
+                                        for(grammar_rule_key in grammar_rules){
+                                            var grammar_rule = grammar_rules[grammar_rule_key];
+                                            $("#grammar_rules").append("<option value='" + grammar_rule['id'] + "' selected>" + grammar_rule['name'] + "</option>");
+                                        }
+                                        $("#grammar_rules").trigger('change');
+                                        
+
+                                        //answers fields
+                                        $('.answers_type').hide();
+                                        $( "#question_type option" ).val(Messages['question']['type']['slug']).trigger("change");
+                                        $("#"+ Messages['question']['type']['slug']).fadeIn();
+
+                                        var answers = Messages['question']['answers'];
+                                        var MSQs_types = ['multiple_choice_question', 'multiple_answer_question', 'true_false_question']; // put the MCQs types in one array as ther have the same html structure
+                                        if(jQuery.inArray(Messages['question']['type']['slug'], MSQs_types) != -1) { //check if the type of this question is one of the MCQs types
+                                            if(answers.length <= 2 ){//in case the answers are only 2, so no need to add new rows to show answers as ther are 2 row by default
+                                                switch (Messages['question']['type']['slug']) {
+                                                    case 'multiple_choice_question':
+                                                        $("#mcq_answer_row_1 input[type=text]").val(answers[0]['answer']);
+                                                        if(answers[0]['right'] == 1){
+                                                            $("#mcq_answer_row_1 input[type=radio]").prop("checked", true);
+                                                        }else{
+                                                            $("#mcq_answer_row_1 input[type=radio]").prop("checked", false);
+                                                        }
+                                                        
+                                                        $("#mcq_answer_row_2 input[type=text]").val(answers[1]['answer']);
+                                                        if(answers[1]['right'] == 1){
+                                                            $("#mcq_answer_row_2 input[type=radio]").prop("checked", true);
+                                                        }else{
+                                                            $("#mcq_answer_row_2 input[type=radio]").prop("checked", false);
+                                                        }
+                                                    break;
+                                                    case 'multiple_answer_question':
+                                                        $("#maq_answer_row_1 input[type=text]").val(answers[0]['answer']);
+                                                        if(answers[0]['right'] == 1){
+                                                            $("#maq_answer_row_1 input[type=checkbox]").prop("checked", true);
+                                                        }else{
+                                                            $("#maq_answer_row_1 input[type=checkbox]").prop("checked", false);
+                                                        }
+                                                        
+                                                        $("#maq_answer_row_2 input[type=text]").val(answers[1]['answer']);
+                                                        if(answers[1]['right'] == 1){
+                                                            $("#maq_answer_row_2 input[type=checkbox]").prop("checked", true);
+                                                        }else{
+                                                            $("#maq_answer_row_2 input[type=checkbox]").prop("checked", false);
+                                                        }
+                                                    break;
+                                                
+                                                    default:
+                                                        break;
+                                                }
+                                            }else{//in case the answers are more than two answers
+                                                $(".additional-row").remove(); //remove all of the other additional rows if existed and leave only the first 2 default rows
+                                                var count = 1;
+                                                for(answer_key in answers){
+                                                    if(answers[answer_key]["right"] == 1){// in case the answer is among the right answers, it will be checked
+                                                        if(count<=2){ // check this to put the first two answers in the default existing inputs
+                                                            switch (Messages['question']['type']['slug']) {
+                                                                case 'multiple_choice_question':
+                                                                    $("#mcq_answer_row_"+count+" input[type=text]").val(answers[answer_key]['answer']);
+                                                                    $("#mcq_answer_row_"+count+" input[type=radio]").prop("checked", true);
+                                                                break;
+                                                                case 'multiple_answer_question':
+                                                                    $("#maq_answer_row_"+count+" input[type=text]").val(answers[answer_key]['answer']);
+                                                                    $("#maq_answer_row_"+count+" input[type=checkbox]").prop("checked", true);
+                                                                break;
+                                                            }
+                                                        }else{//add additional answers in new rows
+                                                            addAnswerRow(answers[answer_key]["answer"], 'checked');
+                                                        }
+                                                        count++;
+                                                    }else{// in case the answers is wrong, the readio or checknox won't be checked [just add the answers texts]
+                                                        if(count<=2){ // check this to put the first two answers in the default existing inputs
+                                                            switch (Messages['question']['type']['slug']) {
+                                                                case 'multiple_choice_question':
+                                                                    $("#mcq_answer_row_"+count+" input[type=text]").val(answers[answer_key]['answer']);
+                                                                break;
+                                                                case 'multiple_answer_question':
+                                                                    $("#maq_answer_row_"+count+" input[type=text]").val(answers[answer_key]['answer']);
+                                                                break;
+                                                            }
+                                                        }else{//add additional answers in new rows
+                                                            addAnswerRow(answers[answer_key]["answer"]);
+                                                        }
+                                                        count++;
+                                                    }
+                                                    
+                                                }
+                                            }
+                                        }else if(Messages['question']['type']['slug'] == "fill_in_blanks_question"){
+                                            
+                                            $('#fill_in_blanks_question').fadeIn();
+                                            $(".additional-row").remove(); //remove all of the other additional rows if existed and leave only the first 2 default rows
+                                            var count = 1;
+                                            for(answer_key in answers){
+                                                if(count<=1){ // check this to put the first two answers in the default existing inputs
+                                                    $("#fib_answer_"+count).val(answers[answer_key]);
+                                                }else{//add additional answers in new rows
+                                                    addAnswerRow(answers[answer_key]);
+                                                }
+                                                count++;
+                                            }
+                                        }
+                                    }else if (key == "error") {//{{--if there is a handeled error--}}
+                                        toastr.error(Messages[key]);
+                                        $("#closeQuestionModal").click();
+                                    }else if(key != "question" && key != "error"){//{{--if there is another validation error or an unhandeled one--}}
+                                        toastr.error(Messages[key]);
+                                        $("#closeQuestionModal").click();
+                                    }
+                                }
+                            },
+                            error: function(XMLHttpRequest, textStatus, errorThrown) {
+                                toastr.error("Failed to load data.");
+                            } 
+                        })
                     }
                 });
 
