@@ -1,11 +1,11 @@
-@extends('layouts.admin-master')
+@extends('layouts.student-master')
 
 @section('css')
     <style>
         .lesson-wrapper {
             max-width: 1600px;
             margin: 0 auto;
-            padding: 30px;
+            padding: 30px 0;
         }
 
         .lesson-header {
@@ -88,6 +88,12 @@
             border-radius: 20px;
             -webkit-box-shadow: 0px 10px 13px -7px #000000, 5px 5px 15px 5px rgba(0, 0, 0, 0);
             box-shadow: 0px 10px 13px -7px #000000, 5px 5px 15px 5px rgba(0, 0, 0, 0);
+        }
+        #left-col{
+            padding: 0 5px 0 0;
+        }
+        #right-col{
+            padding: 0 0 0 5px;
         }
         .word-container{
             background-color: pink;
@@ -195,10 +201,10 @@
                                 <div class="col-12">
                                     <div class="row">
                                         <div class="col-12 col-md-6" id="left-col">
-                                            <div class="row">
+                                            <div class="row m-0">
                                                     @foreach ($lesson->vocab as $word)
                                                         @if ($loop->iteration%2 != 0)
-                                                            <div class="col-12 word-wrapper padding-10">
+                                                            <div class="col-12 word-wrapper pb-1">
                                                                 <div class="row word-container">
                                                                     <div class="col-12 col-md-4 col-xl-3 word-image">
                                                                         @if($word->image)
@@ -229,7 +235,7 @@
                                                     @if ($lesson->instructor_additions)
                                                         @foreach ($lesson->instructor_additions->vocab as $word)
                                                             @if ($loop->iteration%2 != 0)
-                                                                <div class="col-12 word-wrapper padding-10">
+                                                                <div class="col-12 word-wrapper pb-1">
                                                                     <div class="row word-container">
                                                                         <div class="col-12 col-md-4 col-xl-3 word-image">
                                                                             @if($word->image)
@@ -260,10 +266,10 @@
                                             </div>
                                         </div>
                                         <div class="col-12 col-md-6" id="right-col">
-                                            <div class="row">
+                                            <div class="row m-0">
                                                 @foreach ($lesson->vocab as $word)
                                                     @if ($loop->iteration%2 == 0)
-                                                        <div class="col-12 word-wrapper padding-10">
+                                                        <div class="col-12 word-wrapper pb-1">
                                                             <div class="row word-container">
                                                                 <div class="col-12 col-md-4 col-xl-3 word-image">
                                                                     @if($word->image)
@@ -293,7 +299,7 @@
                                                 @if ($lesson->instructor_additions)
                                                     @foreach ($lesson->instructor_additions->vocab as $word)
                                                             @if ($loop->iteration%2 == 0)
-                                                                <div class="col-12 word-wrapper padding-10">
+                                                                <div class="col-12 word-wrapper pb-1">
                                                                     <div class="row word-container">
                                                                         <div class="col-12 col-md-4 col-xl-3 word-image">
                                                                             @if($word->image)
