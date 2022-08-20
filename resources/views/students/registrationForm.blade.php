@@ -154,7 +154,7 @@
 					for (var key in Messages) {
 						if (key == "success"){//{{--if there is no error--}}
 							toastr.success(Messages[key]);
-                            window.location.replace('{{url('/')}}');
+                            location.reload();
 						}else if (key == "error") {//{{--if there is a handeled error--}}
 							toastr.error(Messages[key]);
 						}else {//{{--if there is another validation error or an unhandeled one--}}
