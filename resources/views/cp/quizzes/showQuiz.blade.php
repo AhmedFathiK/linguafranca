@@ -43,7 +43,20 @@
                                     <th class="searchable">Type</th>
                                     <th class="searchable">Tags</th>
                                     <th class="searchable">Vocab</th>
+                                    <th class="searchable">Grammar</th>
                                     <th>Actions</th>
+                                </tr>
+                                <tr>
+                                    <form autocomplete="off">
+                                        <th><button id="reset_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Title" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Question" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Type" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Tags" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Vocab" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Grammar" type="text"></th>
+                                        <th></th>
+                                    </form>
                                 </tr>
                             </thead>
                             <tbody>
@@ -64,6 +77,13 @@
                                             <ul class="tags_list">
                                                 @foreach ($question->vocab as  $word)
                                                     <li>{{$word['text']}}</li>
+                                                @endforeach
+                                            </ul>
+                                        </td>
+                                        <td>
+                                            <ul class="tags_list">
+                                                @foreach ($question->grammar_rules as  $rule)
+                                                    <li>{{$rule['text']}}</li>
                                                 @endforeach
                                             </ul>
                                         </td>
@@ -93,6 +113,7 @@
                                     <th class="searchable">Type</th>
                                     <th class="searchable">Tags</th>
                                     <th class="searchable">Vocab</th>
+                                    <th class="searchable">Grammar</th>
                                     <th>Actions</th>
                                 </tr>
                             </tfoot>
@@ -129,6 +150,23 @@
                 drawCallback: function () {
                     
                 }
+        });
+        $('#questions thead tr:eq(1) th').each(function(i) {
+            $(this).css({"text-align":"center", "padding":"12px"});
+
+            $('input, select', this).on('keyup change', function() {
+                if (table.column(i).search() !== this.value) {
+                    table
+                        .column(i)
+                        .search(this.value)
+                        .draw();
+                }
+            });
+        });
+        //reset table thead search inputs
+        $("#reset_table_search").click(function(){
+            $('.dataTable thead select2').val(null).trigger("change");
+            $('.searchable input').val(null).trigger("change");
         });
         table.buttons().container().appendTo('.table-buttons');
 

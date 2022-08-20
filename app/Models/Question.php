@@ -47,7 +47,7 @@ class Question extends Model
         if(is_array($value)){
             $results = GrammarRule::whereIn('id', $value)->get();
             foreach ($results as $result) {
-                $result->text =  $result->word; // for the compatiblity with select2
+                $result->text =  $result->name; // for the compatiblity with select2
             }
             return $results;
         }else{
