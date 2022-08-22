@@ -442,7 +442,7 @@ function secondsToTime($seconds, $delimiter = " ") {
  */
 function safeHtml($text, $allowed = "")
 {
-    $safe_html = strip_tags($text, '<p><a><abbr><acronym><audio><source><bdi><b><blockquote><caption><cite><col><colgroup><del><div><em><fieldset><figcaption><figure><font><h1><h2><h3><h4><h5><h6><hr><label><span><summary><sub><tbody><td><tfoot><th><thead><title><u><ul><img>'. $allowed);
+    $safe_html = strip_tags($text, '<p><a><abbr><acronym><audio><source><bdi><b><blockquote><caption><cite><col><colgroup><del><div><em><fieldset><figcaption><figure><font><h1><h2><h3><h4><h5><h6><hr><label><span><summary><sub><tbody><td><tfoot><th><thead><title><u><ul><li><img>'. $allowed);
     return $safe_html;
 }
 
