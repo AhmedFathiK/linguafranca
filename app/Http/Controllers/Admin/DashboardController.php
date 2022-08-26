@@ -30,11 +30,11 @@ class DashboardController extends Controller
         $startOfThisMonth = Carbon::now()->startOfMonth()->format('Y-m-d');
 
         ###################################### New Enrolments #######################################
-            $stats->new_enrolments_this_week = CoursesUser::whereDate("created_at", "<=", $today)
+            $stats->new_enrolments_this_month = CoursesUser::whereDate("created_at", "<=", $today)
                 ->whereDate("created_at", ">=", $startOfThisMonth)
                 ->count();
 
-            $stats->new_enrolments_last_week = CoursesUser::whereDate("created_at", "<=", $startOfLastWeek)
+            $stats->new_enrolments_last_month = CoursesUser::whereDate("created_at", "<=", $startOfLastMonth)
                 ->whereDate("created_at", ">=", $endOfLastMonth)
                 ->count();
 

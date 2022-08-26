@@ -67,20 +67,20 @@
                             <div class="d-flex">
                                 <div class="">
                                     <h4 class="tx-20 font-weight-bold mb-1 text-white">
-                                        {{ $stats->new_enrolments_this_week }}</h4>
+                                        {{ $stats->new_enrolments_this_month }}</h4>
                                     <p class="mb-0 tx-12 text-white op-7">Compared to last month</p>
                                 </div>
-                                @if ($stats->new_enrolments_this_week - $stats->new_enrolments_last_week >= 0)
+                                @if ($stats->new_enrolments_this_month - $stats->new_enrolments_last_month >= 0)
                                     <span class="float-right my-auto m{{ themeRTL('l') }}-auto">
                                         <i class="fas fa-arrow-circle-up text-white"></i>
                                         <span class="text-white op-7">
-                                            +{{ $stats->new_enrolments_this_week - $stats->new_enrolments_last_week }}</span>
+                                            +{{ $stats->new_enrolments_this_month - $stats->new_enrolments_last_month }}</span>
                                     </span>
                                 @else
                                     <span class="float-right my-auto m{{ themeRTL('l') }}-auto">
                                         <i class="fas fa-arrow-circle-down text-white"></i>
                                         <span class="text-white op-7">
-                                            -{{ $stats->new_enrolments_this_week - $stats->new_enrolments_last_week }}</span>
+                                            -{{ $stats->new_enrolments_this_month - $stats->new_enrolments_last_month }}</span>
                                     </span>
                                 @endif
                             </div>
