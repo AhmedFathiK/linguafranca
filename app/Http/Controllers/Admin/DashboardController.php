@@ -34,8 +34,8 @@ class DashboardController extends Controller
                 ->whereDate("created_at", ">=", $startOfThisMonth)
                 ->count();
 
-            $stats->new_enrolments_last_month = CoursesUser::whereDate("created_at", "<=", $startOfLastMonth)
-                ->whereDate("created_at", ">=", $endOfLastMonth)
+            $stats->new_enrolments_last_month = CoursesUser::whereDate("created_at", ">=", $startOfLastMonth)
+                ->whereDate("created_at", "<=", $endOfLastMonth)
                 ->count();
 
             //show line chart of enrolments for the last 14 days (array of dates of the last 14 days)
