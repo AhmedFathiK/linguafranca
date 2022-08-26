@@ -138,7 +138,11 @@ class DashboardController extends Controller
         $stats->active_students = CoursesUser::where("state", "active")->count();
         $stats->total_students = CoursesUser::count();
 
-        $lead_employees_with_leads = Lead::has("sales_employee")->with("sales_employee:id,first_name,surname")->get()->groupBy('sales_employee_id');
+        $lead_employees_with_leads = Lead::whereHas('sales_employee', function($q)
+        {
+            $q->where('suspended', "!=", 1);
+        
+        })->with("sales_employee:id,first_name,surname")->get()->groupBy('sales_employee_id');
         $sales_employees_stats = collect([]);
         foreach ($lead_employees_with_leads as $key => $employee_leads) {
             $sales_employees_stats->push([
