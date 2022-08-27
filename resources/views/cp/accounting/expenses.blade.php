@@ -497,6 +497,7 @@
                     $("#expense_category").select2({
                         theme: 'bootstrap4',
                             placeholder: "Select A Category",
+                            dropdownParent: "#expenseModal",
                             allowClear: true,
                             ajax: {
                                     url: function (params) {
