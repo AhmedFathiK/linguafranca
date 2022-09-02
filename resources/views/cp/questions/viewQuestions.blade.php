@@ -431,6 +431,11 @@
                     fixedHeader: true,
                     "searching": true,
                     "order": [[ 1, "asc" ]],
+                    "oSearch": {
+                        "bSmart": false, 
+                        "bRegex": true,
+                        "sSearch": ""                
+                    },
                     autoWidth: false,
                     ajax:{
                         url:"{{route('view.questions.ajax', ['dictionary'=>$dictionary->id])}}",

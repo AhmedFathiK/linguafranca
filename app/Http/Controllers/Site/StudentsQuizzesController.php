@@ -1870,6 +1870,7 @@ class StudentsQuizzesController extends Controller
             return ["error" => "The student hasn't finished this quiz yet."];
         }
         ##############################</validation_of_the_form_fields>############################
+
         //check if it's the first time to put the addon mark (for specifying the notification message)
         $first_time_mark_added = false;
         if ($student_quiz->addon_marks === null) {
@@ -1880,10 +1881,6 @@ class StudentsQuizzesController extends Controller
             return ["error" => "Addon marks are greater than the max value."];
         }
         
-        
-
-        
-
         try {
             DB::transaction(function () use($student_quiz, $group, $first_time_mark_added, $request)
             {

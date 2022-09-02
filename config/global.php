@@ -38,6 +38,7 @@ return [
             'change_student_course_level'   => 'Change Student\'s course level',
             'change_student_course_group'   => 'Change Student\'s course group',
             'change_student_course_branch'  => 'Change Student\'s course branch',
+            'edit_student_course_manually'  => 'Edit Student Course Manually',
             'postpone_student_course'       => 'Postpone Student\'s course group',
             'rejoin_student_course'         => 'Rejoin a student to a course',
             'view_student_reports'          => 'View Student Reports',
