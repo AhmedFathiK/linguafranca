@@ -550,6 +550,7 @@
                         {
                             "targets": [1],
                             "searchable": false,
+                            "orderable": true,
                             "sortable":true,
                         }
                     ],
