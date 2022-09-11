@@ -89,6 +89,7 @@
                                                     <option value="Waiting">Waiting</option>
                                                     <option value="Active">Active</option>
                                                     <option value="Suspended">Suspended</option>
+                                                    <option value="On Hold">On Hold</option>
                                                 </select>
                                             </th>
                                             <th class="searchable"><input class="form-control" placeholder="Search Instructor" type="text"></th>
