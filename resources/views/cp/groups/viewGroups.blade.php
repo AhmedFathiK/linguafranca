@@ -65,17 +65,17 @@
                                         <th style="width: 35px;">More</th>
                                         <th class="actionsIcons">Actions</th>
                                         <th>Group ID</th>
-                                        <th>Name</th>
-                                        <th>Description</th>
-                                        <th>Instructor</th>
-                                        <th>Capacity</th>
-                                        <th>Remaining</th>
-                                        <th>Course</th>
-                                        <th>Level</th>
-                                        <th>Session</th>
-                                        <th>State</th>
-                                        <th>Created At</th>
-                                        <th>Created By</th>
+                                        <th class="searchable">Name</th>
+                                        <th class="searchable">State</th>
+                                        <th class="searchable">Instructor</th>
+                                        <th class="searchable">Capacity</th>
+                                        <th class="searchable">Remaining</th>
+                                        <th class="searchable">Course</th>
+                                        <th class="searchable">Level</th>
+                                        <th class="searchable">Session</th>
+                                        <th class="searchable">Description</th>
+                                        <th class="searchable">Created At</th>
+                                        <th class="searchable">Created By</th>
                                     </tr>
                                     <tr>
                                         <form>
@@ -83,21 +83,21 @@
                                             <th><input id="reset_table_search" type="button" class="form-control" value="Reset"></th>
                                             <th class="searchable"><input class="form-control" placeholder="Search Group ID" type="text"></th>
                                             <th class="searchable"><input class="form-control" placeholder="Search Name" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Description" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Instructor" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Capacity" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Remaining" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Level" type="text"></th>
-                                            <th class="searchable"><input class="form-control" placeholder="Search Session" type="text"></th>
                                             <th class="searchable">
-                                                <select id="search_state" class="selectpicker">
+                                                <select id="state_filter">
                                                     <option></option>
                                                     <option value="Waiting">Waiting</option>
                                                     <option value="Active">Active</option>
                                                     <option value="Suspended">Suspended</option>
                                                 </select>
                                             </th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Instructor" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Capacity" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Remaining" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Level" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Session" type="text"></th>
+                                            <th class="searchable"><input class="form-control" placeholder="Search Description" type="text"></th>
                                             <th class="searchable"><input class="form-control" placeholder="Search Created At" type="text"></th>
                                             <th class="searchable"><input class="form-control" placeholder="Search Created By" type="text"></th>
                                         </form>
@@ -112,14 +112,14 @@
                                         <th>Actions</th>
                                         <th>Group ID</th>
                                         <th class="searchable">Name</th>
-                                        <th class="searchable">Description</th>
+                                        <th class="searchable">State</th>
                                         <th class="searchable">Instructor</th>
                                         <th class="searchable">Capacity</th>
                                         <th class="searchable">Remaining</th>
                                         <th class="searchable">Course</th>
                                         <th class="searchable">Level</th>
                                         <th class="searchable">Session</th>
-                                        <th class="searchable">State</th>
+                                        <th class="searchable">Description</th>
                                         <th class="searchable">Created At</th>
                                         <th class="searchable">Created By</th>
                                     </tr>
@@ -233,6 +233,12 @@
 @endsection
 @section('js')
     <script>
+        $("#state_filter").select2({
+            theme: 'bootstrap4',
+            placeholder: "Select State",
+            allowClear: true,
+        });
+
         @if ($hasAbility['delete_groups'])
             // modal of deleting a group
             $(document).on('show.bs.modal','#deleteModal', function (event) {
@@ -450,8 +456,8 @@
                         className: "text-nowrap",
                     },
                     {
-                        data: 'description',
-                        title: 'Description',
+                        data: 'state',
+                        title: 'State'
                     },
                     {
                         data: 'instructor',
@@ -487,8 +493,8 @@
                         title: 'Session'
                     },
                     {
-                        data: 'state',
-                        title: 'State'
+                        data: 'description',
+                        title: 'Description',
                     },
                     {
                         data: 'created_at',
@@ -514,7 +520,7 @@
                         "sortable":true,
                     },
                     {
-                        "targets": [4,12,13],
+                        "targets": [11,12,13],
                         "visible": false,
                     }
                 ],
