@@ -516,9 +516,13 @@ class LeadsController extends Controller
             $follow_up->creator_id = session()->get('user');
             $follow_up->save();
 
-            $lead->state = "active";
+            if($request->lead_answered){
+                $lead->state = "active";
+            }
+            
             $lead->last_contacted_at = now();
             $lead->save();
+            
 
             return ["success" => "Added Successfully!"];
         } catch (\Exception $ex) {

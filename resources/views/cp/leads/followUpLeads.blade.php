@@ -1,4 +1,4 @@
-@extends('layouts.admin-master',['datatable' => true])
+@extends('layouts.admin-master',['datatable' => true, 'bs_switch'=> true])
 @section('css')
 <style>
     .actionsIcons{
@@ -279,7 +279,14 @@
                                                         </select>
                                                     </div>
                                                 </div>
-                            
+                                                <div class="form-group row">
+                                                    <div class="col-md-3">
+                                                        <label for="lead_answered">Lead Answered?</label>
+                                                    </div>
+                                                    <div class="col-md-9">
+                                                        <input id="lead_answered" name="lead_answered" type="checkbox" data-bootstrap-switch data-off-color="danger" data-on-color="success" data-on-text="Yes" data-off-text="No" checked>
+                                                    </div>
+                                                </div>
                                                 <div class="form-group row">
                                                     <label for="" class="col-md-3">Notes</label>
                                                     <div class="col-md-9">
