@@ -129,10 +129,13 @@
                 var dropbox = $("#dropbox_link").val();
                 dropbox = dropbox.replace(/www/g, 'dl');
                 dropbox = dropbox.replace(/dl=0/g, 'dl=1');
-                var res = google.match(/https:\/\/drive.google.com\/file\/d\/([a-zA-Z0-9_]+)\//)
-                var googleDriveFileID = res[1];
+                
                 var sources = "";
                 if ($("#google_link").val() !== "") {
+                    var res = google.replace(/https:\/\/drive.google.com\/file\/d\//, '');
+                    
+                    console.log(res);
+                    var googleDriveFileID = res[1];
                     sources = sources + '<source src="http://docs.google.com/uc?export=open&id=' + googleDriveFileID +
                         '#audio_lewaf.mp3" type="audio/mp3">';
                 }
@@ -143,7 +146,7 @@
                     sources = sources + '<source src="' + dropbox + '#audio_lewaf.mp3" type="audio/mp3">';
                 }
 
-                var audio_embed_code = "<audio  class='audio_theme' preload='auto' controls>" + sources + "</audio>";
+                var audio_embed_code = "<audio  class='custom-player' preload='auto' controls>" + sources + "</audio>";
 
                 tinymce.activeEditor.execCommand('mceInsertContent', false, audio_embed_code);
             }

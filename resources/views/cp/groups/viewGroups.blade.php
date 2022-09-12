@@ -417,7 +417,7 @@
                                     '</a> '
                                 @endif
                                 @if ($hasAbility['edit_group_timeline'])
-                                    +'<a data-groupid="' + data + '" href="/admincp/groups/ ' + data + '/timeline" title="Group Timeline">'+
+                                    +'<a data-groupid="' + data + '" href="/admincp/groups/' + data + '/timeline" title="Group Timeline">'+
                                         '<span class="fa-stack" style="vertical-align: top;">'+
                                             '<i class="fas fa-circle fa-stack-2x"></i>'+
                                             '<i  class="fas fa-list fa-stack-1x"></i>'+
