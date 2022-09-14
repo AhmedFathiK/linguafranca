@@ -54,7 +54,7 @@ class QuizzesController extends Controller
     public function GetQuizzesAjax($course, $type = "all",$search = "undefined")
     {
         //check permissions
-        if(!hasAbility(['view_quizzes'])){
+        if(!hasAbility(['view_quizzes', 'reserve_student_exam'], "has_any")){
             return ["error" => "You don't have sufficient permissions to perform this action."];
         }
         
