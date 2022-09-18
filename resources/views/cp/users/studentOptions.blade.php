@@ -525,7 +525,7 @@
                                         </div>
                                         <div class="col-6 form-group">
                                             <Label for="cost_reserve_exam_modal">Price:</Label>
-                                            <input id="cost_reserve_exam_modal" value="{{$site_settings->change_level_price}}" type="text" class="form-control" readonly>
+                                            <input id="cost_reserve_exam_modal" value="0" type="text" class="form-control" readonly>
                                         </div>
                                         <div class="col-6 form-group">
                                             <Label for="paid_money_reserve_exam_modal">Paid:</Label>
@@ -533,7 +533,7 @@
                                         </div>
                                         <div class="col-12 form-group">
                                             <Label for="remaining_money_reserve_exam_modal">Remaining:</Label>
-                                            <input name="remaining_money" id="remaining_money_reserve_exam_modal" value="{{$site_settings->change_level_price}}" type="text" class="form-control" readonly>
+                                            <input name="remaining_money" id="remaining_money_reserve_exam_modal" value="0" type="text" class="form-control" readonly>
                                         </div>
                                         
                                     </div>
@@ -2485,6 +2485,11 @@
                                 }
                             });
                         });
+                        $("#quiz_reserve_exam_modal").on('select2:select', function (e) {
+                            var data = e.params.data;
+                            $("#cost_reserve_exam_modal").val(data['price']);
+                            calcRemainingReserve_ExamModal();
+                        });
                         //{{--clear the form data on selection clear--}}
                         $('#course_reserve_exam_modal').on('select2:clear', function (e) {
                             $('#quiz_reserve_exam_modal').val(null).empty();
@@ -2498,7 +2503,7 @@
                             $('#quiz_reserve_exam_modal').val(null).trigger('change');
                         })
                         //{{--calc the remaining money on input in the paid field--}}
-                        $(document).on("input", "#paid_money_change_level_modal", function() {
+                        $(document).on("input", "#paid_money_reserve_exam_modal", function() {
                             calcRemainingReserve_ExamModal();
                             
                         });

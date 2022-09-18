@@ -111,7 +111,7 @@ Route::group(['middleware' => ['auth']], function ()
         Route::post('/{group}/statistics/{user?}', [GroupsController::class, 'showGroupStatistics'])->name('site.get.group.statistics');
         Route::get('/{group}/quizzes/{quiz?}', [GroupsController::class, 'showGroupTakenQuizzes'])->name('site.group.quizzes');
         Route::post('/{group}/quizzes/{quiz?}', [GroupsController::class, 'showGroupTakenQuizzesByAjax'])->name('site.group.quizzes.ajax');
-        Route::patch('/{group}/quizzes/{student_quiz?}/addon-marks', [StudentsQuizzesController::class, 'updateStudentQuizAddonMarks'])->name('site.update.studnet.quiz.addon.marks');
+        Route::patch('/{group}/quizzes/{student_quiz?}/addon-marks', [StudentsQuizzesController::class, 'updateStudentQuizAddonMarks'])->name('site.update.student.quiz.addon.marks');
         Route::get('/{group}/stats/{user?}', [GroupsController::class, 'showGroupStats'])->name('site.group.stats');
 
         //->posts

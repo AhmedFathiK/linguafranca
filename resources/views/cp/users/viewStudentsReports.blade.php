@@ -1,9 +1,13 @@
 @extends('layouts.admin-master',['datatable' => true])
 @section('css')
     <style>
-        .actionsIcons {
-            max-width: 77.500px;
-            padding: 5px !important;
+        .actionsIcons{
+            text-align: center;
+            min-width:140px;
+        }
+        td{
+            text-align: center;
+            
         }
     </style>
 @endsection
@@ -111,6 +115,12 @@
                                     <div  class="form-group">
                                         <input type="radio" id="follow_ups" name="report" class="report-btn" data-report="follow_up"> 
                                         <label for="follow_ups">Follow Ups</label>
+                                    </div>
+                                </div>
+                                <div class="col-2">
+                                    <div  class="form-group">
+                                        <input type="radio" id="paid_exams" name="report" class="report-btn" data-report="paid_exams"> 
+                                        <label for="paid_exams">Paid Exams</label>
                                     </div>
                                 </div>
                             </div>
@@ -396,6 +406,46 @@
                                     </table>
                                 </div>
                             </div>
+                            <div class="col-12 table-column" id="exams_table_column">
+                                <div class="table-responsive">
+                                    <table id="exams_table" class="table table-bordered table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th class="searchable">Actions</th>
+                                                <th class="searchable">Name</th>
+                                                <th class="searchable">Course</th>
+                                                <th class="searchable">Quiz Score</th>
+                                                <th class="searchable">Addon Marks</th>
+                                                <th class="searchable">Total</th>
+                                            </tr>
+                                            <tr>
+                                                <form autocomplete="off">
+                                                    <th  class="padding-10"><button id="reset_table_search" type="button" class="form-control padding-5"><small> Reset</small></button></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Name" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Quiz Score" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Addon Marks" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search Total" type="text"></th>
+                                                </form>
+                                            </tr>
+                                            
+                                        </thead>
+                                        <tbody>
+        
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <th class="searchable">Actions</th>
+                                                <th class="searchable">Name</th>
+                                                <th class="searchable">Course</th>
+                                                <th class="searchable">Quiz Score</th>
+                                                <th class="searchable">Addon Marks</th>
+                                                <th class="searchable">Total</th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <!-- /.card-body -->
@@ -435,7 +485,28 @@
                 </form>
             </div>
         @endif
-        
+        @if($hasAbility['edit_students_marks'])
+            <!-- Small modal -->
+            <div id="addon_marks_modal" class="modal fade addon-marks-modal" tabindex="-1" role="dialog" aria-hidden="true">
+                <div class="modal-dialog modal-sm">
+                    <div class="modal-content padding-5">
+                        <form id="addon_marks_form" action="#">
+                            @method("PATCH")
+                            @csrf
+                            <div class="form-group">
+                                <label class="label" for="addon_mark_input">Addon Mark (max: <span
+                                        id="max_quiz_addon_marks"></span>)</label>
+                                <input type="number" id="addon_mark_input" name="addon_marks" min="0"
+                                    placeholder="Write the mark" class="form-control">
+                            </div>
+                            <div class="text-right">
+                                <button type="submit" class="btn btn-primary margin-top-5">Save</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        @endif
     </div><!-- /.container-fluid -->
     <!-- /.content -->
 @endsection
@@ -733,7 +804,8 @@
                             }
                         }
                         $("#print_receipt").attr("src", print_link);
-                    })
+                    });
+
                     // {{--attendance table--}}
                     var attendance_table = $('#attendance_table').DataTable({
                         orderCellsTop: true,
@@ -765,7 +837,7 @@
                             },
                             {
                                 data: {_: 'group', search: "group.id"},
-                                title: 'Course',
+                                title: 'Group',
                                 render: function ( data, type, row ) {
                                     return data['name'];
                                 },
@@ -1050,6 +1122,97 @@
                             }
                         });
                     });
+
+                    // {{--student paid exams--}}
+                    var exams = $('#exams_table').DataTable({
+                        orderCellsTop: true,
+                        "processing": true,
+                        "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],
+                        fixedHeader: true,
+                        "searching": true,
+                        "order": [[ 1, "asc" ]],
+                        autoWidth: false,
+                        ajax:{
+                            url:"{{route('post.empty.array')}}",
+                            dataSrc: "",
+                            type:"POST",
+                            data:{
+                                "_token": "{{csrf_token()}}"
+                            }
+                        },
+                        "columns":[
+                            {
+                                data: 'id',
+                                render: function ( data, type, row ) {
+                                    var buttons = ''
+                                        @if ($hasAbility["edit_students_marks"])
+                                            +'<a data-max-addon-marks="' + row.max_addon_marks + '" data-edit-addon-marks-link="' + row.edit_student_addon_marks_link +'" data-toggle="modal" data-target="#addon_marks_modal" href="javascript:void(0)" title="Edit The Mark">'+
+                                                '<span class="fa-stack" style="vertical-align: top;">'+
+                                                    '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                    '<i  class="fas fa-edit fa-stack-1x"></i>'+
+                                                '</span>'+
+                                            '</a> '
+                                            +'<a data-change-exam-state-link="' + row.edit_student_exam_state_link +'" href="javascript:void(0)" title="End Student\'s exam." class="change_exam_state">'+
+                                                '<span class="fa-stack" style="vertical-align: top;">'+
+                                                    '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                    '<i  class="fas fa-hourglass fa-stack-1x"></i>'+
+                                                '</span>'+
+                                            '</a> '
+                                        @endif
+                                        + '';
+                                    return buttons;
+                                },
+                                className: "actionsIcons",
+                                title: 'Actions', 
+                            },
+                            {
+                                data: 'quiz.name',
+                                title: 'Name',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'course.name',
+                                title: 'Course',
+                                class: 'text-nowrap'
+                            },
+                            {
+                                data: 'score',
+                                title: 'Quiz Score',
+                                render: function(data, type, row) {
+                                    if(row.finished_at == null){
+                                        return "Ongoing";
+                                    }
+                                    return data + "/" + (100 - row.max_addon_marks);
+                                }
+                            },
+                            {
+                                data: 'addon_marks',
+                                title: 'Addon Marks',
+                                render: function(data, type, row) {
+                                    if(!data){
+                                        return "0" + "/" + row.max_addon_marks;
+                                    }
+                                    return data + "/" + row.max_addon_marks;
+                                }
+                            },
+                            {
+                                data: 'final_score',
+                                title: 'Total',
+                            },
+                        ]
+                    });
+                    $('#follow_up_table thead tr:eq(1) th').each(function(i) {
+                        $(this).css({"text-align":"center", "padding":"12px"});
+
+                        $('input, select', this).on('keyup change', function() {
+                            if (follow_up_table.column(i).search() !== this.value) {
+                                follow_up_table
+                                    .column(i)
+                                    .search(this.value)
+                                    .draw();
+                            }
+                        });
+                    });
                 //{{--############################# </tables_options> #############################--}}
 
                 //{{--############################# <get_main_reports> #############################--}}
@@ -1086,6 +1249,11 @@
                                 $('.table-column').hide();
                                 $('#follow_ups_table_column').show();
                                 $('#follow_up_table').DataTable().ajax.url("/admincp/users/get/follow-up/"  + student_id).load();
+                            break;
+                            case "paid_exams":
+                                $('.table-column').hide();
+                                $('#exams_table_column').show();
+                                $('#exams_table').DataTable().ajax.url("/admincp/users/report/exams/student/"  + student_id).load();
                             break;
                         }
                     })
@@ -1142,6 +1310,86 @@
                         })
                     });
                 //{{--############################# </issue_books> #############################--}}
+
+                //{{--############################# <edit_exam_marks> #############################--}}
+                    $(document).on('show.bs.modal', '#addon_marks_modal', function(event) {
+                        var button = $(event.relatedTarget); // Button that triggered the modal
+                        var group_id = button.data('groupid'); // Extract info from data-* attributes
+                        var modal = $(this);
+                        $('#addon_marks_form').trigger("reset");
+                        $('#addon_marks_form').attr('action', button.data("edit-addon-marks-link"));
+                        $('#addon_mark_input').attr('max', button.data("max-addon-marks"));
+                        $('#max_quiz_addon_marks').html(button.data("max-addon-marks"));
+                    });
+
+                    $("#addon_marks_form").submit(function(event) {
+                        event.preventDefault();
+                        var submitButton = $(this).find('button[type=submit], input[type=submit]');
+                        submitButton.prop('disabled', true);
+                        var buttonHtml = submitButton.html();
+                        submitButton.html(
+                            '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>'
+                            );
+                        $.ajax({
+                            url: $(this).attr("action"),
+                            type: 'post',
+                            data: new FormData(this),
+                            contentType: false,
+                            processData: false,
+                            success: function(Messages) {
+                                for (var key in Messages) {
+                                    if (key == "success") {
+                                        toastr.success(Messages[key]);
+                                        submitButton.prop('disabled', false);
+                                        submitButton.html(buttonHtml);
+                                        $("#exams_table").DataTable().ajax.reload(null, false);
+                                        $("#addon_marks_modal").modal("hide");
+                                    } else if (key == "error") {
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop('disabled', false);
+                                        submitButton.html(buttonHtml);
+                                    } else {
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop('disabled', false);
+                                        submitButton.html(buttonHtml);
+                                    }
+                                }
+                            },
+                            error: function() {
+                                submitButton.prop('disabled', false);
+                                submitButton.html(buttonHtml);
+                                toastr.error("Failed to complete the process.");
+                            }
+                        });
+                    });
+                //{{--############################# </edit_exam_marks> #############################--}}
+
+                //{{--############################# <change_exam_state> #############################--}}
+                    $(document).on("click", ".change_exam_state", function () {
+                        var link = $(this).data("change-exam-state-link");
+                        $.ajax({
+                            url: link,
+                            type: 'post',
+                            data: {
+                                "_token": '{{csrf_token()}}'
+                            },
+                            success:function(Messages){
+                                for (var key in Messages) {
+                                    if (key == "success"){//{{--if there is no error--}}
+                                        toastr.success(Messages[key]);
+                                    }else if (key == "error") {//{{--if there is a handeled error--}}
+                                        toastr.error(Messages[key]);
+                                    }else {//{{--if there is another validation error or an unhandeled one--}}
+                                        toastr.error(Messages[key]);
+                                    }
+                                }
+                            },
+                            error: function(XMLHttpRequest, textStatus, errorThrown) {
+                                toastr.error("Failed to complete the process.");
+                            } 
+                        });
+                    })
+                //{{--############################# </change_exam_state> #############################--}}
                 
             });
             

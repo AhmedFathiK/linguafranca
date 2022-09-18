@@ -333,7 +333,7 @@
                                 <p class="text-center text-danger h3">It seems that this quiz is locked for you. <br> You
                                     haven't
                                     passed the required (usually previous) quizzes.</p>
-                                @else{{-- if the quiz isn't locked --}}
+                            @else{{-- if the quiz isn't locked --}}
 
                                 {{-- check if the exam has questions (not under construction) --}}
                                 @if (count($quiz->questions) < 1)
@@ -341,7 +341,7 @@
                                     <p class="text-center text-danger h3">It seems that this quiz has no questions.<br>
                                         Check
                                         it out later.</p>
-                                    @else{{-- if the quiz has questions and not under construction --}}
+                                @else{{-- if the quiz has questions and not under construction --}}
 
                                     {{-- check if the quiz has the option to paginate the questions --}}
                                     @if ($quiz->paginate_questions)
@@ -713,8 +713,6 @@
                 nextQuestion($(this).data("q"));
             })
             //{{-- ######################## End Quiz Pagination ######################## --}}
-
-
         })
     </script>
     {{-- <script src="{{ url('/') }}/public/plugins/countdown-timer/jquery-backward-timer.min.js"></script> --}}

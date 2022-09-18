@@ -46,4 +46,12 @@ class StudentsQuiz extends Model
     {
         return $this->belongsTo(CoursesUser::class);
     }
+
+    /**
+     * get the student who took the quiz
+     */
+    public function course()
+    {
+        return $this->hasOneThrough(Course::class, CoursesUser::class, "id", "id", "course_user_id","course_id");
+    }
 }

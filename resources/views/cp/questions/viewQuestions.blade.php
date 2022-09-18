@@ -457,38 +457,38 @@
                                 }
                         },
                         {
-                        data: 'id',
-                        render: function ( data, type, row ) {
-                            var buttons = ''
-                                @if ($hasAbility["edit_questions"])
-                                    +'<a data-questionid="'+data+'" data-process="edit" data-toggle="modal" data-target="#questionModal" href="javascript:void(0)" title="Edit The Question">'+
-                                        '<span class="fa-stack" style="vertical-align: top;">'+
-                                            '<i class="fas fa-circle fa-stack-2x"></i>'+
-                                            '<i  class="fas fa-edit fa-stack-1x"></i>'+
-                                        '</span>'+
-                                    '</a> '
-                                @endif
-                                @if ($hasAbility["delete_questions"])
-                                    +'<a href="javascript:void(0)" data-toggle="modal" data-target="#deleteModal" data-questionid="'+data+'" title="Delete The Question">'+
-                                        '<span class="fa-stack" style="vertical-align: top;">'+
-                                            '<i class="fas fa-circle fa-stack-2x"></i>'+
-                                            '<i class="fas fa-trash-alt fa-stack-1x"></i>'+
-                                        '</span>'+
-                                    '</a> '
-                                @endif
-                                @if ($hasAbility["add_questions"])
-                                    +'<a href="javascript:void(0)" data-toggle="modal" data-process="copy" data-target="#questionModal" data-questionid="'+data+'" title="Copy The Question">'+
-                                        '<span class="fa-stack" style="vertical-align: top;">'+
-                                            '<i class="fas fa-circle fa-stack-2x"></i>'+
-                                            '<i class="fas fa-copy fa-stack-1x"></i>'+
-                                        '</span>'+
-                                    '</a>'
-                                @endif
-                                + '';
-                            return buttons;
-                        },
-                        className: "actionsIcons",
-                        title: 'Actions', 
+                            data: 'id',
+                            render: function ( data, type, row ) {
+                                var buttons = ''
+                                    @if ($hasAbility["edit_questions"])
+                                        +'<a data-questionid="'+data+'" data-process="edit" data-toggle="modal" data-target="#questionModal" href="javascript:void(0)" title="Edit The Question">'+
+                                            '<span class="fa-stack" style="vertical-align: top;">'+
+                                                '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                '<i  class="fas fa-edit fa-stack-1x"></i>'+
+                                            '</span>'+
+                                        '</a> '
+                                    @endif
+                                    @if ($hasAbility["delete_questions"])
+                                        +'<a href="javascript:void(0)" data-toggle="modal" data-target="#deleteModal" data-questionid="'+data+'" title="Delete The Question">'+
+                                            '<span class="fa-stack" style="vertical-align: top;">'+
+                                                '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                '<i class="fas fa-trash-alt fa-stack-1x"></i>'+
+                                            '</span>'+
+                                        '</a> '
+                                    @endif
+                                    @if ($hasAbility["add_questions"])
+                                        +'<a href="javascript:void(0)" data-toggle="modal" data-process="copy" data-target="#questionModal" data-questionid="'+data+'" title="Copy The Question">'+
+                                            '<span class="fa-stack" style="vertical-align: top;">'+
+                                                '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                '<i class="fas fa-copy fa-stack-1x"></i>'+
+                                            '</span>'+
+                                        '</a>'
+                                    @endif
+                                    + '';
+                                return buttons;
+                            },
+                            className: "actionsIcons",
+                            title: 'Actions', 
                         },
                         {
                             data: 'title',

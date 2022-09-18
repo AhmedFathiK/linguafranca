@@ -65,6 +65,8 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::get('/{quiz}/edit', [QuizzesController::class, 'edit'])->name('edit.quiz');
         Route::patch('/{quiz}', [QuizzesController::class, 'update'])->name('update.quiz');
         Route::delete('/{quiz}', [QuizzesController::class, 'destroy'])->name('delete.quiz');
+        Route::patch('/{student_quiz?}/addon-marks', [QuizzesController::class, 'updateStudentQuizAddonMarks'])->name('update.student.quiz.addon.marks');
+        Route::post('/{student_quiz?}/update-state/{state}', [QuizzesController::class, 'updatedStudentQuizState'])->name('update.student.quiz.state');
         Route::post('/{quiz}/question/{question}', [QuizzesController::class, 'questions'])->name('add.quiz.question');
     });
     ###################################### End Quizzes #######################################
@@ -206,8 +208,6 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::patch('/change-student-group/{user?}/{change_type?}', [GroupsController::class, 'ChangeStudentCourseGroup'])->name('change.student.course.group');
     });
     ###################################### End Groups ####################################### 
-
-
 
     ###################################### Roles #############################################
     Route::prefix('admincp/roles')->group(function () {

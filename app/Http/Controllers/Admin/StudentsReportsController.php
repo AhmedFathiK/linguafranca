@@ -7,12 +7,17 @@ use App\Models\Attendance;
 use App\Models\Course;
 use App\Models\CoursesUser;
 use App\Models\Group;
+use App\Models\Notification;
+use App\Models\Quiz;
 use App\Models\Receipt;
 use App\Models\SiteSetting;
+use App\Models\StudentsQuiz;
 use App\Models\StudentsReport;
 use App\Models\User;
 use App\Models\UsersBook;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 class StudentsReportsController extends Controller
 {
@@ -34,7 +39,16 @@ class StudentsReportsController extends Controller
             }
         }
         
-        $hasAbility = hasAbility(["edit_student_course_manually", "issue_books", "edit_student_report", "Delete_student_report"], "get_all");
+        $hasAbility = hasAbility(
+            [
+                "edit_student_course_manually",
+                "issue_books", 
+                "edit_student_report", 
+                "Delete_student_report",
+                'edit_students_marks'
+            ], 
+            "get_all"
+        );
         
         return view("cp.users.viewStudentsReports",compact('hasAbility', 'user', 'site_settings'));
     }
@@ -50,16 +64,14 @@ class StudentsReportsController extends Controller
         if(!hasAbility(['view_student_reports'])){
             abort(403);
         }
+
         try{
             ############################ <validation of the form fields> #########################
             $site_settings = SiteSetting::first();
-            $student = User::find($user);
+            $student = User::where("id", $user)->where('role_id', $site_settings->students_role_id)->first();
             if(!$student){
-                abort(404);
-            }
-            //check if the user is a student
-            if($student->role_id != $site_settings->students_role_id){
-                abort(404);
+                //abort(404);
+                return ["error" => "error"];
             }
             ######################## </validation of the form fields> ##############################
             switch ($report) {
@@ -70,7 +82,7 @@ class StudentsReportsController extends Controller
                                             ->with("student:id,first_name,surname")
                                             ->with("creator:id,first_name,surname")
                                             ->with("updated_user:id,first_name,surname")
-                                            ->where("student_id", "=", $user)
+                                            ->where("student_id", $student->id)
                                             ->get();
                 break;
                 case 'payments':
@@ -78,7 +90,7 @@ class StudentsReportsController extends Controller
                                         ->with("student:id,first_name,surname")
                                         ->with("creator:id,first_name,surname")
                                         ->with("updated_user:id,first_name,surname")
-                                        ->where("student_id", "=", $user)
+                                        ->where("student_id", $student->id)
                                         ->get();
                 break;
                 case 'attendance':
@@ -87,7 +99,7 @@ class StudentsReportsController extends Controller
                                                 ->with("level:id,name")
                                                 ->with("creator:id,first_name,surname")
                                                 ->with("updated_user:id,first_name,surname")
-                                                ->where("student_id", "=", $user)
+                                                ->where("student_id", $student->id)
                                                 ->get();
                     $reports_data->append("course_user");
                     //getting full names
@@ -100,7 +112,7 @@ class StudentsReportsController extends Controller
                     $reports_data = UsersBook::with("creator:id,first_name,surname")
                                                 ->with("updated_user:id,first_name,surname")
                                                 ->with("book")
-                                                ->where("student_id", "=", $user)
+                                                ->where("student_id", $student->id)
                                                 ->get();
                     //getting full names
                     foreach ($reports_data as $report_data) {
@@ -114,8 +126,22 @@ class StudentsReportsController extends Controller
                                             ->with("course_package:id,name")
                                             ->with("level:id,name")
                                             ->with("max_level:id,name")
-                                            ->where("user_id", "=", $user)
+                                            ->where("student_id", $student->id)
                                             ->get();
+                break;
+                case 'exams':
+                    $paid_quizzes = Quiz::where("price", ">", 0)->where("native", 1)->get();
+                    $reports_data = StudentsQuiz::where("student_id", $student->id)
+                        ->whereIn("quiz_id", $paid_quizzes->pluck("id"))
+                        ->with("quiz:id,name")
+                        ->with("course_user:id,course_id")
+                        ->with("course:courses.id,courses.name")
+                        ->get(); 
+                    foreach ($reports_data as $student_quiz) {
+                        $student_quiz->quiz_percentage = 100 - $student_quiz->max_addon_marks;
+                        $student_quiz->edit_student_addon_marks_link = route("update.student.quiz.addon.marks", ["student_quiz" => $student_quiz->id]);
+                        $student_quiz->edit_student_exam_state_link = route("update.student.quiz.state", ["student_quiz" => $student_quiz->id, "state" => "finish"]);
+                    }
                 break;
                 default:
                     $reports_data = [];

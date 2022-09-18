@@ -201,7 +201,7 @@
                         className: 'text-left',
                         render: function(data, type, row) {
                             var html = 
-                            '<a href="tests/' + data.id + '">'+
+                            '<a href="quizzes/' + data.id + '">'+
                                 '<div class="avatar-sm d-inline-block mx-2">' +
                                         '<img class="rounded-circle" src="' + data.image + '" alt="avatar">'+
                                 '</div>'+ 

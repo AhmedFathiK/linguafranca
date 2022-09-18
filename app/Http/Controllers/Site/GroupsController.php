@@ -212,7 +212,7 @@ class GroupsController extends Controller
             //make sure the link is correct by matching the course id of the group and the quiz
             if ($quiz->course_id == $group->course_id) {
                 $data_ajax_link = route('site.group.quizzes.ajax', ['group' => $group->id, 'quiz' => $quiz->id]);
-                return view("groups.quizzes", compact("group","quiz", "data_ajax_link"));
+                return view("groups.quizzes", compact("group","quiz", "hasAbility", "data_ajax_link"));
             }
             abort(404);
         }
@@ -239,7 +239,7 @@ class GroupsController extends Controller
         }
 
         try {
-            //get only active and not suspended group user
+            //get only active and not suspended group users
             $group_students_ids = $group->users->where('state', 'active')
                 ->map(function ($user, $key) {
                     if ($user->student->suspended === 0) {
@@ -260,7 +260,7 @@ class GroupsController extends Controller
                         ->get();
                     foreach ($students_quizzes as $student_quiz) {
                         $student_quiz->quiz_percentage = 100 - $student_quiz->max_addon_marks;
-                        $student_quiz->edit_student_addon_marks_link = route("site.update.studnet.quiz.addon.marks", ["group"=> $group->id, "student_quiz" => $student_quiz->id]);
+                        $student_quiz->edit_student_addon_marks_link = route("site.update.student.quiz.addon.marks", ["group"=> $group->id, "student_quiz" => $student_quiz->id]);
                     }
                     return $students_quizzes;
                 }
@@ -286,13 +286,8 @@ class GroupsController extends Controller
                 ->with("quiz:id,name,image,addon_marks")
                 ->get();
             foreach ($students_quizzes as $student_quiz) {
-                /* if(($student_quiz->total_marks - $student_quiz->addon_marks) == 0){
-                    $student_quiz->quiz_percentage == 0;
-                }else{
-                    $student_quiz->quiz_percentage = round(($student_quiz->total_marks - $student_quiz->addon_marks) / $student_quiz->score * 100, 2);
-                } */
                 $student_quiz->quiz_percentage = 100 - $student_quiz->max_addon_marks;
-                $student_quiz->edit_student_addon_marks_link = route("site.update.studnet.quiz.addon.marks", ["group"=> $group->id, "student_quiz" => $student_quiz->id]);
+                $student_quiz->edit_student_addon_marks_link = route("site.update.student.quiz.addon.marks", ["group"=> $group->id, "student_quiz" => $student_quiz->id]);
             }
             return $students_quizzes;
         } catch (\Throwable $th) {

@@ -98,13 +98,13 @@ class LevelsController extends Controller
                 case 'system_price':
                     $process_price = $site_settings->change_level_price;
                 break; 
-                case 'system_price':
+                case 'course_price':
                     $process_price = $course->level_price;
                 break;
             }
 
             $current_level_data = Level::find($course_user->level_id);
-            $new_level_data = Level::find($course_user->level_id);
+            $new_level_data = Level::find($request->level);
 
             if($course_package->ending_level->level_order < $new_level_data->level_order){
                 return ["error" => "The selected level is ahead of the ending level of the student current course package."];

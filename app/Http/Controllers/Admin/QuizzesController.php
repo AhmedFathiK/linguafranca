@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Site\StudentsQuizzesController;
 use App\Models\Course;
 use App\Models\CoursesUser;
 use App\Models\File;
 use App\Models\FinancialTransaction;
+use App\Models\Notification;
 use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\QuizzesQuestions;
@@ -14,6 +16,7 @@ use App\Models\Receipt;
 use App\Models\StudentsQuiz;
 use App\Models\StudentsReport;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class QuizzesController extends Controller
@@ -115,6 +118,7 @@ class QuizzesController extends Controller
         }
         return $quizzes;
     }
+
     /**
      * Show the form for creating a new resource.
      *
@@ -378,8 +382,8 @@ class QuizzesController extends Controller
             $quiz->addon_marks = $request->addon_marks;
             $quiz->save();
             ############################## </inserting_the_quiz_data> ################################
-        }catch(\Throwable $th){
-            //throw $th;
+        }catch(\Exception $th){
+            //throw $ex;
             //return ['error'=> $ex->getMessage()];
             return ['error'=> 'Something went wrong.'];
         }
@@ -491,11 +495,10 @@ class QuizzesController extends Controller
             return ["error" => "The student has an active version of the quiz that should be taken/finished first."];
         }
         ######################## <insert_question_into_quiz> ########################
-        try {
             $receipt = new Receipt;
             //add the receipt
             $receipt->student_id = $student_course->user_id;
-            $receipt->title = "Exam \"{$quiz->name}\" Reservation.";
+            $receipt->title = "{$quiz->name} Reservation";
             $receipt->course_id = $student_course->course_id;
             $receipt->cost = $quiz->price;
             $receipt->paid = $request->paid_money;
@@ -505,19 +508,18 @@ class QuizzesController extends Controller
             $receipt->creator_id = session()->get("user");
             $receipt->updated_by = session()->get("user");
             $receipt->branch_id     = session()->get('used_branch');
-            $receipt->save();
+            
 
             $transaction = new FinancialTransaction;
             $transaction->amount = $request->paid_money;
-            $transaction->description = "Exam \"{$quiz->name}\" Reservation";
+            $transaction->description = "{$quiz->name} Reservation";
             $transaction->in_out = "Opt-in";
             $transaction->type = "student_process";
             $transaction->confirmed     = 1;
             $transaction->creator_id    = session()->get("user");
             $transaction->updated_by    = session()->get("user");
             $transaction->branch_id     = session()->get('used_branch');
-            $transaction->save();
-
+            
             $student_quiz = new StudentsQuiz;
             $student_quiz->student_id = $student_course->user_id;
             $student_quiz->course_user_id = $student_course->id;
@@ -534,27 +536,188 @@ class QuizzesController extends Controller
             $student_quiz->passed = -1;
             $student_quiz->creator_id = session()->get("user");
             $student_quiz->updated_by = session()->get("user");
-            $student_quiz->save();
-
+            
             //add a note of the enrolment into the student's report
             $student_report_note = new StudentsReport;
             $student_report_note->student_id = $student_course->user_id;
             $student_report_note->course_id  = $student_course->course_id;
             $student_report_note->level_id   = $student_course->level_id;
-            $student_report_note->notes      = 'Reserved "'. $quiz->name . '" Exam';
+            $student_report_note->notes      = 'Reserved "'. $quiz->name;
             $student_report_note->creator_id = session()->get("user");
             $student_report_note->updated_by = session()->get("user");
-            $student_report_note->save();
-
-            return ["success" => "Quiz has been reserved successfully"];
-        } catch (\Exception $ex) {
-            return ['error'=> $ex->getMessage()];
-            return ['error'=> 'Something went wrong'];
-        }
+            
+            try {
+                DB::transaction(function() use($receipt, $transaction, $student_quiz, $student_report_note){
+                    $receipt->save();
+                    $transaction->receipt_id = $receipt->id;
+                    $transaction->save();
+                    $student_quiz->save();
+                    $student_report_note->save();
+                });
+            } catch (\Exception $ex) {
+                return ['error'=> $ex->getMessage()];
+                return ['error'=> 'Something went wrong'];
+            }
+            
+            return [
+                "success" => "Quiz has been reserved successfully",
+                "receipt_link" => route("print.receipt", ["receipt"=> $receipt->id])
+                ];
         ####################### </insert_question_into_quiz> #######################
     }
 
+        /**
+     * Update student's Quiz Addon Marks
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\StudentQuiz  $quiz
+     * @return \Illuminate\Http\Response
+     */
+    public function updateStudentQuizAddonMarks(Request $request, StudentsQuiz $student_quiz)
+    {
+        ############################### <Check_permissions> ############################
+        //check if the current user is either the group's instructor or any other user with a permission to edit marks 
+        if (!hasAbility("edit_students_marks")) {
+            //check if the student has a group, if not, so there is no instuctor, hence the current user is not allowed to edit marks
+            if (!$student_quiz->course_user->group_id) {
+                return ["error" => "You are Not allowd to perform this action."];
+            }
+        }
+        ############################### </Check_permissions> ############################
+
+        ############################### <validation_of_the_form_fields> ############################
+        $rules = $this->getRules('updateStudentQuizAddonMarks', ["quiz_max_addon_marks" => $student_quiz->quiz->addon_marks]);
+        $messages = $this->getMessages('updateStudentQuizAddonMarks');
+        $validator = Validator::make($request->all(), $rules, $messages);
+        if ($validator->fails()) {
+            return $validator->errors();
+        }
+
+        if (!$student_quiz->finished_at) {
+            return ["error" => "The student hasn't finished this quiz yet."];
+        }
+        ##############################</validation_of_the_form_fields>############################
+
+        //check if it's the first time to put the addon mark (for specifying the notification message)
+        $first_time_mark_added = false;
+        if ($student_quiz->addon_marks === null) {
+            $first_time_mark_added = true;
+        }
+
+        if (($student_quiz->max_addon_marks - $request->addon_marks) < 0) {
+            return ["error" => "Addon marks are greater than the max value."];
+        }
+        
+        try {
+            DB::transaction(function () use($student_quiz, $first_time_mark_added, $request)
+            {
+                //update the student's quiz data
+                $student_quiz->final_score = $request->addon_marks + $student_quiz->score;
+                $student_quiz->addon_marks = $request->addon_marks;
+                if ($student_quiz->final_score >= 50) {
+                    $student_quiz->passed = 1;
+                } else {
+                    $student_quiz->passed = 0;
+                }
+                $student_quiz->updated_by = session()->get("user");
+                $student_quiz->save();
+
+                //update quiz's average score
+                $quiz = Quiz::find($student_quiz->quiz_id);
+                $quiz_reservations = StudentsQuiz::where("quiz_id", $student_quiz->quiz_id)
+                ->where("passed", "!=", -1) //to get only reservations that students finished
+                ->get();
+                if (count($quiz_reservations) > 0) {
+                    $total_reservation_count = count($quiz_reservations);
+                    $total_reservations_marks = 0;
+                    foreach ($quiz_reservations as $quiz_reservation) {
+                        $total_reservations_marks += $quiz_reservation->final_score;
+                    }
+                    $quiz->average_score = $total_reservations_marks / $total_reservation_count;
+                    
+                }
+                $quiz->save();
+
+                
+                //send a notification to the student with the change
+                $notification = new Notification;
+                $notification->sender_id        =   session()->get("user");
+                $notification->receiver_id      =   $student_quiz->student_id;
+                $notification_data["link"]      =   route("site.show.quiz", ["course" => $student_quiz->quiz->course_id, "quiz" => $student_quiz->quiz->id], false);
+                if ($first_time_mark_added) {
+                    $notification_data["msg"] = "Your final result of {$student_quiz->quiz->name} quiz is ready.";
+                } else {
+                    $notification_data["msg"] = "Your mark of {$student_quiz->quiz->name} quiz has been modified.";
+                }
+                $notification->data     = $notification_data;
+
+                $notification->save();
+            });
+            return ["success" => "The marks have been saved successfully"];
+        } catch (\Exception $ex) {
+            return ["error" => "Something went wrong."];
+        }
+        
+    }
+
     /**
+     * Update student's Quiz state (passed / failed)
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\StudentQuiz  $quiz
+     * @param  string  $state
+     * @return \Illuminate\Http\Response
+     */    
+    public function updatedStudentQuizState(Request $request, StudentsQuiz $student_quiz, string $state)
+    {
+        ############################### <Check_permissions> ############################
+        //check if the current user is either the group's instructor or any other user with a permission to edit marks 
+        if (!hasAbility("edit_students_marks")) {
+            //check if the student has a group, if not, so there is no instuctor, hence the current user is not allowed to edit marks
+            if (!$student_quiz->course_user->group_id) {
+                return ["error" => "You are Not allowd to perform this action."];
+            }
+        }
+        ############################### </Check_permissions> ############################
+
+        switch ($state) {
+            case 'reset':
+                try {
+                    $student_quiz->passed = -1;
+                    $student_quiz->started_at = null;
+                    $student_quiz->finished_at = null;
+                    $student_quiz->score = 0;
+                    $student_quiz->addon_marks = null;
+                    $student_quiz->final_score = null;
+                    $student_quiz->save();
+                    return ["success" => "The process was done successfully."];
+                } catch (\Exception $th) {
+                    return ["error" => "Something went wrong"];
+                }
+            break;
+            case 'finish':
+                //calculate results
+                $student_quiz_controller = new StudentsQuizzesController;
+                $request->student_quiz = $student_quiz->id;
+                try {
+                    $student_quiz_controller->showResults($request, $student_quiz->course, $student_quiz->quiz);
+                    if(!$student_quiz->started_at){
+                        $student_quiz->started_at = now();
+                    }
+                    $student_quiz->finished_at = now();
+                    $student_quiz->save();
+                    return ["success" => "The process was done successfully."];
+                } catch (\Exception $ex) {
+                    return ['error'=> $ex->getMessage()];
+                    return ["error" => "Something went wrong."];
+                }
+                
+            break;
+            default:
+                return ["error" => "State Missing"];
+            break;
+        }
+    }
+    /**
+     * 
      * Get the forms validation rules by method name.
      *
      * @param    $methodName
@@ -587,8 +750,14 @@ class QuizzesController extends Controller
                 }
                 return $rules;
             break;
-        }
-        
+            case "updateStudentQuizAddonMarks":
+                $quiz_max_addon_marks = $info['quiz_max_addon_marks'];
+                $rules = [
+                    'addon_marks'    =>  "required|numeric|min:0|max:$quiz_max_addon_marks",
+                ];
+                return $rules;
+                break;
+        }    
     }
 
     /**
@@ -615,8 +784,9 @@ class QuizzesController extends Controller
                     'limited_time.between'      => "Limited time should be between 0 and 240 minutes.",
                 ];
             break;
+            case "updateStudentQuizAddonMarks":
+                return $messages = [];
+                break;
         }
-        
-        
     }
 }
