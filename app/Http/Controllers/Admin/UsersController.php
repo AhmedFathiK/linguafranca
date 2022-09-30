@@ -641,6 +641,7 @@ class UsersController extends Controller
                 $info['validate_role'] = true;
                 $role = Role::findOrFail($request->role);
             } else { //if the current logged user doesn't have the ability to assign roles, the new user will be with "student" role
+                $info['validate_role'] = false;
                 $role = Role::findOrFail($site_settings->students_role_id);
             }
 
