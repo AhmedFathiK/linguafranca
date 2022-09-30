@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Branch;
 use App\Models\Course;
 use App\Models\CoursesUser;
 use App\Models\Group;
@@ -165,7 +166,7 @@ class UsersController extends Controller
         $university_search = $request->columns[7]["search"]["value"] .'%';
         $faculty_search = $request->columns[8]["search"]["value"] .'%';
         $address_search = $request->columns[9]["search"]["value"] .'%';
-        $filtered_users = User::select("users.id", "users.first_name", "users.surname", "users.phone1", "users.role_id", "users.email", "users.national_id", "users.university", "users.faculty", "users.address", "roles.name", "roles.authority")
+        $filtered_users = User::select("users.id", "users.first_name", "users.surname", "users.phone1", "users.phone2", "users.role_id", "users.email", "users.national_id", "users.university", "users.faculty", "users.address", "switchable_branches", "roles.name", "roles.authority")
             ->leftJoin("roles", "users.role_id", "=", "roles.id")
             ->where(function ($query) use ($global_search_value) {
                 $query->where(DB::raw('CONCAT_WS(" ", first_name, surname)'), "like", "%$global_search_value%")
@@ -198,7 +199,7 @@ class UsersController extends Controller
         ->where("roles.authority", ">=", $loggedUserAuthority)
         ->count();
         
-        $filtered_users_count = User::select("users.id", "users.first_name", "users.surname", "users.phone1", "users.role_id", "users.email", "users.national_id", "users.university", "users.faculty", "users.address", "roles.id", "roles.name", "roles.authority")
+        $filtered_users_count = User::select("users.id", "users.first_name", "users.surname", "users.phone1", "users.phone2", "users.role_id", "users.email", "users.national_id", "users.university", "users.faculty", "users.address", "switchable_branches", "roles.id", "roles.name", "roles.authority")
             ->leftJoin("roles", "users.role_id", "=", "roles.id")
             ->where(function ($query) use ($global_search_value) {
                 $query->where(DB::raw('CONCAT_WS(" ", first_name, surname)'), "like", "%$global_search_value%")
@@ -242,6 +243,9 @@ class UsersController extends Controller
                     ];
                 break;
             }
+
+            $switchable_branches = Branch::select("id", "name")->whereIn("id", $user->switchable_branches)->get();
+            $user->branches = $switchable_branches;
         }
 
         $response_for_datatables = new stdClass;

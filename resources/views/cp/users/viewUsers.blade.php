@@ -186,14 +186,14 @@
                                             <input name="phone1" id="phone1" type="text" class="form-control" placeholder="Enter the main phone number." required field="required field">
                                         </div>
                                         <div class="col-6 form-group">
+                                            <label for="phone2">Alternative Phone Number:</label>
+                                                <input name="phone2" id="phone2" type="text" class="form-control" placeholder="Enter an alternative phone number.">
+                                        </div>
+                                        <div class="col-6 form-group">
                                             <label for="branches">Switchable Branches:</label>
                                             <select name="branches[]" id="branches" class="form-control" multiple>
                                                 <option label="Select Branches"></option>
                                             </select>                                                
-                                        </div>
-                                        <div class="col-6 form-group">
-                                            <label for="phone2">Alternative Phone Number:</label>
-                                                <input name="phone2" id="phone2" type="text" class="form-control" placeholder="Enter an alternative phone number.">
                                         </div>
                                         <div class="col-6 form-group">
                                             <label for="address">Address:</label>
@@ -529,7 +529,6 @@
             $('#addAndEditModal').on('show.bs.modal', function(event) {
                 var button  = $(event.relatedTarget) // Button that triggered the modal
                 var process = button.data('process') // Extract info from data-* attributes
-                var user_id = button.data('userid'); // Extract info from data-* attributes
                 // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
                 // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
                 var modal = $(this)
@@ -551,19 +550,23 @@
                     $("#AddAndEditModalSubmitBtn").html("create");
                     $("#password").attr("required", "required");
                     $("#password_confirmation").attr("required", "required");
-                    
+                    $('#branches').val("").empty();
                 }else if(process == "edit"){
-                    var user_first_name     = row.data('first_name');
-                    var user_surname        = row.data('surname');
-                    var user_email          = $("#user_"+ user_id + " td:eq(5)").html();
-                    var user_role_id        = row.data('role');
-                    var user_role_name      = $("#user_"+ user_id + " td:eq(3)").html();
-                    var user_phone               = $("#user_"+ user_id + " td:eq(4)").html();
-                    var user_alt_phone           = row.data('alt_phone');
-                    var user_address        = $("#user_"+ user_id + " td:eq(9)").html();
-                    var user_university     = $("#user_"+ user_id + " td:eq(7)").html();
-                    var user_faculty        = $("#user_"+ user_id + " td:eq(8)").html();
-                    var user_national_id    = $("#user_"+ user_id + " td:eq(6)").html();
+                    var user_id = button.data('userid'); // Extract info from data-* attributes
+                    var row =   table.row( button.closest("tr") );
+                    var row_data =   row.data();
+                    console.log(row_data);
+                    var user_first_name     = row_data['first_name'];
+                    var user_surname        = row_data['surname'];
+                    var user_email          = row_data['email'];
+                    var user_role_id        = row_data['role_id'];
+                    var user_role_name      = row_data['name'];
+                    var user_phone          = row_data['phone1'];
+                    var user_phone2         = row_data['phone2'];
+                    var user_address        = row_data['address'];
+                    var user_university     = row_data['university'];
+                    var user_faculty        = row_data['faculty'];
+                    var user_national_id    = row_data['national_id'];
                     modal.find('form').attr('action', '/admincp/users/' + user_id);
                     modal.find('input[name="_method"]').val('PATCH');
                     $("#AddAndEditModalLabel").html('Edit a user');
@@ -573,14 +576,22 @@
                     $("#role").empty().trigger('change');
                     $("#role").append('<option value="'+ user_role_id + '">'+ user_role_name +'</option>').val(user_role_id).trigger('change');
                     $("#phone1").val(user_phone);
-                    $("#phone2").val(user_alt_phone);
+                    $("#phone2").val(user_phone2);
                     $("#address").val(user_address);
                     $("#university").val(user_university);
                     $("#faculty").val(user_faculty);
                     $("#national_id").val(user_national_id);
+                    $('#branches').val("").empty();
+                    for(key in row_data['branches']){
+                        var branch = row_data['branches'][key];
+                        $("#branches").append("<option value='" + branch['id'] + "' selected>" + branch['name'] + "</option>");
+                    }
+                    $("#branches").trigger('change');
+
                     $("#AddAndEditModalSubmitBtn").html("Update");
                     $("#password").removeAttr("required");
                     $("#password_confirmation").removeAttr("required");
+                    
                 }
             })
         //{{--############################# </submit_user_data> #############################--}}
