@@ -31,9 +31,11 @@ class BranchesController extends Controller
             return ["error" => "You don't have sufficient permissions to perform this action."];
         }
         if($search == "undefined"){
-            $branches = Branch::all();
+            $branches = Branch::whereIn("id", auth()->user()->switchable_branches)->get();
         }else{
-            $branches = Branch::where("name", "like", "%$search%")->get();
+            $branches = Branch::whereIn("id", auth()->user()->switchable_branches)
+                ->where("name", "like", "%$search%")
+                ->get();
         }
 
         

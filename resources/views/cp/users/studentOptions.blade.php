@@ -1030,1713 +1030,489 @@
     <!-- /.content -->
 @endsection
 @section('js')
-        <script>
-            
-            $(document).ready(function(){
-                var student_data = null;
-                @if(!$user)
-                    $(".options-row").hide();
-                @endif
+    <script>
+        $(document).ready(function(){
+            var student_data = null;
+            @if(!$user)
+                $(".options-row").hide();
+            @endif
 
-                $("#print_last_receipt").click(function () {
-                    $.ajax({
-                        url: "{{route('last.receipt')}}",
-                        type: "post",
-                        data: {
-                            "_token": '{{csrf_token()}}'
-                        },
-                        success: function (Messages) {
-                            for (var key in Messages) {
-                                if (key == "receipt_link"){//{{--if there is no error--}}
-                                    $("#print_receipt").attr("src", Messages['receipt_link']);
-                                }else if (key == "error") {//{{--if there is a handeled error--}}
-                                    toastr.error(Messages[key]);
-                                }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another unhandeled error--}}
-                                    toastr.error(Messages[key]);
-                                }
+            $("#print_last_receipt").click(function () {
+                $.ajax({
+                    url: "{{route('last.receipt')}}",
+                    type: "post",
+                    data: {
+                        "_token": '{{csrf_token()}}'
+                    },
+                    success: function (Messages) {
+                        for (var key in Messages) {
+                            if (key == "receipt_link"){//{{--if there is no error--}}
+                                $("#print_receipt").attr("src", Messages['receipt_link']);
+                            }else if (key == "error") {//{{--if there is a handeled error--}}
+                                toastr.error(Messages[key]);
+                            }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another unhandeled error--}}
+                                toastr.error(Messages[key]);
                             }
-                        },
-                        error:function (Messages) {
-                            toastr.error("Failed to add the note.");
-                            submitButton.prop( 'disabled', false );
-                            submitButton.html(buttonText);
                         }
-
-                    });
-                })
-                //{{--############################# <initialize_the_select2_leads> #############################--}}
-                    $("#leads_search").select2({
-                        theme: 'bootstrap4',
-                        placeholder: "Select A Lead",
-                        allowClear: true,
-                        dropdownParent: "#add_student_modal",
-                        minimumInputLength: 4,
-                        ajax: {
-                                url: function (params) {
-                                    return '/admincp/leads/lead-search/' + params.term;
-                                },
-                                type:"post",
-                                data:{"_token":"{{csrf_token()}}"},
-                                processResults:function(response){
-                                    return {results: JSON.parse(response)}
-                                },
-                                delay:250
-                        }
-                    });
-                    $('#leads_search').on('select2:select', function (e) {
-                        student_data = e.params.data;
-                        $("#first_name").val(student_data["first_name"]);
-                        $("#surname").val(student_data["surname"]);
-                        $("#address").val(student_data["address"]);
-                        $("#university").val(student_data["university"]);
-                        $("#faculty").val(student_data["faculty"]);
-                        $("#phone1").val(student_data["phone1"]);
-                        $("#phone2").val(student_data["phone2"]);
-                        $("#national_id").val(student_data["national_id"]);
-                        $("#add_student").attr("action", student_data["add_student_link"]);
-                    });
-                    $('#leads_search').on('select2:clear', function (e) {
-                        var data = e.params.data;
-                        $("#add_student").attr("action", "{{route('add.student')}}");
-                        $("#first_name").val("");
-                        $("#surname").val("");
-                        $("#address").val("");
-                        $("#address").val("");
-                        $("#university").val("");
-                        $("#faculty").val("");
-                        $("#add_student").attr("action", "{{route('add.student')}}");
-                    });
-                //{{--############################# </initialize_the_select2_leads> #############################--}}
-                
-                //{{--############################# <initialize_the_select2> #############################--}}
-                    $("#students_search").select2({
-                        theme: 'bootstrap4',
-                        placeholder: "Select A Student",
-                        allowClear: true,
-                        minimumInputLength: 4,
-                        ajax: {
-                                url: function (params) {
-                                    return '/admincp/users/student-search/' + params.term;
-                                },
-                                type:"post",
-                                data:{"_token":"{{csrf_token()}}"},
-                                processResults:function(response){
-                                    return {results: JSON.parse(response)}
-                                },
-                                delay:250
-                        }
-                    });
-                    $('#students_search').on('select2:select', function (e) {
-                        student_data = e.params.data;
-                        $("#student_name").val(student_data["text"]);
-                        $("#student_phone").val(student_data["phone"]);
-                        $("#student_id").val(student_data["id"]);
-                        $("#student_points").val(student_data["points"]);
-                        $("#add_student").attr('action', '{{route("add.student")}}');
-                        $("#password").removeAttr('required');
-                        $("#password_confirmation").removeAttr('required');
-                        $(".password_required_sign").html('');
-                        window.history.replaceState('', '{{$site_settings->name}}' + ' | ' + student_data["text"] + "Options" , '{{route("show.student")}}/' + student_data['id']);
-                        $(".options-row").show();
-                    });
-                    function clearStudentOptions() {
-                        $("#student_name").val("");
-                        $("#student_phone").val("");
-                        $("#student_id").val("");
-                        $("#student_points").val("");
-                        $("#add_student").attr('action', '{{route("add.student")}}');
-                        $("#password").attr('required', 'required');
-                        $("#password_confirmation").attr('required', 'required');
-                        $(".password_required_sign").html('*');
-                        $(".options-row").hide();
-                        window.history.replaceState('', '{{$site_settings->name}}' + ' | ' + "Student Options" , '{{route("show.student")}}');
+                    },
+                    error:function (Messages) {
+                        toastr.error("Failed to add the note.");
+                        submitButton.prop( 'disabled', false );
+                        submitButton.html(buttonText);
                     }
-                    $('#students_search').on('select2:clear', function (e) {
-                        var data = e.params.data;
-                        clearStudentOptions();
-                    });
-                //{{--############################# </initialize_the_select2> #############################--}}
-                
-                @if($hasAbility["add_users"])
-                    //{{--############################# <add_student> ##################################--}}
-                        $('#add_student_modal').on('show.bs.modal', function(event) {
-                            var button = $(event.relatedTarget); // Button that triggered the modal
-                            var modal = $(this);
-                            modal.find('form').trigger('reset');
-                            $("#leads_search").html("");
-                            $("#leads_search").val(null).trigger("change");
-                        })
-                        $("#add_student").submit(function (e) {
-                            e.preventDefault();
-                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
-                            var formData = new FormData(this);
-                            /* {{--change the text of the submit button--}} */
-                            submitButton.prop( 'disabled', true );
-                            var buttonText = submitButton.text();
-                            var dayId = submitButton.attr('data-day');
-                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-                            //{{--submit day data--}}
-                            $.ajax({
-                                url: $(this).attr('action'),
-                                type: "post",
-                                data: formData,
-                                contentType:false,
-                                processData:false,
-                                success: function (Messages) {
-                                    for (var key in Messages) {
-                                        if (key == "success"){//{{--if there is no error--}}
-                                            toastr.success(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                            $('#students_search').val(null).trigger("change");
-                                            clearStudentOptions();
-                                            $("#closeAddStudentModal").click();
-                                        }else if (key == "error") {//{{--if there is a handeled error--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }else{//{{--if there is another validation error or an unhandeled one--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }
-                                    }
-                                },
-                                error:function (Messages) {
-                                    toastr.error("Process Failed!");
-                                    submitButton.prop( 'disabled', false );
-                                    submitButton.html(buttonText);
-                                }
 
-                            });
-
-                        });
-                    //{{--############################# </add_student> ##################################--}}
-                @endif
-
-                @if($hasAbility["enroll_courses_students"])
-                    //{{--############################# <new_course> ##################################--}}
-                        
-
-                        //{{--fill out the package price on selecting--}}
-                        $('#course_package').on('select2:select', function (e) {
-                            var data = e.params.data;
-                            $("#course_price_course_modal").val(data["price"]);
-                        });
-
-                        //{{--initialize courses select2 in the new-course modal--}}
-                        $("#new_courses").select2({
-                            theme: 'bootstrap4',
-                            placeholder: "Select A Course",
-                            allowClear: true,
-                            dropdownParent: "#new_course_modal",
-                            ajax: {
-                                url: function (params) {
-                                    if(params.term == null){
-                                        return '/admincp/courses/ajax/undefined/completed';
-                                    }else{
-                                        var term = params.term.trim();
-                                        if(term == ""){
-                                            return '/admincp/courses/ajax/undefined/completed';
-                                        }else{
-                                            return '/admincp/courses/ajax/'+ term +'/completed';
-                                        }
-                                    }
-                                },
-                                type:"get",
-                                processResults:function(response){
-                                    return {results: response}
-                                },
-                                delay:250
-                            }
-                        });
-                        
-                        //{{--fill out the form data on selecting--}}
-                        $('#new_courses').on('select2:select', function (e) {
-                            data = e.params.data;
-                            $("#discount_money_course_modal").val("0");
-                            $("#paid_money_course_modal").val("0");
-                            $("#use_voucher_course_modal").val("");
-                            $(".new-course-details").show();
-                            $('#course_package').empty();
-                            $("#course_package").select2({
-                                theme: 'bootstrap4',
-                                placeholder: "Select A Package",
-                                allowClear: true,
-                                dropdownParent: "#new_course_modal",
-                                data: data['packages']
-                            });
-                            $('#course_package').val(null).trigger("change");
-                            calcRemainingCourseModal();
-                        });
-
-                        //{{--clear the form data on selection clear--}}
-                        $('#new_courses').on('select2:clear', function (e) {
-                            $("#course_price_course_modal").val("");
-                            $(".new-course-details").hide();
-                            $('#course_package').val(null).empty();
-                        });
-
-                        //{{--clear the form data on modal show--}}
-                        $('#new_course_modal').on('show.bs.modal', function(event) {
-                            var button = $(event.relatedTarget); // Button that triggered the modal
-                            var modal = $(this);
-                            modal.find('form').trigger('reset');
-                            $(".new-course-details").hide();
-                            $('#new_courses').val(null).trigger('change');
-                            $('#course_package').val(null).trigger('change');
-                        })
-                        //{{--calc the remaining money on input in the paid field--}}
-                        $(document).on("input", "#paid_money_course_modal", function() {
-                            calcRemainingCourseModal();
-                        });
-
-                        //{{--apply a voucher for a course--}}
-                        $("#apply_voucher").click(function () {
-                            if($("#use_voucher_course_modal").val() == ""){
-                                toastr.error("Enter the voucher code.");
-                            }else{
-                                var submitButton = $(this);
-                                /* {{--change the text of the submit button--}} */
-                                submitButton.prop( 'disabled', true );
-                                var buttonText = submitButton.text();
-                                submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-                                var code= $("#use_voucher_course_modal").val();
-                                $.ajax({
-                                    url: "/admincp/vouchers/apply/"+ code ,
-                                    type: "post",
-                                    data: {
-                                        "_token": "{{csrf_token()}}",
-                                        "user_id":$("#student_id").val(),
-                                        "course": $("#new_courses").val(),
-                                        "course_package": $("#course_package").val(),
-                                        },
-                                    success: function (Messages) {
-                                        for (var key in Messages) {
-                                            if (key == "discount"){//{{--if there is no error--}}
-                                                $("#discount_money_course_modal").val(Messages[key]);
-                                                submitButton.prop( 'disabled', false );
-                                                submitButton.html(buttonText);
-                                                calcRemainingCourseModal();
-                                            }else if (key == "error") {//{{--if there is a handeled error--}}
-                                                toastr.error(Messages[key]);
-                                                submitButton.prop( 'disabled', false );
-                                                submitButton.html(buttonText);
-                                            }
-                                        }
-                                    },
-                                    error:function (Messages) {
-                                        toastr.error("Failed to apply the voucher.");
+                });
+            })
+            //{{--############################# <initialize_the_select2_leads> #############################--}}
+                $("#leads_search").select2({
+                    theme: 'bootstrap4',
+                    placeholder: "Select A Lead",
+                    allowClear: true,
+                    dropdownParent: "#add_student_modal",
+                    minimumInputLength: 4,
+                    ajax: {
+                            url: function (params) {
+                                return '/admincp/leads/lead-search/' + params.term;
+                            },
+                            type:"post",
+                            data:{"_token":"{{csrf_token()}}"},
+                            processResults:function(response){
+                                return {results: JSON.parse(response)}
+                            },
+                            delay:250
+                    }
+                });
+                $('#leads_search').on('select2:select', function (e) {
+                    student_data = e.params.data;
+                    $("#first_name").val(student_data["first_name"]);
+                    $("#surname").val(student_data["surname"]);
+                    $("#address").val(student_data["address"]);
+                    $("#university").val(student_data["university"]);
+                    $("#faculty").val(student_data["faculty"]);
+                    $("#phone1").val(student_data["phone1"]);
+                    $("#phone2").val(student_data["phone2"]);
+                    $("#national_id").val(student_data["national_id"]);
+                    $("#add_student").attr("action", student_data["add_student_link"]);
+                });
+                $('#leads_search').on('select2:clear', function (e) {
+                    var data = e.params.data;
+                    $("#add_student").attr("action", "{{route('add.student')}}");
+                    $("#first_name").val("");
+                    $("#surname").val("");
+                    $("#address").val("");
+                    $("#address").val("");
+                    $("#university").val("");
+                    $("#faculty").val("");
+                    $("#add_student").attr("action", "{{route('add.student')}}");
+                });
+            //{{--############################# </initialize_the_select2_leads> #############################--}}
+            
+            //{{--############################# <initialize_the_select2> #############################--}}
+                $("#students_search").select2({
+                    theme: 'bootstrap4',
+                    placeholder: "Select A Student",
+                    allowClear: true,
+                    minimumInputLength: 4,
+                    ajax: {
+                            url: function (params) {
+                                return '/admincp/users/student-search/' + params.term;
+                            },
+                            type:"post",
+                            data:{"_token":"{{csrf_token()}}"},
+                            processResults:function(response){
+                                return {results: JSON.parse(response)}
+                            },
+                            delay:250
+                    }
+                });
+                $('#students_search').on('select2:select', function (e) {
+                    student_data = e.params.data;
+                    $("#student_name").val(student_data["text"]);
+                    $("#student_phone").val(student_data["phone"]);
+                    $("#student_id").val(student_data["id"]);
+                    $("#student_points").val(student_data["points"]);
+                    $("#add_student").attr('action', '{{route("add.student")}}');
+                    $("#password").removeAttr('required');
+                    $("#password_confirmation").removeAttr('required');
+                    $(".password_required_sign").html('');
+                    window.history.replaceState('', '{{$site_settings->name}}' + ' | ' + student_data["text"] + "Options" , '{{route("show.student")}}/' + student_data['id']);
+                    $(".options-row").show();
+                });
+                function clearStudentOptions() {
+                    $("#student_name").val("");
+                    $("#student_phone").val("");
+                    $("#student_id").val("");
+                    $("#student_points").val("");
+                    $("#add_student").attr('action', '{{route("add.student")}}');
+                    $("#password").attr('required', 'required');
+                    $("#password_confirmation").attr('required', 'required');
+                    $(".password_required_sign").html('*');
+                    $(".options-row").hide();
+                    window.history.replaceState('', '{{$site_settings->name}}' + ' | ' + "Student Options" , '{{route("show.student")}}');
+                }
+                $('#students_search').on('select2:clear', function (e) {
+                    var data = e.params.data;
+                    clearStudentOptions();
+                });
+            //{{--############################# </initialize_the_select2> #############################--}}
+            
+            @if($hasAbility["add_users"])
+                //{{--############################# <add_student> ##################################--}}
+                    $('#add_student_modal').on('show.bs.modal', function(event) {
+                        var button = $(event.relatedTarget); // Button that triggered the modal
+                        var modal = $(this);
+                        modal.find('form').trigger('reset');
+                        $("#leads_search").html("");
+                        $("#leads_search").val(null).trigger("change");
+                    })
+                    $("#add_student").submit(function (e) {
+                        e.preventDefault();
+                        var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                        var formData = new FormData(this);
+                        /* {{--change the text of the submit button--}} */
+                        submitButton.prop( 'disabled', true );
+                        var buttonText = submitButton.text();
+                        var dayId = submitButton.attr('data-day');
+                        submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                        //{{--submit day data--}}
+                        $.ajax({
+                            url: $(this).attr('action'),
+                            type: "post",
+                            data: formData,
+                            contentType:false,
+                            processData:false,
+                            success: function (Messages) {
+                                for (var key in Messages) {
+                                    if (key == "success"){//{{--if there is no error--}}
+                                        toastr.success(Messages[key]);
                                         submitButton.prop( 'disabled', false );
                                         submitButton.html(buttonText);
-                                    } 
-                                });
-                            }
-                        })
-
-                        //{{--submit the course data--}}
-                        $("#new_course").submit(function (e) {
-                            e.preventDefault();
-                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
-                            var formData = new FormData(this);
-                            /* {{--change the text of the submit button--}} */
-                            submitButton.prop( 'disabled', true );
-                            var buttonText = submitButton.text();
-                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-                            var course= $("#new_courses").val();
-                            var student= $("#students_search").val();
-                            $(this).attr("action", "/admincp/courses/"+course+"/enroll/"+student);
-                            //{{--submit day data--}}
-                            $.ajax({
-                                url: "/admincp/courses/"+course+"/enroll/"+student,
-                                type: "post",
-                                data: formData,
-                                contentType:false,
-                                processData:false,
-                                success: function (Messages) {
-                                    for (var key in Messages) {
-                                        if (key == "success"){//{{--if there is no error--}}
-                                            toastr.success(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                            $("#print_receipt").attr("src", Messages['receipt_link']);
-                                            $("#closeNewCourseModal").click();
-                                        }else if (key == "error") {//{{--if there is a handeled error--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                            
-                                        }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }
+                                        $('#students_search').val(null).trigger("change");
+                                        clearStudentOptions();
+                                        $("#closeAddStudentModal").click();
+                                    }else if (key == "error") {//{{--if there is a handeled error--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }else{//{{--if there is another validation error or an unhandeled one--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
                                     }
-                                },
-                                error:function (Messages) {
-                                    toastr.error("Process Failed!");
-                                    submitButton.prop( 'disabled', false );
-                                    submitButton.html(buttonText);
                                 }
-
-                            });
-                        });
-                        
-                        //{{--function o calculate the remaining money--}}
-                        function calcRemainingCourseModal() {
-                            var paid = $("#paid_money_course_modal").val();
-                            var price = $("#course_price_course_modal").val();
-                            var discount = $("#discount_money_course_modal").val();
-                            var remaining = price-paid-discount;
-                            if(remaining <= 0){
-                                $("#remaining_money_course_modal").val(0);
-                                $("#paid_money_course_modal").val(price-discount);
-                            }else{
-                                $("#remaining_money_course_modal").val(remaining);
-                            }
-                        }
-                    //{{--############################# </new_course> ##################################--}}
-                @endif
-
-                @if($hasAbility['pay_installments'])
-                    //{{--############################# <Installments> ##################################--}}
-                        //{{--initialize installment select2 in the installments modal--}}
-                        $("#installments").select2({
-                            theme: 'bootstrap4',
-                            placeholder: "Select An Installment",
-                            allowClear: true,
-                            dropdownParent: "#installment_modal",
-                            ajax: {
-                                url: function () {
-                                    return '/admincp/receipts/installments/ajax/' + $("#student_id").val();
-                                },
-                                type:"post",
-                                data:{"_token":"{{csrf_token()}}"},
-                                processResults:function(response){
-                                    return {results: response}
-                                },
-                                delay:250
-                            }
-                        });
-                        //{{--fill out the form data on selecting--}}
-                        $('#installments').on('select2:select', function (e) {
-                            var data = e.params.data;
-                            $("#total_installment_modal").val(data["cost"]);
-                            $("#discount_installment_modal").val(data["voucher"]);
-                            $("#pre_paid_money_installment_modal").val(data["cost"] - data["remaining"] - data["voucher"]);
-                            $(".installment-details").show();
-                            calcRemainingInstallmentModal();                       
-                        });
-                        //{{--clear the form data on selection clear--}}
-                        $('#installments').on('select2:clear', function (e) {
-                            $("#course_price_course_modal").val("");
-                            $(".installment-details").hide();
-                        });
-                        //{{--clear the form data on modal show--}}
-                        $('#installment_modal').on('show.bs.modal', function(event) {
-                            var button = $(event.relatedTarget); // Button that triggered the modal
-                            var modal = $(this);
-                            modal.find('form').trigger('reset');
-                            $(".installment-details").hide();
-                            $('#installments').val(null).trigger('change');
-                        })
-                        //{{--calc the remaining money on input in the paid field--}}
-                        $(document).on("input", "#paid_money_installment_modal", function() {
-                            calcRemainingInstallmentModal();
-                        });
-                        //{{--Update the receipt data--}}
-                        $("#installment").submit(function (e) {
-                            e.preventDefault();
-                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
-                            var formData = new FormData(this);
-                            /* {{--change the text of the submit button--}} */
-                            submitButton.prop( 'disabled', true );
-                            var buttonText = submitButton.text();
-                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-                            var installment = $("#installments").val();
-                            $(this).attr("action", "{{route("pay.installment")}}" + "/" + installment);
-                            //{{--submit day data--}}
-                            $.ajax({
-                                url: "{{route('pay.installment')}}" + "/" + installment,
-                                type: "post",
-                                data: formData,
-                                contentType:false,
-                                processData:false,
-                                success: function (Messages) {
-                                    for (var key in Messages) {
-                                        if (key == "success"){//{{--if there is no error--}}
-                                            toastr.success(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                            $("#print_receipt").attr("src", Messages['receipt_link']);
-                                            $("#closeInstallmentModal").click();
-                                        }else if (key == "error") {//{{--if there is a handeled error--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }
-                                    }
-                                },
-                                error:function (Messages) {
-                                    toastr.error("Process Failed!");
-                                    submitButton.prop( 'disabled', false );
-                                    submitButton.html(buttonText);
-                                }
-
-                            });
-                        });
-                        //{{--function o calculate the remaining money--}}
-                        function calcRemainingInstallmentModal() {
-                            var paid = $("#paid_money_installment_modal").val();
-                            var price = $("#total_installment_modal").val();
-                            var pre_paid = $("#pre_paid_money_installment_modal").val();
-                            var discount = $("#discount_installment_modal").val();
-                            var remaining = price-paid-discount-pre_paid;
-                            if(remaining <= 0){
-                                $("#remaining_money_installment_modal").val(0);
-                                $("#paid_money_installment_modal").val(price-discount-pre_paid);
-                            }else{
-                                $("#remaining_money_installment_modal").val(remaining);
-                            }
-                        }
-                    //{{--############################# </Installments> ##################################--}}
-                @endif
-
-                @if($hasAbility['change_student_course_level'])
-                    //{{--############################# <Levels> ##################################--}}
-                        //{{--initialize change_level select2 in the levels modal--}}
-                        $("#course_level_modal").select2({
-                            theme: 'bootstrap4',
-                            placeholder: "Select A Course",
-                            allowClear: true,
-                            dropdownParent: "#change_level_modal",
-                            ajax: {
-                                    url: function () {
-                                        return '/admincp/courses/ajax/student/' + $("#student_id").val();
-                                    },
-                                    type:"post",
-                                    data:{"_token":"{{csrf_token()}}"},
-                                    processResults:function(response){
-                                        return {results: response}
-                                    },
-                                    delay:250
-                            }
-                        });
-                        //{{--fill out the form data on selecting--}}
-                        $('#course_level_modal').on('select2:select', function (e) {
-                            var data = e.params.data;
-                            $('#level_level_modal').val(null).empty();
-                            $("#cost_change_level_modal").val(data["process_price"]);
-                            calcRemainingChange_levelModal();
-                            $("#level_level_modal").select2({
-                                theme: 'bootstrap4',
-                                placeholder: "Select A Level",
-                                allowClear: true,
-                                dropdownParent: "#change_level_modal",
-                                data: data['course']['levels']
-                            });
-                            $("#level_level_modal").val(data['level_id']).trigger('change');
-                        });
-                        //{{--clear the form data on selection clear--}}
-                        $('#course_level_modal').on('select2:clear', function (e) {
-                            $('#level_level_modal').val(null).empty();
-                        });
-                        //{{--clear the form data on modal show--}}
-                        $('#change_level_modal').on('show.bs.modal', function(event) {
-                            var button = $(event.relatedTarget); // Button that triggered the modal
-                            var modal = $(this);
-                            modal.find('form').trigger('reset');
-                            $(".change_level-details").hide();
-                            $('#course_level_modal').val(null).trigger('change');
-                            $('#level_level_modal').val(null).trigger('change');
-                        })
-                        //{{--calc the remaining money on input in the paid field--}}
-                        $(document).on("input", "#paid_money_change_level_modal", function() {
-                            calcRemainingChange_levelModal();
-                            
-                        });
-                        //{{--Submit new chosen level--}}
-                        $("#level").submit(function (e) {
-                            e.preventDefault();
-                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
-                            var formData = new FormData(this);
-                            /* {{--change the text of the submit button--}} */
-                            submitButton.prop( 'disabled', true );
-                            var buttonText = submitButton.text();
-                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-                            var course_user = $("#course_level_modal").val();
-                            $(this).attr("action", "{{route('change.student.course.level')}}/" + course_user);
-                            //{{--submit day data--}}
-                            $.ajax({
-                                url: "{{route('change.student.course.level')}}/" + course_user,
-                                type: "post",
-                                data: formData,
-                                contentType:false,
-                                processData:false,
-                                success: function (Messages) {
-                                    for (var key in Messages) {
-                                        if (key == "success"){//{{--if there is no error--}}
-                                            toastr.success(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                            $("#student_points").val(Messages["student_points"]);
-                                            $("#closeChangeLevelModal").click();
-                                        }else if (key == "error") {//{{--if there is a handeled error--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }else if (key == "receipt_link") {//{{--print receipt if existed--}}
-                                            $("#print_receipt").attr("src", Messages['receipt_link']);
-                                            $("#closeChangeLevelModal").click();
-                                        }else if(key != "success" && key != "error" && key != "receipt_link" && key != "student_points"){//{{--if there is another validation error or an unhandeled one--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }
-                                    }
-                                },
-                                error:function (Messages) {
-                                    toastr.error("Process Failed!");
-                                    submitButton.prop( 'disabled', false );
-                                    submitButton.html(buttonText);
-                                }
-
-                            });
-                        });
-                        //{{--function o calculate the remaining money--}}
-                        function calcRemainingChange_levelModal() {
-                            var paid = $("#paid_money_change_level_modal").val();
-                            var price = $("#cost_change_level_modal").val();
-                            var converted_money = $("#converted_money_level_modal").val();
-                            var remaining = price-paid - converted_money;
-                            
-                            if(remaining <= 0){
-                                $("#remaining_money_change_level_modal").val("0");
-                                $("#paid_money_change_level_modal").val(price - converted_money);
-                            }else{
-                                $("#remaining_money_change_level_modal").val(remaining);
-                            }
-                        }
-
-                        $(document).on("click", "#requested_money_converter_level_modal", function () {
-                            var submitButton = $("#requested_money_converter_level_modal");
-                            submitButton.prop( 'disabled', true );
-                            var buttonText = submitButton.text();
-                            submitButton.html( '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-                            $.ajax({
-                                url: "{{route('points.converter')}}/" + $("#students_search").val() + "/" + $("#requested_money_level_modal").val(),
-                                type: "post",
-                                data: {
-                                    "process": "level_change",
-                                    "_token": "{{csrf_token()}}"
-                                },
-                                success: function (Messages) {
-                                    for (var key in Messages) {
-                                        if (key == "success"){//{{--if there is no error--}}
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                            $("#converted_money_level_modal").val(Messages[key]);
-                                            calcRemainingChange_levelModal();
-                                        }else if (key == "error") {//{{--if there is a handeled error--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }
-                                    }
-                                },
-                                error:function (Messages) {
-                                    toastr.error("Process Failed!");
-                                    submitButton.prop( 'disabled', false );
-                                    submitButton.html(buttonText);
-                                }
-
-                            });
-                        })
-                    //{{--############################# </Levels> ##################################--}}
-                @endif
-
-                @if($hasAbility['change_student_course_branch'])
-                    //{{--############################# <change_student_course_branch> ##################################--}}
-                        $("#course_change_course_branch_modal").select2({
-                            theme: 'bootstrap4',
-                            placeholder: "Select A Course",
-                            allowClear: true,
-                            dropdownParent: "#change_student_course_branch",
-                            ajax: {
-                                    url: function () {
-                                        return '/admincp/courses/ajax/student/' + $("#student_id").val();
-                                    },
-                                    type:"post",
-                                    data:{"_token":"{{csrf_token()}}"},
-                                    processResults:function(response){
-                                        return {results: response}
-                                    },
-                                    delay:250
-                            }
-                        });
-
-                        //{{--fill out the form data on selecting--}}
-                        $('#course_change_course_branch_modal').on('select2:select', function (e) {
-                            var data = e.params.data;
-                            $("#branch_change_course_branch_modal").html('<option value="' + data['branch_id'] +'" selected>'+ data['branch']['name'] + '</option>').trigger('change');
-                        });
-
-                        //{{--initialize branches select2 in the change_student_course_branch modal--}}
-                        $("#branch_change_course_branch_modal").select2({
-                            theme: 'bootstrap4',
-                            placeholder: "Select A Branch",
-                            allowClear: true,
-                            dropdownParent: "#change_student_course_branch",
-                            ajax: {
-                                url: function (params) {
-                                    if(params.term == null){
-                                        return '{{route("view.branches.ajax", ["search"=> "undefined"])}}';
-                                    }else{
-                                        var term = params.term.trim();
-                                        if(term == ""){
-                                            return '{{route("view.branches.ajax", ["search"=> "undefined"])}}';
-                                        }else{
-                                            return '{{route("view.branches.ajax")}}/' + term;
-                                        }
-                                    }
-                                },
-                                type:"post",
-                                data:{"_token":"{{csrf_token()}}"},
-                                processResults:function(response){
-                                    return {results: response}
-                                },
-                                delay:250
-                            }
-                        });
-                        
-                        //{{--calc the remaining money on input in the paid field--}}
-                        $(document).on("input", "#paid_money_change_course_branch_modal", function() {
-                            calcRemainingChange_Course_BranchModal();
-                        });
-                        
-                        //{{--Submit new chosen branch--}}
-                        $("#change_student_course_branch_form").submit(function (e) {
-                            e.preventDefault();
-                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
-                            var formData = new FormData(this);
-                            /* {{--change the text of the submit button--}} */
-                            submitButton.prop( 'disabled', true );
-                            var buttonText = submitButton.text();
-                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-                            $(this).attr("action", "{{route('change.course.user.branch')}}");
-                            //{{--submit day data--}}
-                            $.ajax({
-                                url: "{{route('change.course.user.branch')}}",
-                                type: "post",
-                                data: formData,
-                                contentType:false,
-                                processData:false,
-                                success: function (Messages) {
-                                    for (var key in Messages) {
-                                        if (key == "success"){//{{--if there is no error--}}
-                                            toastr.success(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                            $("#closeChangeCourseBranchModal").click();
-                                        }else if (key == "error") {//{{--if there is a handeled error--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }else if (key == "receipt_link") {//{{--print receipt if existed--}}
-                                            $("#print_receipt").attr("src", Messages['receipt_link']);
-                                            $("#closeChangeCourseBranchModal").click();
-                                        }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }
-                                    }
-                                },
-                                error:function (Messages) {
-                                    toastr.error("Process Failed!");
-                                    submitButton.prop( 'disabled', false );
-                                    submitButton.html(buttonText);
-                                }
-
-                            });
-                        });
-                        
-                        //{{--function to calculate the remaining money--}}
-                        function calcRemainingChange_Course_BranchModal() {
-                            var paid = $("#paid_money_change_course_branch_modal").val();
-                            var price = $("#cost_change_course_branch_modal").val();
-                            var converted_money = $("#converted_money_change_course_branch_modal").val();
-                            var remaining = price-paid - converted_money;
-                            if(remaining <= 0){
-                                $("#remaining_money_change_course_branch_modal").val(0);
-                                $("#paid_money_change_course_branch_modal").val(price - converted_money);
-                            }else{
-                                $("#remaining_money_change_course_branch_modal").val(remaining);
+                            },
+                            error:function (Messages) {
+                                toastr.error("Process Failed!");
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html(buttonText);
                             }
 
-                        }
-
-                        $(document).on("click", "#requested_money_converter_change_course_branch_modal", function () {
-                            var submitButton = $("#requested_money_converter_change_course_branch_modal");
-                            submitButton.prop( 'disabled', true );
-                            var buttonText = submitButton.text();
-                            submitButton.html( '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-                            $.ajax({
-                                url: "{{route('points.converter')}}/" + $("#students_search").val() + "/" + $("#requested_money_change_course_branch_modal").val(),
-                                type: "post",
-                                data: {
-                                    "process": "branch_change",
-                                    "_token": "{{csrf_token()}}"
-                                },
-                                success: function (Messages) {
-                                    for (var key in Messages) {
-                                        if (key == "success"){//{{--if there is no error--}}
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                            $("#converted_money_change_course_branch_modal").val(Messages[key]);
-                                            calcRemainingChange_Course_BranchModal();
-                                        }else if (key == "error") {//{{--if there is a handeled error--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }
-                                    }
-                                },
-                                error:function (Messages) {
-                                    toastr.error("Process Failed!");
-                                    submitButton.prop( 'disabled', false );
-                                    submitButton.html(buttonText);
-                                }
-
-                            });
-                        })
-                    //{{--############################# </change_student_course_branch> ##################################--}}
-                @endif 
-                
-                @if($hasAbility['change_student_course_group'])
-                    //{{--############################# <Free_change_group> ##################################--}}
-                        //{{--initialize free_change_group select2 in the free_change_groups modal--}}
-                        $("#course_free_change_group_modal").select2({
-                            theme: 'bootstrap4',
-                            placeholder: "Select A Course",
-                            allowClear: true,
-                            dropdownParent: "#free_change_group",
-                            ajax: {
-                                    url: function () {
-                                        return '/admincp/courses/ajax/student/' + $("#student_id").val();
-                                    },
-                                    type:"post",
-                                    data:{"_token":"{{csrf_token()}}"},
-                                    processResults:function(response){
-                                        return {results: response}
-                                    },
-                                    delay:250
-                            }
-                        });
-                        //{{--fill out the form data on selecting--}}
-                        $('#course_free_change_group_modal').on('select2:select', function (e) {
-                            var data = e.params.data;
-                            $('#group_free_change_group_modal').val(null).empty();
-                            $("#group_free_change_group_modal").select2({
-                                theme: 'bootstrap4',
-                                placeholder: "Select A Group",
-                                allowClear: true,
-                                data: data['course']['groups'],
-                                dropdownParent: "#free_change_group",
-                            });
-                            //{{--select the current student's course group--}}
-                            $("#group_free_change_group_modal").val(data['group_id']).trigger('change');
-                        });
-                        //{{--clear the form data on selection clear--}}
-                        $('#course_free_change_group_modal').on('select2:clear', function (e) {
-                            $('#group_free_change_group_modal').val(null).empty();
-                        });
-                        //{{--clear the form data on modal show--}}
-                        $('#free_change_group').on('show.bs.modal', function(event) {
-                            var button = $(event.relatedTarget); // Button that triggered the modal
-                            var modal = $(this);
-                            modal.find('form').trigger('reset');
-                            $("#group_free_change_group_modal").select2({
-                                theme: 'bootstrap4',
-                                placeholder: "Select A Group",
-                                allowClear: true,
-                                dropdownParent: "#free_change_group",
-                            });
-                            $('#course_free_change_group_modal').val(null).trigger('change');
-                            $('#group_free_change_group_modal').val(null).trigger('change');
-                            $('#group_free_change_group_modal').val(null).empty();
-                        })
-                        //{{--Submit new chosen group--}}
-                        $("#free_group_change_form").submit(function (e) {
-                            e.preventDefault();
-                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
-                            var formData = new FormData(this);
-                            /* {{--change the text of the submit button--}} */
-                            submitButton.prop( 'disabled', true );
-                            var buttonText = submitButton.text();
-                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-                            var course_user = $("#course_free_change_group_modal").val();
-                            $(this).attr("action", "{{route('change.student.course.group')}}/" + course_user + "/free");
-                            //{{--submit day data--}}
-                            $.ajax({
-                                url: "{{route('change.student.course.group')}}/" + course_user + "/free",
-                                type: "post",
-                                data: formData,
-                                contentType:false,
-                                processData:false,
-                                success: function (Messages) {
-                                    for (var key in Messages) {
-                                        if (key == "success"){//{{--if there is no error--}}
-                                            toastr.success(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                            $("#free_change_group").click();
-                                        }else if (key == "error") {//{{--if there is a handeled error--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }else if (key == "receipt_link") {//{{--print receipt if existed--}}
-                                            $("#print_receipt").attr("src", Messages['receipt_link']);
-                                            $("#free_change_group").click();
-                                        }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }
-                                    }
-                                },
-                                error:function (Messages) {
-                                    toastr.error("Process Failed!");
-                                    submitButton.prop( 'disabled', false );
-                                    submitButton.html(buttonText);
-                                }
-
-                            });
-                        });
-                        
-                    //{{--############################# </Free_change_group> ##################################--}}
-
-                    //{{--############################# <change_group> ##################################--}}
-                        //{{--initialize change_group select2 in the free_change_groups modal--}}
-                        $("#course_change_group_modal").select2({
-                            theme: 'bootstrap4',
-                            placeholder: "Select A Course",
-                            allowClear: true,
-                            dropdownParent: "#change_group",
-                            ajax: {
-                                    url: function () {
-                                        return '/admincp/courses/ajax/student/' + $("#student_id").val();
-                                    },
-                                    type:"post",
-                                    data:{"_token":"{{csrf_token()}}"},
-                                    processResults:function(response){
-                                        return {results: response}
-                                    },
-                                    delay:250
-                            }
-                        });
-                        //{{--fill out the form data on selecting--}}
-                        $('#course_change_group_modal').on('select2:select', function (e) {
-                            var data = e.params.data;
-                            $('#group_change_group_modal').val(null).empty();
-                            $("#group_change_group_modal").select2({
-                                theme: 'bootstrap4',
-                                placeholder: "Select A Group",
-                                allowClear: true,
-                                dropdownParent: "#change_group",
-                                data: data['course']['groups']
-                            });
-                            //{{--select the currents student's course group--}}
-                            $("#group_change_group_modal").val(data['group_id']).trigger('change');
-                        });
-                        //{{--clear the form data on selection clear--}}
-                        $('#course_change_group_modal').on('select2:clear', function (e) {
-                            $('#group_change_group_modal').val(null).empty();
-                        });
-                        //{{--clear the form data on modal show--}}
-                        $('#change_group').on('show.bs.modal', function(event) {
-                            var button = $(event.relatedTarget); // Button that triggered the modal
-                            var modal = $(this);
-                            modal.find('form').trigger('reset');
-                            $("#group_change_group_modal").select2({
-                                theme: 'bootstrap4',
-                                placeholder: "Select A Group",
-                                allowClear: true,
-                                dropdownParent: "#change_group",
-                            });
-                            $('#course_change_group_modal').val(null).trigger('change');
-                            $('#group_change_group_modal').val(null).trigger('change');
-                            $('#group_change_group_modal').val(null).empty();
-                        })
-                        //{{--calc the remaining money on input in the paid field--}}
-                        $(document).on("input", "#paid_money_change_group_modal", function() {
-                            calcRemainingChange_GroupModal();
-                        }); 
-                        //{{--Submit new chosen level--}}
-                        $("#group_change_form").submit(function (e) {
-                            e.preventDefault();
-                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
-                            var formData = new FormData(this);
-                            /* {{--change the text of the submit button--}} */
-                            submitButton.prop( 'disabled', true );
-                            var buttonText = submitButton.text();
-                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-                            var course_user = $("#course_change_group_modal").val();
-                            $(this).attr("action", "{{route('change.student.course.group')}}/" + course_user + "/paid");
-                            //{{--submit day data--}}
-                            $.ajax({
-                                url: "{{route('change.student.course.group')}}/" + course_user + "/paid",
-                                type: "post",
-                                data: formData,
-                                contentType:false,
-                                processData:false,
-                                success: function (Messages) {
-                                    for (var key in Messages) {
-                                        if (key == "success"){//{{--if there is no error--}}
-                                            //toastr.success(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                            $("#closeChangeGroupModal").click();
-                                        }else if (key == "error") {//{{--if there is a handeled error--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }else if (key == "receipt_link") {//{{--print receipt if existed--}}
-                                            $("#print_receipt").attr("src", Messages['receipt_link']);
-                                            $("#closeChangeGroupModal").click();
-                                        }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }
-                                    }
-                                },
-                                error:function (Messages) {
-                                    toastr.error("Process Failed!");
-                                    submitButton.prop( 'disabled', false );
-                                    submitButton.html(buttonText);
-                                }
-
-                            });
-                        });
-                        //{{--function to calculate the remaining money--}}
-                        function calcRemainingChange_GroupModal() {
-                            var paid = $("#paid_money_change_group_modal").val();
-                            var price = $("#cost_change_group_modal").val();
-                            var remaining = price-paid;
-                            if(remaining <= 0){
-                                $("#remaining_money_change_group_modal").val(0);
-                                $("#paid_money_change_group_modal").val(price);
-                            }else{
-                                $("#remaining_money_change_group_modal").val(remaining);
-                            }
-                        }
-                    //{{--############################# </change_group> ##################################--}}
-                @endif
-
-                @if($hasAbility['postpone_student_course'])
-                    //{{--############################# <paid_postpone_student_course> ##################################--}}
-                        //{{--initialize course_postpone_student_course select2 in the course_postpone_student_course modal--}}
-                        $("#course_postpone_student_course").select2({
-                            theme: 'bootstrap4',
-                            placeholder: "Select A Course",
-                            allowClear: true,
-                            dropdownParent: "#postpone_student_course",
-                            ajax: {
-                                    url: function () {
-                                        return '/admincp/courses/ajax/student/' + $("#student_id").val();
-                                    },
-                                    type:"post",
-                                    data:{"_token":"{{csrf_token()}}"},
-                                    processResults:function(response){
-                                        return {results: response}
-                                    },
-                                    delay:250
-                            }
                         });
 
-                        //{{--initialize_tempusdominus-datetime-picker --}}
-                            $('#postpone_date').datetimepicker({
-                                format: 'YYYY-MM-DD',
-                                date: moment().startOf('day'),
-                                minDate: moment().startOf('day')
-                            });
+                    });
+                //{{--############################# </add_student> ##################################--}}
+            @endif
 
-                            $("#postpone_date").on("change.datetimepicker",function(e){
-                                var postponedate = e.date;
-                                var today = moment().startOf('day');
-                                var days = postponedate.diff(today, 'days');
-                                $("#days_postpone_student_course_modal").val(days);
-                                calcRemainingPostpone_student_courseModal();
-                            });
+            @if($hasAbility["enroll_courses_students"])
+                //{{--############################# <new_course> ##################################--}}
+                    
 
-                        //{{--############################# </initialize_tempusdominus-datetime-picker> #############################--}}
-                        
-                        //{{--clear the form data on modal show--}}
-                        $('#postpone_student_course').on('show.bs.modal', function(event) {
-                            var button = $(event.relatedTarget); // Button that triggered the modal
-                            var modal = $(this);
-                            modal.find('form').trigger('reset');
-                            $('#course_postpone_student_course').val(null).trigger('change');
-                        })
-                        
-                        //{{--Submit postpone data--}}
-                        $("#postpone_student_course_form").submit(function (e) {
-                            e.preventDefault();
-                            var course_user = $("#course_postpone_student_course").val();
-                            if (!course_user){
-                                return toastr.error("Select the course.");
-                            }
-                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
-                            var formData = new FormData(this);
-                            /* {{--change the text of the submit button--}} */
-                            submitButton.prop( 'disabled', true );
-                            var buttonText = submitButton.text();
-                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-                            
-                            $(this).attr("action", "{{route('postpone.course.user', ['type' => 'paid'])}}/" + course_user);
-                            //{{--submit postpone data--}}
-                            $.ajax({
-                                url: "{{route('postpone.course.user' , ['type' => 'paid'])}}/" + course_user,
-                                type: "post",
-                                data: formData,
-                                contentType:false,
-                                processData:false,
-                                success: function (Messages) {
-                                    for (var key in Messages) {
-                                        if (key == "success"){//{{--if there is no error--}}
-                                            toastr.success(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                            $("#closePostponeStudentCourseModal").click();
-                                        }else if (key == "error") {//{{--if there is a handeled error--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }else if (key == "receipt_link") {//{{--print receipt if existed--}}
-                                            $("#print_receipt").attr("src", Messages['receipt_link']);
-                                            $("#closePostponeStudentCourseModal").click();
-                                        }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }
-                                    }
-                                },
-                                error:function (Messages) {
-                                    toastr.error("Process Failed!");
-                                    submitButton.prop( 'disabled', false );
-                                    submitButton.html(buttonText);
-                                }
+                    //{{--fill out the package price on selecting--}}
+                    $('#course_package').on('select2:select', function (e) {
+                        var data = e.params.data;
+                        $("#course_price_course_modal").val(data["price"]);
+                    });
 
-                            });
-                        });
-
-                        //{{--calc the remaining money on input in the paid field--}}
-                        $(document).on("input", "#paid_money_postpone_student_course_modal, #days_postpone_student_course_modal", function() {
-                            calcRemainingPostpone_student_courseModal();
-                        });
-
-                        //{{--function to calculate the remaining money of postpone_student_course modal--}}
-                        function calcRemainingPostpone_student_courseModal() {
-                            var paid = $("#paid_money_postpone_student_course_modal").val();
-                            var price = $("#cost_postpone_student_course_modal").val() * $("#days_postpone_student_course_modal").val();
-                            var remaining = price-paid;
-                            if(remaining < 0){
-                                $("#remaining_money_postpone_student_course_modal").val(0);
-                                $("#paid_money_postpone_student_course_modal").val(price);
-                            }else{
-                                $("#remaining_money_postpone_student_course_modal").val(remaining);
-                            }
-                        }
-                    //{{--############################# </paid_postpone_student_course> ##################################--}}
-
-                    //{{--############################# <free_postpone_student_course> ##################################--}}
-                        //{{--initialize course_postpone_student_course select2 in the course_postpone_student_course modal--}}
-                        $("#free_course_postpone_student_course").select2({
-                            theme: 'bootstrap4',
-                            placeholder: "Select A Course",
-                            allowClear: true,
-                            dropdownParent: "#free_postpone_student_course",
-                            ajax: {
-                                    url: function () {
-                                        return '/admincp/courses/ajax/student/' + $("#student_id").val();
-                                    },
-                                    type:"post",
-                                    data:{"_token":"{{csrf_token()}}"},
-                                    processResults:function(response){
-                                        return {results: response}
-                                    },
-                                    delay:250
-                            }
-                        });
-
-                        //{{--initialize_tempusdominus-datetime-picker --}}
-                            $('#free_postpone_date').datetimepicker({
-                                format: 'YYYY-MM-DD',
-                                date: moment().startOf('day'),
-                                minDate: moment().startOf('day')
-                            });
-
-                        //{{--############################# </initialize_tempusdominus-datetime-picker> #############################--}}
-                        
-                        //{{--clear the form data on modal show--}}
-                        $('#free_postpone_student_course').on('show.bs.modal', function(event) {
-                            var button = $(event.relatedTarget); // Button that triggered the modal
-                            var modal = $(this);
-                            modal.find('form').trigger('reset');
-                            $('#free_course_postpone_student_course').val(null).trigger('change');
-                        })
-                        
-                        //{{--Submit postpone data--}}
-                        $("#free_postpone_student_course_form").submit(function (e) {
-                            e.preventDefault();
-                            var course_user = $("#free_course_postpone_student_course").val();
-                            if (!course_user){
-                                return toastr.error("Select the course.");
-                            }
-                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
-                            var formData = new FormData(this);
-                            /* {{--change the text of the submit button--}} */
-                            submitButton.prop( 'disabled', true );
-                            var buttonText = submitButton.text();
-                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-                            
-                            $(this).attr("action", "{{route('postpone.course.user', ['type' => 'free'])}}/" + course_user);
-                            //{{--submit postpone data--}}
-                            $.ajax({
-                                url: "{{route('postpone.course.user', ['type' => 'free'])}}/" + course_user,
-                                type: "post",
-                                data: formData,
-                                contentType:false,
-                                processData:false,
-                                success: function (Messages) {
-                                    for (var key in Messages) {
-                                        if (key == "success"){//{{--if there is no error--}}
-                                            toastr.success(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                            $("#freeClosePostponeStudentCourseModal").click();
-                                        }else if (key == "error") {//{{--if there is a handeled error--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }else if (key == "receipt_link") {//{{--print receipt if existed--}}
-                                            $("#print_receipt").attr("src", Messages['receipt_link']);
-                                            $("#freeClosePostponeStudentCourseModal").click();
-                                        }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }
-                                    }
-                                },
-                                error:function (Messages) {
-                                    toastr.error("Process Failed!");
-                                    submitButton.prop( 'disabled', false );
-                                    submitButton.html(buttonText);
-                                }
-
-                            });
-                        });
-                    //{{--############################# </free_postpone_student_course> ##################################--}}
-                @endif
-
-                @if($hasAbility['rejoin_student_course'])
-                    //{{--############################# <rejoin_student_course> ##################################--}}
-                        //##########{{--course_rejoin_student_course select2--}}############
-                        $("#course_rejoin_student_course").select2({
-                            theme: 'bootstrap4',
-                            placeholder: "Select A Course",
-                            allowClear: true,
-                            dropdownParent: "#rejoin_student_course",
-                            ajax: {
-                                    url: function () {
-                                        return '/admincp/courses/ajax/student/' + $("#student_id").val();
-                                    },
-                                    type:"post",
-                                    data:{"_token":"{{csrf_token()}}"},
-                                    processResults:function(response){
-                                        return {results: response}
-                                    },
-                                    delay:250
-                            }
-                        });
-                        $('#course_rejoin_student_course').on('select2:select', function (e) {
-                            var data = e.params.data;
-                            if(data['state'] == "postponed"){
-                                $("#cost_rejoin_student_course_modal").val("0");
-                            }else if(data['state'] == "expelled"){
-                                $("#cost_rejoin_student_course_modal").val({{$site_settings->rejoin_course_price}});
-                            }
-                            
-                            $("#paid_money_rejoin_student_course_modal").val("0");
-                            $(".rejoin-details").show();
-                            calcRemainingRejoin_student_courseModal();
-                        });
-                        
-                        //{{--clear the form data on selection clear--}}
-                        $('#course_rejoin_student_course').on('select2:clear', function (e) {
-                            $(".rejoin-details").hide();
-                        });
-                        //##########{{-- End course_rejoin_student_course select2--}}############
-
-                        //{{--clear the form data on modal show--}}
-                        $('#rejoin_student_course').on('show.bs.modal', function(event) {
-                            var button = $(event.relatedTarget); // Button that triggered the modal
-                            var modal = $(this);
-                            modal.find('form').trigger('reset');
-                            $(".rejoin-details").hide();
-                            $('#course_rejoin_student_course').val(null).trigger('change');
-                        })
-
-                        //{{--Submit postpone data--}}
-                        $("#rejoin_student_course_form").submit(function (e) {
-                            e.preventDefault();
-                            var course_user = $("#course_rejoin_student_course").val();
-                            if (!course_user){
-                                return toastr.error("Select The Course.");
-                            }
-                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
-                            var formData = new FormData(this);
-                            /* {{--change the text of the submit button--}} */
-                            submitButton.prop( 'disabled', true );
-                            var buttonText = submitButton.text();
-                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-                            
-                            $(this).attr("action", "{{route('rejoin.course.user')}}/" + course_user);
-                            //{{--submit postpone data--}}
-                            $.ajax({
-                                url: "{{route('rejoin.course.user')}}/" + course_user,
-                                type: "post",
-                                data: formData,
-                                contentType:false,
-                                processData:false,
-                                success: function (Messages) {
-                                    for (var key in Messages) {
-                                        if (key == "success"){//{{--if there is no error--}}
-                                            toastr.success(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                            $("#closeRejoinStudentCourseModal").click();
-                                        }else if (key == "error") {//{{--if there is a handeled error--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }else if (key == "receipt_link") {//{{--print receipt if existed--}}
-                                            $("#print_receipt").attr("src", Messages['receipt_link']);
-                                            $("#closeRejoinStudentCourseModal").click();
-                                        }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }
-                                    }
-                                },
-                                error:function (Messages) {
-                                    toastr.error("Process Failed!");
-                                    submitButton.prop( 'disabled', false );
-                                    submitButton.html(buttonText);
-                                }
-
-                            });
-                        });
-
-                        //{{--calc the remaining money on input in the paid field--}}
-                        $(document).on("input", "#paid_money_rejoin_student_course_modal, #days_rejoin_student_course_modal", function() {
-                            calcRemainingRejoin_student_courseModal();
-                        });
-
-                        //{{--function to calculate the remaining money of postpone_student_course modal--}}
-                        function calcRemainingRejoin_student_courseModal() {
-                            var paid = $("#paid_money_rejoin_student_course_modal").val();
-                            var price = $("#cost_rejoin_student_course_modal").val();
-                            var remaining = price-paid;
-                            if(remaining <= 0){
-                                $("#remaining_money_rejoin_student_course_modal").val(0);
-                                $("#paid_money_rejoin_student_course_modal").val(price);
-                            }else{
-                                $("#remaining_money_rejoin_student_course_modal").val(remaining);
-                            }
-                        }
-                    //{{--############################# </rejoin_student_course> ##################################--}}
-
-                @endif 
-                
-                @if($hasAbility['follow_up'])
-                    //{{--############################# <follow_up> ##################################--}}
-                        
-                        //{{--clear the form data on modal show--}}
-                        $('#follow_up_modal').on('show.bs.modal', function(event) {
-                            var button = $(event.relatedTarget); // Button that triggered the modal
-                            var modal = $(this);
-                            modal.find('form').trigger('reset');
-                        })
-
-                        //{{--Submit postpone data--}}
-                        $("#follow_up_form").submit(function (e) {
-                            e.preventDefault();
-                            
-                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
-                            var formData = new FormData(this);
-                            /* {{--change the text of the submit button--}} */
-                            submitButton.prop( 'disabled', true );
-                            var buttonText = submitButton.text();
-                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-                            $(this).attr("action", "{{route('follow.student.up')}}/" + $("#students_search").val());
-                            //{{--submit postpone data--}}
-                            $.ajax({
-                                url: "{{route('follow.student.up')}}/" + $("#students_search").val(),
-                                type: "post",
-                                data: formData,
-                                contentType:false,
-                                processData:false,
-                                success: function (Messages) {
-                                    for (var key in Messages) {
-                                        if (key == "success"){//{{--if there is no error--}}
-                                            toastr.success(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                            $("#closeFollowUpModal").click();
-                                        }else if (key == "error") {//{{--if there is a handeled error--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }else if(key != "success" && key != "error"){//{{--if there is another validation error or an unhandeled one--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }
-                                    }
-                                },
-                                error:function (Messages) {
-                                    toastr.error("Process Failed!");
-                                    submitButton.prop( 'disabled', false );
-                                    submitButton.html(buttonText);
-                                }
-
-                            });
-                        });
-                    //{{--############################# </follow_up> ##################################--}}
-
-                @endif
-
-                @if($hasAbility['reserve_student_exam'])
-                    //{{--############################# <Exams> ##################################--}}
-                        //{{--initialize student courses select2 in the exams modal--}}
-                        $("#course_reserve_exam_modal").select2({
-                            theme: 'bootstrap4',
-                            placeholder: "Select A Course",
-                            allowClear: true,
-                            dropdownParent: "#reserve_exam_modal",
-                            ajax: {
-                                    url: function () {
-                                        return '/admincp/courses/ajax/student/' + $("#student_id").val();
-                                    },
-                                    type:"post",
-                                    data:{"_token":"{{csrf_token()}}"},
-                                    processResults:function(response){
-                                        return {results: response}
-                                    },
-                                    delay:250
-                            }
-                        });
-                        //{{--fill out the form data on selecting--}}
-                        $('#course_reserve_exam_modal').on('select2:select', function (e) {
-                            var data = e.params.data;
-                            $('#quiz_reserve_exam_modal').val(null).empty();
-                            $("#quiz_reserve_exam_modal").select2({
-                                theme: 'bootstrap4',
-                                placeholder: "Select A Quiz",
-                                allowClear: true,
-                                dropdownParent: "#reserve_exam_modal",
-                                ajax: {
-                                    url: function (params) {
-                                        if(params.term == null){
-                                            return '/admincp/quizzes/course/' + data["course_id"] + "/paid/undefined";
-                                        }else{
-                                            var term = params.term.trim();
-                                            if(term == ""){
-                                                return '/admincp/quizzes/course/' + data["course_id"] + "/paid/undefined";
-                                            }else{
-                                                return '/admincp/quizzes/course/' + data["course_id"] + "/paid/" + term;
-                                            }
-                                        }
-                                        
-                                    },
-                                    type:"post",
-                                    data:{"_token":"{{csrf_token()}}"},
-                                    processResults:function(response){
-                                        return {results: response}
-                                    },
-                                    delay:250
-                                }
-                            });
-                        });
-                        $("#quiz_reserve_exam_modal").on('select2:select', function (e) {
-                            var data = e.params.data;
-                            $("#cost_reserve_exam_modal").val(data['price']);
-                            calcRemainingReserve_ExamModal();
-                        });
-                        //{{--clear the form data on selection clear--}}
-                        $('#course_reserve_exam_modal').on('select2:clear', function (e) {
-                            $('#quiz_reserve_exam_modal').val(null).empty();
-                        });
-                        //{{--clear the form data on modal show--}}
-                        $('#reserve_exam_modal').on('show.bs.modal', function(event) {
-                            var button = $(event.relatedTarget); // Button that triggered the modal
-                            var modal = $(this);
-                            modal.find('form').trigger('reset');
-                            $('#course_reserve_exam_modal').val(null).trigger('change');
-                            $('#quiz_reserve_exam_modal').val(null).trigger('change');
-                        })
-                        //{{--calc the remaining money on input in the paid field--}}
-                        $(document).on("input", "#paid_money_reserve_exam_modal", function() {
-                            calcRemainingReserve_ExamModal();
-                            
-                        });
-                        //{{--Submit new chosen level--}}
-                        $("#exam").submit(function (e) {
-                            e.preventDefault();
-                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
-                            var formData = new FormData(this);
-                            /* {{--change the text of the submit button--}} */
-                            submitButton.prop( 'disabled', true );
-                            var buttonText = submitButton.text();
-                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-                            var quiz_id = $("#quiz_reserve_exam_modal").val();
-                            $(this).attr("action", "{{route('reserve.quiz')}}/" + quiz_id);
-                            //{{--submit day data--}}
-                            $.ajax({
-                                url: "{{route('reserve.quiz')}}/" + quiz_id,
-                                type: "post",
-                                data: formData,
-                                contentType:false,
-                                processData:false,
-                                success: function (Messages) {
-                                    for (var key in Messages) {
-                                        if (key == "success"){//{{--if there is no error--}}
-                                            toastr.success(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                            $("#closeReserveExamModal").click();
-                                        }else if (key == "error") {//{{--if there is a handeled error--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }else if (key == "receipt_link") {//{{--print receipt if existed--}}
-                                            $("#print_receipt").attr("src", Messages['receipt_link']);
-                                            $("#closeReserveExamModal").click();
-                                        }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }
-                                    }
-                                },
-                                error:function (Messages) {
-                                    toastr.error("Process Failed!");
-                                    submitButton.prop( 'disabled', false );
-                                    submitButton.html(buttonText);
-                                }
-
-                            });
-                        });
-                        //{{--function o calculate the remaining money--}}
-                        function calcRemainingReserve_ExamModal() {
-                            var paid = $("#paid_money_reserve_exam_modal").val();
-                            var price = $("#cost_reserve_exam_modal").val();
-                            var remaining = price-paid;
-                            
-                            if(remaining <= 0){
-                                $("#remaining_money_reserve_exam_modal").val("0");
-                                $("#paid_money_reserve_exam_modal").val(price);
-                            }else{
-                                $("#remaining_money_reserve_exam_modal").val(remaining);
-                            }
-                        }
-                    //{{--############################# </Exams> ##################################--}}
-                @endif
-                @if($hasAbility['issue_books'])
-                    //{{--############################# <issue_books> ##################################--}}
-                        //##########{{--course_books_modal select2--}}############
-                        $("#course_books_modal").select2({
-                            theme: 'bootstrap4',
-                            placeholder: "Select A Course",
-                            allowClear: true,
-                            ajax: {
-                                    url: function (params) {
-                                        if(params.term == null){
-                                            return '/admincp/courses/ajax/student/' + $("#student_id").val() + '/undefined';
-                                        }else{
-                                            var term = params.term.trim();
-                                            if(term == ""){
-                                                return '/admincp/courses/ajax/student/' + $("#student_id").val() + '/undefined';
-                                            }else{
-                                                return "/admincp/courses/ajax/student/" + $("#student_id").val() + '/' +term;
-                                            }
-                                        }
-                                    },
-                                    type:"post",
-                                    data:{"_token":"{{csrf_token()}}"},
-                                    processResults:function(response){
-                                        return {results: response}
-                                    },
-                                    delay:250
-                            }
-                        });
-                        $('#course_books_modal').on('select2:select', function (e) {
-                            var data = e.params.data;
-                            //{{--delete old data and fill books_select2 with the new data--}}
-                            $('#book_books_modal').val(null).empty();
-                            $("#book_books_modal").select2({
-                                theme: 'bootstrap4',
-                                placeholder: "Select A Book",
-                                allowClear: true,
-                                data: data['course']['books']
-                            });
-                            $('#book_books_modal').val(null).trigger('change') //in order not to select the first item automatically
-                            $("#paid_money_books_modal").val("0");
-                            calcRemainingBooksModal();
-                        });
-                        
-                        //{{--clear the form data on selection clear--}}
-                        $('#course_books_modal').on('select2:clear', function (e) {
-                            $('#book_books_modal').val(null).empty();
-                        });
-                        //##########{{-- End course_books_modal select2--}}############
-
-                        //##########{{-- book_books_modal select2--}}############
-                        $("#book_books_modal").select2({
-                            theme: 'bootstrap4',
-                            placeholder: "Select A Book",
-                            allowClear: true
-                        });
-                        $('#book_books_modal').on('select2:select', function (e) {
-                            var data = e.params.data;
-                            $("#cost_books_modal").val(data['price']);
-                        });
-                        $('#book_books_modal').on('select2:clear', function (e) {
-                            var data = e.params.data;
-                            $("#cost_books_modal").val("0");
-                        });
-                        //##########{{-- End book_books_modal select2--}}############
-
-
-                        //{{--clear the form data on modal show--}}
-                        $('#books_modal').on('show.bs.modal', function(event) {
-                            var button = $(event.relatedTarget); // Button that triggered the modal
-                            var modal = $(this);
-                            modal.find('form').trigger('reset');
-                            $('#course_books_modal').val(null).trigger('change');
-                            $('#book_books_modal').val(null).trigger('change');
-                            $('#book_books_modal').val(null).empty();
-                        })
-
-                        //{{--Submit postpone data--}}
-                        $("#books_form").submit(function (e) {
-                            e.preventDefault();
-                            var course_user = $("#course_books_modal").val();
-                            if (!course_user){
-                                return toastr.error("Select The Course.");
-                            }
-                            var book = $("#book_books_modal").val();
-                            if (!book){
-                                return toastr.error("Select The Book.");
-                            }
-                            //{{--check the number of copies--}}
-                            var book_available_copies = $('#book_books_modal').select2('data')[0]['copies_number'];
-                            if (book_available_copies <= 0){
-                                var proceed = confirm("There are no copies available of this book. Proceeding will mark the book 'unissued' to the student.<br> Are you sure you want to proceed?");
-                                if (!proceed){
-                                    return void(0);
-                                }
-                            }
-
-                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
-                            var formData = new FormData(this);
-                            /* {{--change the text of the submit button--}} */
-                            submitButton.prop( 'disabled', true );
-                            var buttonText = submitButton.text();
-                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-                            
-                            $(this).attr("action", "/admincp/books/sell/"+book+ "/to/" + course_user);
-                            //{{--submit postpone data--}}
-                            $.ajax({
-                                url: "/admincp/books/sell/"+book+ "/to/" + course_user,
-                                type: "post",
-                                data: formData,
-                                contentType:false,
-                                processData:false,
-                                success: function (Messages) {
-                                    for (var key in Messages) {
-                                        if (key == "success"){//{{--if there is no error--}}
-                                            toastr.success(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                            $("#closeBookModal").click();
-                                        }else if (key == "error") {//{{--if there is a handeled error--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }else if (key == "receipt_link") {//{{--print receipt if existed--}}
-                                            $("#print_receipt").attr("src", Messages['receipt_link']);
-                                            $("#closeBookModal").click();
-                                        }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
-                                            toastr.error(Messages[key]);
-                                            submitButton.prop( 'disabled', false );
-                                            submitButton.html(buttonText);
-                                        }
-                                    }
-                                },
-                                error:function (Messages) {
-                                    toastr.error("Process Failed!");
-                                    submitButton.prop( 'disabled', false );
-                                    submitButton.html(buttonText);
-                                }
-
-                            });
-                        });
-
-                        //{{--calc the remaining money on input in the paid field--}}
-                        $(document).on("input", "#paid_money_books_modal", function() {
-                            calcRemainingBooksModal();
-                        });
-
-                        //{{--function to calculate the remaining money of postpone_student_course modal--}}
-                        function calcRemainingBooksModal() {
-                            var paid = $("#paid_money_books_modal").val();
-                            var price = $("#cost_books_modal").val();
-                            var remaining = price-paid;
-                            if(remaining <= 0){
-                                $("#remaining_money_books_modal").val(0);
-                                $("#paid_money_books_modal").val(price);
-                            }else{
-                                $("#remaining_money_books_modal").val(remaining);
-                            }
-                        }
-                    //{{--############################# </issue_books> ##################################--}}
-                @endif
-
-                @if($hasAbility['apply_offers'])
-                    //{{--initialize change_group select2 in the free_change_groups modal--}}
-                    $("#course_offers_modal").select2({
+                    //{{--initialize courses select2 in the new-course modal--}}
+                    $("#new_courses").select2({
                         theme: 'bootstrap4',
                         placeholder: "Select A Course",
                         allowClear: true,
-                        dropdownParent: "#offers_modal",
+                        dropdownParent: "#new_course_modal",
+                        ajax: {
+                            url: function (params) {
+                                if(params.term == null){
+                                    return '/admincp/courses/ajax/undefined/completed';
+                                }else{
+                                    var term = params.term.trim();
+                                    if(term == ""){
+                                        return '/admincp/courses/ajax/undefined/completed';
+                                    }else{
+                                        return '/admincp/courses/ajax/'+ term +'/completed';
+                                    }
+                                }
+                            },
+                            type:"get",
+                            processResults:function(response){
+                                return {results: response}
+                            },
+                            delay:250
+                        }
+                    });
+                    
+                    //{{--fill out the form data on selecting--}}
+                    $('#new_courses').on('select2:select', function (e) {
+                        data = e.params.data;
+                        $("#discount_money_course_modal").val("0");
+                        $("#paid_money_course_modal").val("0");
+                        $("#use_voucher_course_modal").val("");
+                        $(".new-course-details").show();
+                        $('#course_package').empty();
+                        $("#course_package").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select A Package",
+                            allowClear: true,
+                            dropdownParent: "#new_course_modal",
+                            data: data['packages']
+                        });
+                        $('#course_package').val(null).trigger("change");
+                        calcRemainingCourseModal();
+                    });
+
+                    //{{--clear the form data on selection clear--}}
+                    $('#new_courses').on('select2:clear', function (e) {
+                        $("#course_price_course_modal").val("");
+                        $(".new-course-details").hide();
+                        $('#course_package').val(null).empty();
+                    });
+
+                    //{{--clear the form data on modal show--}}
+                    $('#new_course_modal').on('show.bs.modal', function(event) {
+                        var button = $(event.relatedTarget); // Button that triggered the modal
+                        var modal = $(this);
+                        modal.find('form').trigger('reset');
+                        $(".new-course-details").hide();
+                        $('#new_courses').val(null).trigger('change');
+                        $('#course_package').val(null).trigger('change');
+                    })
+                    //{{--calc the remaining money on input in the paid field--}}
+                    $(document).on("input", "#paid_money_course_modal", function() {
+                        calcRemainingCourseModal();
+                    });
+
+                    //{{--apply a voucher for a course--}}
+                    $("#apply_voucher").click(function () {
+                        if($("#use_voucher_course_modal").val() == ""){
+                            toastr.error("Enter the voucher code.");
+                        }else{
+                            var submitButton = $(this);
+                            /* {{--change the text of the submit button--}} */
+                            submitButton.prop( 'disabled', true );
+                            var buttonText = submitButton.text();
+                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                            var code= $("#use_voucher_course_modal").val();
+                            $.ajax({
+                                url: "/admincp/vouchers/apply/"+ code ,
+                                type: "post",
+                                data: {
+                                    "_token": "{{csrf_token()}}",
+                                    "user_id":$("#student_id").val(),
+                                    "course": $("#new_courses").val(),
+                                    "course_package": $("#course_package").val(),
+                                    },
+                                success: function (Messages) {
+                                    for (var key in Messages) {
+                                        if (key == "discount"){//{{--if there is no error--}}
+                                            $("#discount_money_course_modal").val(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                            calcRemainingCourseModal();
+                                        }else if (key == "error") {//{{--if there is a handeled error--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }
+                                    }
+                                },
+                                error:function (Messages) {
+                                    toastr.error("Failed to apply the voucher.");
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                } 
+                            });
+                        }
+                    })
+
+                    //{{--submit the course data--}}
+                    $("#new_course").submit(function (e) {
+                        e.preventDefault();
+                        var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                        var formData = new FormData(this);
+                        /* {{--change the text of the submit button--}} */
+                        submitButton.prop( 'disabled', true );
+                        var buttonText = submitButton.text();
+                        submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                        var course= $("#new_courses").val();
+                        var student= $("#students_search").val();
+                        $(this).attr("action", "/admincp/courses/"+course+"/enroll/"+student);
+                        //{{--submit day data--}}
+                        $.ajax({
+                            url: "/admincp/courses/"+course+"/enroll/"+student,
+                            type: "post",
+                            data: formData,
+                            contentType:false,
+                            processData:false,
+                            success: function (Messages) {
+                                for (var key in Messages) {
+                                    if (key == "success"){//{{--if there is no error--}}
+                                        toastr.success(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                        $("#print_receipt").attr("src", Messages['receipt_link']);
+                                        $("#closeNewCourseModal").click();
+                                    }else if (key == "error") {//{{--if there is a handeled error--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                        
+                                    }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }
+                                }
+                            },
+                            error:function (Messages) {
+                                toastr.error("Process Failed!");
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html(buttonText);
+                            }
+
+                        });
+                    });
+                    
+                    //{{--function o calculate the remaining money--}}
+                    function calcRemainingCourseModal() {
+                        var paid = $("#paid_money_course_modal").val();
+                        var price = $("#course_price_course_modal").val();
+                        var discount = $("#discount_money_course_modal").val();
+                        var remaining = price-paid-discount;
+                        if(remaining <= 0){
+                            $("#remaining_money_course_modal").val(0);
+                            $("#paid_money_course_modal").val(price-discount);
+                        }else{
+                            $("#remaining_money_course_modal").val(remaining);
+                        }
+                    }
+                //{{--############################# </new_course> ##################################--}}
+            @endif
+
+            @if($hasAbility['pay_installments'])
+                //{{--############################# <Installments> ##################################--}}
+                    //{{--initialize installment select2 in the installments modal--}}
+                    $("#installments").select2({
+                        theme: 'bootstrap4',
+                        placeholder: "Select An Installment",
+                        allowClear: true,
+                        dropdownParent: "#installment_modal",
+                        ajax: {
+                            url: function () {
+                                return '/admincp/receipts/installments/ajax/' + $("#student_id").val();
+                            },
+                            type:"post",
+                            data:{"_token":"{{csrf_token()}}"},
+                            processResults:function(response){
+                                return {results: response}
+                            },
+                            delay:250
+                        }
+                    });
+                    //{{--fill out the form data on selecting--}}
+                    $('#installments').on('select2:select', function (e) {
+                        var data = e.params.data;
+                        $("#total_installment_modal").val(data["cost"]);
+                        $("#discount_installment_modal").val(data["voucher"]);
+                        $("#pre_paid_money_installment_modal").val(data["cost"] - data["remaining"] - data["voucher"]);
+                        $(".installment-details").show();
+                        calcRemainingInstallmentModal();                       
+                    });
+                    //{{--clear the form data on selection clear--}}
+                    $('#installments').on('select2:clear', function (e) {
+                        $("#course_price_course_modal").val("");
+                        $(".installment-details").hide();
+                    });
+                    //{{--clear the form data on modal show--}}
+                    $('#installment_modal').on('show.bs.modal', function(event) {
+                        var button = $(event.relatedTarget); // Button that triggered the modal
+                        var modal = $(this);
+                        modal.find('form').trigger('reset');
+                        $(".installment-details").hide();
+                        $('#installments').val(null).trigger('change');
+                    })
+                    //{{--calc the remaining money on input in the paid field--}}
+                    $(document).on("input", "#paid_money_installment_modal", function() {
+                        calcRemainingInstallmentModal();
+                    });
+                    //{{--Update the receipt data--}}
+                    $("#installment").submit(function (e) {
+                        e.preventDefault();
+                        var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                        var formData = new FormData(this);
+                        /* {{--change the text of the submit button--}} */
+                        submitButton.prop( 'disabled', true );
+                        var buttonText = submitButton.text();
+                        submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                        var installment = $("#installments").val();
+                        $(this).attr("action", "{{route("pay.installment")}}" + "/" + installment);
+                        //{{--submit day data--}}
+                        $.ajax({
+                            url: "{{route('pay.installment')}}" + "/" + installment,
+                            type: "post",
+                            data: formData,
+                            contentType:false,
+                            processData:false,
+                            success: function (Messages) {
+                                for (var key in Messages) {
+                                    if (key == "success"){//{{--if there is no error--}}
+                                        toastr.success(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                        $("#print_receipt").attr("src", Messages['receipt_link']);
+                                        $("#closeInstallmentModal").click();
+                                    }else if (key == "error") {//{{--if there is a handeled error--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }
+                                }
+                            },
+                            error:function (Messages) {
+                                toastr.error("Process Failed!");
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html(buttonText);
+                            }
+
+                        });
+                    });
+                    //{{--function o calculate the remaining money--}}
+                    function calcRemainingInstallmentModal() {
+                        var paid = $("#paid_money_installment_modal").val();
+                        var price = $("#total_installment_modal").val();
+                        var pre_paid = $("#pre_paid_money_installment_modal").val();
+                        var discount = $("#discount_installment_modal").val();
+                        var remaining = price-paid-discount-pre_paid;
+                        if(remaining <= 0){
+                            $("#remaining_money_installment_modal").val(0);
+                            $("#paid_money_installment_modal").val(price-discount-pre_paid);
+                        }else{
+                            $("#remaining_money_installment_modal").val(remaining);
+                        }
+                    }
+                //{{--############################# </Installments> ##################################--}}
+            @endif
+
+            @if($hasAbility['change_student_course_level'])
+                //{{--############################# <Levels> ##################################--}}
+                    //{{--initialize change_level select2 in the levels modal--}}
+                    $("#course_level_modal").select2({
+                        theme: 'bootstrap4',
+                        placeholder: "Select A Course",
+                        allowClear: true,
+                        dropdownParent: "#change_level_modal",
                         ajax: {
                                 url: function () {
                                     return '/admincp/courses/ajax/student/' + $("#student_id").val();
@@ -2750,80 +1526,40 @@
                         }
                     });
                     //{{--fill out the form data on selecting--}}
-                    $('#course_offers_modal').on('select2:select', function (e) {
+                    $('#course_level_modal').on('select2:select', function (e) {
                         var data = e.params.data;
-                        $('#offers_select').val(null).empty();
-                        $("#offers_select").select2({
+                        $('#level_level_modal').val(null).empty();
+                        $("#cost_change_level_modal").val(data["process_price"]);
+                        calcRemainingChange_levelModal();
+                        $("#level_level_modal").select2({
                             theme: 'bootstrap4',
-                            placeholder: "Select An Offer",
+                            placeholder: "Select A Level",
                             allowClear: true,
-                            dropdownParent: "#offers_modal",
-                            ajax: {
-                                url: function (params) {
-                                    if(params.term == null){
-                                        return '/admincp/courses/' + data['course_id'] + '/offers/ajax/undefined';
-                                    }else{
-                                        var term = params.term.trim();
-                                        if(term == ""){
-                                            return '/admincp/courses/' + data['course_id'] + '/offers/ajax/undefined';
-                                        }else{
-                                            return '/admincp/courses/' + data['course_id'] + '/offers/ajax/'+ term +'';
-                                        }
-                                    }
-                                },
-                                type:"post",
-                                data: {
-                                    "_token": '{{csrf_token()}}'
-                                },
-                                processResults:function(response){
-                                    return {results: response}
-                                },
-                                delay:250
-                            }
+                            dropdownParent: "#change_level_modal",
+                            data: data['course']['levels']
                         });
+                        $("#level_level_modal").val(data['level_id']).trigger('change');
                     });
                     //{{--clear the form data on selection clear--}}
-                    $('#course_offers_modal').on('select2:clear', function (e) {
-                        $('#offers_select').val(null).empty();
-                        $("#offers_select").select2({
-                            theme: 'bootstrap4',
-                            placeholder: "Select An Offer",
-                            allowClear: true,
-                            dropdownParent: "#offers_modal",
-                            ajax: {
-                                url: '{{route("post.empty.array")}}',
-                                type:"post",
-                                data: {
-                                    "_token": '{{csrf_token()}}'
-                                },
-                                processResults:function(response){
-                                    return {results: response}
-                                },
-                                delay:250
-                            }
-                        });
-                    });
-                    $('#offers_select').on('select2:select', function (e) {
-                        var data = e.params.data;
-                        console.log(data);
-                        $("#cost_offers_modal").val(data["price"]);
-                        calcRemainingOffersModal();
+                    $('#course_level_modal').on('select2:clear', function (e) {
+                        $('#level_level_modal').val(null).empty();
                     });
                     //{{--clear the form data on modal show--}}
-                    $('#offers_modal').on('show.bs.modal', function(event) {
+                    $('#change_level_modal').on('show.bs.modal', function(event) {
                         var button = $(event.relatedTarget); // Button that triggered the modal
                         var modal = $(this);
                         modal.find('form').trigger('reset');
-                        
-                        $('#course_offers_modal').val(null).trigger('change');
-                        $('#offers_select').val(null).empty().trigger('change');
+                        $(".change_level-details").hide();
+                        $('#course_level_modal').val(null).trigger('change');
+                        $('#level_level_modal').val(null).trigger('change');
                     })
                     //{{--calc the remaining money on input in the paid field--}}
-                    $(document).on("input", "#paid_money_offers_modal", function() {
-                        calcRemainingOffersModal();
-                    }); 
+                    $(document).on("input", "#paid_money_change_level_modal", function() {
+                        calcRemainingChange_levelModal();
+                        
+                    });
                     //{{--Submit new chosen level--}}
-                    $("#offers_form").submit(function (e) {
+                    $("#level").submit(function (e) {
                         e.preventDefault();
                         var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
                         var formData = new FormData(this);
@@ -2831,11 +1567,436 @@
                         submitButton.prop( 'disabled', true );
                         var buttonText = submitButton.text();
                         submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-                        var course_user = $("#course_offers_modal").val();
-                        $(this).attr("action", "{{route('apply.course.offer')}}/" + course_user);
+                        var course_user = $("#course_level_modal").val();
+                        $(this).attr("action", "{{route('change.student.course.level')}}/" + course_user);
                         //{{--submit day data--}}
                         $.ajax({
-                            url: "{{route('apply.course.offer')}}/" + course_user ,
+                            url: "{{route('change.student.course.level')}}/" + course_user,
+                            type: "post",
+                            data: formData,
+                            contentType:false,
+                            processData:false,
+                            success: function (Messages) {
+                                for (var key in Messages) {
+                                    if (key == "success"){//{{--if there is no error--}}
+                                        toastr.success(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                        $("#student_points").val(Messages["student_points"]);
+                                        $("#closeChangeLevelModal").click();
+                                    }else if (key == "error") {//{{--if there is a handeled error--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }else if (key == "receipt_link") {//{{--print receipt if existed--}}
+                                        $("#print_receipt").attr("src", Messages['receipt_link']);
+                                        $("#closeChangeLevelModal").click();
+                                    }else if(key != "success" && key != "error" && key != "receipt_link" && key != "student_points"){//{{--if there is another validation error or an unhandeled one--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }
+                                }
+                            },
+                            error:function (Messages) {
+                                toastr.error("Process Failed!");
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html(buttonText);
+                            }
+
+                        });
+                    });
+                    //{{--function o calculate the remaining money--}}
+                    function calcRemainingChange_levelModal() {
+                        var paid = $("#paid_money_change_level_modal").val();
+                        var price = $("#cost_change_level_modal").val();
+                        var converted_money = $("#converted_money_level_modal").val();
+                        var remaining = price-paid - converted_money;
+                        
+                        if(remaining <= 0){
+                            $("#remaining_money_change_level_modal").val("0");
+                            $("#paid_money_change_level_modal").val(price - converted_money);
+                        }else{
+                            $("#remaining_money_change_level_modal").val(remaining);
+                        }
+                    }
+
+                    $(document).on("click", "#requested_money_converter_level_modal", function () {
+                        var submitButton = $("#requested_money_converter_level_modal");
+                        submitButton.prop( 'disabled', true );
+                        var buttonText = submitButton.text();
+                        submitButton.html( '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                        $.ajax({
+                            url: "{{route('points.converter')}}/" + $("#students_search").val() + "/" + $("#requested_money_level_modal").val(),
+                            type: "post",
+                            data: {
+                                "process": "level_change",
+                                "_token": "{{csrf_token()}}"
+                            },
+                            success: function (Messages) {
+                                for (var key in Messages) {
+                                    if (key == "success"){//{{--if there is no error--}}
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                        $("#converted_money_level_modal").val(Messages[key]);
+                                        calcRemainingChange_levelModal();
+                                    }else if (key == "error") {//{{--if there is a handeled error--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }
+                                }
+                            },
+                            error:function (Messages) {
+                                toastr.error("Process Failed!");
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html(buttonText);
+                            }
+
+                        });
+                    })
+                //{{--############################# </Levels> ##################################--}}
+            @endif
+
+            @if($hasAbility['change_student_course_branch'])
+                //{{--############################# <change_student_course_branch> ##################################--}}
+                    $("#course_change_course_branch_modal").select2({
+                        theme: 'bootstrap4',
+                        placeholder: "Select A Course",
+                        allowClear: true,
+                        dropdownParent: "#change_student_course_branch",
+                        ajax: {
+                                url: function () {
+                                    return '/admincp/courses/ajax/student/' + $("#student_id").val();
+                                },
+                                type:"post",
+                                data:{"_token":"{{csrf_token()}}"},
+                                processResults:function(response){
+                                    return {results: response}
+                                },
+                                delay:250
+                        }
+                    });
+
+                    //{{--fill out the form data on selecting--}}
+                    $('#course_change_course_branch_modal').on('select2:select', function (e) {
+                        var data = e.params.data;
+                        $("#branch_change_course_branch_modal").html('<option value="' + data['branch_id'] +'" selected>'+ data['branch']['name'] + '</option>').trigger('change');
+                    });
+
+                    //{{--initialize branches select2 in the change_student_course_branch modal--}}
+                    $("#branch_change_course_branch_modal").select2({
+                        theme: 'bootstrap4',
+                        placeholder: "Select A Branch",
+                        allowClear: true,
+                        dropdownParent: "#change_student_course_branch",
+                        ajax: {
+                            url: function (params) {
+                                if(params.term == null){
+                                    return '{{route("view.branches.ajax", ["search"=> "undefined"])}}';
+                                }else{
+                                    var term = params.term.trim();
+                                    if(term == ""){
+                                        return '{{route("view.branches.ajax", ["search"=> "undefined"])}}';
+                                    }else{
+                                        return '{{route("view.branches.ajax")}}/' + term;
+                                    }
+                                }
+                            },
+                            type:"post",
+                            data:{"_token":"{{csrf_token()}}"},
+                            processResults:function(response){
+                                return {results: response}
+                            },
+                            delay:250
+                        }
+                    });
+                    
+                    //{{--calc the remaining money on input in the paid field--}}
+                    $(document).on("input", "#paid_money_change_course_branch_modal", function() {
+                        calcRemainingChange_Course_BranchModal();
+                    });
+                    
+                    //{{--Submit new chosen branch--}}
+                    $("#change_student_course_branch_form").submit(function (e) {
+                        e.preventDefault();
+                        var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                        var formData = new FormData(this);
+                        /* {{--change the text of the submit button--}} */
+                        submitButton.prop( 'disabled', true );
+                        var buttonText = submitButton.text();
+                        submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                        $(this).attr("action", "{{route('change.course.user.branch')}}");
+                        //{{--submit day data--}}
+                        $.ajax({
+                            url: "{{route('change.course.user.branch')}}",
+                            type: "post",
+                            data: formData,
+                            contentType:false,
+                            processData:false,
+                            success: function (Messages) {
+                                for (var key in Messages) {
+                                    if (key == "success"){//{{--if there is no error--}}
+                                        toastr.success(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                        $("#closeChangeCourseBranchModal").click();
+                                    }else if (key == "error") {//{{--if there is a handeled error--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }else if (key == "receipt_link") {//{{--print receipt if existed--}}
+                                        $("#print_receipt").attr("src", Messages['receipt_link']);
+                                        $("#closeChangeCourseBranchModal").click();
+                                    }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }
+                                }
+                            },
+                            error:function (Messages) {
+                                toastr.error("Process Failed!");
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html(buttonText);
+                            }
+
+                        });
+                    });
+                    
+                    //{{--function to calculate the remaining money--}}
+                    function calcRemainingChange_Course_BranchModal() {
+                        var paid = $("#paid_money_change_course_branch_modal").val();
+                        var price = $("#cost_change_course_branch_modal").val();
+                        var converted_money = $("#converted_money_change_course_branch_modal").val();
+                        var remaining = price-paid - converted_money;
+                        if(remaining <= 0){
+                            $("#remaining_money_change_course_branch_modal").val(0);
+                            $("#paid_money_change_course_branch_modal").val(price - converted_money);
+                        }else{
+                            $("#remaining_money_change_course_branch_modal").val(remaining);
+                        }
+
+                    }
+
+                    $(document).on("click", "#requested_money_converter_change_course_branch_modal", function () {
+                        var submitButton = $("#requested_money_converter_change_course_branch_modal");
+                        submitButton.prop( 'disabled', true );
+                        var buttonText = submitButton.text();
+                        submitButton.html( '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                        $.ajax({
+                            url: "{{route('points.converter')}}/" + $("#students_search").val() + "/" + $("#requested_money_change_course_branch_modal").val(),
+                            type: "post",
+                            data: {
+                                "process": "branch_change",
+                                "_token": "{{csrf_token()}}"
+                            },
+                            success: function (Messages) {
+                                for (var key in Messages) {
+                                    if (key == "success"){//{{--if there is no error--}}
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                        $("#converted_money_change_course_branch_modal").val(Messages[key]);
+                                        calcRemainingChange_Course_BranchModal();
+                                    }else if (key == "error") {//{{--if there is a handeled error--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }
+                                }
+                            },
+                            error:function (Messages) {
+                                toastr.error("Process Failed!");
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html(buttonText);
+                            }
+
+                        });
+                    })
+                //{{--############################# </change_student_course_branch> ##################################--}}
+            @endif 
+            
+            @if($hasAbility['change_student_course_group'])
+                //{{--############################# <Free_change_group> ##################################--}}
+                    //{{--initialize free_change_group select2 in the free_change_groups modal--}}
+                    $("#course_free_change_group_modal").select2({
+                        theme: 'bootstrap4',
+                        placeholder: "Select A Course",
+                        allowClear: true,
+                        dropdownParent: "#free_change_group",
+                        ajax: {
+                                url: function () {
+                                    return '/admincp/courses/ajax/student/' + $("#student_id").val();
+                                },
+                                type:"post",
+                                data:{"_token":"{{csrf_token()}}"},
+                                processResults:function(response){
+                                    return {results: response}
+                                },
+                                delay:250
+                        }
+                    });
+                    //{{--fill out the form data on selecting--}}
+                    $('#course_free_change_group_modal').on('select2:select', function (e) {
+                        var data = e.params.data;
+                        $('#group_free_change_group_modal').val(null).empty();
+                        $("#group_free_change_group_modal").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select A Group",
+                            allowClear: true,
+                            data: data['course']['groups'],
+                            dropdownParent: "#free_change_group",
+                        });
+                        //{{--select the current student's course group--}}
+                        $("#group_free_change_group_modal").val(data['group_id']).trigger('change');
+                    });
+                    //{{--clear the form data on selection clear--}}
+                    $('#course_free_change_group_modal').on('select2:clear', function (e) {
+                        $('#group_free_change_group_modal').val(null).empty();
+                    });
+                    //{{--clear the form data on modal show--}}
+                    $('#free_change_group').on('show.bs.modal', function(event) {
+                        var button = $(event.relatedTarget); // Button that triggered the modal
+                        var modal = $(this);
+                        modal.find('form').trigger('reset');
+                        $("#group_free_change_group_modal").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select A Group",
+                            allowClear: true,
+                            dropdownParent: "#free_change_group",
+                        });
+                        $('#course_free_change_group_modal').val(null).trigger('change');
+                        $('#group_free_change_group_modal').val(null).trigger('change');
+                        $('#group_free_change_group_modal').val(null).empty();
+                    })
+                    //{{--Submit new chosen group--}}
+                    $("#free_group_change_form").submit(function (e) {
+                        e.preventDefault();
+                        var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                        var formData = new FormData(this);
+                        /* {{--change the text of the submit button--}} */
+                        submitButton.prop( 'disabled', true );
+                        var buttonText = submitButton.text();
+                        submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                        var course_user = $("#course_free_change_group_modal").val();
+                        $(this).attr("action", "{{route('change.student.course.group')}}/" + course_user + "/free");
+                        //{{--submit day data--}}
+                        $.ajax({
+                            url: "{{route('change.student.course.group')}}/" + course_user + "/free",
+                            type: "post",
+                            data: formData,
+                            contentType:false,
+                            processData:false,
+                            success: function (Messages) {
+                                for (var key in Messages) {
+                                    if (key == "success"){//{{--if there is no error--}}
+                                        toastr.success(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                        $("#free_change_group").click();
+                                    }else if (key == "error") {//{{--if there is a handeled error--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }else if (key == "receipt_link") {//{{--print receipt if existed--}}
+                                        $("#print_receipt").attr("src", Messages['receipt_link']);
+                                        $("#free_change_group").click();
+                                    }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }
+                                }
+                            },
+                            error:function (Messages) {
+                                toastr.error("Process Failed!");
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html(buttonText);
+                            }
+
+                        });
+                    });
+                    
+                //{{--############################# </Free_change_group> ##################################--}}
+
+                //{{--############################# <change_group> ##################################--}}
+                    //{{--initialize change_group select2 in the free_change_groups modal--}}
+                    $("#course_change_group_modal").select2({
+                        theme: 'bootstrap4',
+                        placeholder: "Select A Course",
+                        allowClear: true,
+                        dropdownParent: "#change_group",
+                        ajax: {
+                                url: function () {
+                                    return '/admincp/courses/ajax/student/' + $("#student_id").val();
+                                },
+                                type:"post",
+                                data:{"_token":"{{csrf_token()}}"},
+                                processResults:function(response){
+                                    return {results: response}
+                                },
+                                delay:250
+                        }
+                    });
+                    //{{--fill out the form data on selecting--}}
+                    $('#course_change_group_modal').on('select2:select', function (e) {
+                        var data = e.params.data;
+                        $('#group_change_group_modal').val(null).empty();
+                        $("#group_change_group_modal").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select A Group",
+                            allowClear: true,
+                            dropdownParent: "#change_group",
+                            data: data['course']['groups']
+                        });
+                        //{{--select the currents student's course group--}}
+                        $("#group_change_group_modal").val(data['group_id']).trigger('change');
+                    });
+                    //{{--clear the form data on selection clear--}}
+                    $('#course_change_group_modal').on('select2:clear', function (e) {
+                        $('#group_change_group_modal').val(null).empty();
+                    });
+                    //{{--clear the form data on modal show--}}
+                    $('#change_group').on('show.bs.modal', function(event) {
+                        var button = $(event.relatedTarget); // Button that triggered the modal
+                        var modal = $(this);
+                        modal.find('form').trigger('reset');
+                        $("#group_change_group_modal").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select A Group",
+                            allowClear: true,
+                            dropdownParent: "#change_group",
+                        });
+                        $('#course_change_group_modal').val(null).trigger('change');
+                        $('#group_change_group_modal').val(null).trigger('change');
+                        $('#group_change_group_modal').val(null).empty();
+                    })
+                    //{{--calc the remaining money on input in the paid field--}}
+                    $(document).on("input", "#paid_money_change_group_modal", function() {
+                        calcRemainingChange_GroupModal();
+                    }); 
+                    //{{--Submit new chosen level--}}
+                    $("#group_change_form").submit(function (e) {
+                        e.preventDefault();
+                        var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                        var formData = new FormData(this);
+                        /* {{--change the text of the submit button--}} */
+                        submitButton.prop( 'disabled', true );
+                        var buttonText = submitButton.text();
+                        submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                        var course_user = $("#course_change_group_modal").val();
+                        $(this).attr("action", "{{route('change.student.course.group')}}/" + course_user + "/paid");
+                        //{{--submit day data--}}
+                        $.ajax({
+                            url: "{{route('change.student.course.group')}}/" + course_user + "/paid",
                             type: "post",
                             data: formData,
                             contentType:false,
@@ -2846,14 +2007,14 @@
                                         //toastr.success(Messages[key]);
                                         submitButton.prop( 'disabled', false );
                                         submitButton.html(buttonText);
-                                        $("#closeOffersModal").click();
+                                        $("#closeChangeGroupModal").click();
                                     }else if (key == "error") {//{{--if there is a handeled error--}}
                                         toastr.error(Messages[key]);
                                         submitButton.prop( 'disabled', false );
                                         submitButton.html(buttonText);
                                     }else if (key == "receipt_link") {//{{--print receipt if existed--}}
                                         $("#print_receipt").attr("src", Messages['receipt_link']);
-                                        $("#closeOffersModal").click();
+                                        $("#closeChangeGroupModal").click();
                                     }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
                                         toastr.error(Messages[key]);
                                         submitButton.prop( 'disabled', false );
@@ -2870,20 +2031,858 @@
                         });
                     });
                     //{{--function to calculate the remaining money--}}
-                    function calcRemainingOffersModal() {
-                        var paid = $("#paid_money_offers_modal").val();
-                        var price = $("#cost_offers_modal").val();
+                    function calcRemainingChange_GroupModal() {
+                        var paid = $("#paid_money_change_group_modal").val();
+                        var price = $("#cost_change_group_modal").val();
                         var remaining = price-paid;
                         if(remaining <= 0){
-                            $("#remaining_money_offers_modal").val(0);
-                            $("#paid_money_offers_modal").val(price);
+                            $("#remaining_money_change_group_modal").val(0);
+                            $("#paid_money_change_group_modal").val(price);
                         }else{
-                            $("#remaining_money_offers_modal").val(remaining);
+                            $("#remaining_money_change_group_modal").val(remaining);
                         }
                     }
-                @endif
-            });
-        </script>
+                //{{--############################# </change_group> ##################################--}}
+            @endif
+
+            @if($hasAbility['postpone_student_course'])
+                //{{--############################# <paid_postpone_student_course> ##################################--}}
+                    //{{--initialize course_postpone_student_course select2 in the course_postpone_student_course modal--}}
+                    $("#course_postpone_student_course").select2({
+                        theme: 'bootstrap4',
+                        placeholder: "Select A Course",
+                        allowClear: true,
+                        dropdownParent: "#postpone_student_course",
+                        ajax: {
+                                url: function () {
+                                    return '/admincp/courses/ajax/student/' + $("#student_id").val();
+                                },
+                                type:"post",
+                                data:{"_token":"{{csrf_token()}}"},
+                                processResults:function(response){
+                                    return {results: response}
+                                },
+                                delay:250
+                        }
+                    });
+
+                    //{{--initialize_tempusdominus-datetime-picker --}}
+                        $('#postpone_date').datetimepicker({
+                            format: 'YYYY-MM-DD',
+                            date: moment().startOf('day'),
+                            minDate: moment().startOf('day')
+                        });
+
+                        $("#postpone_date").on("change.datetimepicker",function(e){
+                            var postponedate = e.date;
+                            var today = moment().startOf('day');
+                            var days = postponedate.diff(today, 'days');
+                            $("#days_postpone_student_course_modal").val(days);
+                            calcRemainingPostpone_student_courseModal();
+                        });
+
+                    //{{--############################# </initialize_tempusdominus-datetime-picker> #############################--}}
+                    
+                    //{{--clear the form data on modal show--}}
+                    $('#postpone_student_course').on('show.bs.modal', function(event) {
+                        var button = $(event.relatedTarget); // Button that triggered the modal
+                        var modal = $(this);
+                        modal.find('form').trigger('reset');
+                        $('#course_postpone_student_course').val(null).trigger('change');
+                    })
+                    
+                    //{{--Submit postpone data--}}
+                    $("#postpone_student_course_form").submit(function (e) {
+                        e.preventDefault();
+                        var course_user = $("#course_postpone_student_course").val();
+                        if (!course_user){
+                            return toastr.error("Select the course.");
+                        }
+                        var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                        var formData = new FormData(this);
+                        /* {{--change the text of the submit button--}} */
+                        submitButton.prop( 'disabled', true );
+                        var buttonText = submitButton.text();
+                        submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                        
+                        $(this).attr("action", "{{route('postpone.course.user', ['type' => 'paid'])}}/" + course_user);
+                        //{{--submit postpone data--}}
+                        $.ajax({
+                            url: "{{route('postpone.course.user' , ['type' => 'paid'])}}/" + course_user,
+                            type: "post",
+                            data: formData,
+                            contentType:false,
+                            processData:false,
+                            success: function (Messages) {
+                                for (var key in Messages) {
+                                    if (key == "success"){//{{--if there is no error--}}
+                                        toastr.success(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                        $("#closePostponeStudentCourseModal").click();
+                                    }else if (key == "error") {//{{--if there is a handeled error--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }else if (key == "receipt_link") {//{{--print receipt if existed--}}
+                                        $("#print_receipt").attr("src", Messages['receipt_link']);
+                                        $("#closePostponeStudentCourseModal").click();
+                                    }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }
+                                }
+                            },
+                            error:function (Messages) {
+                                toastr.error("Process Failed!");
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html(buttonText);
+                            }
+
+                        });
+                    });
+
+                    //{{--calc the remaining money on input in the paid field--}}
+                    $(document).on("input", "#paid_money_postpone_student_course_modal, #days_postpone_student_course_modal", function() {
+                        calcRemainingPostpone_student_courseModal();
+                    });
+
+                    //{{--function to calculate the remaining money of postpone_student_course modal--}}
+                    function calcRemainingPostpone_student_courseModal() {
+                        var paid = $("#paid_money_postpone_student_course_modal").val();
+                        var price = $("#cost_postpone_student_course_modal").val() * $("#days_postpone_student_course_modal").val();
+                        var remaining = price-paid;
+                        if(remaining < 0){
+                            $("#remaining_money_postpone_student_course_modal").val(0);
+                            $("#paid_money_postpone_student_course_modal").val(price);
+                        }else{
+                            $("#remaining_money_postpone_student_course_modal").val(remaining);
+                        }
+                    }
+                //{{--############################# </paid_postpone_student_course> ##################################--}}
+
+                //{{--############################# <free_postpone_student_course> ##################################--}}
+                    //{{--initialize course_postpone_student_course select2 in the course_postpone_student_course modal--}}
+                    $("#free_course_postpone_student_course").select2({
+                        theme: 'bootstrap4',
+                        placeholder: "Select A Course",
+                        allowClear: true,
+                        dropdownParent: "#free_postpone_student_course",
+                        ajax: {
+                                url: function () {
+                                    return '/admincp/courses/ajax/student/' + $("#student_id").val();
+                                },
+                                type:"post",
+                                data:{"_token":"{{csrf_token()}}"},
+                                processResults:function(response){
+                                    return {results: response}
+                                },
+                                delay:250
+                        }
+                    });
+
+                    //{{--initialize_tempusdominus-datetime-picker --}}
+                        $('#free_postpone_date').datetimepicker({
+                            format: 'YYYY-MM-DD',
+                            date: moment().startOf('day'),
+                            minDate: moment().startOf('day')
+                        });
+
+                    //{{--############################# </initialize_tempusdominus-datetime-picker> #############################--}}
+                    
+                    //{{--clear the form data on modal show--}}
+                    $('#free_postpone_student_course').on('show.bs.modal', function(event) {
+                        var button = $(event.relatedTarget); // Button that triggered the modal
+                        var modal = $(this);
+                        modal.find('form').trigger('reset');
+                        $('#free_course_postpone_student_course').val(null).trigger('change');
+                    })
+                    
+                    //{{--Submit postpone data--}}
+                    $("#free_postpone_student_course_form").submit(function (e) {
+                        e.preventDefault();
+                        var course_user = $("#free_course_postpone_student_course").val();
+                        if (!course_user){
+                            return toastr.error("Select the course.");
+                        }
+                        var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                        var formData = new FormData(this);
+                        /* {{--change the text of the submit button--}} */
+                        submitButton.prop( 'disabled', true );
+                        var buttonText = submitButton.text();
+                        submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                        
+                        $(this).attr("action", "{{route('postpone.course.user', ['type' => 'free'])}}/" + course_user);
+                        //{{--submit postpone data--}}
+                        $.ajax({
+                            url: "{{route('postpone.course.user', ['type' => 'free'])}}/" + course_user,
+                            type: "post",
+                            data: formData,
+                            contentType:false,
+                            processData:false,
+                            success: function (Messages) {
+                                for (var key in Messages) {
+                                    if (key == "success"){//{{--if there is no error--}}
+                                        toastr.success(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                        $("#freeClosePostponeStudentCourseModal").click();
+                                    }else if (key == "error") {//{{--if there is a handeled error--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }else if (key == "receipt_link") {//{{--print receipt if existed--}}
+                                        $("#print_receipt").attr("src", Messages['receipt_link']);
+                                        $("#freeClosePostponeStudentCourseModal").click();
+                                    }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }
+                                }
+                            },
+                            error:function (Messages) {
+                                toastr.error("Process Failed!");
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html(buttonText);
+                            }
+
+                        });
+                    });
+                //{{--############################# </free_postpone_student_course> ##################################--}}
+            @endif
+
+            @if($hasAbility['rejoin_student_course'])
+                //{{--############################# <rejoin_student_course> ##################################--}}
+                    //##########{{--course_rejoin_student_course select2--}}############
+                    $("#course_rejoin_student_course").select2({
+                        theme: 'bootstrap4',
+                        placeholder: "Select A Course",
+                        allowClear: true,
+                        dropdownParent: "#rejoin_student_course",
+                        ajax: {
+                                url: function () {
+                                    return '/admincp/courses/ajax/student/' + $("#student_id").val();
+                                },
+                                type:"post",
+                                data:{"_token":"{{csrf_token()}}"},
+                                processResults:function(response){
+                                    return {results: response}
+                                },
+                                delay:250
+                        }
+                    });
+                    $('#course_rejoin_student_course').on('select2:select', function (e) {
+                        var data = e.params.data;
+                        if(data['state'] == "postponed"){
+                            $("#cost_rejoin_student_course_modal").val("0");
+                        }else if(data['state'] == "expelled"){
+                            $("#cost_rejoin_student_course_modal").val({{$site_settings->rejoin_course_price}});
+                        }
+                        
+                        $("#paid_money_rejoin_student_course_modal").val("0");
+                        $(".rejoin-details").show();
+                        calcRemainingRejoin_student_courseModal();
+                    });
+                    
+                    //{{--clear the form data on selection clear--}}
+                    $('#course_rejoin_student_course').on('select2:clear', function (e) {
+                        $(".rejoin-details").hide();
+                    });
+                    //##########{{-- End course_rejoin_student_course select2--}}############
+
+                    //{{--clear the form data on modal show--}}
+                    $('#rejoin_student_course').on('show.bs.modal', function(event) {
+                        var button = $(event.relatedTarget); // Button that triggered the modal
+                        var modal = $(this);
+                        modal.find('form').trigger('reset');
+                        $(".rejoin-details").hide();
+                        $('#course_rejoin_student_course').val(null).trigger('change');
+                    })
+
+                    //{{--Submit postpone data--}}
+                    $("#rejoin_student_course_form").submit(function (e) {
+                        e.preventDefault();
+                        var course_user = $("#course_rejoin_student_course").val();
+                        if (!course_user){
+                            return toastr.error("Select The Course.");
+                        }
+                        var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                        var formData = new FormData(this);
+                        /* {{--change the text of the submit button--}} */
+                        submitButton.prop( 'disabled', true );
+                        var buttonText = submitButton.text();
+                        submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                        
+                        $(this).attr("action", "{{route('rejoin.course.user')}}/" + course_user);
+                        //{{--submit postpone data--}}
+                        $.ajax({
+                            url: "{{route('rejoin.course.user')}}/" + course_user,
+                            type: "post",
+                            data: formData,
+                            contentType:false,
+                            processData:false,
+                            success: function (Messages) {
+                                for (var key in Messages) {
+                                    if (key == "success"){//{{--if there is no error--}}
+                                        toastr.success(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                        $("#closeRejoinStudentCourseModal").click();
+                                    }else if (key == "error") {//{{--if there is a handeled error--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }else if (key == "receipt_link") {//{{--print receipt if existed--}}
+                                        $("#print_receipt").attr("src", Messages['receipt_link']);
+                                        $("#closeRejoinStudentCourseModal").click();
+                                    }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }
+                                }
+                            },
+                            error:function (Messages) {
+                                toastr.error("Process Failed!");
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html(buttonText);
+                            }
+
+                        });
+                    });
+
+                    //{{--calc the remaining money on input in the paid field--}}
+                    $(document).on("input", "#paid_money_rejoin_student_course_modal, #days_rejoin_student_course_modal", function() {
+                        calcRemainingRejoin_student_courseModal();
+                    });
+
+                    //{{--function to calculate the remaining money of postpone_student_course modal--}}
+                    function calcRemainingRejoin_student_courseModal() {
+                        var paid = $("#paid_money_rejoin_student_course_modal").val();
+                        var price = $("#cost_rejoin_student_course_modal").val();
+                        var remaining = price-paid;
+                        if(remaining <= 0){
+                            $("#remaining_money_rejoin_student_course_modal").val(0);
+                            $("#paid_money_rejoin_student_course_modal").val(price);
+                        }else{
+                            $("#remaining_money_rejoin_student_course_modal").val(remaining);
+                        }
+                    }
+                //{{--############################# </rejoin_student_course> ##################################--}}
+
+            @endif 
+            
+            @if($hasAbility['follow_up'])
+                //{{--############################# <follow_up> ##################################--}}
+                    
+                    //{{--clear the form data on modal show--}}
+                    $('#follow_up_modal').on('show.bs.modal', function(event) {
+                        var button = $(event.relatedTarget); // Button that triggered the modal
+                        var modal = $(this);
+                        modal.find('form').trigger('reset');
+                    })
+
+                    //{{--Submit postpone data--}}
+                    $("#follow_up_form").submit(function (e) {
+                        e.preventDefault();
+                        
+                        var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                        var formData = new FormData(this);
+                        /* {{--change the text of the submit button--}} */
+                        submitButton.prop( 'disabled', true );
+                        var buttonText = submitButton.text();
+                        submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                        $(this).attr("action", "{{route('follow.student.up')}}/" + $("#students_search").val());
+                        //{{--submit postpone data--}}
+                        $.ajax({
+                            url: "{{route('follow.student.up')}}/" + $("#students_search").val(),
+                            type: "post",
+                            data: formData,
+                            contentType:false,
+                            processData:false,
+                            success: function (Messages) {
+                                for (var key in Messages) {
+                                    if (key == "success"){//{{--if there is no error--}}
+                                        toastr.success(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                        $("#closeFollowUpModal").click();
+                                    }else if (key == "error") {//{{--if there is a handeled error--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }else if(key != "success" && key != "error"){//{{--if there is another validation error or an unhandeled one--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }
+                                }
+                            },
+                            error:function (Messages) {
+                                toastr.error("Process Failed!");
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html(buttonText);
+                            }
+
+                        });
+                    });
+                //{{--############################# </follow_up> ##################################--}}
+
+            @endif
+
+            @if($hasAbility['reserve_student_exam'])
+                //{{--############################# <Exams> ##################################--}}
+                    //{{--initialize student courses select2 in the exams modal--}}
+                    $("#course_reserve_exam_modal").select2({
+                        theme: 'bootstrap4',
+                        placeholder: "Select A Course",
+                        allowClear: true,
+                        dropdownParent: "#reserve_exam_modal",
+                        ajax: {
+                                url: function () {
+                                    return '/admincp/courses/ajax/student/' + $("#student_id").val();
+                                },
+                                type:"post",
+                                data:{"_token":"{{csrf_token()}}"},
+                                processResults:function(response){
+                                    return {results: response}
+                                },
+                                delay:250
+                        }
+                    });
+                    //{{--fill out the form data on selecting--}}
+                    $('#course_reserve_exam_modal').on('select2:select', function (e) {
+                        var data = e.params.data;
+                        $('#quiz_reserve_exam_modal').val(null).empty();
+                        $("#quiz_reserve_exam_modal").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select A Quiz",
+                            allowClear: true,
+                            dropdownParent: "#reserve_exam_modal",
+                            ajax: {
+                                url: function (params) {
+                                    if(params.term == null){
+                                        return '/admincp/quizzes/course/' + data["course_id"] + "/paid/undefined";
+                                    }else{
+                                        var term = params.term.trim();
+                                        if(term == ""){
+                                            return '/admincp/quizzes/course/' + data["course_id"] + "/paid/undefined";
+                                        }else{
+                                            return '/admincp/quizzes/course/' + data["course_id"] + "/paid/" + term;
+                                        }
+                                    }
+                                    
+                                },
+                                type:"post",
+                                data:{"_token":"{{csrf_token()}}"},
+                                processResults:function(response){
+                                    return {results: response}
+                                },
+                                delay:250
+                            }
+                        });
+                    });
+                    $("#quiz_reserve_exam_modal").on('select2:select', function (e) {
+                        var data = e.params.data;
+                        $("#cost_reserve_exam_modal").val(data['price']);
+                        calcRemainingReserve_ExamModal();
+                    });
+                    //{{--clear the form data on selection clear--}}
+                    $('#course_reserve_exam_modal').on('select2:clear', function (e) {
+                        $('#quiz_reserve_exam_modal').val(null).empty();
+                    });
+                    //{{--clear the form data on modal show--}}
+                    $('#reserve_exam_modal').on('show.bs.modal', function(event) {
+                        var button = $(event.relatedTarget); // Button that triggered the modal
+                        var modal = $(this);
+                        modal.find('form').trigger('reset');
+                        $('#course_reserve_exam_modal').val(null).trigger('change');
+                        $('#quiz_reserve_exam_modal').val(null).trigger('change');
+                    })
+                    //{{--calc the remaining money on input in the paid field--}}
+                    $(document).on("input", "#paid_money_reserve_exam_modal", function() {
+                        calcRemainingReserve_ExamModal();
+                        
+                    });
+                    //{{--Submit new chosen level--}}
+                    $("#exam").submit(function (e) {
+                        e.preventDefault();
+                        var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                        var formData = new FormData(this);
+                        /* {{--change the text of the submit button--}} */
+                        submitButton.prop( 'disabled', true );
+                        var buttonText = submitButton.text();
+                        submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                        var quiz_id = $("#quiz_reserve_exam_modal").val();
+                        $(this).attr("action", "{{route('reserve.quiz')}}/" + quiz_id);
+                        //{{--submit day data--}}
+                        $.ajax({
+                            url: "{{route('reserve.quiz')}}/" + quiz_id,
+                            type: "post",
+                            data: formData,
+                            contentType:false,
+                            processData:false,
+                            success: function (Messages) {
+                                for (var key in Messages) {
+                                    if (key == "success"){//{{--if there is no error--}}
+                                        toastr.success(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                        $("#closeReserveExamModal").click();
+                                    }else if (key == "error") {//{{--if there is a handeled error--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }else if (key == "receipt_link") {//{{--print receipt if existed--}}
+                                        $("#print_receipt").attr("src", Messages['receipt_link']);
+                                        $("#closeReserveExamModal").click();
+                                    }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }
+                                }
+                            },
+                            error:function (Messages) {
+                                toastr.error("Process Failed!");
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html(buttonText);
+                            }
+
+                        });
+                    });
+                    //{{--function o calculate the remaining money--}}
+                    function calcRemainingReserve_ExamModal() {
+                        var paid = $("#paid_money_reserve_exam_modal").val();
+                        var price = $("#cost_reserve_exam_modal").val();
+                        var remaining = price-paid;
+                        
+                        if(remaining <= 0){
+                            $("#remaining_money_reserve_exam_modal").val("0");
+                            $("#paid_money_reserve_exam_modal").val(price);
+                        }else{
+                            $("#remaining_money_reserve_exam_modal").val(remaining);
+                        }
+                    }
+                //{{--############################# </Exams> ##################################--}}
+            @endif
+            @if($hasAbility['issue_books'])
+                //{{--############################# <issue_books> ##################################--}}
+                    //##########{{--course_books_modal select2--}}############
+                    $("#course_books_modal").select2({
+                        theme: 'bootstrap4',
+                        placeholder: "Select A Course",
+                        allowClear: true,
+                        ajax: {
+                                url: function (params) {
+                                    if(params.term == null){
+                                        return '/admincp/courses/ajax/student/' + $("#student_id").val() + '/undefined';
+                                    }else{
+                                        var term = params.term.trim();
+                                        if(term == ""){
+                                            return '/admincp/courses/ajax/student/' + $("#student_id").val() + '/undefined';
+                                        }else{
+                                            return "/admincp/courses/ajax/student/" + $("#student_id").val() + '/' +term;
+                                        }
+                                    }
+                                },
+                                type:"post",
+                                data:{"_token":"{{csrf_token()}}"},
+                                processResults:function(response){
+                                    return {results: response}
+                                },
+                                delay:250
+                        }
+                    });
+                    $('#course_books_modal').on('select2:select', function (e) {
+                        var data = e.params.data;
+                        //{{--delete old data and fill books_select2 with the new data--}}
+                        $('#book_books_modal').val(null).empty();
+                        $("#book_books_modal").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select A Book",
+                            allowClear: true,
+                            data: data['course']['books']
+                        });
+                        $('#book_books_modal').val(null).trigger('change') //in order not to select the first item automatically
+                        $("#paid_money_books_modal").val("0");
+                        calcRemainingBooksModal();
+                    });
+                    
+                    //{{--clear the form data on selection clear--}}
+                    $('#course_books_modal').on('select2:clear', function (e) {
+                        $('#book_books_modal').val(null).empty();
+                    });
+                    //##########{{-- End course_books_modal select2--}}############
+
+                    //##########{{-- book_books_modal select2--}}############
+                    $("#book_books_modal").select2({
+                        theme: 'bootstrap4',
+                        placeholder: "Select A Book",
+                        allowClear: true
+                    });
+                    $('#book_books_modal').on('select2:select', function (e) {
+                        var data = e.params.data;
+                        $("#cost_books_modal").val(data['price']);
+                    });
+                    $('#book_books_modal').on('select2:clear', function (e) {
+                        var data = e.params.data;
+                        $("#cost_books_modal").val("0");
+                    });
+                    //##########{{-- End book_books_modal select2--}}############
+
+
+                    //{{--clear the form data on modal show--}}
+                    $('#books_modal').on('show.bs.modal', function(event) {
+                        var button = $(event.relatedTarget); // Button that triggered the modal
+                        var modal = $(this);
+                        modal.find('form').trigger('reset');
+                        $('#course_books_modal').val(null).trigger('change');
+                        $('#book_books_modal').val(null).trigger('change');
+                        $('#book_books_modal').val(null).empty();
+                    })
+
+                    //{{--Submit postpone data--}}
+                    $("#books_form").submit(function (e) {
+                        e.preventDefault();
+                        var course_user = $("#course_books_modal").val();
+                        if (!course_user){
+                            return toastr.error("Select The Course.");
+                        }
+                        var book = $("#book_books_modal").val();
+                        if (!book){
+                            return toastr.error("Select The Book.");
+                        }
+                        //{{--check the number of copies--}}
+                        var book_available_copies = $('#book_books_modal').select2('data')[0]['copies_number'];
+                        if (book_available_copies <= 0){
+                            var proceed = confirm("There are no copies available of this book. Proceeding will mark the book 'unissued' to the student.<br> Are you sure you want to proceed?");
+                            if (!proceed){
+                                return void(0);
+                            }
+                        }
+
+                        var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                        var formData = new FormData(this);
+                        /* {{--change the text of the submit button--}} */
+                        submitButton.prop( 'disabled', true );
+                        var buttonText = submitButton.text();
+                        submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                        
+                        $(this).attr("action", "/admincp/books/sell/"+book+ "/to/" + course_user);
+                        //{{--submit postpone data--}}
+                        $.ajax({
+                            url: "/admincp/books/sell/"+book+ "/to/" + course_user,
+                            type: "post",
+                            data: formData,
+                            contentType:false,
+                            processData:false,
+                            success: function (Messages) {
+                                for (var key in Messages) {
+                                    if (key == "success"){//{{--if there is no error--}}
+                                        toastr.success(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                        $("#closeBookModal").click();
+                                    }else if (key == "error") {//{{--if there is a handeled error--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }else if (key == "receipt_link") {//{{--print receipt if existed--}}
+                                        $("#print_receipt").attr("src", Messages['receipt_link']);
+                                        $("#closeBookModal").click();
+                                    }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }
+                                }
+                            },
+                            error:function (Messages) {
+                                toastr.error("Process Failed!");
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html(buttonText);
+                            }
+
+                        });
+                    });
+
+                    //{{--calc the remaining money on input in the paid field--}}
+                    $(document).on("input", "#paid_money_books_modal", function() {
+                        calcRemainingBooksModal();
+                    });
+
+                    //{{--function to calculate the remaining money of postpone_student_course modal--}}
+                    function calcRemainingBooksModal() {
+                        var paid = $("#paid_money_books_modal").val();
+                        var price = $("#cost_books_modal").val();
+                        var remaining = price-paid;
+                        if(remaining <= 0){
+                            $("#remaining_money_books_modal").val(0);
+                            $("#paid_money_books_modal").val(price);
+                        }else{
+                            $("#remaining_money_books_modal").val(remaining);
+                        }
+                    }
+                //{{--############################# </issue_books> ##################################--}}
+            @endif
+
+            @if($hasAbility['apply_offers'])
+                //{{--initialize change_group select2 in the free_change_groups modal--}}
+                $("#course_offers_modal").select2({
+                    theme: 'bootstrap4',
+                    placeholder: "Select A Course",
+                    allowClear: true,
+                    dropdownParent: "#offers_modal",
+                    ajax: {
+                            url: function () {
+                                return '/admincp/courses/ajax/student/' + $("#student_id").val();
+                            },
+                            type:"post",
+                            data:{"_token":"{{csrf_token()}}"},
+                            processResults:function(response){
+                                return {results: response}
+                            },
+                            delay:250
+                    }
+                });
+                //{{--fill out the form data on selecting--}}
+                $('#course_offers_modal').on('select2:select', function (e) {
+                    var data = e.params.data;
+                    $('#offers_select').val(null).empty();
+                    $("#offers_select").select2({
+                        theme: 'bootstrap4',
+                        placeholder: "Select An Offer",
+                        allowClear: true,
+                        dropdownParent: "#offers_modal",
+                        ajax: {
+                            url: function (params) {
+                                if(params.term == null){
+                                    return '/admincp/courses/' + data['course_id'] + '/offers/ajax/undefined';
+                                }else{
+                                    var term = params.term.trim();
+                                    if(term == ""){
+                                        return '/admincp/courses/' + data['course_id'] + '/offers/ajax/undefined';
+                                    }else{
+                                        return '/admincp/courses/' + data['course_id'] + '/offers/ajax/'+ term +'';
+                                    }
+                                }
+                            },
+                            type:"post",
+                            data: {
+                                "_token": '{{csrf_token()}}'
+                            },
+                            processResults:function(response){
+                                return {results: response}
+                            },
+                            delay:250
+                        }
+                    });
+                });
+                //{{--clear the form data on selection clear--}}
+                $('#course_offers_modal').on('select2:clear', function (e) {
+                    $('#offers_select').val(null).empty();
+                    $("#offers_select").select2({
+                        theme: 'bootstrap4',
+                        placeholder: "Select An Offer",
+                        allowClear: true,
+                        dropdownParent: "#offers_modal",
+                        ajax: {
+                            url: '{{route("post.empty.array")}}',
+                            type:"post",
+                            data: {
+                                "_token": '{{csrf_token()}}'
+                            },
+                            processResults:function(response){
+                                return {results: response}
+                            },
+                            delay:250
+                        }
+                    });
+                });
+                $('#offers_select').on('select2:select', function (e) {
+                    var data = e.params.data;
+                    console.log(data);
+                    $("#cost_offers_modal").val(data["price"]);
+                    calcRemainingOffersModal();
+                });
+                //{{--clear the form data on modal show--}}
+                $('#offers_modal').on('show.bs.modal', function(event) {
+                    var button = $(event.relatedTarget); // Button that triggered the modal
+                    var modal = $(this);
+                    modal.find('form').trigger('reset');
+                    
+                    $('#course_offers_modal').val(null).trigger('change');
+                    $('#offers_select').val(null).empty().trigger('change');
+                })
+                //{{--calc the remaining money on input in the paid field--}}
+                $(document).on("input", "#paid_money_offers_modal", function() {
+                    calcRemainingOffersModal();
+                }); 
+                //{{--Submit new chosen level--}}
+                $("#offers_form").submit(function (e) {
+                    e.preventDefault();
+                    var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                    var formData = new FormData(this);
+                    /* {{--change the text of the submit button--}} */
+                    submitButton.prop( 'disabled', true );
+                    var buttonText = submitButton.text();
+                    submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                    var course_user = $("#course_offers_modal").val();
+                    $(this).attr("action", "{{route('apply.course.offer')}}/" + course_user);
+                    //{{--submit day data--}}
+                    $.ajax({
+                        url: "{{route('apply.course.offer')}}/" + course_user ,
+                        type: "post",
+                        data: formData,
+                        contentType:false,
+                        processData:false,
+                        success: function (Messages) {
+                            for (var key in Messages) {
+                                if (key == "success"){//{{--if there is no error--}}
+                                    //toastr.success(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                    $("#closeOffersModal").click();
+                                }else if (key == "error") {//{{--if there is a handeled error--}}
+                                    toastr.error(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }else if (key == "receipt_link") {//{{--print receipt if existed--}}
+                                    $("#print_receipt").attr("src", Messages['receipt_link']);
+                                    $("#closeOffersModal").click();
+                                }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                    toastr.error(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }
+                            }
+                        },
+                        error:function (Messages) {
+                            toastr.error("Process Failed!");
+                            submitButton.prop( 'disabled', false );
+                            submitButton.html(buttonText);
+                        }
+
+                    });
+                });
+                //{{--function to calculate the remaining money--}}
+                function calcRemainingOffersModal() {
+                    var paid = $("#paid_money_offers_modal").val();
+                    var price = $("#cost_offers_modal").val();
+                    var remaining = price-paid;
+                    if(remaining <= 0){
+                        $("#remaining_money_offers_modal").val(0);
+                        $("#paid_money_offers_modal").val(price);
+                    }else{
+                        $("#remaining_money_offers_modal").val(remaining);
+                    }
+                }
+            @endif
+        });
+    </script>
 @endsection
 {{-- @section('body-classes',
 'dark-mode => this is to activate dark mode

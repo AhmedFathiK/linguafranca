@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
+use App\Models\Branch;
 use App\Models\Course;
 use App\Models\CoursesUser;
 use App\Models\Group;
@@ -38,7 +39,7 @@ class StudentsReportsController extends Controller
                 abort(404);
             }
         }
-        
+        $branches = Branch::whereIn("id", auth()->user()->switchable_branches)->get();
         $hasAbility = hasAbility(
             [
                 "edit_student_course_manually",
@@ -50,7 +51,7 @@ class StudentsReportsController extends Controller
             "get_all"
         );
         
-        return view("cp.users.viewStudentsReports",compact('hasAbility', 'user', 'site_settings'));
+        return view("cp.users.viewStudentsReports",compact('hasAbility', 'user', 'site_settings', 'branches'));
     }
 
     /**
@@ -122,12 +123,14 @@ class StudentsReportsController extends Controller
                 break;
                 case 'courses':
                     $reports_data = CoursesUser::with("group:id,name")
-                                            ->with("course:id,name")
-                                            ->with("course_package:id,name")
-                                            ->with("level:id,name")
-                                            ->with("max_level:id,name")
-                                            ->where("student_id", $student->id)
-                                            ->get();
+                        ->with("course:id,name")
+                        ->with("course_package:id,name")
+                        ->with("level:id,name")
+                        ->with("max_level:id,name")
+                        ->with("group:id,name")
+                        ->with("branch:id,name")
+                        ->where("user_id", $student->id)
+                        ->get();
                 break;
                 case 'exams':
                     $paid_quizzes = Quiz::where("price", ">", 0)->where("native", 1)->get();

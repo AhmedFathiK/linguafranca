@@ -10,6 +10,7 @@ use App\Models\CoursesUser;
 use App\Models\Dictionary;
 use App\Models\File;
 use App\Models\FinancialTransaction;
+use App\Models\Group;
 use App\Models\Level;
 use App\Models\PostponedCoursesUser;
 use App\Models\User;
@@ -235,10 +236,7 @@ class CoursesController extends Controller
 
                     //prepare the groups names for select2
                     if(count($studentCourse->course->groups)>0){
-                        $studentCourse->course->groups->filter(function ($item)
-                        {
-                            return $item->branch_id == session()->get("used_branch");
-                        });
+                        
                         foreach ($studentCourse->course->groups as $group) {
                             $group->text = $group->name;
                         }
@@ -403,6 +401,37 @@ class CoursesController extends Controller
             $level->text = $level->name;
         }
         return $levels;
+    }
+
+    /**
+     * Show the groups of a specified course.
+     *
+     * @param  \App\Models\course  $course
+     * @return \Illuminate\Http\Response
+     */
+    public function getCourseGroupsAjax(Course $course, Branch $branch, $search = "undefined")
+    {
+        //check if the user has the ability to edit any courses
+        if (!hasAbility(['view_courses_levels'])){
+            return ["You don't have sufficient permissions to perform this action."]; 
+        }
+        if($search == "undefined" or $search == ""){
+            $groups = Group::where("course_id", $course->id)
+            ->where("branch", $branch->id)
+            ->where("state", "!=", "suspended")
+            ->get();
+        }else{
+            $groups = Group::where("course_id", $course->id)
+            ->where("branch", $branch->id)
+            ->where("state", "!=", "suspended")
+            ->where("name", "like", "%$search%")
+            ->get();
+        }
+
+        foreach ($groups as  $group) {
+            $group->text = $group->name;
+        }
+        return $groups;
     }
 
     /**
@@ -741,7 +770,65 @@ class CoursesController extends Controller
         }
     }
     
-    
+        /**
+     * enroll a new student into a course.
+     *
+     * @param  \App\Models\course  $course
+     * @return \Illuminate\Http\Response
+     */
+    public function updateStudentCourse(Request $request, CoursesUser $student_course)
+    {
+        //check if the user has the ability to delete any course
+        if(!hasAbility(['edit_student_course_manually'])){
+            abort(403);
+        }
+        
+        ############################ <validation of the form fields> #########################
+            $rules = $this->getRules('updateStudentCourse');
+            $messages = $this->getMessages('updateStudentCourse');
+            $validator = Validator::make($request->all(), $rules,$messages);
+            if($validator->fails()){
+                return $validator->errors();
+            }
+
+            if(!in_array($request->course_branch, auth()->user()->switchable_branches)){
+                return ["error" => "The selected branch doesn't exist."];
+            }
+
+            $student_level = Level::findOrFail($request->student_level);
+            $student_max_level = Level::findOrFail($request->student_max_level);
+
+            if($student_level->level_order > $student_max_level->level_order){
+                return ["error" => "The selected level is ahead of the ending level of the student current course."];
+            }
+
+        ######################## </validation of the form fields> ##############################
+        
+        ################################  <update_course_user> #####################################
+            //in case the student is new to the course, his info will be of a normal new enrolment
+            $student_course->branch_id = $request->course_branch;
+            $student_course->level_id = $request->student_level;
+            $student_course->max_user_level = $request->student_max_level;
+            $student_course->updated_by = session()->get("user");
+            $student_course->branch_id = session()->get("used_branch");
+            $student_course->absence_times = $request->absence_times;
+            $student_course->apology_times = $request->apology_times;
+            $student_course->group_id = $request->student_group;
+            $student_course->state = $request->state;
+            $student_course->points = $request->points;
+        ################################  </update_course_user> #####################################
+
+        try{
+            $student_course->save();
+            $response["success"] =  "Updated Successfully.";
+            return $response;
+        }catch (\Exception $ex){
+            //throw $ex;
+            //return ['error' => $ex->getMessage()];
+            return ['error' => 'Something went wrong.'];
+        }
+    }
+
     /**
      * Postpone User Course until a specific date.
      *
@@ -1219,6 +1306,23 @@ class CoursesController extends Controller
                     'paid_money'        => 'required|numeric|min:0',
                     'course'            => 'required|numeric|exists:courses_users,id',
                     'branch'            => 'required|numeric|exists:branches,id'
+                ];
+                return $rules;
+            break;
+            case "updateStudentCourse":
+                $course_states = [
+                    'waiting_group',
+                    'expelled',
+                    'active',
+                    'postponed',
+                    'completed'
+                ];
+                $rules = [
+                    'student_level'     => 'required|numeric|exists:levels,id',
+                    'student_max_level' => 'required|numeric|exists:levels,id',
+                    'absence_times'     => 'required|numeric|min:0',
+                    'apology_times'     => 'required|numeric|min:0',
+                    'state'             => Rule::in($course_states),
                 ];
                 return $rules;
             break;

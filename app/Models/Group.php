@@ -120,6 +120,9 @@ class Group extends Model
             $this->save();
         }
     }
+    public function branch(){
+        return $this->belongsTo(Branch::class);
+    } 
 
     public function course(){
         return $this->belongsTo(Course::class, 'course_id')->with('levels');

@@ -59,7 +59,7 @@ class LevelsController extends Controller
                 return ["error" => "The student is suspended."];
             }
             
-            //push the user id in the request so that it can be checked and validatedif it is suspended
+            //push the user id in the request so that it can be checked and validated if it is suspended
             $request->user = $course_user->id;
             $messages = $this->getMessages('ChangeStudentCourseLevel');
             $validator = Validator::make($request->all(), $rules,$messages);
@@ -92,7 +92,6 @@ class LevelsController extends Controller
             }
 
             $course = $course_user->course;
-            $course_package = $course_user->course_package;
             $student_package = $course_user->student_package;
             switch ($student_package->level_change_price_system) {
                 case 'system_price':
@@ -106,7 +105,7 @@ class LevelsController extends Controller
             $current_level_data = Level::find($course_user->level_id);
             $new_level_data = Level::find($request->level);
 
-            if($course_package->ending_level->level_order < $new_level_data->level_order){
+            if($course_user->max_level->level_order < $new_level_data->level_order){
                 return ["error" => "The selected level is ahead of the ending level of the student current course package."];
             }
         ##############################</validation of the form fields>############################

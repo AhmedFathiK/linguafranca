@@ -25,7 +25,7 @@ class Course extends Model
         return $this->hasMany(CoursesUser::class)->orderBy('id','ASC');
     }
     public function groups(){
-        return $this->hasMany(Group::class)->where("branch_id", session()->get("used_branch"))->orderBy('id','ASC');
+        return $this->hasMany(Group::class)->where("branch_id", session()->get("used_branch"))->where("state", "!=", "Suspended")->orderBy('id','ASC');
     }
     public function receipts(){
         return $this->hasMany(Receipt::class)->orderBy('id','ASC');

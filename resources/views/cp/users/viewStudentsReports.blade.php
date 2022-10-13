@@ -7,7 +7,6 @@
         }
         td{
             text-align: center;
-            
         }
     </style>
 @endsection
@@ -505,6 +504,84 @@
                         </form>
                     </div>
                 </div>
+            </div>
+        @endif
+        @if($hasAbility['edit_student_course_manually'])
+            <div class="modal fade" id="edit_course_modal" tabindex="-1" role="dialog" aria-hidden="true">
+                <form  id="course_form" action="#" method="post">
+                    @method('Patch')
+                    @csrf
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="courseModalLabel">Edit A Student Course</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="container-fluid">
+                                    <div class="row">
+                                        <div class="col-6 form-group">
+                                            <Label for="course_branch">Branch:</Label>
+                                            <select id="course_branch" name="course_branch" class="form-control" required>
+                                                <option label="Select A Branch"></option>
+                                                
+                                            </select>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <Label for="student_group">Group:</Label>
+                                            <select id="student_group" name="student_group" class="form-control" required>
+                                                <option label="Select An Offer"></option>
+                                                
+                                            </select>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <Label for="student_level">Level:</Label>
+                                            <select id="student_level" name="student_level" class="form-control" required>
+                                                <option label="Select A Level"></option>
+                                                
+                                            </select>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <Label for="student_max_level">Max Level:</Label>
+                                            <select id="student_max_level" name="student_max_level" class="form-control" required>
+                                                <option label="Select A Level"></option>
+                                                
+                                            </select>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <Label for="absence_times">Absence Times:</Label>
+                                            <input id="absence_times" name="absence_times" value="0" min="0" type="number" class="form-control" required>
+                                        </div> 
+                                        <div class="col-6 form-group">
+                                            <Label for="apology_times">Apology Times:</Label>
+                                            <input name="apology_times" id="apology_times" value="0" min="0" type="number" class="form-control" required>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <Label for="points">Points:</Label>
+                                            <input name="points" id="points" value="0" min="0" type="number" class="form-control" required>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <Label for="state">State:</Label>
+                                            <select id="state" name="state" class="form-control" required>
+                                                <option value="active">Active</option>
+                                                <option value="waiting_group">Waiting Group</option>
+                                                <option value="postponed">Postponed</option>
+                                                <option value="expelled">Expelled</option>
+                                                <option value="completed">Completed</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="closeOffersModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button id="offersSubmitBtn" type="submit" class="btn btn-primary" onclick="">Update</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
             </div>
         @endif
     </div><!-- /.container-fluid -->
@@ -1011,13 +1088,16 @@
                                 "_token": "{{csrf_token()}}"
                             }
                         },
+                        "createdRow": function( row, data, dataIndex ) {
+                            $(row).attr( 'id', "student_course_" + data['id'] );
+                        },
                         "columns":[
                             {
                                 data: 'id',
                                 render: function ( data, type, row ) {
                                 var buttons = ''
                                     @if ($hasAbility["edit_student_course_manually"])
-                                        +'<a data-leadid="'+data+'" data-process="edit" data-toggle="modal" data-target="#addAndEditModal" href="javascript:void(0)" title="Edit The Course">'+
+                                        +'<a data-student_course_id="'+data+'" data-process="edit" data-toggle="modal" data-target="#edit_course_modal" href="javascript:void(0)" title="Edit The Course">'+
                                             '<span class="fa-stack" style="vertical-align: top;">'+
                                                 '<i class="fas fa-circle fa-stack-2x"></i>'+
                                                 '<i  class="fas fa-edit fa-stack-1x"></i>'+
@@ -1259,6 +1339,204 @@
                     })
 
                 //{{--############################# </get_main_reports> #############################--}} 
+
+                //{{--############################# <edit_courses_manually> #############################--}}
+                    // modal of books issuance
+                    var course_id = $("#course_branch").val();
+                    console.log("branch " + course_id);
+                    var branch_id = 0;
+                    $(document).on('show.bs.modal','#edit_course_modal', function (event) {
+                        var button = $(event.relatedTarget); // Button that triggered the modal
+                        var student_course_id = button.data("student_course_id");
+                        var row =   courses_table.row( button.closest("tr") );
+                        var row_data =   row.data();
+                        var modal = $(this);
+                        var form = $(this).find("form");
+                        course_id = row_data['course_id'];
+                        form.attr("action", "/admincp/courses/student/update/" + row_data["id"]);
+                        $("#absence_times").val(row_data['absence_times']);
+                        $("#apology_times").val(row_data['apology_times']);
+                        $("#points").val(row_data['points']);
+                        $("#state").val(row_data['state']);
+
+                        $("#course_branch").empty();
+                        $("#course_branch").html("<option value='" + row_data['branch']['id'] + "' selected>" + row_data['branch']['name'] + "</option>");
+                        $("#course_branch").trigger("change");
+
+                        $("#student_group").empty();
+                        $("#student_group").html("<option value='" + row_data['group']['id'] + "' selected>" + row_data['group']['name'] + "</option>");
+                        $("#student_group").trigger("change");
+
+                        $("#student_level").empty();
+                        $("#student_level").html("<option value='" + row_data['level']['id'] + "' selected>" + row_data['level']['name'] + "</option>");
+                        $("#student_level").trigger("change");
+
+                        $("#student_max_level").empty();
+                        $("#student_max_level").html("<option value='" + row_data['max_level']['id'] + "' selected>" + row_data['max_level']['name'] + "</option>");
+                        $("#student_max_level").trigger("change");
+                    });
+                    $("#course_branch").select2({
+                        theme: 'bootstrap4',
+                        placeholder: "Select Branches",
+                        allowClear: true,
+                        dropdownParent: "#edit_course_modal",
+                        ajax: {
+                            url: function (params) {
+                                if(params.term == null){
+                                    return "{{route('view.branches.ajax')}}" + "/undefined";
+                                }else{
+                                    var term = params.term.trim();
+                                    if(term == ""){
+                                        return "{{route('view.branches.ajax')}}" + "/undefined";
+                                    }else{
+                                        return "{{route('view.branches.ajax')}}" + "/" + term;
+                                    }
+                                }
+                                
+                            },
+                            type:"post",
+                            data:{"_token":"{{csrf_token()}}"},
+                            processResults:function(response){
+                                return {results: response}
+                            },
+                            delay:250
+                        }
+                    });
+
+                    //{{--fill out the package price on selecting--}}
+                    $('#course_branch').on('select2:select', function (e) {
+                        var data = e.params.data;
+                        branch_id = (this).val();
+                    });
+
+                    $("#student_group").select2({
+                        theme: 'bootstrap4',
+                        placeholder: "Select A Course",
+                        allowClear: true,
+                        dropdownParent: "#edit_course_modal",
+                        ajax: {
+                            url: function (params) {
+                                if(params.term == null){
+                                    return '/admincp/courses/' + course_id + '/' + branch_id + '/groups/ajax';
+                                }else{
+                                    var term = params.term.trim();
+                                    if(term == ""){
+                                        return '/admincp/courses/' + course_id + '/' + branch_id + '/groups/ajax';
+                                    }else{
+                                        return '/admincp/courses/' + course_id + '/' + branch_id +  '/groups/ajax/' + term;
+                                    }
+                                }
+                            },
+                            data: {
+                                "_token": '{{csrf_token()}}',
+                            },
+                            type:"post",
+                            processResults:function(response){
+                                return {results: response}
+                            },
+                            delay:250
+                        }
+                    });
+
+                    $("#student_level").select2({
+                        theme: 'bootstrap4',
+                        placeholder: "Select A Course",
+                        allowClear: true,
+                        dropdownParent: "#edit_course_modal",
+                        ajax: {
+                            url: function (params) {
+                                if(params.term == null){
+                                    return '/admincp/courses/' + course_id + '/levels/ajax';
+                                }else{
+                                    var term = params.term.trim();
+                                    if(term == ""){
+                                        return '/admincp/courses/' + course_id + '/levels/ajax';
+                                    }else{
+                                        return '/admincp/courses/' + course_id + '/levels/ajax/' + term;
+                                    }
+                                }
+                            },
+                            data: {
+                                "_token": '{{csrf_token()}}',
+                            },
+                            type:"post",
+                            processResults:function(response){
+                                return {results: response}
+                            },
+                            delay:250
+                        }
+                    });
+
+                    $("#student_max_level").select2({
+                        theme: 'bootstrap4',
+                        placeholder: "Select A Course",
+                        allowClear: true,
+                        dropdownParent: "#edit_course_modal",
+                        ajax: {
+                            url: function (params) {
+                                if(params.term == null){
+                                    return '/admincp/courses/' + course_id + '/levels/ajax';
+                                }else{
+                                    var term = params.term.trim();
+                                    if(term == ""){
+                                        return '/admincp/courses/' + course_id + '/levels/ajax';
+                                    }else{
+                                        return '/admincp/courses/' + course_id + '/levels/ajax/' + term;
+                                    }
+                                }
+                            },
+                            data: {
+                                "_token": '{{csrf_token()}}',
+                            },
+                            type:"post",
+                            processResults:function(response){
+                                return {results: response}
+                            },
+                            delay:250
+                        }
+                    });
+
+                    $("#course_form").submit(function(event) {
+                        event.preventDefault();
+                        var submitButton = $(this).find('button[type=submit], input[type=submit]');
+                        submitButton.prop('disabled', true);
+                        var buttonHtml = submitButton.html();
+                        submitButton.html(
+                            '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>'
+                            );
+                        $.ajax({
+                            url: $(this).attr("action"),
+                            type: 'post',
+                            data: new FormData(this),
+                            contentType: false,
+                            processData: false,
+                            success: function(Messages) {
+                                for (var key in Messages) {
+                                    if (key == "success") {
+                                        toastr.success(Messages[key]);
+                                        submitButton.prop('disabled', false);
+                                        submitButton.html(buttonHtml);
+                                        $("#courses_table").DataTable().ajax.reload(null, false);
+                                        $("#edit_course_modal").modal("hide");
+                                    } else if (key == "error") {
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop('disabled', false);
+                                        submitButton.html(buttonHtml);
+                                    } else {
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop('disabled', false);
+                                        submitButton.html(buttonHtml);
+                                    }
+                                }
+                            },
+                            error: function() {
+                                submitButton.prop('disabled', false);
+                                submitButton.html(buttonHtml);
+                                toastr.error("Failed to complete the process.");
+                            }
+                        });
+                    });
+                //{{--############################# </edit_courses_manually> #############################--}} 
                 
                 //{{--############################# <issue_books> #############################--}}
                      // modal of books issuance

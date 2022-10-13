@@ -123,11 +123,14 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
 
     ###################################### Courses #######################################
     Route::group(['prefix' => 'admincp/courses'], function () {
+        //General
+        Route::post('/{course}/levels/ajax/{search?}', [CoursesController::class, 'getCourseLevelsAjax'])->name('get.course.levels.ajax');
+        Route::post('/{course}/{branch}/groups/ajax/{search?}', [CoursesController::class, 'getCourseGroupsAjax'])->name('get.course.groups.ajax');
+
         //courses page
         Route::get('/', [CoursesController::class, 'index'])->name('view.courses');
         Route::get('/ajax/{search?}/{state?}', [CoursesController::class, 'viewCoursesAjax'])->name('view.courses.ajax');
         Route::get('/{course?}/levels', [CoursesController::class, 'showCourseLevels'])->name('show.course.levels');
-        Route::post('/{course}/levels/ajax/{search?}', [CoursesController::class, 'getCourseLevelsAjax'])->name('get.course.levels.ajax');
         Route::patch('/{course}', [CoursesController::class, 'update'])->name('update.course');
         Route::delete('/{course?}', [CoursesController::class, 'destroy'])->name('delete.course');
         Route::post('/', [CoursesController::class, 'store'])->name('store.course');
@@ -153,6 +156,11 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::post('/{course?}/offer', [OffersController::class, 'store'])->name('store.course.offer');
         Route::patch('/{course?}/offer/{offer?}', [OffersController::class, 'update'])->name('update.course.offer');
         Route::delete('/{course?}/offer/{offer?}', [OffersController::class, 'destroy'])->name('delete.course.offer');
+
+        //student reports
+        Route::post('/{course?}/student/ajax/{search?}', [OffersController::class, 'getCourseOffersAjax'])->name('get.course.offers.ajax');
+        Route::patch('/student/update/{student_course?}', [CoursesController::class, 'updateStudentCourse'])->name('update.student.course');
+
     });
     ###################################### End Courses #######################################
 
