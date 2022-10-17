@@ -9,6 +9,7 @@ use App\Models\Course;
 use App\Models\CoursesUser;
 use App\Models\Group;
 use App\Models\Notification;
+use App\Models\PostponedCoursesUser;
 use App\Models\Quiz;
 use App\Models\Receipt;
 use App\Models\SiteSetting;
@@ -131,6 +132,17 @@ class StudentsReportsController extends Controller
                         ->with("branch:id,name")
                         ->where("user_id", $student->id)
                         ->get();
+                    foreach ($reports_data as $student_course) {
+                        if($student_course->state=="postponed"){
+                            $postponement_data= PostponedCoursesUser::where("course_user", $student_course->id)
+                            ->where("valid", 1)
+                            ->orderBy("id", "DESC")
+                            ->first();
+                            if($postponement_data){
+                                $student_course->postponed_until = $postponement_data->postponed_until;
+                            }
+                        }
+                    }
                 break;
                 case 'exams':
                     $paid_quizzes = Quiz::where("price", ">", 0)->where("native", 1)->get();

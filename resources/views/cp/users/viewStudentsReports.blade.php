@@ -378,6 +378,7 @@
                                                 <th class="searchable">Group</th>
                                                 <th class="searchable">Level</th>
                                                 <th class="searchable">Max Level</th>
+                                                <th class="searchable">State</th>
                                             </tr>
                                             <tr>
                                                 <form autocomplete="off">
@@ -386,6 +387,7 @@
                                                     <th class="searchable"><input class="form-control" placeholder="Search Group" type="text"></th>
                                                     <th class="searchable"><input class="form-control" placeholder="Search Level" type="text"></th>
                                                     <th class="searchable"><input class="form-control" placeholder="Search Max Level" type="text"></th>
+                                                    <th class="searchable"><input class="form-control" placeholder="Search State" type="text"></th>
                                                 </form>
                                             </tr>
                                             
@@ -400,6 +402,7 @@
                                                 <th class="searchable">Group</th>
                                                 <th class="searchable">Level</th>
                                                 <th class="searchable">Max Level</th>
+                                                <th class="searchable">State</th>
                                             </tr>
                                         </tfoot>
                                     </table>
@@ -1130,6 +1133,18 @@
                                 title: 'Max Level',
                                 class: 'text-nowrap'
                             },
+                            {
+                                data: 'state',
+                                title: 'State',
+                                class: 'text-nowrap',
+                                render: function ( data, type, row ) {
+                                    if(data == "postponed"){
+                                        return data + "<br>" + row.postponed_until;
+                                    }
+                                    return data;
+                                    
+                                }
+                            },
                         ]
                     });
                     $('#courses_table thead tr:eq(1) th').each(function(i) {
@@ -1343,7 +1358,6 @@
                 //{{--############################# <edit_courses_manually> #############################--}}
                     // modal of books issuance
                     var course_id = $("#course_branch").val();
-                    console.log("branch " + course_id);
                     var branch_id = 0;
                     $(document).on('show.bs.modal','#edit_course_modal', function (event) {
                         var button = $(event.relatedTarget); // Button that triggered the modal
