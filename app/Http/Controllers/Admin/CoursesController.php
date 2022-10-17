@@ -1044,21 +1044,24 @@ class CoursesController extends Controller
                     $user->updated_by = session()->get('user');
                     $user->save();
                 }
-                $postpone_data = PostponedCoursesUser::where('valid', '=', '1')->get();
-                foreach ($postpone_data as $postponement) {
-                    $postponement->valid = 0;
-                    $postponement->save();
-                }
+
+
+                $postpone_data = PostponedCoursesUser::where("course_user", $user->id)
+                ->where('valid', '1')
+                ->orderBy("id", "DESC")
+                ->first();
+                $postpone_data->valid = 0;
+                $postpone_data->save();
 
                 //add a note of the action into the student's report
                 $student_report_note = new StudentsReport;
-                $student_report_note->student_id = $user->student->id;
-                $student_report_note->course_id  = $user->course->id;
-                $student_report_note->group_id  = $user->group_id;
-                $student_report_note->level_id   = $user->level_id;
-                $student_report_note->notes      = "Rejoined \"" . $user->course->name . "\" course.";
-                $student_report_note->creator_id = session()->get("user");
-                $student_report_note->updated_by = session()->get("user");
+                $student_report_note->student_id    = $user->student->id;
+                $student_report_note->course_id     = $user->course->id;
+                $student_report_note->group_id      = $user->group_id;
+                $student_report_note->level_id      = $user->level_id;
+                $student_report_note->notes         = "Rejoined \"" . $user->course->name . "\" course.";
+                $student_report_note->creator_id    = session()->get("user");
+                $student_report_note->updated_by    = session()->get("user");
                 $student_report_note->save();
 
                 $response["success"] = "The student's rejoined successfully.";
