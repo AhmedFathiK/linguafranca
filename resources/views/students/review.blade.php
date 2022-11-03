@@ -1,4 +1,4 @@
-@extends('layouts.admin-master')
+@extends('layouts.admin-master', ['audio_player' => true])
 
 @section('css')
     <style>
