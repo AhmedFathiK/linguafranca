@@ -160,146 +160,143 @@
 </div> --}}
 @endsection
 @section('content')
-        <!-- Main content -->
-        <section class="content">
-                <div class="container-fluid">
-                    <div class="course-wrapper">
-                        <div class="row course-header">
-    
-                            <div class="col-12 col-md-2 text-center">
-                                <a href="{{route("site.browse.course", ["course"=> $course->id])}}" class="course-photo">
-                                    <img src="{{$course->image}}">
-                                </a>
-                            </div>
-                            <div class="col-12 col-md-5 course-details text-center text-md-left">
-                                <a href="{{route("site.browse.course", ["course"=> $course->id])}}" class="text-white">
-                                    <h1 class="course-name">{{$course->name}}</h1>
-                                </a>
-                                <div class="course-description text-white">
-                                    {{$course->description}}
-                                </div>
-                            </div>
-                            <div class="col-12 col-md-5 leaderboard text-center table-wrapper-scroll-y my-custom-scrollbar">
-                                <h3><i class="fas fa-trophy"></i> Leaderboard</h3>
-                                <div class="leaderboard-list custom-scroll">
-                                    <x-site.courses.leaderboard course="{{$course->id}}" />
-                                </div>
-                                
+    <!-- Main content -->
+    <div class="course-wrapper">
+        <div class="row course-header">
+
+            <div class="col-12 col-md-2 text-center">
+                <a href="{{route("site.browse.course", ["course"=> $course->id])}}" class="course-photo">
+                    <img src="{{$course->image}}">
+                </a>
+            </div>
+            <div class="col-12 col-md-5 course-details text-center text-md-left">
+                <a href="{{route("site.browse.course", ["course"=> $course->id])}}" class="text-white">
+                    <h1 class="course-name">{{$course->name}}</h1>
+                </a>
+                <div class="course-description text-white">
+                    {{$course->description}}
+                </div>
+            </div>
+            <div class="col-12 col-md-5 leaderboard text-center table-wrapper-scroll-y my-custom-scrollbar">
+                <h3><i class="fas fa-trophy"></i> Leaderboard</h3>
+                <div class="leaderboard-list custom-scroll">
+                    <x-site.courses.leaderboard course="{{$course->id}}" />
+                </div>
+                
+            </div>
+        </div>
+        @if($student_course->group->id)
+            @if($student_course->group->instructor)
+                <div class="row teacher-details">
+                    <div class="col-10">
+                        <h4><b>YOUR TEACHER | </b>{{$student_course->group->instructor->fullname}}</h4>
+                    </div>
+                    <div class="col-2 text-right">
+                        <a href="{{$student_course->group->instructor->facebook_link ?: 'javascript:void(0)'}}"><i class="fab fa-facebook fa-2x"></i></a>
+                    </div>
+                    <div class="col-12 col-md-2 text-center">
+                        <a href="#" class="teacher-photo">
+                            <img src="{{$student_course->group->instructor->avatar}}">
+                        </a>
+                    </div>
+                    <div class="col-12 col-md-10 about-teacher padding-15">
+                        {!!safeHtml($student_course->group->instructor->about_me)!!}
+                    </div>
+                    
+                </div>
+            @endif
+        @endif
+        @foreach ($course_levels as $level)
+                @if ($level->locked)
+                    <div class="row level-details locked" data-level="{{$level->id}}">
+                        <div class="col-11 padding-top-5">
+                            <h4 class="level-name margin-bottom-0">{{$level->name}}</h4>
+                        </div>
+                        <div class="col-1">
+                            <div class="lock padding-10 text-center">
+                                <i class="fas fa-lock"></i>
                             </div>
                         </div>
-                        @if($student_course->group->id)
-                            @if($student_course->group->instructor)
-                                <div class="row teacher-details">
-                                    <div class="col-10">
-                                        <h4><b>YOUR TEACHER | </b>{{$student_course->group->instructor->fullname}}</h4>
+                    </div>
+                @else
+                    <div class="row level-details" data-level="{{$level->id}}">
+                        <div class="col-10 col-md-11 padding-top-5">
+                            <h4 class="level-name margin-bottom-0">{{$level->name}}</h4>
+                        </div>
+                        <div class="col-2 col-md-1">
+                            <div class="level-toggler text-center">
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row level-lessons" id="level{{$level->id}}_lessons">
+                        @foreach ($level->lessons_shown_to_students as $lesson)
+                            @if ($lesson->locked)
+                                <div class="col-12 level-lesson" style="background-image: url('{{$lesson->image}}'); background-size:100% 100%;">
+                                    <div class="row">
+                                        <div class="col-12 col-md-2  text-center">
+                                            <div class="lesson-locker">
+                                                <span><i class="fas fa-lock"></i></span>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 col-md-10">
+                                            <div class="row">
+                                                <div class="col-12 lesson-title text-center text-md-left">
+                                                    <h4>{{$lesson->title}}</h4>
+                                                </div>
+                                                <div class="col-12 lesson-description text-center text-md-left" dir="auto">
+                                                    {{$lesson->description}}
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="col-2 text-right">
-                                        <a href="{{$student_course->group->instructor->facebook_link ?: 'javascript:void(0)'}}"><i class="fab fa-facebook fa-2x"></i></a>
-                                    </div>
-                                    <div class="col-12 col-md-2 text-center">
-                                        <a href="#" class="teacher-photo">
-                                            <img src="{{$student_course->group->instructor->avatar}}">
-                                        </a>
-                                    </div>
-                                    <div class="col-12 col-md-10 about-teacher padding-15">
-                                        {!!safeHtml($student_course->group->instructor->about_me)!!}
-                                    </div>
-                                    
                                 </div>
+                            @else
+                                <a href="{{route('site.show.lesson', ['course' => $level->course_id, 'lesson' => $lesson->id])}}">
+
+                                    <div class="col-12 level-lesson" style="background-image: url('{{$lesson->image}}'); background-size:100% 100%;">
+                                        <div class="row">
+                                            <div class="col-12 col-md-2  text-center">
+                                                <div class="lesson-number">
+                                                    <span>{{$loop->iteration}}</span>
+                                                </div>
+                                            </div>
+                                            <div class="col-12 col-md-10">
+                                                <div class="row">
+                                                    <div class="col-12 lesson-title text-center text-md-left" dir="{{textFormatter($lesson->title)['dir']}}">
+                                                            <h4>{{$lesson->title}}</h4>
+                                                        
+                                                    </div>
+                                                    <div class="col-12 lesson-description text-center text-md-left" dir="{{textFormatter($lesson->description)['dir']}}">
+                                                        {{$lesson->description}}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
                             @endif
-                        @endif
-                        @foreach ($course_levels as $level)
-                                @if ($level->locked)
-                                    <div class="row level-details locked" data-level="{{$level->id}}">
-                                        <div class="col-11 padding-top-5">
-                                            <h4 class="level-name margin-bottom-0">{{$level->name}}</h4>
-                                        </div>
-                                        <div class="col-1">
-                                            <div class="lock padding-10 text-center">
-                                                <i class="fas fa-lock"></i>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @else
-                                    <div class="row level-details" data-level="{{$level->id}}">
-                                        <div class="col-10 col-md-11 padding-top-5">
-                                            <h4 class="level-name margin-bottom-0">{{$level->name}}</h4>
-                                        </div>
-                                        <div class="col-2 col-md-1">
-                                            <div class="level-toggler text-center">
-                                                <i class="fas fa-chevron-down"></i>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="row level-lessons" id="level{{$level->id}}_lessons">
-                                        @foreach ($level->lessons_shown_to_students as $lesson)
-                                            @if ($lesson->locked)
-                                                <div class="col-12 level-lesson" style="background-image: url('{{$lesson->image}}'); background-size:100% 100%;">
-                                                    <div class="row">
-                                                        <div class="col-12 col-md-2  text-center">
-                                                            <div class="lesson-locker">
-                                                                <span><i class="fas fa-lock"></i></span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-12 col-md-10">
-                                                            <div class="row">
-                                                                <div class="col-12 lesson-title text-center text-md-left">
-                                                                    <h4>{{$lesson->title}}</h4>
-                                                                </div>
-                                                                <div class="col-12 lesson-description text-center text-md-left" dir="auto">
-                                                                    {{$lesson->description}}
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            @else
-                                                <div class="col-12 level-lesson" style="background-image: url('{{$lesson->image}}'); background-size:100% 100%;">
-                                                    <div class="row">
-                                                        <div class="col-12 col-md-2  text-center">
-                                                            <div class="lesson-number">
-                                                                <span>{{$loop->iteration}}</span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-12 col-md-10">
-                                                            <div class="row">
-                                                                <div class="col-12 lesson-title text-center text-md-left" dir="{{textFormatter($lesson->title)['dir']}}">
-                                                                    <a href="{{route('site.show.lesson', ['course' => $level->course_id, 'lesson' => $lesson->id])}}">
-                                                                        <h4>{{$lesson->title}}</h4>
-                                                                    </a>
-                                                                </div>
-                                                                <div class="col-12 lesson-description text-center text-md-left" dir="{{textFormatter($lesson->description)['dir']}}">
-                                                                    {{$lesson->description}}
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            @endif
-                                            
-                                        @endforeach
-                                        
-                                    </div>
-                                    @if ($level->test)
-                                        <div class="row level-exam" id="level{{$level->id}}_exam">
-                                            <div class="col-12 padding-0">
-                                                <a href="{{route("site.show.quiz", ["course"=> $course->id, "quiz"=> $level->exam])}}">Level Exam</a> 
-                                            </div>
-                                        </div>
-                                    @endif
-                                    
-                                @endif
-                            
-                            
                             
                         @endforeach
                         
-                        
                     </div>
-                </div><!-- /.container-fluid -->
-        </section>
+                    @if ($level->test)
+                        <div class="row level-exam" id="level{{$level->id}}_exam">
+                            <div class="col-12 padding-0">
+                                <a href="{{route("site.show.quiz", ["course"=> $course->id, "quiz"=> $level->exam])}}">Level Exam</a> 
+                            </div>
+                        </div>
+                    @endif
+                    
+                @endif
+            
+            
+            
+        @endforeach
         
-        <!-- /.content -->
+        
+    </div>
+    <!-- /.content -->
 @endsection
 
 @section('js')

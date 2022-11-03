@@ -125,12 +125,14 @@
         .main-courses{
             max-width: 726px;
         }
+        
         .widget-language{
             border-radius: 10px;
             background-color: #ffffff;
             text-align: center;
             margin-bottom: 10px;
             border: 1px solid #ddd;
+            padding: 0 !important;
         }
         .widget-language-header{
             border-radius: 10px;
@@ -197,7 +199,7 @@
                             {{-- <!-- Course --> --}}
                             <div class="col-12 col-md-12 main-course">
                                 <div class="container-fluid widget-language shadow-sm pl-0">
-                                    <div class="row" >
+                                    <div class="row m-0" >
                                         <div class="col-12 col-sm-4 no-padding text-white">
                                             <div class="widget-language-header">
                                                 <a href="{{route("site.browse.course", ["course"=> $student_course->course_id])}}">

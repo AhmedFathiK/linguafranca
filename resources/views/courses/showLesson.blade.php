@@ -126,7 +126,6 @@
 
 @section('content')
     <!-- Main content -->
-        <div class="content-container">
             <div class="lesson-wrapper">
                 <div class="row lesson-header">
                     <div class="col-12 lesson-title">
@@ -141,9 +140,14 @@
                                         src="{{$lesson->instructor_additions->embed_video_link}}" title="YouTube video player" frameborder="0"
                                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                         allowfullscreen></iframe>
+                                        
                                 </div>
                             </div>
+                        @else
+                            <img src="/public/assets/img/media/no-video.webp" width="100%">
                         @endif
+                    @else
+                        <img src="/public/assets/img/media/no-video.webp" width="100%">
                     @endif
                     
                     <div class="col-12">
@@ -435,7 +439,6 @@
                     </div>
 
             </div>
-        </div><!-- /.container-fluid -->
     <!-- /.content -->
 @endsection
 

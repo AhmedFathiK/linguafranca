@@ -2,11 +2,12 @@
 
 @section('css')
     <style>
-        .quiz-wrapper {
+.quiz-wrapper {
             max-width: 1600px;
             margin: 0 auto;
             padding: 30px;
         }
+      
 
         .quiz {
             background: linear-gradient(270deg, #f44881, #ec454f);
@@ -251,57 +252,60 @@
         }
         /****** End Results *****/
 
+        @media (max-width: 480px) {
+            .quiz-wrapper {
+                padding: 30px 0;
+            }
+            .questions-nav, .questions-nav-toggler-wrapper, .question-title, .comment-wrapper, .question-answers, .question-text {
+                width: 100%;
+            }
 
+        }
+        
     </style>
 @endsection
 
 @section('content')
-    <!-- Main content -->
-    <section class="content">
-        <div class="container-fluid">
-            <div class="quiz-wrapper">
-                <div class="row quiz">
-                {{-- 
-                    <header class="col-12 quiz-header">
-                        <div class="row">
-                            <div class="col-12 col-md-2 text-center">
-                                <a href="{{ route('site.show.quiz', ['course' => $course->id, 'quiz' => $quiz->id]) }}"
-                                    class="quiz-photo">
-                                    <img src="{{ $quiz->image }}">
-                                </a>
-                            </div>
-                            <div class="col-12 col-md-10 quiz-details text-center text-md-left">
-                                <a href="{{ route('site.show.quiz', ['course' => $course->id, 'quiz' => $quiz->id]) }}"
-                                    class="text-white">
-                                    <h1 class="quiz-name">{{ $quiz->name }}</h1>
-                                </a>
-                                <div class="quiz-description text-white">
-                                    {{ $quiz->description }}
-                                </div>
-                            </div>
-                        </div>
 
-
-                    </header> --}}
-
-                    <div class="col-12 quiz-questions-container mt-2">
-                        <div class="progress rounded-button margin-bottom-5 centered" style="height: 15px; width:80%; position:relative;">
-                            <span style="position: absolute;top: -3px;font-size: 14px;right: 49%; font-weight:bolder;"></span>
-                            <div id="progress_bar" class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+    <div class="quiz-wrapper">
+        <div class="row quiz">
+        {{-- 
+            <header class="col-12 quiz-header">
+                <div class="row">
+                    <div class="col-12 col-md-2 text-center">
+                        <a href="{{ route('site.show.quiz', ['course' => $course->id, 'quiz' => $quiz->id]) }}"
+                            class="quiz-photo">
+                            <img src="{{ $quiz->image }}">
+                        </a>
+                    </div>
+                    <div class="col-12 col-md-10 quiz-details text-center text-md-left">
+                        <a href="{{ route('site.show.quiz', ['course' => $course->id, 'quiz' => $quiz->id]) }}"
+                            class="text-white">
+                            <h1 class="quiz-name">{{ $quiz->name }}</h1>
+                        </a>
+                        <div class="quiz-description text-white">
+                            {{ $quiz->description }}
                         </div>
-                        
-                        <div class="question-wrapper">
-                            {{-- here the question content should be --}}
-                        </div>
-                        
-                            
                     </div>
                 </div>
-            </div>
-        </div><!-- /.container-fluid -->
-    </section>
 
-    <!-- /.content -->
+
+            </header> --}}
+
+            <div class="col-12 quiz-questions-container mt-2">
+                <div class="progress rounded-button margin-bottom-5 centered" style="height: 15px; width:80%; position:relative;">
+                    <span style="position: absolute;top: -3px;font-size: 14px;right: 49%; font-weight:bolder;"></span>
+                    <div id="progress_bar" class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                
+                <div class="question-wrapper">
+                    {{-- here the question content should be --}}
+                </div>
+                
+                    
+            </div>
+        </div>
+    </div>
 @endsection
 
 @section('js')
