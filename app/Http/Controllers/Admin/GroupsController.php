@@ -364,6 +364,7 @@ class GroupsController extends Controller
                                     ->with('timeline:group_id,day')
                                     ->with('course:id,name')
                                     ->where('name', 'like', "%$search%")
+                                    ->where("state", "Active")
                                     ->where("branch_id", session()->get("used_branch"))
                                     ->limit(4)
                                     ->get();
@@ -405,6 +406,7 @@ class GroupsController extends Controller
                 ->with('level')
                 ->with('timeline:group_id,day')
                 ->with('course:id,name')
+                ->where("state", "Active")
                 ->where("branch_id", session()->get("used_branch"))
                 ->get();
                 foreach($todays_groups as $todays_group){
