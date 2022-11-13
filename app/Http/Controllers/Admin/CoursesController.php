@@ -996,7 +996,44 @@ class CoursesController extends Controller
             ##############################</validation of the form fields>############################
 
             ############################## <postpone_the_user_course> ################################
-                if ($user->state == "expelled") {
+
+                //add a note of the action into the student's report
+                $student_report_note = new StudentsReport;
+                $student_report_note->student_id    = $user->student->id;
+                $student_report_note->course_id     = $user->course->id;
+                $student_report_note->group_id      = $user->group_id;
+                $student_report_note->level_id      = $user->level_id;
+                $student_report_note->notes         = "Rejoined \"" . $user->course->name . "\" course.";
+                $student_report_note->creator_id    = session()->get("user");
+                $student_report_note->updated_by    = session()->get("user");
+
+                //update student's state
+                $student_current_state  = $user->state;      //for the rollback process if an exception happens
+                $student_updated_by     = $user->updated_by; //for the rollback process if an exception happens
+                if ($user->state == "postponed"){//if user was posponed, just make him/her active
+                    
+                    $user->state = "active";
+                    $user->updated_by = session()->get('user');
+
+                    //cancel the postponement
+                    $postpone_data = PostponedCoursesUser::where("course_user", $user->id)
+                    ->where('valid', '1')
+                    ->orderBy("id", "DESC")
+                    ->first();
+                    $postpone_data->valid = 0;
+                    
+                    DB::transaction(function () use($user, $postpone_data, $student_report_note)
+                    {
+                        $user->save();
+                        $postpone_data->save();
+                        $student_report_note->save();
+                    });
+                }elseif ($user->state == "expelled") {//if user was expelled, restart absence and apologies times
+                    $user->absence_times = 0;
+                    $user->apology_times = 0;
+                    $user->state = "active";
+                    $user->updated_by = session()->get('user');
+
                     //check if the process needs a transaction and a receipt
                     if($site_settings->rejoin_course_price > 0){
                         //add the receipt
@@ -1025,50 +1062,26 @@ class CoursesController extends Controller
                         $transaction->branch_id     = session()->get('used_branch');
                         
 
-                        DB::transaction( function () use($receipt, $transaction)
+                        DB::transaction( function () use($receipt, $transaction, $user, $student_report_note)
                         {
                             $receipt->save();
                             $transaction->receipt_id    = $receipt->id;
                             $transaction->save();
+                            $user->save();
+                            $student_report_note->save();
                         });
                         //the link of the receipt to be printed
                         $response["receipt_link"] = route("print.receipt", ["receipt"=> $receipt->id]);
+                    }else{
+                        DB::transaction(function () use($user, $student_report_note)
+                        {
+                            $user->save();
+                            $student_report_note->save();
+                        });
                     }
+
                 }
                 
-                //update student's state
-                $student_current_state  = $user->state;      //for the rollback process if an exception happens
-                $student_updated_by     = $user->updated_by; //for the rollback process if an exception happens
-                if ($user->state == "postponed"){//if user was posponed, just make him/her active
-                    $user->state = "active";
-                    $user->updated_by = session()->get('user');
-                    $user->save();
-                }elseif ($user->state == "expelled") {//if user was expelled, restart absence and apologies times
-                    $user->absence_times = 0;
-                    $user->apology_times = 0;
-                    $user->state = "active";
-                    $user->updated_by = session()->get('user');
-                    $user->save();
-                }
-                $response["success"] = "The student's rejoined successfully.";
-                $postpone_data = PostponedCoursesUser::where("course_user", $user->id)
-                ->where('valid', '1')
-                ->orderBy("id", "DESC")
-                ->first();
-                $postpone_data->valid = 0;
-                $postpone_data->save();
-
-                //add a note of the action into the student's report
-                $student_report_note = new StudentsReport;
-                $student_report_note->student_id    = $user->student->id;
-                $student_report_note->course_id     = $user->course->id;
-                $student_report_note->group_id      = $user->group_id;
-                $student_report_note->level_id      = $user->level_id;
-                $student_report_note->notes         = "Rejoined \"" . $user->course->name . "\" course.";
-                $student_report_note->creator_id    = session()->get("user");
-                $student_report_note->updated_by    = session()->get("user");
-                $student_report_note->save();
-
                 $response["success"] = "The student's rejoined successfully.";
             ############################# </postpone_the_user_course> #################################
             
