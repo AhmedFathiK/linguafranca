@@ -1050,7 +1050,7 @@ class CoursesController extends Controller
                     $user->updated_by = session()->get('user');
                     $user->save();
                 }
-
+                $response["success"] = "The student's rejoined successfully.";
                 $postpone_data = PostponedCoursesUser::where("course_user", $user->id)
                 ->where('valid', '1')
                 ->orderBy("id", "DESC")
