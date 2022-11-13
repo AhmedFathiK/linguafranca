@@ -1010,7 +1010,7 @@ class CoursesController extends Controller
                         $receipt->creator_id    = session()->get('user');
                         $receipt->updated_by    = session()->get('user');
                         $receipt->branch_id     = session()->get('used_branch');
-                        $receipt->save();
+                        
 
                         //add the transaction
                         $transaction = new FinancialTransaction;
@@ -1019,12 +1019,18 @@ class CoursesController extends Controller
                         $transaction->in_out        = "Opt-in";
                         $transaction->type          = "student_process";
                         $transaction->confirmed     = "1";
-                        $transaction->receipt_id    = $receipt->id;
+                        
                         $transaction->creator_id    = session()->get('user');
                         $transaction->updated_by    = session()->get('user');
                         $transaction->branch_id     = session()->get('used_branch');
-                        $transaction->save();
+                        
 
+                        DB::transaction( function () use($receipt, $transaction)
+                        {
+                            $receipt->save();
+                            $transaction->receipt_id    = $receipt->id;
+                            $transaction->save();
+                        });
                         //the link of the receipt to be printed
                         $response["receipt_link"] = route("print.receipt", ["receipt"=> $receipt->id]);
                     }
@@ -1044,7 +1050,6 @@ class CoursesController extends Controller
                     $user->updated_by = session()->get('user');
                     $user->save();
                 }
-
 
                 $postpone_data = PostponedCoursesUser::where("course_user", $user->id)
                 ->where('valid', '1')
