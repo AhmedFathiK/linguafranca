@@ -57,7 +57,7 @@
     @if ($hasAbility['view_dashboard_stats'])
         <!-- row -->
         <div class="row row-sm">
-            <div class="col-xl-3 col-lg-6 col-md-6 col-xm-12">
+            <div class="col-xl-4 col-lg-6 col-md-12 col-xm-12">
                 <div class="card overflow-hidden sales-card bg-primary-gradient">
                     <div class="pl-3 pt-3 pr-3 pb-2 pt-0">
                         <div class="">
@@ -89,7 +89,7 @@
                     <span id="compositeline" class="pt-1">{{ $stats->last_30_days_enrolments_by_day }}</span>
                 </div>
             </div>
-            <div class="col-xl-3 col-lg-6 col-md-6 col-xm-12">
+            <div class="col-xl-4 col-lg-6 col-md-12 col-xm-12">
                 <div class="card overflow-hidden sales-card bg-danger-gradient">
                     <div class="pl-3 pt-3 pr-3 pb-2 pt-0">
                         <div class="">
@@ -138,7 +138,7 @@
                     <span id="compositeline2" class="pt-1">{{ $stats->last_30_days_dates_with_net_income }}</span>
                 </div>
             </div>
-            <div class="col-xl-3 col-lg-6 col-md-6 col-xm-12">
+            <div class="col-xl-4 col-lg-6 col-md-12 col-xm-12">
                 <div class="card overflow-hidden sales-card bg-success-gradient">
                     <div class="pl-3 pt-3 pr-3 pb-2 pt-0">
                         <div class="">
@@ -205,34 +205,35 @@
 	@endif
 	@if ($hasAbility['view_dashboard_stats'])
 		<div class="row row-sm">
-			<div class="col-12">
-				<div class="col-md-12 col-lg-12 col-xl-4 leaderboard text-center table-wrapper-scroll-y my-custom-scrollbar">
-					<h3><i class="fas fa-trophy"></i> Sales Employees Leaderboard</h3>
-					<div class="leaderboard-list custom-scroll">
-						<table class="table table-borderless table-striped margin-bottom-0">
-							<thead>
-								<tr>
-									<th>Rank</th>
-									<th>Name</th>
-									<th>Score</th>
-								</tr>
-							</thead>
-							<tbody>
-								@foreach ($stats->sales_employees_stats as $employee)
-								<tr style="box-shadow: 0px 1px 4px black;">
-									<th scope="row">{{$loop->iteration}}</th>
-									<td>
-										{{$employee["sales_employee_name"]}}
-									</td>
-									<td>{{$employee["score"]}}</td>
-								</tr>
-								@endforeach
-								
+			<div class="col-md-12 col-lg-12 col-xl-4 leaderboard text-center table-wrapper-scroll-y my-custom-scrollbar">
+				<h3><i class="fas fa-trophy"></i> Sales Employees Leaderboard</h3>
+				<div class="leaderboard-list custom-scroll">
+					<table class="table table-borderless table-striped margin-bottom-0">
+						<thead>
+							<tr>
+								<th>Rank</th>
+								<th>Name</th>
+								<th>Score</th>
+							</tr>
+						</thead>
+						<tbody>
+							@foreach ($stats->sales_employees_stats as $employee)
+							<tr style="box-shadow: 0px 1px 4px black;">
+								<th scope="row">{{$loop->iteration}}</th>
+								<td>
+									{{$employee["sales_employee_name"]}}
+								</td>
+								<td>{{$employee["score"]}}</td>
+							</tr>
+							@endforeach
+							
 
-							</tbody>
-						</table>
-					</div>
+						</tbody>
+					</table>
+				</div>
 			</div>
+			<div class="col-md-12 col-lg-12 col-xl-8 timetable">
+
 			</div>
 		</div>
 	@endif

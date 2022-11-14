@@ -368,7 +368,7 @@ function generateDictionaryAudio($dict, $text){
     $api_audio_link_prepared = str_replace(" ", "+", $api_audio_link);
     //get the file
     $contents = file_get_contents($api_audio_link_prepared);
-    $name = "dictionaries/" . $dict->id .  "/vocab/audios/" . time() . ".mp3";
+    $name = "dictionaries/" . $dict->id .  "/vocab/audios/" . time() . "-" . rand(10000,99999) .  ".mp3";
     $file = Storage::disk('public_uploads')->put($name, $contents);
     if($file){
         return "/public/uploads/$name";
