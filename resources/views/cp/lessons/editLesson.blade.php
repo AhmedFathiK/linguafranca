@@ -160,6 +160,31 @@
                                         <span id="question_grammar_ruleHelpBlock" class="form-text text-muted">The
                                             grammar rules this lesson explains</span>
                                     </div>
+                                    <div class="form-group">
+                                        <label for="vocab">Video Link Type</label>
+                                        <div class="form-check">
+                                            @if($lesson->video_link_type == "embeded")
+                                                <input class="form-check-input" type="radio" name="video_link_type" value="embeded" id="embeded_video" checked>
+                                            @else
+                                                <input class="form-check-input" type="radio" name="video_link_type" value="embeded" id="embeded_video" >
+                                            @endif
+                                            <label class="form-check-label" for="embeded_video">Embeded</label>
+                                        </div>
+                                        <div class="form-check">
+                                            @if($lesson->video_link_type == "direct")
+                                                <input class="form-check-input" type="radio" name="video_link_type" value="direct" id="direct_link" checked>
+                                            @else
+                                                <input class="form-check-input" type="radio" name="video_link_type" value="direct" id="direct_link">
+                                            @endif
+                                            
+                                            <label class="form-check-label" for="direct_link">Direct</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="vocab">Video Link</label>
+                                        <input class="form-control" id="video_link" name="video_link" type="text" value="{{$lesson->video_link}}">
+                                    </div>
                                 </div>
                             </div>
 

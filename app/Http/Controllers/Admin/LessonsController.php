@@ -10,6 +10,7 @@ use App\Models\Quiz;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class LessonsController extends Controller
 {
@@ -143,6 +144,8 @@ class LessonsController extends Controller
             $lesson->quizzes = [];
         }
         $lesson->creator_id         = session()->get('user');
+        $lesson->video_link = $request->video_link;
+        $lesson->video_link_type = $request->video_link_type;
         $lesson->save(); 
         ############################# </inserting the lesson data> #################################
         return ["success"=> "The lesson was created successfully."];
@@ -277,6 +280,8 @@ class LessonsController extends Controller
         }else{
             $lesson->quizzes = [];
         }
+        $lesson->video_link = $request->video_link;
+        $lesson->video_link_type = $request->video_link_type;
         $lesson->save(); 
         ############################# </inserting the lesson data> #################################
         return ["success"=> "The lesson was updated successfully."];
@@ -318,6 +323,7 @@ class LessonsController extends Controller
                     'state'         =>  'required',
                     'pass_quizzes'  =>  'required',
                     'lesson_text'   =>  'required',
+                    'video_link_type' => Rule::in(["embeded", "direct"]),
                 ];
                 return $rules;
             break;

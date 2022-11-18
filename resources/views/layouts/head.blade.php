@@ -73,6 +73,10 @@
 <!-- Custom Audio Player -->
 <link href="{{ URL::asset('public/assets/plugins/custom-audio-player/css/player.css') }}" rel="stylesheet"/>
 @endif
+@if($video_player)
+<!-- Custom Audio Player -->
+<link href="{{ URL::asset('public/assets/plugins/plyr/css/plyr.css') }}" rel="stylesheet"/>
+@endif
 <!-- Global Css Styling -->
 <link href="{{ URL::asset('public/assets/global-css/global-style.css') }}" rel="stylesheet"/>
 

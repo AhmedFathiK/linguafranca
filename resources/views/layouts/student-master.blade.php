@@ -1,6 +1,7 @@
 @php
     $datatable = $datatable ?? false;
     $audio_player = $audio_player ?? false;
+    $video_player = $video_player ?? false;
     $datepicker = $datepicker ?? false;
     $tinymce = $tinymce ?? false;
     $summernote = $summernote ?? false;
@@ -11,6 +12,8 @@
     $uploader = $uploader ?? false;
     $comments = $comments ?? false;
 @endphp
+
+
 <!DOCTYPE html>
 <html lang="en">
 

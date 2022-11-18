@@ -81,6 +81,12 @@
 @if($audio_player)
     <script src="{{ URL::asset('public/assets/plugins/custom-audio-player/js/player.js') }}"></script>
 @endif
+
+@if($video_player)
+    <!-- Custom Video Player -->
+    <script src="{{ URL::asset('public/assets/plugins/plyr/js/plyr.polyfilled.js') }}" ></script>
+@endif
+
 @if ($datatable)
     <!-- DataTables  & Plugins -->
     <script src="{{ URL::asset('public/assets/plugins/datatable/js/jquery.dataTables.min.js') }}"></script>

@@ -554,7 +554,6 @@ class CoursesController extends Controller
      */
     public function updateInstructorLessonsAdditions(Request $request,  Course $course)
     {
-        
         ############################### <validation_of_the_form_fields> ############################
         $rules = $this->getRules('UpdateAdditions', ["course"=>$course->id]);
         $messages = $this->getMessages('UpdateAdditions');
@@ -565,7 +564,7 @@ class CoursesController extends Controller
         ############################### </validation_of_the_form_fields> ############################
         try{
             InstructorsLessonsAddition::where('id', $request->additions_id)
-                                    ->update($request->only("plan", "text", "notes", "vocab","quizzes"));
+                                    ->update($request->only("plan", "text", "notes", "vocab","quizzes", "video_link", "video_link_type"));
             return ["success" => "Data saved successfully."];
         } catch (\Exception $ex){
             //throw $ex;

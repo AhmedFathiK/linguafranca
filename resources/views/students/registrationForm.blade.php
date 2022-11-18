@@ -1,6 +1,7 @@
 @php
     $datatable = $datatable ?? false;
     $audio_player = $audio_player ?? false;
+    $video_player = $video_player ?? false;
     $datepicker = $datepicker ?? false;
     $tinymce = $tinymce ?? false;
     $summernote = $summernote ?? false;
@@ -144,6 +145,7 @@
         $("#form").submit(function (e) {
             e.preventDefault();
             var formData = new FormData(this);
+            toggleFinish(false);
 			$.ajax({
 				url: $(this).attr('action'),
 				type: "post",
@@ -157,18 +159,41 @@
                             location.reload();
 						}else if (key == "error") {//{{--if there is a handeled error--}}
 							toastr.error(Messages[key]);
+                            toggleFinish(true);
 						}else {//{{--if there is another validation error or an unhandeled one--}}
 							toastr.error(Messages[key]);
+                            toggleFinish(true);
 						}
 					}
 				},
 				error:function (Messages) {
-					toastr.error("Failed to create the user.");
-					submitButton.prop( 'disabled', false );
-					submitButton.html(buttonText);
+					toastr.error("Failed to finish the process.");
+					toggleFinish(true);
 				}
 			});
-        })
+        });
+
+        ///////////////////// <toggle_froms_steps_buttons> //////////////////
+        function togglePrevious(enable) { toggleButton("previous", enable); }
+        function toggleNext    (enable) { toggleButton("next",     enable); }
+        function toggleFinish  (enable) { toggleButton("finish",   enable); }
+        function toggleButton(buttonId, enable){
+            if (enable)
+            {
+                // Enable disabled button
+                var button = $("#wizard").find('a[href="#' + buttonId + '-disabled"]');
+                    button.attr("href", '#' + buttonId);
+                    button.parent().removeClass();
+            }
+            else
+            {
+                // Disable enabled button
+                var button = $("#wizard").find('a[href="#' + buttonId + '"]');
+                    button.attr("href", '#' + buttonId + '-disabled');
+                    button.parent().addClass("disabled");
+            }
+        }
+        ///////////////////// </toggle_froms_steps_buttons> //////////////////
     })
     
 </script>

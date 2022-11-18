@@ -143,6 +143,25 @@
                                                 vocabulary this lesson explains
                                             </span>
                                         </div>
+
+                                        <div class="form-group">
+                                            <label for="vocab">Video Link Type</label>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="video_link_type" value="embeded" id="embeded_video" checked>
+                                                <label class="form-check-label" for="embeded_video">Embeded</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="video_link_type" value="direct" id="direct_link">
+                                                <label class="form-check-label" for="direct_link">Direct</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="vocab">Video Link</label>
+                                            <input class="form-control" id="video_link" name="video_link" type="text">
+                                        </div>
+                                        
+                                        
                                     </div>
                                 </div>
                             </div>
@@ -168,7 +187,6 @@
     <x-Editors.Tinymce selector="#lesson_plan" mode="basic" />
     <script>
         $(document).ready(function() {
-
             //{{-- ############################# <table_options> ############################# --}}
                 var collapsedGroups = {};
                 var table = $('#lessons').DataTable({
@@ -358,7 +376,19 @@
                                 tinymce.get("lesson_plan").setContent("");
                             }
                             $("#additions_id").val(response["id"]);
-                            
+
+                            if (response["video_link_type"] == "embeded") {
+                                $("#embeded_video").prop("checked", true);
+                            } else {
+                                $("#direct_link").prop("checked", true);
+                            }
+
+                            if(response["video_link"]){
+                                $("#video_link").val(response["video_link"]);
+                            }else{
+                                $("#video_link").val("");
+                            }
+
                             //vocab
                             $('#vocab').val("").empty();
                             for(vocab_key in response['vocab']){

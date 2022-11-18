@@ -123,6 +123,22 @@
                                         <span id="question_grammar_ruleHelpBlock" class="form-text text-muted">The
                                             grammar rules this lesson explains</span>
                                     </div>
+                                    <div class="form-group">
+                                        <label for="vocab">Video Link Type</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="video_link_type" value="embeded" id="embeded_video" checked>
+                                            <label class="form-check-label" for="embeded_video">Embeded</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="video_link_type" value="direct" id="direct_link">
+                                            <label class="form-check-label" for="direct_link">Direct</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="vocab">Video Link</label>
+                                        <input class="form-control" id="video_link" name="video_link" type="text">
+                                    </div>
                                 </div>
                             </div>
                             <button type="submit" value="Add" class="btn btn-primary btn-block">Add</button>

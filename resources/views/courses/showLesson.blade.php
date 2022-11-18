@@ -1,4 +1,4 @@
-@extends('layouts.student-master')
+@extends('layouts.student-master', ['video_player' => true])
 
 @section('css')
     <style>
@@ -13,6 +13,8 @@
 
             border-radius: 20px;
             padding: 20px;
+            max-width: 848px;
+            margin: auto
         }
 
         .lesson-title {
@@ -25,31 +27,6 @@
             margin-bottom: 5px;
         }
 
-        .video-container {
-            background-color: #f3a5aaa8;
-            height: 100%;
-
-            min-height: 200px;
-            padding: 10px;
-            text-align: center;
-        }
-
-        .video {
-            position: relative;
-            padding-bottom: 56.25%;
-            /* proportion value to aspect ratio 16:9 (9 / 16 = 0.5625 or 56.25%) */
-            height: 0;
-            overflow: hidden;
-        }
-
-        .video .video-player {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-
-        }
 
         .lesson-nav {
             background-color: #bc373f;
@@ -133,22 +110,72 @@
                     </div>
                     @if ($lesson->instructor_additions)
                         @if ($lesson->instructor_additions->video_link)
-                            <div class="col-12 video-container">
-                                <h3><i class="fas fa-play fa-x3"></i> Video</h3>
-                                <div class="video" >
-                                    <iframe id="lesson_video_player" class="video-player" width="100%" height="100%"
-                                        src="{{$lesson->instructor_additions->embed_video_link}}" title="YouTube video player" frameborder="0"
-                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                        allowfullscreen></iframe>
-                                        
+                            @if ($lesson->video_link_type == "embeded")
+                                <div class="col-12 p-0">
+                                    <div class="plyr__video-embed" id="player">
+                                        <iframe src="{{$lesson->instructor_additions->video_link}}" allowfullscreen allowtransparency allow="autoplay"></iframe>
+                                    </div>
                                 </div>
-                            </div>
+                            @else
+                                <div class="col-12 p-0">
+                                    <video id="player" playsinline controls data-poster="/path/to/poster.jpg">
+                                        <source src="{{$lesson->instructor_additions->video_link}}" type="video/mp4" />
+                                        <!-- Captions are optional -->
+                                        {{-- <track kind="captions" label="English captions" src="/path/to/captions.vtt" srclang="en" default /> --}}
+                                    </video>
+                                </div>
+                            @endif
                         @else
-                            <img src="/public/assets/img/media/no-video.webp" width="100%">
+                            @if ($lesson->video_link)
+                                @if ($lesson->video_link_type == "embeded")
+                                    <div class="col-12 p-0">
+                                        <div class="plyr__video-embed" id="player">
+                                            <iframe src="{{$lesson->video_link}}" allowfullscreen allowtransparency allow="autoplay"></iframe>
+                                        </div>
+                                    </div>
+                                @else
+                                    <div class="col-12 p-0">
+                                        <video id="player" playsinline controls data-poster="/path/to/poster.jpg">
+                                            <source src="{{$lesson->video_link}}" type="video/mp4" />
+                                            <!-- Captions are optional -->
+                                            {{-- <track kind="captions" label="English captions" src="/path/to/captions.vtt" srclang="en" default /> --}}
+                                        </video>
+                                    </div>
+                                @endif
+                            @else
+                                <div class="col-12 p-0">
+                                    <img src="/public/assets/img/media/no-video.webp" width="100%" height="100%">
+                                </div>
+                            @endif
                         @endif
                     @else
-                        <img src="/public/assets/img/media/no-video.webp" width="100%">
+                        @if ($lesson->video_link)
+                            @if ($lesson->video_link_type == "embeded")
+                                <div class="col-12 p-0">
+                                    <div class="plyr__video-embed" id="player">
+                                        <iframe src="{{$lesson->video_link}}" allowfullscreen allowtransparency allow="autoplay"></iframe>
+                                    </div>
+                                </div>
+                            @else
+                                <div class="col-12 p-0">
+                                    <video id="player" playsinline controls data-poster="/path/to/poster.jpg">
+                                        <source src="{{$lesson->video_link}}" type="video/mp4" />
+                                        <!-- Captions are optional -->
+                                        {{-- <track kind="captions" label="English captions" src="/path/to/captions.vtt" srclang="en" default /> --}}
+                                    </video>
+                                </div>
+                            @endif
+                        @else
+                            <div class="col-12 p-0">
+                                <img src="/public/assets/img/media/no-video.webp" width="100%" height="100%">
+                            </div>
+                        @endif
                     @endif
+
+
+                    
+
+                    
                     
                     <div class="col-12">
                         <div class="row lesson-nav">
@@ -445,6 +472,9 @@
 @section('js')
     <script>
         $(document).ready(function() {
+
+            const player = new Plyr("#player");
+
             $(".lesson-content").hide();
             $("#lesson_text").show();
             $(".lesson-nav-btn").click(function (event) {
