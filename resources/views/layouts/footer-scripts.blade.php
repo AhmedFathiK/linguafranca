@@ -110,6 +110,7 @@
     <!-- Tempusdominus Bootstrap 4 -->
     <script src="{{ URL::asset('public/assets/plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js') }}"></script> 
 @endif
+
 @if ($tinymce)
     <!-- tinymce -->
     <script src="{{ URL::asset('public/assets/plugins/tinymce/tinymce.min.js') }}"></script>
