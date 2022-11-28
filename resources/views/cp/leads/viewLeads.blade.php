@@ -23,9 +23,17 @@
         <div class="pr-1 mb-3 mb-xl-0">
             <button type="button" id="refresh_table" class="btn btn-warning  btn-icon mr-2"><i class="mdi mdi-refresh"></i></button>
         </div>
+        @if ($hasAbility["follow_up_leads"] or $hasAbility["edit_leads"])
+            <div class="pr-1 mb-3 mb-xl-0">
+                <button id="deadBtn" type="button" class="btn btn-danger btn-icon mr-2"><i class="fas fa-skull-crossbones"></i></button>
+            </div>
+        @endif
         @if ($hasAbility['add_leads'])
+            <div class="pr-1 mb-3 mb-xl-0">
+                <button data-toggle="modal" data-target="#addAndEditModal" data-process="new" class="btn btn-info"><i class="fas fa-plus"></i> New lead</button>
+            </div>
             <div class="mb-3 mb-xl-0">
-                <button data-toggle="modal" data-target="#addAndEditModal" data-process="new" class="btn btn-info"><i class="fas fa-plus"></i> Create a new lead</button>
+                <button id="bulkEditBtn" class="btn btn-warning"><i class="fas fa-edit"></i> Bulk Edit</button>
             </div>
         @endif
         
@@ -125,6 +133,50 @@
             </div>
         </div>
 
+        @if($hasAbility["edit_leads"])
+            <div class="modal fade" id="bulkEditModal" tabindex="-1" role="dialog" aria-hidden="true">
+                <form  id="bulkEditForm" action="{{route('bulk.update.leads')}}" method="post">
+                    @method('PATCH')
+                    @csrf
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="bulkEditForm"></h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="container-fluid">
+                                    <div class="row">
+                                        <div class="col-6 form-group">
+                                            <label for="sales_employee">Sales Employee:</label>
+                                            <select name="sales_employee" id="sales_employee_bulk_modal" class="form-control">
+
+                                            </select>
+                                        </div>
+                                        <div class="col-6 form-group" id="state_col">
+                                            <label for="state">State:</label>
+                                            <select name="state" id="state_bulk_modal" class="selectpicker">
+                                                <option value="new">New</option>
+                                                <option value="active">Active</option>
+                                                <option value="done">Done</option>
+                                                <option value="dead">Dead</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <input type="hidden" id="leads_ids" name="leads" value="">
+                                <button id="closeBulkEditModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button id="bulkEditModalSubmitBtn" type="submit" class="btn btn-primary" onclick="">Update</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        @endif
         @if($hasAbility["add_leads"] or $hasAbility["edit_leads"])
             <div class="modal fade" id="addAndEditModal" tabindex="-1" role="dialog" aria-hidden="true">
                 <form  id="addAndEditForm" action="{{route('store.lead')}}" method="post">
@@ -239,6 +291,32 @@
                 </form>
             </div>
         @endif
+        @if ($hasAbility["follow_up_leads"])
+            <div class="modal fade" id="deadModal" tabindex="-1" role="dialog" aria-hidden="true">
+                <form id="change_to_dead" method="POST" action="{{route('bulk.change.leads.to.dead')}}">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Change to Dead</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <span style="font-size: 25px;">Are you sure you want to change the lead's state to dead?</span><br>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="closeDeadModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                @method('PATCH')
+                                @csrf
+                                <input type="hidden" id="leads_ids_dead_modal" name="leads" value="">
+                                <button type="submit" class="btn btn-danger">Change</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        @endif
     </div><!-- /.container-fluid -->
     <!-- /.content -->
 @endsection
@@ -332,6 +410,32 @@
                         },
                         delay:250
                     }
+                }); 
+                $("#sales_employee_bulk_modal").select2({
+                    theme: 'bootstrap4',
+                    placeholder: "Select An Employee",
+                    allowClear: true,
+                    dropdownParent: $("#bulkEditModal"),
+                    ajax: {
+                        url: function (params) {
+                            if(params.term == null){
+                                return '/admincp/users/sales-employee-search/undefined';
+                            }else{
+                                var term = params.term.trim();
+                                if(term == ""){
+                                    return '/admincp/users/sales-employee-search/undefined';
+                                }else{
+                                    return '/admincp/users/sales-employee-search/'+ term;
+                                }
+                            }
+                        },
+                        type:"post",
+                        data:{"_token":"{{csrf_token()}}"},
+                        processResults:function(response){
+                            return {results: JSON.parse(response)}
+                        },
+                        delay:250
+                    }
                 });
             //{{--############################# </SalesMenSelect> #############################--}}
 
@@ -341,6 +445,9 @@
                     "processing": true,
                     "lengthMenu": [[10,20,50,100,-1], ["10", "20", "50", "100", "All"]],
                     fixedHeader: true,
+                    select: {
+                        style: 'multi'
+                    },
                     "searching": true,
                     "order": [[ 1, "asc" ]],
                     autoWidth: false,
@@ -536,7 +643,7 @@
             
             
             @if($hasAbility["add_leads"] or $hasAbility["edit_leads"])
-            //{{--############################# <submit_user_data> #############################--}}
+            //{{--############################# <submit_lead_data> #############################--}}
                 $("#addAndEditForm").submit(function(e){
                     e.preventDefault();
                     var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
@@ -579,6 +686,50 @@
 
                     });
                 });
+                
+                $("#bulkEditForm").submit(function(e){
+                    e.preventDefault();
+                    var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                    var formData = new FormData(this);
+                    /* {{--change the text of the submit button--}} */
+                    submitButton.prop( 'disabled', true );
+                    var buttonText = submitButton.text();
+                    submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                    //{{--submit user data--}}
+                    $.ajax({
+                        url: $(this).attr('action'),
+                        type: "post",
+                        data: formData,
+                        contentType:false,
+                        processData:false,
+                        success: function (Messages) {
+                            for (var key in Messages) {
+                                if (key == "success"){//{{--if there is no error--}}
+                                    toastr.success(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                    $("#closeBulkEditModal").click();
+                                    $('#leads').DataTable().ajax.reload(null, false);
+                                }else if (key == "error") {//{{--if there is a handeled error--}}
+                                    toastr.error(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }else {//{{--if there is another validation error or an unhandeled one--}}
+                                    toastr.error(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }
+                            }
+                        },
+                        error:function (Messages) {
+                            toastr.error("Failed to create the user.");
+                            submitButton.prop( 'disabled', false );
+                            submitButton.html(buttonText);
+                        }
+
+                    });
+                });
+
                 $('#addAndEditModal').on('show.bs.modal', function(event) {
                     var button  = $(event.relatedTarget) // Button that triggered the modal
                     var process = button.data('process') // Extract info from data-* attributes
@@ -637,8 +788,75 @@
                         @endif
                     }
                 })
-            //{{--############################# </submit_user_data> #############################--}}
+
+                $('#bulkEditBtn').on('click', function(event) {
+                    var selected_leads = table.rows( { selected: true } ).data().pluck("id").toArray();
+                    if(selected_leads.length < 1){
+                        return toastr.warning("No Selected Leads");
+                    }else{
+                        $('#bulkEditModal').modal('show'); 
+                        $("#leads_ids").val(selected_leads);
+                    }
+                })
+                
+                
+            //{{--############################# </submit_lead_data> #############################--}}
             @endif
+
+            @if ($hasAbility["follow_up_leads"] or $hasAbility["edit_leads"])
+                $("#change_to_dead").submit(function(e){
+                    e.preventDefault();
+                    var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                    var formData = new FormData(this);
+                    /* {{--change the text of the submit button--}} */
+                    submitButton.prop( 'disabled', true );
+                    var buttonText = submitButton.text();
+                    submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                    //{{--submit user data--}}
+                    $.ajax({
+                        url: $(this).attr('action'),
+                        type: "post",
+                        data: formData,
+                        contentType:false,
+                        processData:false,
+                        success: function (Messages) {
+                            for (var key in Messages) {
+                                if (key == "success"){//{{--if there is no error--}}
+                                    toastr.success(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                    $("#closeDeadModal").click();
+                                    $('#leads').DataTable().ajax.reload(null, false);
+                                }else if (key == "error") {//{{--if there is a handeled error--}}
+                                    toastr.error(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }else {//{{--if there is another validation error or an unhandeled one--}}
+                                    toastr.error(Messages[key]);
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                }
+                            }
+                        },
+                        error:function (Messages) {
+                            toastr.error("Failed to create the user.");
+                            submitButton.prop( 'disabled', false );
+                            submitButton.html(buttonText);
+                        }
+
+                    });
+                });
+                $('#deadBtn').on('click', function(event) {
+                    var selected_leads = table.rows( { selected: true } ).data().pluck("id").toArray();
+                    if(selected_leads.length < 1){
+                        return toastr.warning("No Selected Leads");
+                    }else{
+                        $('#deadModal').modal('show'); 
+                        $("#leads_ids_dead_modal").val(selected_leads);
+                    }
+                })
+            @endif
+
         });
 
         $('#deleteModal').on('show.bs.modal', function (event) {

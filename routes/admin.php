@@ -282,9 +282,11 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::post('/follow-up-report/{lead}', [LeadsController::class, 'showReportAjax'])->name('lead.follow.up.report.ajax');
         Route::post('/ajax/{type?}', [LeadsController::class, 'showLeadsAjax'])->name('view.leads.ajax');
         Route::post('/change-to-dead/{lead}', [LeadsController::class, 'changeStateToDead'])->name('change.lead.to.dead');
+        Route::patch('/change-to-dead', [LeadsController::class, 'bulkChangeLeadsToDead'])->name('bulk.change.leads.to.dead');
         Route::post('/switch-to-archive/{lead}', [LeadsController::class, 'switchArchive'])->name('switch.lead.archive');
         Route::post('/', [LeadsController::class, 'store'])->name('store.lead');
         Route::patch('/{lead}', [LeadsController::class, 'update'])->name('update.lead');
+        Route::patch('/', [LeadsController::class, 'bulkUpdate'])->name('bulk.update.leads');
         Route::delete('/{lead}', [LeadsController::class, 'destroy'])->name('delete.lead');
     });
     ################################# End Leads #############################################

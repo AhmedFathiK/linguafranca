@@ -629,6 +629,90 @@ class LeadsController extends Controller
     }
 
     /**
+     * Bulk Update leads.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Lead  $lead
+     * @return \Illuminate\Http\Response
+     */
+    public function bulkUpdate(Request $request)
+    {
+
+        ############################### <check_permissions> ############################
+        //check permissions
+        if(!hasAbility('edit_leads')){
+            return ["error" => "You don't have sufficient permissions to perform this action."];
+        }
+        ############################### </check_permissions> ############################
+
+        ############################### <validation of the form fields> ############################
+            $messages = $this->getMessages('bulkUpdate');
+            $rules = $this->getRules('bulkUpdate');
+            $validator = Validator::make($request->all(), $rules,$messages);
+            if($validator->fails()){
+                return $validator->errors();
+            }
+        ##############################</validation of the form fields>############################
+        $leads_ids = explode(",", $request->leads);
+        $sales_employee_id = null;
+        if($request->sales_employee){
+            $sales_employee_id    = $request->sales_employee;
+        }
+        try {
+            ############################## <update the lead data> ################################
+                
+                Lead::whereIn("id", $leads_ids)->update(["sales_employee_id" => $sales_employee_id, "state"=> $request->state]);
+                return ["success" => "The Lead was updated successfully."];
+            ############################## </update the user data> ################################
+        }catch(\Exception $ex){
+            return ["error"=> $ex->getMessage()];
+            return ["error"=> "Something went wrong."];
+        }
+    }
+
+        /**
+     * Bulk Update leads.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Lead  $lead
+     * @return \Illuminate\Http\Response
+     */
+    public function bulkChangeLeadsToDead(Request $request)
+    {
+        $leads_ids = explode(",", $request->leads);
+        ############################### <check_permissions> ############################
+        $hasAbility = hasAbility(["follow_up_leads", "edit_leads"], "get_all");
+        //check permissions
+        if(!$hasAbility['follow_up_leads'] and !$hasAbility['edit_leads']){
+            abort(403);
+        }
+        
+        //it will throw 404 in case the lead is not assigned to the current user (unless a supervisor with edit_leads permission)
+        if(!$hasAbility['edit_leads']){
+            //get the number of $leads_ids that belong to the current user
+            $leads_count = Lead::whereIn("id", $leads_ids)->where("sales_employee_id", session()->get("user"))->count();
+            
+            //if the two numbers don't match, there are one or more leads_ids that
+            // are not assigned to the current user who is not a supervisor with edit_leads permission
+            if($leads_count != count($leads_ids)){
+                return ["There are leads that are not assigned to you."];
+            }
+        }
+        ############################### </check_permissions> ############################
+
+        try {
+            ############################## <update the lead data> ################################
+                
+                Lead::whereIn("id", $leads_ids)->update(["state"=> "dead"]);
+                return ["success" => "The Lead was updated successfully."];
+            ############################## </update the user data> ################################
+        }catch(\Exception $ex){
+            return ["error"=> $ex->getMessage()];
+            return ["error"=> "Something went wrong."];
+        }
+    }
+
+    /**
      * Remove the specified resource from storage.
      *
      * @param  \App\Models\Lead  $lead
@@ -728,6 +812,17 @@ class LeadsController extends Controller
                 ];
                 return $rules;
             break;
+            case "bulkUpdate":
+                $rules = [
+                        'state'             => [Rule::in(["new", "active", "dead", "done"])],
+                        'sales_employee'    => [
+                            Rule::exists('users', 'id')->where(function($query){
+                                $query->where('role_id', $this->site_settings->sales_employees_role_id);
+                            })
+                        ],
+                ];
+                return $rules;
+            break;
             case "delete":
                 $rules = [
                     'password'   => 'required'
@@ -768,6 +863,12 @@ class LeadsController extends Controller
                     'university.max'        => "The university's name is too long.",   
                     'faculty.max'           => "The faculty's name is too long.",
                     'national_id.max'       => "The national id is too long.",
+                    'sales_employee.exists' => "The selected employee either doesn't exist or isn't a sales employee.",
+                    'state.exists'          => "The selected employee either doesn't exist or isn't a sales employee.",
+                ];
+            break;
+            case "bulkUpdate":
+                return $messages = [
                     'sales_employee.exists' => "The selected employee either doesn't exist or isn't a sales employee.",
                     'state.exists'          => "The selected employee either doesn't exist or isn't a sales employee.",
                 ];
