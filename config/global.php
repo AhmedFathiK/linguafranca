@@ -157,5 +157,18 @@ return [
         'sentence'              => 'sentence',
         'question'              => 'question'
     ],
+    
+    'default_questions_right_answers_comments' => [
+        'Perfect!',
+        'Splendid!',
+        'Good job!',
+        'Well done!',
+        'Amazing!',
+        'Thumbs up!',
+        'You\'re doing great!',
+        'Good!',
+        'Very Good!',
+        'Excellent!',
+    ],
 
 ];

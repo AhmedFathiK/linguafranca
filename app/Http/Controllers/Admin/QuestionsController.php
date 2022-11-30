@@ -175,9 +175,14 @@ class QuestionsController extends Controller
         $question->type = $request->question_type;        
         if($request->right_answer_comment){
             $question->comment_right = $request->right_answer_comment;
+        }else{
+            //get one of the default comments for right answers
+            $question->comment_right = config("global.default_questions_right_answers_comments")[rand(0, count(config("global.default_questions_right_answers_comments")))];
         }
         if($request->wrong_answer_comment){
             $question->comment_wrong = $request->wrong_answer_comment;
+        }else{
+            $question->comment_wrong = "Wrong Answer.";
         }
 
         $question->answers = $answers;
