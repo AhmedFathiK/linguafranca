@@ -30,7 +30,7 @@ class QuestionsController extends Controller
         foreach($questions as $question){
             $question->tags = explode(',', $question->tags);
         }
-        return view('cp.questions.viewQuestions', compact('questions', 'hasAbility', 'dictionary'));
+        return view('cp.dictionaries.viewQuestions', compact('questions', 'hasAbility', 'dictionary'));
     }
 
     /**
