@@ -80,6 +80,7 @@
                                     <th class="searchable">Type</th>
                                     <th class="searchable">Tags</th>
                                     <th class="searchable">Vocab</th>
+                                    <th class="searchable">Grammar</th>
                                     <th class="searchable">Created By</th>
                                     <th class="searchable">Updated By</th>
                                 </tr>
@@ -92,6 +93,7 @@
                                         <th class="searchable"><input class="form-control" placeholder="Search Type" type="text"></th>
                                         <th class="searchable"><input class="form-control" placeholder="Search Tags" type="text"></th>
                                         <th class="searchable"><input class="form-control" placeholder="Search Vocab" type="text"></th>
+                                        <th class="searchable"><input class="form-control" placeholder="Search Grammar" type="text"></th>
                                         <th class="searchable"><input class="form-control" placeholder="Search Created By" type="text"></th>
                                         <th class="searchable"><input class="form-control" placeholder="Search Updated By" type="text" ></th>
                                     </form>
@@ -109,6 +111,7 @@
                                     <th class="searchable">Type</th>
                                     <th class="searchable">Tags</th>
                                     <th class="searchable">Vocab</th>
+                                    <th class="searchable">Grammar</th>
                                     <th class="searchable">Created By</th>
                                     <th class="searchable">Updated By</th>
                                 </tr>
@@ -526,7 +529,18 @@
                                 return vocab;
                             }
                         },
-
+                        {
+                            data: 'grammar_rules',
+                            title: 'Grammar',
+                            render: function (data, type, row) {
+                                var tags = '<ul class="tags_list">';
+                                for (var key in data) {
+                                    tags += '<li>'+data[key]['name']+'</li>';
+                                }
+                                tags += '</ul>';
+                                return tags;
+                            }
+                        },
                         {
                             data: 'creator.fullname',
                             title: 'Created By'
