@@ -70,6 +70,7 @@ return [
             'add_foreign_groups_posts'      => 'Add Posts to Foreign Groups',
             'edit_foreign_group_posts'      => 'Edit Foreign Group Posts',
             'delete_foreign_group_posts'    => 'Delete Foreign Group Posts',
+            'view_groups_timetable'        => 'View Groups Timetable',
         ],
         'courses' => [
             'view_courses'                  => 'View Courses',

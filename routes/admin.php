@@ -186,8 +186,10 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
     
     ###################################### Groups ###########################################
     Route::group(['prefix' => 'admincp/groups'], function () {
+        
         //groups listing page
         Route::get('/', [GroupsController::class, 'index'])->name('view.groups');
+        Route::get('/timetable', [GroupsController::class, 'viewGroupsTimeline'])->name('view.groups.timetable');
         Route::post('/ajax', [GroupsController::class, 'getGroupsAjax'])->name('view.groups.ajax');
         Route::get('/{group}/info', [GroupsController::class, 'info'])->name('show.group.info');
         Route::post('/{group}/info/ajax', [GroupsController::class, 'getGroupStudentsAjax'])->name('show.group.info.ajax');

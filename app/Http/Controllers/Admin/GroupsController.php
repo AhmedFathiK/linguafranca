@@ -142,7 +142,100 @@ class GroupsController extends Controller
             return ["error" => $ex->getMessage()];
             return ["error" => "Something went wrong."];
         }
+    }    
+    
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function viewGroupsTimeline()
+    {
+        //check if the user has the ability to view the groups' users
+        if (!hasAbility(['view_groups_timetable'])) {
+            abort(403);
+        }
+        
+        $groups = Group::with("timeline")->with("days")->where("state", "Active")->where("branch_id", session()->get("used_branch"))->get();
+        $groups_by_day = collect(["Saturday" => collect([]), "Sunday" => collect([]), "Monday" => collect([]), "Tuesday" => collect([]), "Wednesday" => collect([]), "Thursday" => collect([]), "Friday" => collect([])]);
+        foreach ($groups as $group) {
+            foreach($group->days as $day){
+                switch ($day->group_day) {
+                    case 'Saturday':
+                        $group->time_from_on_saturday = $day->time_from;
+                        $groups_by_day["Saturday"]->push($group);
+
+                        $groups_by_day["Saturday"] = $groups_by_day["Saturday"]->sortBy(function ($item)
+                        {
+                            return strtotime($item->time_from_on_saturday);
+                        });
+                        
+                    break;
+                    case 'Sunday':
+                        $group->time_from_on_sunday = $day->time_from;
+                        $groups_by_day["Sunday"]->push($group);
+
+                        $groups_by_day["Sunday"] = $groups_by_day["Sunday"]->sortBy(function ($item)
+                        {
+                            return strtotime($item->time_from_on_sunday);
+                        });
+                    break;
+                    case 'Monday':
+                        $group->time_from_on_monday = $day->time_from;
+                        $groups_by_day["Monday"]->push($group);
+
+                        $groups_by_day["Monday"] = $groups_by_day["Monday"]->sortBy(function ($item)
+                        {
+                            return strtotime($item->time_from_on_monday);
+                        });
+                    break;
+                    case 'Tuesday':
+                        $group->time_from_on_tuesday = $day->time_from;
+                        $groups_by_day["Tuesday"]->push($group);
+
+                        $groups_by_day["Tuesday"] = $groups_by_day["Tuesday"]->sortBy(function ($item)
+                        {
+                            return strtotime($item->time_from_on_tuesday);
+                        });
+                    break;
+                    case 'Wednesday':
+                        $group->time_from_on_wednesday = $day->time_from;
+                        $groups_by_day["Wednesday"]->push($group);
+
+                        $groups_by_day["Wednesday"] = $groups_by_day["Wednesday"]->sortBy(function ($item)
+                        {
+                            return strtotime($item->time_from_on_wednesday);
+                        });
+                    break;
+                    case 'Thursday':
+                        $group->time_from_on_thursday = $day->time_from;
+                        $groups_by_day["Thursday"]->push($group);
+
+                        $groups_by_day["Thursday"] = $groups_by_day["Thursday"]->sortBy(function ($item)
+                        {
+                            return strtotime($item->time_from_on_thursday);
+                        });
+                    break;
+                    case 'Friday':
+                        $group->time_from_on_friday = $day->time_from;
+                        $groups_by_day["Friday"]->push($group);
+
+                        $groups_by_day["Friday"] = $groups_by_day["Friday"]->sortBy(function ($item)
+                        {
+                            return strtotime($item->time_from_on_friday);
+                        });
+                    break;
+                    
+                    default:
+                        # code...
+                    break;
+                }
+            }
+        }
+        
+        return view("timetable", compact("groups_by_day"));
     }
+
 
     /**
      * Store a newly created resource in storage.

@@ -13,6 +13,10 @@ class GroupsDay extends Model
     {
         return $this->belongsTo(Group::class);
     }
+    public function timeline()
+    {
+        return $this->hasManyThrough(GroupsTimeline::class, Group::class, "id", "group_id", "ahmed", "id");
+    }
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');

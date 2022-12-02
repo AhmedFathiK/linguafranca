@@ -240,7 +240,7 @@
                     </a>
                 </li>
             @endif
-            @if ($hasAbility['view_groups'] or $hasAbility['view_groups_attendance'])
+            @if ($hasAbility['view_groups'] or $hasAbility['view_groups_attendance'] or $hasAbility['view_groups_timetable'])
                 <li class="slide">
                     <a class="side-menu__item" data-toggle="slide" href="javascript:void(0)">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50" class="side-menu__icon">
@@ -255,6 +255,9 @@
                         @endif
                         @if ($hasAbility['view_groups_attendance'])
                             <li><a class="slide-item" href="{{route('show.groups.attendance')}}">Groups Attendance</a></li>
+                        @endif
+                        @if ($hasAbility['view_groups_timetable'])
+                            <li><a class="slide-item" href="{{route('view.groups.timetable')}}">Groups Timetable</a></li>
                         @endif
                     </ul>
                 </li>
