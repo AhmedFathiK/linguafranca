@@ -73,7 +73,6 @@ class LeadsController extends Controller
         }elseif ($length == -1) {
             $length = PHP_INT_MAX;
         }
-        $request->length == 100000000000;
         ###################### End Validation #########################
 
         ####################### Orderd Info ###########################

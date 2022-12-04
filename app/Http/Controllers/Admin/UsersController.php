@@ -83,10 +83,11 @@ class UsersController extends Controller
         $site_settings = $this->site_settings;
         ####################### Validation ############################
         //check if the user manipulated datatable page length input to get results more than 100 per page
-        if ($request->length > 100) {
-            $request->length = 100;
-        }elseif ($request->length == -1) {
-            $request->length == 1000000000;
+        $length = $request->length;
+        if ($length > 100) {
+            $length = 100;
+        }elseif ($length == -1) {
+            $length = PHP_INT_MAX;
         }
         ###################### End Validation #########################
 
@@ -189,7 +190,7 @@ class UsersController extends Controller
             ->whereRaw("COALESCE(users.address, '') like ?", [$address_search])
             ->whereRaw($users_type_sql)
             ->skip($request->start)
-            ->take($request->length)
+            ->take($length)
             ->orderByRaw("$order_by_field $order_dir")
             ->get();
         #################  </Vocab_Page_with_filter> #################
