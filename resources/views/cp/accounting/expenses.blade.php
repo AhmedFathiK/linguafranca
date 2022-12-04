@@ -225,6 +225,17 @@
                                             <input type="number" name="amount" id="amount" value="0" min="0" required="required" class="form-control">
                                         </div>
                                         <div class="col-12 form-group">
+                                            <div class="input-group date" id="expense_date" data-target-input="nearest">
+                                                <div class="input-group-prepend" data-target="#expense_date" data-toggle="datetimepicker">
+                                                    <div class="input-group-text">Date:</div>
+                                                </div>
+                                                <input id="input_expense_date" name="date" type="text" class="form-control datetimepicker-input" data-target="#expense_date"/>
+                                                <div class="input-group-append" data-target="#expense_date" data-toggle="datetimepicker">
+                                                    <div class="input-group-text"><i class="fa fa-clock"></i></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 form-group">
                                             <Label for="description">Description:</Label>
                                             <textarea name="description" id="description" maxlength="200" class="form-control"></textarea>
                                         </div>
@@ -252,6 +263,11 @@
                     date: moment()
                 });
                 $('#filter_to').datetimepicker({
+                    format: 'YYYY-MM-DD',
+                    date: moment()
+                });
+                
+                $('#expense_date').datetimepicker({
                     format: 'YYYY-MM-DD',
                     date: moment()
                 });
@@ -391,18 +407,18 @@
                         {
                             data: 'transaction.confirmed',
                             render: function (data, type, row){
-                                button = 'Unknown';
+                                var button = 'Unknown';
                                 switch (data) {
-                                    case "0":
-                                        var button = '<label class="badge badge-warning" style="font-size:20px">Waiting</label>';
+                                    case 0:
+                                        button = '<label class="badge badge-warning" style="font-size:20px">Waiting</label>';
                                     break; 
 
-                                    case "1":
-                                        var button = '<label class="badge badge-success" style="font-size:20px">Approved</label>';
+                                    case 1:
+                                        button = '<label class="badge badge-success" style="font-size:20px">Approved</label>';
                                     break; 
                                     
-                                    case "-1":
-                                        var button = '<label class="badge badge-danger" style="font-size:20px">Disapproved</label>';
+                                    case -1:
+                                        button = '<label class="badge badge-danger" style="font-size:20px">Disapproved</label>';
                                     break;
                                 }
                                 return button;

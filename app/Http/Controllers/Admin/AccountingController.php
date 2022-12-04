@@ -12,6 +12,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class AccountingController extends Controller
 {
@@ -198,49 +199,49 @@ class AccountingController extends Controller
         if (!hasAbility(['view_expenses'])) {
             abort(403);
         }
-        try {
-            if ($from and $to){
-                $expenses = Expense::wheredate("created_at", ">=", $from)
-                                    ->wheredate("created_at", "<=", $to)
-                                    ->where('branch_id', session()->get("used_branch"))
-                                    ->with("creator:id,first_name,surname,suspended")
-                                    ->with("updated_user:id,first_name,surname,suspended")
-                                    ->with("category")
-                                    ->with("transaction")
-                                    ->get();
+        if ($from and $to){
+            $expenses = Expense::wheredate("created_at", ">=", $from)
+                                ->wheredate("created_at", "<=", $to)
+                                ->where('branch_id', session()->get("used_branch"))
+                                ->with("creator:id,first_name,surname,suspended")
+                                ->with("updated_user:id,first_name,surname,suspended")
+                                ->with("category")
+                                ->with("transaction")
+                                ->get();
+        }else{
+            $from = date("Y-m-d");
+            $to = date("Y-m-d");
+            $expenses = Expense::wheredate("created_at", ">=", $from)
+                                ->wheredate("created_at", "<=", $to)
+                                ->where('branch_id', session()->get("used_branch"))
+                                ->with("creator:id,first_name,surname,suspended")
+                                ->with("updated_user:id,first_name,surname,suspended")
+                                ->with("category")
+                                ->with("transaction")
+                                ->get();
+        }
+        foreach ($expenses as $expense) {
+            //add css suspended user class if needed
+            if( $expense->creator->suspended == 1){
+                $expense->creator->suspended_class = "suspended-user";
             }else{
-                $expenses = Expense::where('branch_id', session()->get("used_branch"))
-                                    ->with("creator:id,first_name,surname,suspended")
-                                    ->with("updated_user:id,first_name,surname,suspended")
-                                    ->with("category")
-                                    ->with("transaction")
-                                    ->get();
-            }
-            foreach ($expenses as $expense) {
-                //add css suspended user class if needed
-                if( $expense->creator->suspended == 1){
-                    $expense->creator->suspended_class = "suspended-user";
-                }else{
-                    $expense->creator->suspended_class = "";
-                }
-                
-                if( $expense->updated_user->suspended == 1){
-                    $expense->updated_user->suspended_class = "suspended-user";
-                }else{
-                    $expense->updated_user->suspended_class = "";
-                }
-
-                $expense->confirmed = $expense->transaction->confirmed;
-                // get the fullnames
-                $expense->creator->fullname = makeFullName($expense->creator);
-                $expense->updated_user->fullname = makeFullName($expense->updated_user);
+                $expense->creator->suspended_class = "";
             }
             
-            return $expenses;
-        } catch (\Exception $ex) {
-            return ['error' => $ex->getMessage()];
-            return ['error' => 'Something went wrong.'];
+            if( $expense->updated_user->suspended == 1){
+                $expense->updated_user->suspended_class = "suspended-user";
+            }else{
+                $expense->updated_user->suspended_class = "";
+            }
+
+            $expense->confirmed = $expense->transaction->confirmed;
+            // get the fullnames
+            $expense->creator->fullname = makeFullName($expense->creator);
+            $expense->updated_user->fullname = makeFullName($expense->updated_user);
         }
+        
+        return $expenses;
+        
     }
 
     /**
@@ -255,7 +256,6 @@ class AccountingController extends Controller
         if (!hasAbility(['add_expenses'])) {
             abort(403);
         }
-        try {
             ############################### <validation of the form fields> ############################
             $rules      = $this->getRules('storeAndUpdateExpenses');
             $messages   = $this->getMessages('storeAndUpdateExpenses');
@@ -265,36 +265,45 @@ class AccountingController extends Controller
             }
             ##############################</validation of the form fields>############################
 
-            ##############################<inserting_expense_details>############################
+            ##############################<expense_details>############################
             $expense = new Expense;
             $expense->category_id       = $request->expense_category;
             $expense->creator_id        = session()->get('user');
             $expense->updated_by        = session()->get('user');
             $expense->branch_id         = session()->get('used_branch');
-            $expense->save();
-            ##############################</inserting_expense_details>############################
+            $expense->created_at        = $request->date;
+            
+            ##############################</expense_details>############################
 
-            ##############################<inserting_transaction_details>############################
+            ##############################<transaction_details>############################
             $transaction = new FinancialTransaction;
             $transaction->amount        = -$request->amount;
-            if(!$request->description){
-                $request->description   = "Money for " . $expense->category->name . ".";
-            }
+            
             $transaction->description   = $request->description;
             $transaction->in_out        = "Opt-out";
-            $transaction->expense_id    = $expense->id;
-            $transaction->confirmed     = "0";
+            
+            $transaction->confirmed     = 0;
             $transaction->type          = "expense";
             $transaction->creator_id    = session()->get("user");
             $transaction->updated_by    = session()->get("user");
             $transaction->branch_id     = session()->get('used_branch');
-            $transaction->save();
-            ##############################</inserting_transaction_details>############################ 
+            $transaction->created_at    = $request->date;
+            ##############################</transaction_details>############################ 
+        try {   
+            DB::transaction( function () use($expense, $transaction, $request)
+            {
+                $expense->save();
+                if(!$request->description){
+                    $request->description   = "Money for " . $expense->category->name . ".";
+                }
+                $transaction->expense_id    = $expense->id;
+                $transaction->save();
+            });
+
             $response["success"] = "The expense was added successfully.";
             return $response;
         } catch (\Exception $ex) {
-            $expense->delete_all();
-            $transaction->delete_all();
+            //throw $ex;
             return ['error' => $ex->getMessage()];
             return ['error' => 'Something went wrong.'];
         }
@@ -582,7 +591,8 @@ class AccountingController extends Controller
                 $rules = [
                     'expense_category'      =>  'required|exists:expenses_categories,id',
                     'amount'                =>  'required|numeric|min:1',
-                    'description'           =>  'max:200'
+                    'description'           =>  'max:200',
+                    'date'                  =>  'required|date_format:Y-m-d'
                 ];
                 return $rules;
             break;
@@ -590,7 +600,7 @@ class AccountingController extends Controller
                 $rules = [
                     'amount'                =>  'required|numeric',
                     'branch'                =>  'exists:branches,id',
-                    'confirmed'             =>  'boolean',
+                    'confirmed'             =>  Rule::in([0,1,-1]),
                     'description'           =>  'required|max:200'
                 ];
                 return $rules;

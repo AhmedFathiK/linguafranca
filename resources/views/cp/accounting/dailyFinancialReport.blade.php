@@ -238,8 +238,9 @@
                                         <div class="col-12 form-group">
                                             <Label for="confirmation">Confirmed:</Label>
                                             <select class="form-control" name="confirmed" id="confirmation">
-                                                <option value="1" selected>Yes</option>
-                                                <option value="0">No</option>
+                                                <option value="0" selected>Not Yet</option>
+                                                <option value="1">Yes</option>
+                                                <option value="-1">No</option>
                                             </select>
                                         </div>
                                     @endif
@@ -358,14 +359,24 @@
                             },
                             {
                                 data: 'confirmed',
-                                title: 'Confirmed',
-                                render: function ( data, type, row ) {
-                                    if(data == 1){
-                                        return '<div class="form-check"><input class="form-check-input  position-static" type="checkbox" checked disabled></div>';
-                                    }else{
-                                        return '<div class="form-check"><input class="form-check-input  position-static" type="checkbox" disabled></div>';
+                                render: function (data, type, row){
+                                    var button = 'Unknown';
+                                    switch (data) {
+                                        case 0:
+                                            button = '<label class="badge badge-warning" style="font-size:20px">Waiting</label>';
+                                        break; 
+
+                                        case 1:
+                                            button = '<label class="badge badge-success" style="font-size:20px">Approved</label>';
+                                        break; 
+                                        
+                                        case -1:
+                                            button = '<label class="badge badge-danger" style="font-size:20px">Disapproved</label>';
+                                        break;
                                     }
-                                }
+                                    return button;
+                                },
+                                title: 'State'
                             },
                             {
                                 data: 'created_at',
