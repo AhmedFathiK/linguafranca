@@ -288,19 +288,26 @@
                             $("#expense").attr('action', "{{route('store.expense')}}");
                             $("#expense_category").val(null).trigger("change");
                             $("#amount").val("0");
+                            $("#input_expense_date").val(moment(moment()).format('YYYY-MM-DD'));
                             $("#description").val("");
                             $("#expenseModalLabel").html("Add An Expense");
                             $("#expenseSubmit").html("Add");
                         }else if (button.data('process') == "edit"){
                             var expense_id              = button.data('expenseid'); // Extract info from data-* attributes
-                            var expense_description     = $("#expense_"+ expense_id + " td:eq(1)").html();
-                            var expense_amount          = $("#expense_"+ expense_id + " td:eq(2)").html();
-                            var expense_category_name        = $("#expense_"+ expense_id + " td:eq(3)").html();
-                            var expense_category_id   = $("#expense_"+ expense_id).data("catid");
+                            var row =   table.row( button.closest("tr") );
+                            var row_data =   row.data();
+                            var expense_description     = row_data["transaction"]["description"];
+                            var expense_amount          = row_data["transaction"]["amount"];
+                            var expense_category_name        = row_data["category"]["name"];
+                            var expense_category_id   = row_data["category"]["id"];
+                            var date = new Date(row_data["created_at"]);
+                            date = moment(date).format('YYYY-MM-DD');
                             $("#expense").find('input[name="_method"]').val("PATCH");
                             $("#expense").attr('action', "/admincp/accounting/edit/expense/" + expense_id);
                             $("#amount").val(expense_amount);
+                            console.log(row_data);
                             $("#description").val(expense_description);
+                            $("#input_expense_date").val(date);
                             $("#expenseModalLabel").html("Edit An Expense");
                             $("#expenseSubmit").html("Update");
                             $("#expense_category").empty().trigger('change');
