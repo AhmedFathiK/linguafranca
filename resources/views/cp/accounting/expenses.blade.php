@@ -305,7 +305,6 @@
                             $("#expense").find('input[name="_method"]').val("PATCH");
                             $("#expense").attr('action', "/admincp/accounting/edit/expense/" + expense_id);
                             $("#amount").val(expense_amount);
-                            console.log(row_data);
                             $("#description").val(expense_description);
                             $("#input_expense_date").val(date);
                             $("#expenseModalLabel").html("Edit An Expense");
