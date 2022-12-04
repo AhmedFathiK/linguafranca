@@ -67,11 +67,13 @@ class LeadsController extends Controller
 
         ####################### Validation ############################
         //check if the user manipulated datatable page length input to get results more than 100 per page
-        if ($request->length > 100) {
-            $request->length = 100;
-        }elseif ($request->length == -1) {
-            $request->length == 100000000000;
+        $length = $request->length;
+        if ($length > 100) {
+            $length = 100;
+        }elseif ($length == -1) {
+            $length = PHP_INT_MAX;
         }
+        $request->length == 100000000000;
         ###################### End Validation #########################
 
         ####################### Orderd Info ###########################
@@ -168,9 +170,9 @@ class LeadsController extends Controller
             ->whereRaw("COALESCE(leads.created_at, '') like ?", [$created_at_search])
             ->whereRaw("$leads_filtered_by_permission_sql")
             ->whereRaw("$type_search")
-            ->with("sales_employee")
-            ->skip($request->start)
-            ->take($request->length)
+            ->with("sales_employee:id,first_name,surname")
+            ->skip(0)
+            ->take($length)
             ->orderByRaw("$order_by_field $order_dir")
             ->get();
             $filtered_leads->append('courses');
