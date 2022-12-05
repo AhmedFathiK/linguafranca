@@ -170,7 +170,7 @@ class LeadsController extends Controller
             ->whereRaw("$leads_filtered_by_permission_sql")
             ->whereRaw("$type_search")
             ->with("sales_employee:id,first_name,surname")
-            ->skip(0)
+            ->skip($request->start)
             ->take($length)
             ->orderByRaw("$order_by_field $order_dir")
             ->get();
