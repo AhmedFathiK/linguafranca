@@ -227,7 +227,7 @@
     <script>
         $(document).ready(function () {
             //{{--############################# <initialize_the_select2> #############################--}}
-                $("#instructors_role, #students_role, #sales_employees_role").select2({
+                $("#instructors_role, #students_role, #sales_employees_role, #sales_managers_role").select2({
                     theme: 'bootstrap4',
                     placeholder: "Select A Role",
                     allowClear: true,
