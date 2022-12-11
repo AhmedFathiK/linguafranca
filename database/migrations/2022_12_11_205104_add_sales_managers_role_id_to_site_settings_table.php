@@ -14,7 +14,7 @@ class AddSalesManagersRoleIdToSiteSettingsTable extends Migration
     public function up()
     {
         Schema::table('site_settings', function (Blueprint $table) {
-            $table->tinyInteger('sales_managers_role_id')->default(3)->after("leads_role_id");
+            $table->tinyInteger('sales_managers_role_id')->default(3)->after("instructors_role_id");
         });
     }
 
