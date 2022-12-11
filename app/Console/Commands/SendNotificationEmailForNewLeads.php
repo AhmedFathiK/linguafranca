@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Mail\NewLeadsNotificationMail;
 use App\Models\Lead;
+use App\Models\SiteSetting;
 use App\Models\User;
 use DateTime;
 use Illuminate\Console\Command;
@@ -42,10 +43,11 @@ class SendNotificationEmailForNewLeads extends Command
     public function handle()
     {
         $unassigned_leads_count = Lead::where("sales_employee_id", null)->count();
+        $site_settings = SiteSetting::first();
         if($unassigned_leads_count > 0){
-            $salespeople_supervisors = User::select("users.email", "users.role_id", "roles.id", "roles.permissions")
-            ->leftJoin('roles','users.role_id', '=', 'roles.id')
-            ->where("roles.permissions", "like", '%"edit_leads"%')
+            $salespeople_supervisors = User::select("email", "role_id", "suspended")
+            ->where("suspended", "!=", '1')
+            ->where("role_id", $site_settings->sales_managers_role_id)
             ->get()
             ->pluck("email");
             $details['title'] = 'New Leads';
