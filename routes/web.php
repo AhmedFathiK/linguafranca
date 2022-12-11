@@ -5,7 +5,6 @@ use App\Http\Controllers\CoursesController;
 use App\Http\Controllers\CpIndex;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserAuth;
-use App\Mail\NewLeadsNotificationMail;
 use App\Models\Course;
 use App\Models\CoursesUser;
 use App\Models\Dictionary;
@@ -152,10 +151,5 @@ Route::get('/addnotification', function () {
 
 //test
 Route::get('/test', function (Request $request) {
-    $details = [
-        'title' => 'Mail from Nicesnippets.com',
-        'body' => 'This is a test email using SMTP'
-    ];
-   \Mail::to('admin@topnotch-co.com')->send(new NewLeadsNotificationMail($details));
-    dd("Mail Sent Successfully.");
+    return view("layouts.email");
 })->name("test");

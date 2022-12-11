@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Mail\NewLeadsNotificationMail;
+use App\Models\Lead;
+use App\Models\User;
+use DateTime;
+use Illuminate\Console\Command;
+
+class SendNotificationEmailForNewLeads extends Command
+{
+    /**
+     * The name and signature of the console command.
+     *
+     * @var string
+     */
+    protected $signature = 'Mails:NotificationForNewLeads';
+
+    /**
+     * The console command description.
+     *
+     * @var string
+     */
+    protected $description = 'Checks for the unassigned leads and sends a notifications to those who are responsible for assigning them to the salespeople';
+
+    /**
+     * Create a new command instance.
+     *
+     * @return void
+     */
+    public function __construct()
+    {
+        parent::__construct();
+    }
+
+    /**
+     * Execute the console command.
+     *
+     * @return int
+     */
+    public function handle()
+    {
+        $unassigned_leads_count = Lead::where("sales_employee_id", null)->count();
+        $salespeople_supervisors = User::select("users.email", "users.role_id", "roles.id", "roles.permissions")
+        ->leftJoin('roles','users.role_id', '=', 'roles.id')
+        ->where("roles.permissions", "like", '%"edit_leads"%')
+        ->get()
+        ->pluck("email");
+        $details = [
+            'title' => 'New Leads',
+            'body' => 'There are ' . $unassigned_leads_count . ' leads that haven\'t been assigned <br> to any salesperson yet. This is according to the last automatic check at ' . date("H:i") . ' on '. date('d-M-Y')
+        ];
+       \Mail::to($salespeople_supervisors)->send(new NewLeadsNotificationMail($details));
+    }
+}

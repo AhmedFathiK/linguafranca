@@ -36,6 +36,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('Students:WeakenVocabAndGrammar')->daily();
         $schedule->command('Students:CalcAndRecordProgress')->lastDayOfMonth("23:30");
     
+
+        $schedule->command('Mails:NotificationForNewLeads')->hourly();
         /* $schedule->call(function () {
 
             $site_settings = SiteSetting::first();
