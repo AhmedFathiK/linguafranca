@@ -42,15 +42,20 @@ class SendNotificationEmailForNewLeads extends Command
     public function handle()
     {
         $unassigned_leads_count = Lead::where("sales_employee_id", null)->count();
-        $salespeople_supervisors = User::select("users.email", "users.role_id", "roles.id", "roles.permissions")
-        ->leftJoin('roles','users.role_id', '=', 'roles.id')
-        ->where("roles.permissions", "like", '%"edit_leads"%')
-        ->get()
-        ->pluck("email");
-        $details = [
-            'title' => 'New Leads',
-            'body' => 'There are ' . $unassigned_leads_count . ' leads that haven\'t been assigned <br> to any salesperson yet. This is according to the last automatic check at ' . date("H:i") . ' on '. date('d-M-Y')
-        ];
-       \Mail::to($salespeople_supervisors)->send(new NewLeadsNotificationMail($details));
+        if($unassigned_leads_count > 0){
+            $salespeople_supervisors = User::select("users.email", "users.role_id", "roles.id", "roles.permissions")
+            ->leftJoin('roles','users.role_id', '=', 'roles.id')
+            ->where("roles.permissions", "like", '%"edit_leads"%')
+            ->get()
+            ->pluck("email");
+            $details['title'] = 'New Leads';
+            if($unassigned_leads_count == 1){
+                $details['body'] = 'There is ' . $unassigned_leads_count . ' lead that hasn\'t been assigned to any salesperson yet. This is according to the last automatic check at ' . date("H:i") . ' on '. date('d-M-Y');
+            }else{
+                $details['body'] = 'There are ' . $unassigned_leads_count . ' leads that haven\'t been assigned to any salesperson yet. This is according to the last automatic check at ' . date("H:i") . ' on '. date('d-M-Y');;
+            }
+            \Mail::to($salespeople_supervisors)->send(new NewLeadsNotificationMail($details));
+        }
+        
     }
 }

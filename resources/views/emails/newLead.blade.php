@@ -130,7 +130,7 @@
                                                                 style="padding-bottom:35px;padding-left:30px;padding-right:30px;padding-top:35px;width:100%;">
                                                                 <div align="center" class="alignment"
                                                                     style="line-height:10px"><img
-                                                                        src="images/TopNotch_logo2.png"
+                                                                        src="public/assets/img/brand/favicon.png"
                                                                         style="display: block; height: auto; border: 0; width: 150px; max-width: 100%;"
                                                                         width="150" /></div>
                                                             </td>
@@ -146,7 +146,7 @@
                                                                 <div align="center" class="alignment"
                                                                     style="line-height:10px"><img
                                                                         class="fullMobileWidth"
-                                                                        src="images/top-rounded.png"
+                                                                        src="public/assets/img/backgrounds/top-rounded.png"
                                                                         style="display: block; height: auto; border: 0; width: 600px; max-width: 100%;"
                                                                         width="600" /></div>
                                                             </td>
@@ -243,7 +243,7 @@
                                                                 <div align="center" class="alignment"
                                                                     style="line-height:10px"><img
                                                                         class="fullMobileWidth"
-                                                                        src="images/bottom-rounded.png"
+                                                                        src="public/assets/img/backgrounds/bottom-rounded.png"
                                                                         style="display: block; height: auto; border: 0; width: 600px; max-width: 100%;"
                                                                         width="600" /></div>
                                                             </td>
