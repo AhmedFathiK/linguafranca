@@ -22,7 +22,8 @@ class SiteSettingsSeeder extends Seeder
             $SiteSetting->allow_register                    =   "0";
             $SiteSetting->students_role_id                  =   "4";
             $SiteSetting->instructors_role_id               =   "2";
-            $SiteSetting->sales_employees_role_id           =   "3";
+            $SiteSetting->sales_managers_role_id            =   "3";
+            $SiteSetting->sales_employees_role_id           =   "4";
             $SiteSetting->default_branch                    =   "1";
             $SiteSetting->change_group_price                =   "0";
             $SiteSetting->change_level_price                =   "0";

@@ -26,6 +26,10 @@ class SiteSetting extends Model
     public function students_role(){
         return $this->hasOne(Role::class, "id", "students_role_id")->select('id','name');
     }
+    public function sales_managers_role(){
+        return $this->hasOne(Role::class, "id", "sales_managers_role_id")->select('id','name');
+    }
+    
     public function sales_employees_role(){
         return $this->hasOne(Role::class, "id", "sales_employees_role_id")->select('id','name');
     }

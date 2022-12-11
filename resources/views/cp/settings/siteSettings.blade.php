@@ -145,6 +145,15 @@
                                             </select> 
                                         </div>
                                         <div class="col-12 form-group">
+                                            <label for="sales_managers_role">Sales Manager</label>
+                                            <select name="sales_managers_role" id="sales_managers_role" class="form-control" required>
+                                                <option label="Select A Role"></option>
+                                                @if($site_settings->sales_managers_role)
+                                                    <option value="{{$site_settings->sales_managers_role->id}}" selected>{{$site_settings->sales_managers_role->name}}</option>
+                                                @endif
+                                            </select> 
+                                        </div>
+                                        <div class="col-12 form-group">
                                             <label for="sales_employees_role">Sales Employees Role</label>
                                             <select name="sales_employees_role" id="sales_employees_role" class="form-control" required>
                                                 <option label="Select A Role"></option>

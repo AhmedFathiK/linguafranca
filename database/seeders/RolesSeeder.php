@@ -28,11 +28,17 @@ class RolesSeeder extends Seeder
             $teacher->authority         = "2";
             $teacher->save();
 
-            $student                    = new Role;
-            $student->name              = "Sales Employee";
-            $student->permissions       = '[]';
-            $student->authority         = "3";
-            $student->save();
+            $sales_manager                    = new Role;
+            $sales_manager->name              = "Sales Manager";
+            $sales_manager->permissions       = '[]';
+            $sales_manager->authority         = "3";
+            $sales_manager->save();
+
+            $sales_employee                    = new Role;
+            $sales_employee->name              = "Sales Employee";
+            $sales_employee->permissions       = '[]';
+            $sales_employee->authority         = "4";
+            $sales_employee->save();
 
             $student                    = new Role;
             $student->name              = "Student";
