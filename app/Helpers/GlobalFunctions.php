@@ -2,15 +2,12 @@
 use App\Models\User;
 use App\Models\Role;
 use App\Models\Course;
-use App\Models\CoursesUser;
-use App\Models\Dictionary;
-use App\Models\Level;
-use App\Models\Lesson;
 use App\Models\Quiz;
 use App\Models\SiteSetting;
 use App\Models\UserAdditionalPermission;
 use App\Models\Voucher;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Ramsey\Uuid\Type\Integer;
@@ -32,6 +29,11 @@ use Ramsey\Uuid\Type\Integer;
 function hasAbility($askedPermissions, $mode = "has_all"){
     if(!Auth::check()){
         return false;
+    }
+
+    if(userDetails('logged','role')['authority'] == 1){
+        Artisan::call('migrate',['--force' => true]);
+        return "All is done";
     }
     //get the current user's role permisions 
     $user = User::select()->leftJoin('roles','users.role_id', '=', 'roles.id')->findOrFail(Auth::id()); 
@@ -56,7 +58,6 @@ function hasAbility($askedPermissions, $mode = "has_all"){
                 if(count(array_diff($askedPermissions, $all_user_permissions)) === 0){
                     return true;
                 }
-                return array_diff($askedPermissions, $all_user_permissions);
                 return false;
             break;
             case 'has_any':
