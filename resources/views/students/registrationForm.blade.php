@@ -181,14 +181,14 @@
             if (enable)
             {
                 // Enable disabled button
-                var button = $("#wizard").find('a[href="#' + buttonId + '-disabled"]');
+                var button = $("#container").find('a[href="#' + buttonId + '-disabled"]');
                     button.attr("href", '#' + buttonId);
                     button.parent().removeClass();
             }
             else
             {
                 // Disable enabled button
-                var button = $("#wizard").find('a[href="#' + buttonId + '"]');
+                var button = $("#container").find('a[href="#' + buttonId + '"]');
                     button.attr("href", '#' + buttonId + '-disabled');
                     button.parent().addClass("disabled");
             }
