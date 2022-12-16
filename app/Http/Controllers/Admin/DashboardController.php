@@ -84,7 +84,7 @@ class DashboardController extends Controller
             $stats->net_income_last_month = $transactions_last_month->sum();
             if($stats->net_income_last_month != 0){
                 $net_income_increase = $stats->net_income_this_month - $stats->net_income_last_month;
-                $stats->net_income_change_percentage = round($net_income_increase / $stats->net_income_last_month * 100, 2);
+                $stats->net_income_change_percentage = round($net_income_increase / abs($stats->net_income_last_month) * 100, 2);
             }
             //show line chart of net income for the last 30 days
             $last_30_days_dates_with_net_income = collect();
