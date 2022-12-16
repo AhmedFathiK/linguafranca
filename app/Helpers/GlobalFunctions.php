@@ -31,10 +31,6 @@ function hasAbility($askedPermissions, $mode = "has_all"){
         return false;
     }
 
-    if(userDetails('logged','role')['authority'] == 1){
-        Artisan::call('migrate',['--force' => true]);
-        return "All is done";
-    }
     //get the current user's role permisions 
     $user = User::select()->leftJoin('roles','users.role_id', '=', 'roles.id')->findOrFail(Auth::id()); 
     $role_permissions= json_decode($user->permissions);
