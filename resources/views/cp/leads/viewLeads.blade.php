@@ -865,6 +865,7 @@
             // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
             // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
             var modal = $(this);
+            $("#password").val('');
             modal.find('.modal-footer #delete_lead_id').val(lead_id);
             modal.find('form').attr('action', '/admincp/leads/' + lead_id);
         })

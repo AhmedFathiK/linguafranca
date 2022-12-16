@@ -226,6 +226,11 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::get('/create', [RoleController::class, 'create'])->name('create.role');
         Route::post('/', [RoleController::class, 'store'])->name('store.role');
         Route::get('/authority', [RoleController::class, 'editRolesAuthority'])->name('edit.roles.authority');
+        Route::get('/custom-permissions', [RoleController::class, 'viewCustomPermissions'])->name('view.custom.permissions');
+        Route::post('/custom-permissions', [RoleController::class, 'storeCustomPermission'])->name('store.custom.permissions');
+        Route::patch('/custom-permissions/{custom_permission}', [RoleController::class, 'updateCustomPermission'])->name('update.custom.permissions');
+        Route::delete('/custom-permissions/{custom_permission}', [RoleController::class, 'deleteCustomPermission'])->name('delete.custom.permissions');
+        Route::get('/custom-permissions/ajax', [RoleController::class, 'viewCustomPermissionsAjax'])->name('view.custom.permissions.ajax');
         Route::post('/authority', [RoleController::class, 'updateRolesAuthority'])->name('update.roles.authority');
         Route::get('/{role}', [RoleController::class, 'show'])->name('show.role');
         Route::get('/{role}/edit', [RoleController::class, 'edit'])->name('edit.role');
@@ -241,6 +246,7 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         //general
         Route::get('/type/{type?}', [UsersController::class, 'index'])->name('view.users');
         Route::post('/ajax/{type?}', [UsersController::class, 'showUsersAjax'])->name('view.users.ajax');
+        Route::post('ajax/employee/{search?}', [UsersController::class, 'getEmployeeByPhoneOrName'])->name('get.employee.by.phone');
         Route::patch('/{user}', [UsersController::class, 'update'])->name('update.user');
         Route::delete('/{user}', [UsersController::class, 'SuspendUser'])->name('suspend.user');
         Route::post('/suspended/{user}', [UsersController::class, 'unsuspend'])->name('unsuspend.user');

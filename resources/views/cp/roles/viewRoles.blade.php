@@ -198,6 +198,7 @@
             // If necessary, you could initiate an AJAX request here (and then do the updating in a callback).
             // Update the modal's content. We'll use jQuery here, but you could use a data binding library or other methods instead.
             var modal = $(this);
+            $("#password").val('');
             modal.find('.modal-footer #delete_role_id').val(role_id);
             modal.find('form').attr('action', '/admincp/roles/' + role_id);
         })
@@ -217,8 +218,6 @@
                     },
                 success: function(Messages){
                     for (var key in Messages) {
-                        console.log(Messages);
-
                         if (key == "success"){//{{--if there is no error--}}
                             toastr.success(Messages[key]);
                             submitButton.prop( 'disabled', false );
@@ -235,6 +234,11 @@
                             submitButton.html(buttonText);
                         }
                     }
+                },
+                error: function () {
+                    toastr.error("Failed to complete the process.");
+                    submitButton.prop( 'disabled', false );
+                    submitButton.html(buttonText);
                 }
             });
         }

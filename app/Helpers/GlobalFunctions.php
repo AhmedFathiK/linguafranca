@@ -8,6 +8,7 @@ use App\Models\Level;
 use App\Models\Lesson;
 use App\Models\Quiz;
 use App\Models\SiteSetting;
+use App\Models\UserAdditionalPermission;
 use App\Models\Voucher;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
@@ -35,6 +36,15 @@ function hasAbility($askedPermissions, $mode = "has_all"){
     //get the current user's role permisions 
     $user = User::select()->leftJoin('roles','users.role_id', '=', 'roles.id')->findOrFail(Auth::id()); 
     $role_permissions= json_decode($user->permissions);
+    $all_user_permissions = $role_permissions;
+    //search for the current user's additional permissions
+    $additional_permissions = UserAdditionalPermission::where("user_id", Auth::id())->first();
+    if($additional_permissions){
+        if(count($additional_permissions->permissions) > 0){
+            $all_user_permissions = array_merge($additional_permissions->permissions, $all_user_permissions);
+        }
+    }
+
     //activate this to ignore checking permissions if the user is the SuperAdmin
     /* if($user->authority==1){
         return true;
@@ -43,13 +53,14 @@ function hasAbility($askedPermissions, $mode = "has_all"){
     if(is_array($askedPermissions)){
         switch ($mode) {
             case 'has_all':
-                if(count(array_diff($askedPermissions, $role_permissions)) === 0){
+                if(count(array_diff($askedPermissions, $all_user_permissions)) === 0){
                     return true;
                 }
+                return array_diff($askedPermissions, $all_user_permissions);
                 return false;
             break;
             case 'has_any':
-                if(count(array_diff($askedPermissions, $role_permissions)) < count($askedPermissions)){
+                if(count(array_diff($askedPermissions, $all_user_permissions)) < count($askedPermissions)){
                     return true;
                 }
                 return false;
@@ -57,7 +68,7 @@ function hasAbility($askedPermissions, $mode = "has_all"){
             case 'get_all':
                 $permissions = [];
                 foreach ($askedPermissions as $permission) {
-                    $permissions[$permission] = in_array($permission, $role_permissions);
+                    $permissions[$permission] = in_array($permission, $all_user_permissions);
                 }
                 return $permissions;
             break;
@@ -66,7 +77,7 @@ function hasAbility($askedPermissions, $mode = "has_all"){
             break;
         }
     }else if(is_string($askedPermissions)){ //if the assked permission is only one(not array)
-        if(in_array($askedPermissions, $role_permissions)){
+        if(in_array($askedPermissions, $all_user_permissions)){
             return true;
         }
     }

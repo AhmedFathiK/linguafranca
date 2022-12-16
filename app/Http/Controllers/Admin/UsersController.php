@@ -314,7 +314,7 @@ class UsersController extends Controller
                 $query->where('role_id', $site_settings->students_role_id);
             })
                 ->Where(function ($query) use ($term) {
-                    $query->where('phone1', 'like', "%$term%")
+                    $query->where('phone1', 'like', "$term%")
                         ->orWhere(DB::raw('concat(first_name, " ", surname)'), 'like', "%$term%");
                 })
                 ->where("suspended", 0)
@@ -331,6 +331,42 @@ class UsersController extends Controller
                 }
             }
             return json_encode($ajax_data);
+        }
+    }
+
+    /**
+     * Get user simple data by phone number for ajax call.
+     *
+     * @return an array of user's data
+     */
+    public function getEmployeeByPhoneOrName($search)
+    {
+        $term = trim($search);
+        $site_settings = $this->site_settings;
+        if ($term) {
+            $inferior_users = User::select("users.id", "users.phone1", "users.suspended", "users.first_name", "users.surname", "users.role_id as roleid", "roles.id as rid", "roles.authority")
+            ->leftJoin('roles','users.role_id', '=', 'roles.id')
+            ->where('roles.authority', '>', userDetails('logged','role')['authority'])
+            ->where('users.role_id', '!=', $site_settings->students_role_id)
+            ->Where(function ($query) use ($term) {
+                $query->where('phone1', 'like', "$term%")
+                    ->orWhere(DB::raw('concat(first_name, " ", surname)'), 'like', "%$term%");
+            })
+            ->where("users.suspended", 0)
+            ->paginate(4);
+            
+            $ajax_data = array();
+            if (count($inferior_users) > 0) {
+                foreach ($inferior_users as $user) {
+                    $ajax_data[] = array(
+                        "id" => $user->id,
+                        "text" => $user->fullName,
+                        "phone" => $user->phone1,
+                        "points" => $user->points
+                    );
+                }
+            }
+            return $ajax_data;
         }
     }
 

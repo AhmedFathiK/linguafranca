@@ -5,9 +5,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\SiteSetting;
 use App\Models\User;
+use App\Models\UserAdditionalPermission;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+
 class RoleController extends Controller
 {
     /**
@@ -91,6 +95,78 @@ class RoleController extends Controller
             ->get();
         }
         return view("cp.roles.viewRoles", compact('roles','hasAbility'));
+    }    
+    
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function viewCustomPermissions()
+    {
+        $hasAbility = hasAbility(['view_roles', 'edit_roles', 'add_roles', 'delete_roles'], "get_all");
+        //check permissions
+        if(!$hasAbility['view_roles']){
+            abort(403);
+        }
+        //get logged in user's role info
+        $loggedUserRole = userDetails('logged','role');
+        $loggedUserPermissions = $loggedUserRole['permissions'];
+        $loggedUserAuthority = $loggedUserRole['authority'];
+
+        //permissions to be shown to the user
+        $permissions=[];
+        //if the user is not the super admin
+        //get only the permissions that the current logged-in user(not superAdmin) have
+        //to prevent him from granting high permissions to other roles 
+        $loggedUserPermissions = collect($loggedUserPermissions);
+        //permissions to be shown to the user
+        $permissions = collect([]);
+        foreach(Config('global.permissions') as $category => $cat_permissions){
+            $permissions->put($category, collect());
+            foreach ($cat_permissions as $key => $permission) {
+                if($loggedUserPermissions->contains($key)){
+                    $permissions[$category]->put($key, $permission);
+                }
+            }
+            
+        }
+
+        //if the user is the superAdmin, all the permissions will be shown
+        if($loggedUserAuthority == 1){
+            $permissions = config('global.permissions');
+        }
+
+        return view("cp.roles.veiwCustomPermissions", compact('hasAbility', 'permissions'));
+    }    
+    
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function viewCustomPermissionsAjax()
+    {
+        $hasAbility = hasAbility(['view_roles', 'edit_roles', 'add_roles', 'delete_roles'], "get_all");
+        //check permissions
+        if(!$hasAbility['view_roles']){
+            abort(403);
+        }
+        
+        $inferior_users = User::select("users.id", "users.first_name", "users.surname", "users.role_id as roleid", "roles.id", "roles.authority")
+        ->leftJoin('roles','users.role_id', '=', 'roles.id')
+        ->where('roles.authority', '>', userDetails('logged','role')['authority'])
+        ->get()
+        ->pluck("id");
+        //allow only the super Admin to edit his own role but the other are not allowed to do so
+        if(userDetails('logged','role')['authority']==1){
+            $custom_permissions   =  UserAdditionalPermission::with("user:id,first_name,surname")->get();
+        }else{
+            $custom_permissions   =  Role::with("user:id,first_name,surname")
+            ->whereIn('user_id', $inferior_users)
+            ->get();
+        }
+        return $custom_permissions;
     }
 
     /**
@@ -121,7 +197,7 @@ class RoleController extends Controller
         //if the user is not the super admin
         //get only the permissions that the current logged-in user(not superAdmin) have
         //to prevent him from granting high permissions to other roles 
-        $loggedUserPermissions = collect(userDetails('logged','role')['permissions']);
+        $loggedUserPermissions = collect($loggedUserPermissions);
         //permissions to be shown to the user
         $permissions = collect([]);
         foreach(Config('global.permissions') as $category => $cat_permissions){
@@ -156,6 +232,10 @@ class RoleController extends Controller
                 return $validator->errors();
             }
 
+            if(!hasAbility($request->permissions, "has_all")){
+                return ["error" => "There are some permissions that you don't have authority to assign to others."];
+            }
+
             $role = $this->process(new Role, $request);
             if($role){
                 return ['success' => 'The role was created successfully.'];
@@ -168,6 +248,150 @@ class RoleController extends Controller
             //return a message or unhandled exception
             return ['error' => 'Something wrong happened on creating the role.'];
         }
+    }    
+    
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function storeCustomPermission(Request $request)
+    {
+        //check permissions
+        if(!hasAbility(['add_roles'])){
+            abort(403);
+        }
+        $rules = $this->getRules("storeCustomPermisssion");
+        $messages= $this->getMessages("storeCustomPermisssion");
+        $validator = validator::make($request->all(),$rules,$messages);
+        if($validator->fails()){
+            return $validator->errors();
+        }
+
+        if(hasAbility($request->permissions, "has_all")){
+            return ["error" => "There are some permissions that you don't have authority to assign to others."];
+        }
+
+        //get the custom_permission's user role info
+        $inferior_users = User::select("users.id", "users.first_name", "users.surname", "users.role_id as roleid", "roles.id", "roles.authority")
+        ->leftJoin('roles','users.role_id', '=', 'roles.id')
+        ->where('roles.authority', '>', userDetails('logged','role')['authority'])
+        ->get()
+        ->pluck("id");
+        if(!in_array($request->user_id, $inferior_users)){
+            return ["error" => "You can't assign permissions to equal/superior users."];
+        }
+
+        try {
+            UserAdditionalPermission::create($request->all());
+            return ['success' => 'Added successfully.'];
+        } catch (\Exception $ex) {
+            return ["error" => $ex->getMessage()];
+            return ["error" => "Something went wrong."];
+        }
+
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function updateCustomPermission(Request $request, UserAdditionalPermission $custom_permission)
+    {
+        //check permissions
+        if(!hasAbility(['edit_roles'])){
+            abort(403);
+        }
+
+        //Validation
+        $rules = $this->getRules("updateCustomPermisssion");
+        $messages= $this->getMessages("updateCustomPermisssion");
+        $validator = validator::make($request->all(),$rules,$messages);
+        if($validator->fails()){
+            return $validator->errors();
+        }
+        
+        if(!hasAbility($request->permissions, "has_all")){
+            return ["error" => "There are some permissions that you don't have authority to assign to others."];
+        }
+
+        //avoid the user editing permissions of his superiors
+        $inferior_users = User::select("users.id", "users.first_name", "users.surname", "users.role_id as roleid", "roles.id", "roles.authority")
+        ->leftJoin('roles','users.role_id', '=', 'roles.id')
+        ->where('roles.authority', '>', userDetails('logged','role')['authority'])
+        ->get()
+        ->pluck("id");
+
+        if($inferior_users->contains($custom_permission->user_id)){
+            return ["error" => "You can't assign permissions to equal/superior users."];
+        }
+
+        $custom_permission->permissions = $request->permissions;
+        try {
+            $custom_permission->save();
+            return ['success' => 'Updated successfully.'];
+        } catch (\Exception $ex) {
+            return ["error" => $ex->getMessage()];
+            return ["error" => "Something went wrong."];
+        }
+
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function deleteCustomPermission(Request $request, UserAdditionalPermission $custom_permission)
+    {
+        //check permissions
+        if(!hasAbility(['edit_roles'])){
+            return ["error" => "You don't have sufficient permissions to perform this action."];
+        }
+
+        //Validation
+        $rules = $this->getRules("delete");
+        $messages= $this->getMessages("delete");
+        $validator = validator::make($request->all(),$rules,$messages);
+        if($validator->fails()){
+            return $validator->errors();
+        }
+        
+        //check user's password confirmation
+        $userData =  user::findOrFail(session()->get("user"));
+        if (!$userData) return ["error"=> "Your account seems to be deleted."];
+        //if the password is correct, check if the user is suspended
+        if (Hash::check($request->password, $userData->password)){
+            if($userData->suspended){
+                return ["error"=> "Your account is suspended."];
+            }
+        }else{
+            return ["error"=> "Wrong Password."];
+        }
+
+        //avoid the user editing permissions of his superiors
+        $inferior_users = User::select("users.id", "users.first_name", "users.surname", "users.role_id as roleid", "roles.id", "roles.authority")
+        ->leftJoin('roles','users.role_id', '=', 'roles.id')
+        ->where('roles.authority', '>', userDetails('logged','role')['authority'])
+        ->get()
+        ->pluck("id");
+
+        if($inferior_users->contains($custom_permission->user_id)){
+            return ["error" => "You can't delete permissions of your equal/superior users."];
+        }
+
+        try {
+            $custom_permission->delete();
+            return ['success' => 'Deleted successfully.'];
+        } catch (\Exception $ex) {
+            //return ["error" => $ex->getMessage()];
+            return ["error" => "Something went wrong."];
+        }
+
     }
 
     /**
@@ -247,10 +471,16 @@ class RoleController extends Controller
         $loggedUserRole = userDetails('logged','role');
         $loggedUserPermissions = $loggedUserRole['permissions'];
         $loggedUserAuthority = $loggedUserRole['authority'];
+
+        if(!hasAbility($request->permissions, "has_all")){
+            return ["error" => "There are some permissions that you don't have authority to assign to others."];
+        }
+
         //disallow any user with inferior authorities to edit superior users or even his own role except for the superAdmin
         if($loggedUserAuthority >= $role->authority and $loggedUserAuthority != 1){
             abort(403);
         }
+
         try{
             $rules = $this->getRules("storeAndUpdate");
             $messages= $this->getMessages("storeAndUpdate");
@@ -372,7 +602,7 @@ class RoleController extends Controller
      */
     protected function process(Role $role, $request){
         $role->name = $request->name;
-        $role->permissions = json_encode($request->permissions);
+        $role->permissions = $request->permissions;
         //the authority of the role is defined as the default value of the field in the DB 
         $role->save();
         return $role;
@@ -390,6 +620,28 @@ class RoleController extends Controller
             case "storeAndUpdate":
                 return $rules = [
                     'name'          => 'required',
+                    'permissions'   => 'required|array|min:1',
+                ];
+            break;
+            case "storeCustomPermisssion":
+                $inferior_roles = Role::where('authority', '>', userDetails("logged", 'role')['authority'])
+                            ->get()
+                            ->pluck("id");
+                $site_settings = SiteSetting::first();
+                return $rules = [
+                    'user_id'      => [
+                        'required',
+                        Rule::exists('users', 'id')->where(function ($query) use($inferior_roles, $site_settings) {
+                            
+                            $query->whereIn('role_id', $inferior_roles)->where('role_id', '!=', $site_settings->students_role_id);
+                        }),
+                        'unique:users_additional_permissions,user_id'
+                    ],
+                    'permissions'   => 'required|array|min:1',
+                ];
+            break;
+            case "updateCustomPermisssion":
+                return $rules = [
                     'permissions'   => 'required|array|min:1',
                 ];
             break;
@@ -418,6 +670,27 @@ class RoleController extends Controller
                     'permissions.min' => 'Please assign at least one permission.',
                     'permissions.array' => 'Please assign at least one permission.',
                 ];
+            break;
+            case "storeCustomPermisssion":
+                return $messages = [
+                    'user_id.required' => 'Please select the employee.',
+                    'user_id.unique' => 'This employee already has custom permissions.',
+                    'permissions.required' => 'Please assign at least one permission.',
+                    'permissions.min' => 'Please assign at least one permission.',
+                    'permissions.array' => 'Please assign at least one permission.',
+                ];
+            break;
+            case "updateCustomPermisssion":
+                return $messages = [
+                    'permissions.min' => 'Please assign at least one permission.',
+                    'permissions.array' => 'Please assign at least one permission.',
+                ];
+            break;
+            case "delete":
+                $messages = [
+                    
+                ];
+                return $messages;
             break;
         }
         

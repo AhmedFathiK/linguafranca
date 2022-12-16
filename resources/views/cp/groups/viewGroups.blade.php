@@ -600,7 +600,6 @@
                         $("#groupModalLabel").html("Edit a group");
                         $("#group").attr("action", "/admincp/groups/"+group_id);
                         $("#group").find('input[name="_method"]').val("patch");
-                        $("#group").find('input[name="_method"]').val("patch");
                         $("#group_name").val(row_data["name"]);
                         $("#group_description").val(row_data["description"]);
                         $("#group_capacity").val(row_data["capacity"]);

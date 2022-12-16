@@ -18,14 +18,14 @@ class Role extends Model
         return $this->hasMany(User::class)->orderBy("id", "ASC");
     }
     
-    /**
-     * Get the user's full name.
-     *
-     * @return string
-     */
     public function getPermissionsAttribute($value)
     {
         return json_decode($value);
+    }    
+    
+    public function setPermissionsAttribute($value)
+    {
+        $this->attributes['permissions'] = json_encode($value);
     }
 
 }
