@@ -1,4 +1,4 @@
-@extends('layouts.admin-master',['datatable' => true, "summernote" => true])
+@extends('layouts.admin-master',['datatable' => true, "summernote" => true, 'video_player' => true])
 @section('css')
     <style>
         #player-container #play-pause {
@@ -301,10 +301,18 @@
                                         
                                         <div class="col-12 col-md-3">
                                             <div class="form-group">
-                                                <label for="audio">Audio</label>
-                                                <input id="audio" type="file" name="audio" class="form-control-file" accept="audio/mp3">
+                                                
+                                                <label>Audio</label>
+                                                <div class="custom-control custom-radio custom-control">
+                                                    <input name="audio_type" id="audio_type_direct" type="radio" class="custom-control-input" value="direct">
+                                                    <label for="audio_type_direct" class="custom-control-label">Direct Audio Link</label>
+                                                </div> 
+                                                <div class="custom-control custom-radio custom-control">
+                                                    <input name="audio_type" id="audio_type_upload" type="radio" class="custom-control-input" value="upload">
+                                                    <label for="audio_type_upload" class="custom-control-label">Upload An Audio</label>
+                                                </div>
                                                 <div id="audio_preview">
-                                                    <audio id="track" style="display:none; " controls>
+                                                    {{-- <audio id="track" style="display:none; " controls>
                                                         <source src="" type="audio/mpeg" />
                                                     </audio>
 
@@ -316,9 +324,24 @@
                                                     <div class="custom-control custom-checkbox">
                                                         <input type="checkbox" class="custom-control-input" id="delete_audio" value="1" name="delete_audio">
                                                         <label class="custom-control-label" for="delete_audio">Delete Audio</label>
-                                                    </div>
+                                                    </div> --}}
+                                                    <audio id="player">
+                                                        <source src="" type="audio/mp3" />
+                                                    </audio>
                                                 </div>
-                                                
+                                            </div>
+                                            <div class="form-group" id="upload_audio_section">
+                                                <label for="audio">Upload</label>
+                                                <input id="audio" type="file" name="audio" class="form-control-file" accept="audio/mp3">
+                                            </div> 
+                                            <div class="form-group"id="direct_audio_link_section">
+                                                <label for="audio_link">OpenDrive Stream Link</label>
+                                                <div class="input-group mb-3">
+                                                    <div class="input-group-prepend">
+                                                        <span class="input-group-text" id="basic-addon3">https://od.lk/s/</span>
+                                                    </div>
+                                                    <input id="audio_link" placeholder="NTRfMjM5MTUzMjFf/Intro.mp3" type="text" name="audio_link" class="form-control" aria-describedby="basic-addon3">
+                                                </div>
                                             </div>
                                             <div class="form-group">
                                                 <label for="tags">Tags</label>
@@ -424,7 +447,11 @@
         @endif
 
         $(document).ready(function () {
-            
+
+            const player = new Plyr("#player", {
+                controls: ['play', 'progress'],
+            });
+
             //{{--############################# <tables_options> #############################--}}
                 var table = $('#questions').DataTable({
                     orderCellsTop: true,
@@ -745,6 +772,10 @@
 
             //{{--############################# <add_or_edit_question> #############################--}}
                 // modal of adding and editing a question
+
+                $(document).on('hidden.bs.modal','#questionModal', function (event) {
+                    player.pause();
+                });
                 $(document).on('show.bs.modal','#questionModal', function (event) {
                     var button = $(event.relatedTarget); // Button that triggered the modal
                     var modal = $(this);
@@ -761,7 +792,7 @@
                         $("#vocab").empty().trigger("change");
                         $("#grammar_rules").empty().trigger("change");
                         $("#audio").val('');
-                        $("#track").attr('src', '');
+                        //$("#track").attr('src', '');
                         $("#questionsubmitBtn").html("Create");
                         $("#delete_audio").prop("checked", false);
                         $("#native_site_question_1").prop("checked", true);
@@ -778,7 +809,7 @@
                         $("#wrong_answer_comment").val("Loading...");
                         $("#question_text").summernote("code", "Loading...");
                         $("#audio").val('');
-                        $("#track").attr('src', '');
+                        //$("#track").attr('src', '');
                         $("#questionsubmitBtn").html("Update");
                         $("#delete_audio").prop("checked", false);
 
@@ -798,6 +829,7 @@
                                         var question_title              = Messages['question']['title'];
                                         var question_text               = Messages['question']['question'];
                                         var audio                       = Messages['question']['audio'];
+                                        var audio_type                  = Messages['question']['audio_type'];
                                         var right_answer_comment        = Messages['question']['comment_right'];
                                         var wrong_answer_comment        = Messages['question']['comment_wrong'];
                                         var tags                        = Messages['question']['tags'];
@@ -810,13 +842,66 @@
                                         $("#right_answer_comment").val(right_answer_comment);
                                         $("#wrong_answer_comment").val(wrong_answer_comment);
                                         $("#question_text").summernote("code", question_text);
+
+                                        switch (audio_type) {
+                                            case 'direct':
+                                                if(audio != '' && audio != null){
+                                                    player.source = {
+                                                        type: 'audio',
+                                                        title: '',
+                                                        sources: [
+                                                            {
+                                                                src: audio + "?token=" + moment().unix(),
+                                                                type: "audio/mp3",
+                                                            }
+                                                        ],
+                                                    };
+                                                    $("#audio_preview").show();
+                                                    $("#audio_type_direct").prop("checked", true);
+                                                    $("#audio_preview").show();
+                                                    $("#direct_audio_link_section").show();
+                                                    $("#audio_link").val(audio.replace('https://od.lk/s/', ''));
+                                                }else{
+                                                    player.source = {
+                                                        type: 'audio',
+                                                        title: '',
+                                                        sources: [
+                                                            
+                                                        ],
+                                                    };
+                                                }
+                                            break;
+                                            case 'upload':
+                                                if(audio != '' && audio != null){
+                                                    player.source = {
+                                                        type: 'audio',
+                                                        title: '',
+                                                        sources: [
+                                                            {
+                                                                src: audio + "?token=" + moment().unix(),
+                                                                type: "audio/mp3",
+                                                            }
+                                                        ],
+                                                    };
+                                                    $("#audio_preview").show();
+                                                    $("#audio_type_upload").prop("checked", false);
+                                                    $("#audio_type_direct").prop("checked", false);
+                                                }else{
+                                                    player.source = {
+                                                        type: 'audio',
+                                                        title: '',
+                                                        sources: [
+                                                            
+                                                        ],
+                                                    };
+                                                }
+                                            break;
                                         
-                                        if(audio != '' && audio != null){
-                                            $("#track").attr('src', audio);
-                                            $("#audio_preview").show();
-                                        }else{
-                                            $("#track").attr('src', '');
+                                            default:
+                                                $("#audio_preview").hide();
+                                            break;
                                         }
+                                        
                                         //tags
                                         $('#tags').val("").empty();
                                         for(tag_key in tags){
@@ -961,7 +1046,7 @@
                         $("#wrong_answer_comment").val("Loading...");
                         $("#question_text").summernote("code", "Loading...");
                         $("#audio").val('');
-                        $("#track").attr('src', '');
+                        //$("#track").attr('src', '');
                         $("#questionsubmitBtn").html("Create");
                         $("#delete_audio").prop("checked", false);
                         $("#native_site_question_1").prop("checked", true);
@@ -982,6 +1067,7 @@
                                         var question_title              = Messages['question']['title'];
                                         var question_text               = Messages['question']['question'];
                                         var audio                       = Messages['question']['audio'];
+                                        var audio_type                  = Messages['question']['audio_type'];
                                         var right_answer_comment        = Messages['question']['comment_right'];
                                         var wrong_answer_comment        = Messages['question']['comment_wrong'];
                                         var tags                        = Messages['question']['tags'];
@@ -995,11 +1081,38 @@
                                         $("#wrong_answer_comment").val(wrong_answer_comment);
                                         $("#question_text").summernote("code", question_text);
                                         
-                                        if(audio != '' && audio != null){
-                                            $("#track").attr('src', audio);
-                                            $("#audio_preview").show();
-                                        }else{
-                                            $("#track").attr('src', '');
+                                        switch (audio_type) {
+                                            case 'direct':
+                                                if(audio != '' && audio != null){
+                                                    player.source = {
+                                                        type: 'audio',
+                                                        title: '',
+                                                        sources: [
+                                                            {
+                                                                src: audio + "?token=" + moment().unix(),
+                                                                type: "audio/mp3",
+                                                            }
+                                                        ],
+                                                    };
+                                                    $("#audio_preview").show();
+                                                    $("#audio_type_direct").prop("checked", true);
+                                                    $("#audio_preview").show();
+                                                    $("#direct_audio_link_section").show();
+                                                    $("#audio_link").val(audio.replace('https://od.lk/s/', ''));
+                                                }else{
+                                                    player.source = {
+                                                        type: 'audio',
+                                                        title: '',
+                                                        sources: [
+                                                            
+                                                        ],
+                                                    };
+                                                }
+                                            break;
+                                            
+                                            default:
+                                                $("#audio_preview").hide();
+                                            break;
                                         }
                                         //tags
                                         $('#tags').val("").empty();
@@ -1179,6 +1292,29 @@
                 });
             //{{--############################# </add_or_edit_question> #############################--}}
 
+
+            //{{--############################# <audio_type> #############################--}}
+                $("#direct_audio_link_section").hide();
+                $("#upload_audio_section").hide();
+                $("input[name='audio_type']").on("click", function () {
+                    switch ($(this).val()) {
+                        case 'direct':
+                            $("#direct_audio_link_section").show();
+                            $("#upload_audio_section").hide();
+                        break;
+                        case 'upload':
+                            $("#direct_audio_link_section").hide();
+                            $("#upload_audio_section").show();
+                        break;
+                        default:
+                            break;
+                    }
+                    
+                })
+            //{{--############################# </audio_type> #############################--}}
+
+
+            
         });
         
         //{{--############################# <add_edit_questions_functions> #############################--}}
@@ -1245,24 +1381,41 @@
 
         //{{--############################# <custom_player> #############################--}}
             
-            var track = document.getElementById('track');
-            var controlBtn = document.getElementById('play-pause');
-            function playPause() {
-                if (track.paused) {
-                    track.play();
-                    //controlBtn.textContent = "Pause";
-                    controlBtn.className = "pause";
-                } else { 
-                    track.pause();
-                    //controlBtn.textContent = "Play";
-                    controlBtn.className = "play";
+            
+            /* function playPause(state = "toggle") {
+                var track = document.getElementById('track');
+                var controlBtn = document.getElementById('play-pause');
+                switch (state) {
+                    case 'play':
+                        track.play();
+                        //controlBtn.textContent = "Pause";
+                        controlBtn.className = "pause";
+                    break;
+                    case 'pause':
+                        track.pause();
+                        //controlBtn.textContent = "Play";
+                        controlBtn.className = "play";
+                    break;
+                
+                    default:
+                        if (track.paused) {
+                            track.play();
+                            //controlBtn.textContent = "Pause";
+                            controlBtn.className = "pause";
+                        } else { 
+                            track.pause();
+                            //controlBtn.textContent = "Play";
+                            controlBtn.className = "play";
+                        }
+                    break;
                 }
+                
             }
 
             controlBtn.addEventListener("click", playPause);
             track.addEventListener("ended", function() {
-            controlBtn.className = "play";
-            });
+                controlBtn.className = "play";
+            }); */
         //{{--############################# </custom_player> #############################--}}
 
 

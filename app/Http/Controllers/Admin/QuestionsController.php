@@ -76,6 +76,18 @@ class QuestionsController extends Controller
         if(!hasAbility("view_questions")){
             abort(403);
         }
+        if($dictionary->id != $question->dictionary_id){
+            return ["error" => "Question Not Found"];
+        }
+
+        if(str_starts_with($question->audio, 'https://od.lk/s/')){
+            $question->audio_type = "direct";
+        }elseif(str_starts_with($question->audio, '/public/uploads/')) {
+            $question->audio_type = "upload";
+        }else{
+            $question->audio_type = null;
+        }
+
         return ["question"=> $question];
     }
 
@@ -190,14 +202,23 @@ class QuestionsController extends Controller
         $question->creator_id = session()->get('user');
         $question->updated_by = session()->get('user');
         
+        //in case there is an audio and it is a streaming link from opendrive
+        if($request->audio_type and $request->audio_type == "direct"){
+            if($request->audio_link){
+                $question->audio = 'https://od.lk/s/'. $request->audio_link;
+            }
+        }
+
         try{
             DB::transaction(function () use($question, $request)
             {
                 $question->save();
-                if($request->file()) {
-                    $filePath                   = $request->file('audio')->storeAs('questions/audios',$question->id . ".afmp3",'public_uploads');
-                    $question->audio            = '/public/uploads/questions/audios/'. $question->id . ".afmp3";
-                    $question->save();
+                if($request->audio_type and $request->audio_type == "upload"){
+                    if($request->file()) {
+                        $filePath                   = $request->file('audio')->storeAs('questions/audios',$question->id . ".afmp3",'public_uploads');
+                        $question->audio            = '/public/uploads/questions/audios/'. $question->id . ".afmp3";
+                        $question->save();
+                    }
                 }
             });
             
@@ -322,28 +343,46 @@ class QuestionsController extends Controller
                 $question->answers = $answers;
                 $question->updated_by = session()->get('user');
                 
-                if($request->file()) {
-
-                    if($question->audio){//in case the question has an audio
-                        $baseDir = realpath($_SERVER["DOCUMENT_ROOT"]);
-                        $audio_file_path = "$baseDir". $question->audio;
-                        if (file_exists($audio_file_path)){
-                            unlink($audio_file_path);
+                //in case there is an audio and it is a streaming link from opendrive
+                if($request->audio_type and $request->audio_type == "direct"){
+                    if($request->audio_link){
+                        if($question->audio and str_starts_with($question->audio, '/public/uploads/')){//in case the question has an audio uploaded, the audio will be deleted
+                            $baseDir = realpath($_SERVER["DOCUMENT_ROOT"]);
+                            $audio_file_path = "$baseDir". $question->audio;
+                            if (file_exists($audio_file_path)){
+                                unlink($audio_file_path);
+                            }
                         }
+
+                        $question->audio = 'https://od.lk/s/'. $request->audio_link;
                     }
-                    
-
-                    $filePath                   = $request->file('audio')->storeAs('questions/audios',$question->id . ".afmp3",'public_uploads');
-                    $question->audio            = '/public/uploads/questions/audios/' . $question->id . ".afmp3";
                 }
+
+                if($request->audio_type and $request->audio_type == "upload"){
+                    if($request->file()) {
+                        if($question->audio and str_starts_with($question->audio, '/public/uploads/')){//in case the question has an audio uploaded, the audio will be deleted
+                            $baseDir = realpath($_SERVER["DOCUMENT_ROOT"]);
+                            $audio_file_path = "$baseDir". $question->audio;
+                            if (file_exists($audio_file_path)){
+                                unlink($audio_file_path);
+                            }
+                        }
+
+                        $filePath                   = $request->file('audio')->storeAs('questions/audios',$question->id . ".afmp3",'public_uploads');
+                        $question->audio            = '/public/uploads/questions/audios/' . $question->id . ".afmp3";
+                    }
+                }
+
                 //in case the user wants to delete the audio
-                if(!$request->file() and $request->delete_audio == 1){
-                    if($question->audio){//in case the question has an audio
+                if($request->delete_audio == 1){
+                    if($question->audio and str_starts_with($question->audio, '/public/uploads/')){//in case the question has an audio uploaded, the audio will be deleted
                         $baseDir = realpath($_SERVER["DOCUMENT_ROOT"]);
                         $audio_file_path = "$baseDir". $question->audio;
                         if (file_exists($audio_file_path)){
                             unlink($audio_file_path);
                         }
+                        $question->audio  = null;
+                    }elseif ($question->audio and str_starts_with($question->audio, 'https://od.lk/s/')) {
                         $question->audio  = null;
                     }
                 }

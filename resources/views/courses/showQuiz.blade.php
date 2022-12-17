@@ -1,10 +1,11 @@
-@extends('layouts.admin-master')
+@extends('layouts.admin-master', ['video_player' => true])
 
 @section('css')
     <style>
         .quiz-wrapper {
             max-width: 1600px;
             margin: 0 auto;
+            padding: 30px;
         }
 
         .quiz {
@@ -178,6 +179,15 @@
             width: 80%;
             margin: 1px auto;
         }
+        
+        .question-audio {
+            padding: 10px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 10 10 10px 10px;
+            width: 80%;
+            margin: 1px auto;
+        }
 
         .question-answers {
             padding: 10px;
@@ -277,10 +287,27 @@
         }
 
         /****** End Results *****/
-        @media (min-width: 768px) {
+        @media (max-width: 767px) {
             .quiz-wrapper {
-                padding: 30px;
+                padding: 30px 0;
             }
+            .question-title {
+                width: 100%
+            }
+            .question-text {
+                width: 100%
+            }
+            .question-audio {
+                width: 100%
+            }
+            .question-answers {
+                width: 100%
+            }
+
+            .comment-wrapper {
+                width: 100%
+            }
+
         }
 
         @keyframes spin-reverse {
@@ -393,6 +420,11 @@
                                         <div id="progress_bar" class="progress-bar" role="progressbar" style="width: 0%;"
                                             aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
                                     </div>
+                                    <div class="question-audio">
+                                        <audio id="player">
+                                            <source src="" type="audio/mp3" />
+                                        </audio>
+                                    </div>
                                     @if ($quiz->currentReservation->started_at)
                                         {{-- check if the student has started the question to determine whether to show him/her the start button --}}
                                         {{-- here the question content should be --}}
@@ -436,6 +468,9 @@
 @section('js')
     <script>
         $(document).ready(function() {
+            const player = new Plyr("#player", {
+                controls: ['play', 'progress'],
+            });
             @if ($quiz->currentReservation)
                 function nextQuestion(next_question = null) {
             
@@ -477,6 +512,7 @@
                             var total_questions = $("#question").data("totalq");
                             var answered_questions = total_questions - remaining_questions
                             var progress = answered_questions / total_questions * 100;
+                            var audio = $("#question").data("audio");;
                             
                             $("#progress_bar").attr("aria-valuenow", answered_questions)
                             .attr("aria-valuemax", total_questions)
@@ -489,6 +525,29 @@
                                     nextQuestion();
                                 });
                             @endif
+
+                            //show or hide audio player
+                            if(audio != '' && audio != null){
+                                player.source = {
+                                    type: 'audio',
+                                    title: '',
+                                    sources: [
+                                        {
+                                            src: audio + "?token=" + moment().unix(),
+                                            type: "audio/mp3",
+                                        }
+                                    ],
+                                };
+                                $(".question-audio").show();
+                            }else{
+                                $(".question-audio").hide();
+                                player.pause();
+                                player.source = {
+                                    type: 'audio',
+                                    title: '',
+                                    sources: [],
+                                };
+                            }
                     
                         }else{
                             $(".question-wrapper").html(question_html);

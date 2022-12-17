@@ -1,4 +1,11 @@
-<form id="question" action="{{route("site.check.quiz.question", ["course"=> $course->id, "quiz"=> $quiz->id, "question"=> $next_question->id])}}" data-remainingq="{{$student_quiz->remaining_questions}}" data-ftime="{{$student_quiz->quiz_end_time}}" data-totalq="{{count($student_quiz->questions)}}">
+<form 
+    id="question" 
+    action="{{route("site.check.quiz.question", ["course"=> $course->id, "quiz"=> $quiz->id, "question"=> $next_question->id])}}" 
+    data-remainingq="{{$student_quiz->remaining_questions}}" 
+    data-ftime="{{$student_quiz->quiz_end_time}}" 
+    data-totalq="{{count($student_quiz->questions)}}"
+    data-audio="{{$next_question->question->audio}}"
+>
     <div class="question-title">
         {{$next_question->question->title}}
     </div>
