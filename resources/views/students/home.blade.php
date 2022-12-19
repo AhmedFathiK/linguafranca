@@ -215,11 +215,11 @@
                                             </div>
                                             <div class="row">
                                                 <div class="col-6">
-                                                    <p>Levels: {{$student_course->reserved_levels}}</p>
+                                                    <p>Reserved Levels: {{$student_course->reserved_levels}}</p>
                                                 </div>
 
                                                 <div class="col-6">
-                                                    <p>Lessons: {{$student_course->total_lessons_count}}</p>
+                                                    <p>Course Lessons: {{$student_course->total_lessons_count}}</p>
                                                 </div>
 
                                                 <div class="col-6">
