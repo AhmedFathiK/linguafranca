@@ -275,6 +275,7 @@
                                     <table id="attendance_table" class="table table-bordered table-striped">
                                         <thead>
                                             <tr>
+                                                <th class="searchable">ID</th>
                                                 <th class="searchable">Course</th>
                                                 <th class="searchable">Group</th>
                                                 <th class="searchable">Level</th>
@@ -288,6 +289,7 @@
                                             </tr>
                                             <tr>
                                                 <form autocomplete="off">
+                                                    <th class="searchable"><input class="form-control" type="reset" value="Reset"></th>
                                                     <th class="searchable"><input class="form-control" placeholder="Search Course" type="text"></th>
                                                     <th class="searchable"><input class="form-control" placeholder="Search Group" type="text"></th>
                                                     <th class="searchable"><input class="form-control" placeholder="Search Level" type="text"></th>
@@ -908,6 +910,11 @@
                         },
                         "columns":[
                             {
+                                data: 'id',
+                                title: 'Attendance ID',
+                                class: 'text-nowrap'
+                            },
+                            {
                                 data: 'course',
                                 title: 'Course',
                                 render: function ( data, type, row ) {
@@ -961,13 +968,10 @@
                             },
                         ],
                         "columnDefs": [
-                            {
-                                "targets": [0],
-                                "searchable": false,
-                                "sortable":false,
-                            }
+
                         ]
                     });
+                    
                     $('#attendance_table thead tr:eq(1) th').each(function(i) {
                         $(this).css({"text-align":"center", "padding":"12px"});
 

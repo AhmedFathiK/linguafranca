@@ -175,7 +175,7 @@
                             <h1>{{$site_settings->name}}</h1>
                             <span id="header-title-accent" class="header-title-accent has-cursor"></span> 
                             <p>{{$site_settings->description}}</p>
-                            <a href="{{route("site.browse.courses")}}" class="btn-link">Browse Courses</a>
+                            <a href="javascript:void(0){{-- {{route("site.browse.courses")}} --}}" class="btn-link">Browse Courses</a>
                         </div>
                         
                     </div>
