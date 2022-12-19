@@ -242,12 +242,16 @@ class GroupsController extends Controller
             //get only active and not suspended group users
             $group_students_ids = $group->users->where('state', 'active')
                 ->map(function ($user, $key) {
-                    if ($user->student->suspended === 0) {
+                    if ($user->student->suspended == 0) {
                         return $user;
                     }
                 })
                 ->filter()
                 ->pluck('user_id');
+            //avoid the null that pluck returns if "user_id" key is not found in any case
+            if(!$group_students_ids){
+                $$group_students_ids = [];
+            }
             //get only this quizzes 
             if ($quiz) {
                 if ($quiz->course_id == $group->course_id) {

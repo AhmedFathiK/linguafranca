@@ -1074,9 +1074,11 @@ class StudentsQuizzesController extends Controller
                             break;
                             
                             default:
-                                $collected_marks ++;
-                                $student_collected_points++;
-                                $total_quiz_marks += 5;
+                                if($question->answered_right == 1){
+                                    $collected_marks ++;
+                                    $student_collected_points++;
+                                }
+                                $total_quiz_marks += 1;
                             break;
                         }
 
@@ -1139,7 +1141,7 @@ class StudentsQuizzesController extends Controller
                         foreach ($quiz_reservations as $quiz_reservation) {
                             $total_reservations_marks += $quiz_reservation->final_score;
                         }
-                        $quiz->average_score = $total_reservations_marks / $total_reservation_count;
+                        $quiz->average_score = round($total_reservations_marks / $total_reservation_count,2);
                         $quiz->save();
                     }
                 }

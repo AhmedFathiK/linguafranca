@@ -151,5 +151,5 @@ Route::get('/addnotification', function () {
 
 //test
 Route::get('/test', function (Request $request) {
-    return view("layouts.email");
+    //return view("layouts.email");
 })->name("test");
