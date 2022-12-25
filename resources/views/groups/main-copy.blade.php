@@ -563,8 +563,8 @@
                         },
                         error: function(XMLHttpRequest, textStatus, errorThrown) {
                             toastr.error("Failed to complete the process.");
-                            $( 'button[type=submit], input[type=submit]' ).prop( 'disabled', false );
-                            $( 'button[type=submit], input[type=submit]' ).html(buttonText);
+                            submitButton.prop( 'disabled', false );
+                            submitButton.html(buttonText);
                         } 
                     })
                 });

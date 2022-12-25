@@ -593,8 +593,8 @@
                         },
                         error: function(XMLHttpRequest, textStatus, errorThrown) {
                             toastr.error("Failed to create the course.");
-                            $( 'button[type=submit], input[type=submit]' ).prop( 'disabled', false );
-                            $( 'button[type=submit], input[type=submit]' ).html("Submit" );
+                            submitButton.prop( 'disabled', false );
+                            submitButton.html(buttonText);
                         } 
                     })
                 });

@@ -449,7 +449,7 @@ class StudentsQuizzesController extends Controller
         if (!$request->student_quiz) {
             return ["error" => "Something is missing!"];
         }
-
+        
         try {
 
             //get the requested student quiz reservation
@@ -461,8 +461,8 @@ class StudentsQuizzesController extends Controller
 
             if ($student_quiz) { //if the quiz reservation exists
                 if ($student_quiz->finished_at) { //check if the exam has finished for the student 
-                    $last_reserved_quiz  = StudentsQuiz::where("student_id", "=", $user_id)
-                        ->where("quiz_id", "=", $quiz->id)
+                    $last_reserved_quiz  = StudentsQuiz::where("student_id", $user_id)
+                        ->where("quiz_id", $quiz->id)
                         ->orderBy("id", "DESC")
                         ->first();
                     return ["results" => $last_reserved_quiz->id];
@@ -1060,12 +1060,15 @@ class StudentsQuizzesController extends Controller
                                     $total_quiz_marks += count($question_info->answers);
                                 }                                
                                 $student_right_answers_indexes = [];
-                                for ($i=0; $i < count($question_info->answers); $i++) { 
-                                    $answer_possibilities = explode("|", $question_info->answers[$i]);
-                                    if(!in_array($student_answers[$i], $answer_possibilities)){
-                                        $all_answers_right = false;
-                                    }else{
-                                        $right_answers_count++;
+                                if(is_array($student_answers) and count($student_answers) > 0){
+                                    for ($i=0; $i < count($question_info->answers); $i++) {
+                                        $answer_possibilities = explode("|", $question_info->answers[$i]);
+
+                                        if(!in_array($student_answers[$i], $answer_possibilities)){
+                                            $all_answers_right = false;
+                                        }else{
+                                            $right_answers_count++;
+                                        }
                                     }
                                 }
                                 $collected_marks += $right_answers_count;
@@ -1081,13 +1084,20 @@ class StudentsQuizzesController extends Controller
                                 $total_quiz_marks += 1;
                             break;
                         }
+                        
 
                     }
+                    
                     //check if (the quiz should have addon marks [addon_marks > 0])  to determine whether 
                     //to update the total marks and make it equal to the score or wait for the instructor to put the addon marks 
                     if ($student_quiz->max_addon_marks == 0 or !$student_quiz->max_addon_marks) {
+                        if($total_quiz_marks > 0){
                         $student_quiz->score = round($collected_marks * 100 / $total_quiz_marks, 2);
                         $student_quiz->final_score = $student_quiz->score;
+                        }else{
+                            $student_quiz->score   =   0;
+                            $student_quiz->final_score   =   0;
+                        }
                     } else {
                         //set the total marks to the adjusted student score as a result of the existence of some percentages for the addon marks
                         //get the remaining percentage that will be for the quiz itself after removing the part of addon marks
@@ -1098,8 +1108,14 @@ class StudentsQuizzesController extends Controller
                         }
                         
                         //adjust student score in the quiz to the new $quiz_percentage
-                        $student_quiz->score   =   round($collected_marks * $quiz_percentage / $total_quiz_marks, 2);
-                        $student_quiz->final_score   =   $student_quiz->score + $student_quiz->addon_marks;
+                        if($total_quiz_marks > 0){
+                            $student_quiz->score   =   round($collected_marks * $quiz_percentage / $total_quiz_marks, 2);
+                            $student_quiz->final_score   =   $student_quiz->score + $student_quiz->addon_marks;
+                        }else{
+                            $student_quiz->score   =   0;
+                            $student_quiz->final_score   =   0;
+                        }
+                        
                     }
 
                     //determine whether the student has passed the half or not
@@ -1109,7 +1125,7 @@ class StudentsQuizzesController extends Controller
 
                         //Add extra points on getting full mark
                         $extra_points = 5;
-                        if ($collected_marks == $total_quiz_marks) {
+                        if ($collected_marks == $total_quiz_marks and $collected_marks > 0) {
                             $student_collected_points += $extra_points;
                         }
 
@@ -1150,7 +1166,8 @@ class StudentsQuizzesController extends Controller
             }
             return view("courses.showQuizResults", compact("student_quiz", "quiz"));
         } catch (\Exception $ex) {
-            return ["error" => $ex->getMessage()];
+            //throw $ex;
+            //return ["error" => $ex->getMessage()];
             return ["error" => "Something went wrong."];
         }
     }

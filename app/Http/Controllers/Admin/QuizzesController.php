@@ -14,6 +14,7 @@ use App\Models\Quiz;
 use App\Models\QuizzesQuestions;
 use App\Models\Receipt;
 use App\Models\StudentsQuiz;
+use App\Models\StudentsQuizzesQuestion;
 use App\Models\StudentsReport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -666,7 +667,7 @@ class QuizzesController extends Controller
      * @param  string  $state
      * @return \Illuminate\Http\Response
      */    
-    public function updatedStudentQuizState(Request $request, StudentsQuiz $student_quiz, string $state)
+    public function updateStudentQuizState(Request $request, StudentsQuiz $student_quiz, string $state)
     {
         ############################### <Check_permissions> ############################
         //check if the current user is either the group's instructor or any other user with a permission to edit marks 
@@ -686,8 +687,12 @@ class QuizzesController extends Controller
                     $student_quiz->finished_at = null;
                     $student_quiz->score = 0;
                     $student_quiz->addon_marks = null;
-                    $student_quiz->final_score = null;
-                    $student_quiz->save();
+                    $student_quiz->final_score = 0;
+                    DB::transaction(function() use($student_quiz){
+                        StudentsQuizzesQuestion::where("student_quiz_reservation_id", $student_quiz->id)->delete();
+                        $student_quiz->save();
+                    });
+                    
                     return ["success" => "The process was done successfully."];
                 } catch (\Exception $th) {
                     return ["error" => "Something went wrong"];
@@ -716,6 +721,8 @@ class QuizzesController extends Controller
             break;
         }
     }
+
+
     /**
      * 
      * Get the forms validation rules by method name.

@@ -156,6 +156,7 @@ class StudentsReportsController extends Controller
                         $student_quiz->quiz_percentage = 100 - $student_quiz->max_addon_marks;
                         $student_quiz->edit_student_addon_marks_link = route("update.student.quiz.addon.marks", ["student_quiz" => $student_quiz->id]);
                         $student_quiz->edit_student_exam_state_link = route("update.student.quiz.state", ["student_quiz" => $student_quiz->id, "state" => "finish"]);
+                        $student_quiz->edit_student_reset_exam_link = route("update.student.quiz.state", ["student_quiz" => $student_quiz->id, "state" => "reset"]);
                     }
                 break;
                 default:

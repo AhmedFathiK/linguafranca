@@ -510,6 +510,30 @@
                     </div>
                 </div>
             </div>
+        
+            <div class="modal fade" id="confirmationModal" tabindex="-1" role="dialog" aria-labelledby="confirmationModalLabel" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="confirmationModalLabel">Confirm</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            
+                        </div>
+                        <div class="modal-footer">
+                            <button id="close_confirmation_modal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                            <form method="POST" id="confirmationForm">
+                                @method('PATCH')
+                                @csrf
+                                <button id="confirmBtn" type="submit" class="btn btn-danger">Confirm</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
         @endif
         @if($hasAbility['edit_student_course_manually'])
             <div class="modal fade" id="edit_course_modal" tabindex="-1" role="dialog" aria-hidden="true">
@@ -596,6 +620,13 @@
         <script>
             
             $(document).ready(function(){
+                //prevernt submitting forms accidentally by pressing enter
+                $(window).keydown(function(event){
+                    if(event.keyCode == 13) {
+                    event.preventDefault();
+                    return false;
+                    }
+                });
                 @if(!$user)
                     $(".reports-details").hide();
                 @endif
@@ -1251,10 +1282,16 @@
                                                     '<i  class="fas fa-edit fa-stack-1x"></i>'+
                                                 '</span>'+
                                             '</a> '
-                                            +'<a data-change-exam-state-link="' + row.edit_student_exam_state_link +'" href="javascript:void(0)" title="End Student\'s exam." class="change_exam_state">'+
+                                            +'<a data-confirmation-type="exam_state" data-change-exam-state-link="' + row.edit_student_exam_state_link +'" href="javascript:void(0)" data-toggle="modal" data-target="#confirmationModal" title="End Student\'s exam." class="change_exam_state">'+
                                                 '<span class="fa-stack" style="vertical-align: top;">'+
                                                     '<i class="fas fa-circle fa-stack-2x"></i>'+
                                                     '<i  class="fas fa-hourglass fa-stack-1x"></i>'+
+                                                '</span>'+
+                                            '</a> '
+                                            +'<a data-confirmation-type="reset_exam" data-reset-exam-link="' + row.edit_student_reset_exam_link +'" href="javascript:void(0)" data-toggle="modal" data-target="#confirmationModal" title="End Student\'s exam." class="change_exam_state">'+
+                                                '<span class="fa-stack" style="vertical-align: top;">'+
+                                                    '<i class="fas fa-circle fa-stack-2x"></i>'+
+                                                    '<i  class="fas fa-redo fa-stack-1x"></i>'+
                                                 '</span>'+
                                             '</a> '
                                         @endif
@@ -1358,335 +1395,383 @@
                     })
 
                 //{{--############################# </get_main_reports> #############################--}} 
+                @if($hasAbility['edit_student_course_manually'])
+                    //{{--############################# <edit_courses_manually> #############################--}}
+                        // modal of books issuance
+                        var course_id = $("#course_branch").val();
+                        var branch_id = 0;
+                        $(document).on('show.bs.modal','#edit_course_modal', function (event) {
+                            var button = $(event.relatedTarget); // Button that triggered the modal
+                            var student_course_id = button.data("student_course_id");
+                            var row =   courses_table.row( button.closest("tr") );
+                            var row_data =   row.data();
+                            var modal = $(this);
+                            var form = $(this).find("form");
+                            course_id = row_data['course_id'];
+                            form.attr("action", "/admincp/courses/student/update/" + row_data["id"]);
+                            $("#absence_times").val(row_data['absence_times']);
+                            $("#apology_times").val(row_data['apology_times']);
+                            $("#points").val(row_data['points']);
+                            $("#state").val(row_data['state']);
 
-                //{{--############################# <edit_courses_manually> #############################--}}
-                    // modal of books issuance
-                    var course_id = $("#course_branch").val();
-                    var branch_id = 0;
-                    $(document).on('show.bs.modal','#edit_course_modal', function (event) {
-                        var button = $(event.relatedTarget); // Button that triggered the modal
-                        var student_course_id = button.data("student_course_id");
-                        var row =   courses_table.row( button.closest("tr") );
-                        var row_data =   row.data();
-                        var modal = $(this);
-                        var form = $(this).find("form");
-                        course_id = row_data['course_id'];
-                        form.attr("action", "/admincp/courses/student/update/" + row_data["id"]);
-                        $("#absence_times").val(row_data['absence_times']);
-                        $("#apology_times").val(row_data['apology_times']);
-                        $("#points").val(row_data['points']);
-                        $("#state").val(row_data['state']);
+                            $("#course_branch").empty();
+                            $("#course_branch").html("<option value='" + row_data['branch']['id'] + "' selected>" + row_data['branch']['name'] + "</option>");
+                            $("#course_branch").trigger("change");
 
-                        $("#course_branch").empty();
-                        $("#course_branch").html("<option value='" + row_data['branch']['id'] + "' selected>" + row_data['branch']['name'] + "</option>");
-                        $("#course_branch").trigger("change");
+                            $("#student_group").empty();
+                            $("#student_group").html("<option value='" + row_data['group']['id'] + "' selected>" + row_data['group']['name'] + "</option>");
+                            $("#student_group").trigger("change");
 
-                        $("#student_group").empty();
-                        $("#student_group").html("<option value='" + row_data['group']['id'] + "' selected>" + row_data['group']['name'] + "</option>");
-                        $("#student_group").trigger("change");
+                            $("#student_level").empty();
+                            $("#student_level").html("<option value='" + row_data['level']['id'] + "' selected>" + row_data['level']['name'] + "</option>");
+                            $("#student_level").trigger("change");
 
-                        $("#student_level").empty();
-                        $("#student_level").html("<option value='" + row_data['level']['id'] + "' selected>" + row_data['level']['name'] + "</option>");
-                        $("#student_level").trigger("change");
-
-                        $("#student_max_level").empty();
-                        $("#student_max_level").html("<option value='" + row_data['max_level']['id'] + "' selected>" + row_data['max_level']['name'] + "</option>");
-                        $("#student_max_level").trigger("change");
-                    });
-                    $("#course_branch").select2({
-                        theme: 'bootstrap4',
-                        placeholder: "Select Branches",
-                        allowClear: true,
-                        dropdownParent: "#edit_course_modal",
-                        ajax: {
-                            url: function (params) {
-                                if(params.term == null){
-                                    return "{{route('view.branches.ajax')}}" + "/undefined";
-                                }else{
-                                    var term = params.term.trim();
-                                    if(term == ""){
+                            $("#student_max_level").empty();
+                            $("#student_max_level").html("<option value='" + row_data['max_level']['id'] + "' selected>" + row_data['max_level']['name'] + "</option>");
+                            $("#student_max_level").trigger("change");
+                        });
+                        $("#course_branch").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select Branches",
+                            allowClear: true,
+                            dropdownParent: "#edit_course_modal",
+                            ajax: {
+                                url: function (params) {
+                                    if(params.term == null){
                                         return "{{route('view.branches.ajax')}}" + "/undefined";
                                     }else{
-                                        return "{{route('view.branches.ajax')}}" + "/" + term;
+                                        var term = params.term.trim();
+                                        if(term == ""){
+                                            return "{{route('view.branches.ajax')}}" + "/undefined";
+                                        }else{
+                                            return "{{route('view.branches.ajax')}}" + "/" + term;
+                                        }
                                     }
-                                }
-                                
-                            },
-                            type:"post",
-                            data:{"_token":"{{csrf_token()}}"},
-                            processResults:function(response){
-                                return {results: response}
-                            },
-                            delay:250
-                        }
-                    });
+                                    
+                                },
+                                type:"post",
+                                data:{"_token":"{{csrf_token()}}"},
+                                processResults:function(response){
+                                    return {results: response}
+                                },
+                                delay:250
+                            }
+                        });
 
-                    //{{--fill out the package price on selecting--}}
-                    $('#course_branch').on('select2:select', function (e) {
-                        var data = e.params.data;
-                        branch_id = (this).val();
-                    });
+                        //{{--fill out the package price on selecting--}}
+                        $('#course_branch').on('select2:select', function (e) {
+                            var data = e.params.data;
+                            branch_id = (this).val();
+                        });
 
-                    $("#student_group").select2({
-                        theme: 'bootstrap4',
-                        placeholder: "Select A Course",
-                        allowClear: true,
-                        dropdownParent: "#edit_course_modal",
-                        ajax: {
-                            url: function (params) {
-                                if(params.term == null){
-                                    return '/admincp/courses/' + course_id + '/' + branch_id + '/groups/ajax';
-                                }else{
-                                    var term = params.term.trim();
-                                    if(term == ""){
+                        $("#student_group").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select A Course",
+                            allowClear: true,
+                            dropdownParent: "#edit_course_modal",
+                            ajax: {
+                                url: function (params) {
+                                    if(params.term == null){
                                         return '/admincp/courses/' + course_id + '/' + branch_id + '/groups/ajax';
                                     }else{
-                                        return '/admincp/courses/' + course_id + '/' + branch_id +  '/groups/ajax/' + term;
+                                        var term = params.term.trim();
+                                        if(term == ""){
+                                            return '/admincp/courses/' + course_id + '/' + branch_id + '/groups/ajax';
+                                        }else{
+                                            return '/admincp/courses/' + course_id + '/' + branch_id +  '/groups/ajax/' + term;
+                                        }
                                     }
-                                }
-                            },
-                            data: {
-                                "_token": '{{csrf_token()}}',
-                            },
-                            type:"post",
-                            processResults:function(response){
-                                return {results: response}
-                            },
-                            delay:250
-                        }
-                    });
-
-                    $("#student_level").select2({
-                        theme: 'bootstrap4',
-                        placeholder: "Select A Course",
-                        allowClear: true,
-                        dropdownParent: "#edit_course_modal",
-                        ajax: {
-                            url: function (params) {
-                                if(params.term == null){
-                                    return '/admincp/courses/' + course_id + '/levels/ajax';
-                                }else{
-                                    var term = params.term.trim();
-                                    if(term == ""){
-                                        return '/admincp/courses/' + course_id + '/levels/ajax';
-                                    }else{
-                                        return '/admincp/courses/' + course_id + '/levels/ajax/' + term;
-                                    }
-                                }
-                            },
-                            data: {
-                                "_token": '{{csrf_token()}}',
-                            },
-                            type:"post",
-                            processResults:function(response){
-                                return {results: response}
-                            },
-                            delay:250
-                        }
-                    });
-
-                    $("#student_max_level").select2({
-                        theme: 'bootstrap4',
-                        placeholder: "Select A Course",
-                        allowClear: true,
-                        dropdownParent: "#edit_course_modal",
-                        ajax: {
-                            url: function (params) {
-                                if(params.term == null){
-                                    return '/admincp/courses/' + course_id + '/levels/ajax';
-                                }else{
-                                    var term = params.term.trim();
-                                    if(term == ""){
-                                        return '/admincp/courses/' + course_id + '/levels/ajax';
-                                    }else{
-                                        return '/admincp/courses/' + course_id + '/levels/ajax/' + term;
-                                    }
-                                }
-                            },
-                            data: {
-                                "_token": '{{csrf_token()}}',
-                            },
-                            type:"post",
-                            processResults:function(response){
-                                return {results: response}
-                            },
-                            delay:250
-                        }
-                    });
-
-                    $("#course_form").submit(function(event) {
-                        event.preventDefault();
-                        var submitButton = $(this).find('button[type=submit], input[type=submit]');
-                        submitButton.prop('disabled', true);
-                        var buttonHtml = submitButton.html();
-                        submitButton.html(
-                            '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>'
-                            );
-                        $.ajax({
-                            url: $(this).attr("action"),
-                            type: 'post',
-                            data: new FormData(this),
-                            contentType: false,
-                            processData: false,
-                            success: function(Messages) {
-                                for (var key in Messages) {
-                                    if (key == "success") {
-                                        toastr.success(Messages[key]);
-                                        submitButton.prop('disabled', false);
-                                        submitButton.html(buttonHtml);
-                                        $("#courses_table").DataTable().ajax.reload(null, false);
-                                        $("#edit_course_modal").modal("hide");
-                                    } else if (key == "error") {
-                                        toastr.error(Messages[key]);
-                                        submitButton.prop('disabled', false);
-                                        submitButton.html(buttonHtml);
-                                    } else {
-                                        toastr.error(Messages[key]);
-                                        submitButton.prop('disabled', false);
-                                        submitButton.html(buttonHtml);
-                                    }
-                                }
-                            },
-                            error: function() {
-                                submitButton.prop('disabled', false);
-                                submitButton.html(buttonHtml);
-                                toastr.error("Failed to complete the process.");
+                                },
+                                data: {
+                                    "_token": '{{csrf_token()}}',
+                                },
+                                type:"post",
+                                processResults:function(response){
+                                    return {results: response}
+                                },
+                                delay:250
                             }
                         });
-                    });
-                //{{--############################# </edit_courses_manually> #############################--}} 
-                
-                //{{--############################# <issue_books> #############################--}}
-                     // modal of books issuance
-                    $(document).on('show.bs.modal','#issueBookMadal', function (event) {
-                        var button = $(event.relatedTarget); // Button that triggered the modal
-                        var book_id = button.data('bookid'); // Extract info from data-* attributes
-                        var modal = $(this);
-                        var form = $(this).find("form");
-                        form.attr("action", "/admincp/books/issue/" + book_id + "/to/" + $("#students_search").val());
-                    });
 
-                    // form  of books issuance submit
-                    $("#books_form").submit(function(event){
-                        event.preventDefault();
-                        var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
-                        submitButton.prop( 'disabled', true );
-                        var buttonText = submitButton.text();
-                        submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-                        $.ajax({
-                            url: $(this).attr('action'),
-                            type: 'post',
-                            data: new FormData(this),
-                            contentType: false,
-                            processData: false,
-                            success:function(Messages){
-                                for (var key in Messages) {
-                                    if (key == "success"){//{{--if there is no error--}}
-                                        toastr.success(Messages[key]);
-                                        submitButton.prop( 'disabled', false );
-                                        submitButton.html(buttonText);
-                                        $('#books_table').DataTable().ajax.reload(null, false);
-                                        $("#closeBookModal").click();
-                                    }else if (key == "error") {//{{--if there is a handeled error--}}
-                                        toastr.error(Messages[key]);
-                                        submitButton.prop( 'disabled', false );
-                                        submitButton.html(buttonText);
-                                    }else if(key != "success" && key != "error" && key != "data"){//{{--if there is another validation error or an unhandeled one--}}
-                                        toastr.error(Messages[key]);
-                                        submitButton.prop( 'disabled', false );
-                                        submitButton.html(buttonText);
+                        $("#student_level").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select A Course",
+                            allowClear: true,
+                            dropdownParent: "#edit_course_modal",
+                            ajax: {
+                                url: function (params) {
+                                    if(params.term == null){
+                                        return '/admincp/courses/' + course_id + '/levels/ajax';
+                                    }else{
+                                        var term = params.term.trim();
+                                        if(term == ""){
+                                            return '/admincp/courses/' + course_id + '/levels/ajax';
+                                        }else{
+                                            return '/admincp/courses/' + course_id + '/levels/ajax/' + term;
+                                        }
                                     }
-                                }
-                            },
-                            error: function(XMLHttpRequest, textStatus, errorThrown) {
-                                toastr.error("Failed to complete the process.");
-                                $( 'button[type=submit], input[type=submit]' ).prop( 'disabled', false );
-                                $( 'button[type=submit], input[type=submit]' ).html(buttonText);
-                            } 
-                        })
-                    });
-                //{{--############################# </issue_books> #############################--}}
-
-                //{{--############################# <edit_exam_marks> #############################--}}
-                    $(document).on('show.bs.modal', '#addon_marks_modal', function(event) {
-                        var button = $(event.relatedTarget); // Button that triggered the modal
-                        var group_id = button.data('groupid'); // Extract info from data-* attributes
-                        var modal = $(this);
-                        $('#addon_marks_form').trigger("reset");
-                        $('#addon_marks_form').attr('action', button.data("edit-addon-marks-link"));
-                        $('#addon_mark_input').attr('max', button.data("max-addon-marks"));
-                        $('#max_quiz_addon_marks').html(button.data("max-addon-marks"));
-                    });
-
-                    $("#addon_marks_form").submit(function(event) {
-                        event.preventDefault();
-                        var submitButton = $(this).find('button[type=submit], input[type=submit]');
-                        submitButton.prop('disabled', true);
-                        var buttonHtml = submitButton.html();
-                        submitButton.html(
-                            '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>'
-                            );
-                        $.ajax({
-                            url: $(this).attr("action"),
-                            type: 'post',
-                            data: new FormData(this),
-                            contentType: false,
-                            processData: false,
-                            success: function(Messages) {
-                                for (var key in Messages) {
-                                    if (key == "success") {
-                                        toastr.success(Messages[key]);
-                                        submitButton.prop('disabled', false);
-                                        submitButton.html(buttonHtml);
-                                        $("#exams_table").DataTable().ajax.reload(null, false);
-                                        $("#addon_marks_modal").modal("hide");
-                                    } else if (key == "error") {
-                                        toastr.error(Messages[key]);
-                                        submitButton.prop('disabled', false);
-                                        submitButton.html(buttonHtml);
-                                    } else {
-                                        toastr.error(Messages[key]);
-                                        submitButton.prop('disabled', false);
-                                        submitButton.html(buttonHtml);
-                                    }
-                                }
-                            },
-                            error: function() {
-                                submitButton.prop('disabled', false);
-                                submitButton.html(buttonHtml);
-                                toastr.error("Failed to complete the process.");
+                                },
+                                data: {
+                                    "_token": '{{csrf_token()}}',
+                                },
+                                type:"post",
+                                processResults:function(response){
+                                    return {results: response}
+                                },
+                                delay:250
                             }
                         });
-                    });
-                //{{--############################# </edit_exam_marks> #############################--}}
 
-                //{{--############################# <change_exam_state> #############################--}}
-                    $(document).on("click", ".change_exam_state", function () {
-                        var link = $(this).data("change-exam-state-link");
-                        $.ajax({
-                            url: link,
-                            type: 'post',
-                            data: {
-                                "_token": '{{csrf_token()}}'
-                            },
-                            success:function(Messages){
-                                for (var key in Messages) {
-                                    if (key == "success"){//{{--if there is no error--}}
-                                        toastr.success(Messages[key]);
-                                    }else if (key == "error") {//{{--if there is a handeled error--}}
-                                        toastr.error(Messages[key]);
-                                    }else {//{{--if there is another validation error or an unhandeled one--}}
-                                        toastr.error(Messages[key]);
+                        $("#student_max_level").select2({
+                            theme: 'bootstrap4',
+                            placeholder: "Select A Course",
+                            allowClear: true,
+                            dropdownParent: "#edit_course_modal",
+                            ajax: {
+                                url: function (params) {
+                                    if(params.term == null){
+                                        return '/admincp/courses/' + course_id + '/levels/ajax';
+                                    }else{
+                                        var term = params.term.trim();
+                                        if(term == ""){
+                                            return '/admincp/courses/' + course_id + '/levels/ajax';
+                                        }else{
+                                            return '/admincp/courses/' + course_id + '/levels/ajax/' + term;
+                                        }
                                     }
-                                }
-                            },
-                            error: function(XMLHttpRequest, textStatus, errorThrown) {
-                                toastr.error("Failed to complete the process.");
-                            } 
+                                },
+                                data: {
+                                    "_token": '{{csrf_token()}}',
+                                },
+                                type:"post",
+                                processResults:function(response){
+                                    return {results: response}
+                                },
+                                delay:250
+                            }
                         });
-                    })
-                //{{--############################# </change_exam_state> #############################--}}
+
+                        $("#course_form").submit(function(event) {
+                            event.preventDefault();
+                            var submitButton = $(this).find('button[type=submit], input[type=submit]');
+                            submitButton.prop('disabled', true);
+                            var buttonHtml = submitButton.html();
+                            submitButton.html(
+                                '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>'
+                                );
+                            $.ajax({
+                                url: $(this).attr("action"),
+                                type: 'post',
+                                data: new FormData(this),
+                                contentType: false,
+                                processData: false,
+                                success: function(Messages) {
+                                    for (var key in Messages) {
+                                        if (key == "success") {
+                                            toastr.success(Messages[key]);
+                                            submitButton.prop('disabled', false);
+                                            submitButton.html(buttonHtml);
+                                            $("#courses_table").DataTable().ajax.reload(null, false);
+                                            $("#edit_course_modal").modal("hide");
+                                        } else if (key == "error") {
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop('disabled', false);
+                                            submitButton.html(buttonHtml);
+                                        } else {
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop('disabled', false);
+                                            submitButton.html(buttonHtml);
+                                        }
+                                    }
+                                },
+                                error: function() {
+                                    submitButton.prop('disabled', false);
+                                    submitButton.html(buttonHtml);
+                                    toastr.error("Failed to complete the process.");
+                                }
+                            });
+                        });
+                    //{{--############################# </edit_courses_manually> #############################--}} 
+                @endif
+                @if($hasAbility['issue_books'])
+                    //{{--############################# <issue_books> #############################--}}
+                        // modal of books issuance
+                        $(document).on('show.bs.modal','#issueBookMadal', function (event) {
+                            var button = $(event.relatedTarget); // Button that triggered the modal
+                            var book_id = button.data('bookid'); // Extract info from data-* attributes
+                            var modal = $(this);
+                            var form = $(this).find("form");
+                            form.attr("action", "/admincp/books/issue/" + book_id + "/to/" + $("#students_search").val());
+                        });
+
+                        // form  of books issuance submit
+                        $("#books_form").submit(function(event){
+                            event.preventDefault();
+                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                            submitButton.prop( 'disabled', true );
+                            var buttonText = submitButton.text();
+                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                            $.ajax({
+                                url: $(this).attr('action'),
+                                type: 'post',
+                                data: new FormData(this),
+                                contentType: false,
+                                processData: false,
+                                success:function(Messages){
+                                    for (var key in Messages) {
+                                        if (key == "success"){//{{--if there is no error--}}
+                                            toastr.success(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                            $('#books_table').DataTable().ajax.reload(null, false);
+                                            $("#closeBookModal").click();
+                                        }else if (key == "error") {//{{--if there is a handeled error--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }else if(key != "success" && key != "error" && key != "data"){//{{--if there is another validation error or an unhandeled one--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }
+                                    }
+                                },
+                                error: function(XMLHttpRequest, textStatus, errorThrown) {
+                                    toastr.error("Failed to complete the process.");
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                } 
+                            })
+                        });
+                    //{{--############################# </issue_books> #############################--}}
+                @endif
+                @if($hasAbility['edit_students_marks'])
+                    //{{--############################# <edit_exam_marks> #############################--}}
+                        $(document).on('show.bs.modal', '#addon_marks_modal', function(event) {
+                            var button = $(event.relatedTarget); // Button that triggered the modal
+                            var group_id = button.data('groupid'); // Extract info from data-* attributes
+                            var modal = $(this);
+                            $('#addon_marks_form').trigger("reset");
+                            $('#addon_marks_form').attr('action', button.data("edit-addon-marks-link"));
+                            $('#addon_mark_input').attr('max', button.data("max-addon-marks"));
+                            $('#max_quiz_addon_marks').html(button.data("max-addon-marks"));
+                        });
+
+                        $("#addon_marks_form").submit(function(event) {
+                            event.preventDefault();
+                            var submitButton = $(this).find('button[type=submit], input[type=submit]');
+                            submitButton.prop('disabled', true);
+                            var buttonHtml = submitButton.html();
+                            submitButton.html(
+                                '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>'
+                                );
+                            $.ajax({
+                                url: $(this).attr("action"),
+                                type: 'post',
+                                data: new FormData(this),
+                                contentType: false,
+                                processData: false,
+                                success: function(Messages) {
+                                    for (var key in Messages) {
+                                        if (key == "success") {
+                                            toastr.success(Messages[key]);
+                                            submitButton.prop('disabled', false);
+                                            submitButton.html(buttonHtml);
+                                            $("#exams_table").DataTable().ajax.reload(null, false);
+                                            $("#addon_marks_modal").modal("hide");
+                                        } else if (key == "error") {
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop('disabled', false);
+                                            submitButton.html(buttonHtml);
+                                        } else {
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop('disabled', false);
+                                            submitButton.html(buttonHtml);
+                                        }
+                                    }
+                                },
+                                error: function() {
+                                    submitButton.prop('disabled', false);
+                                    submitButton.html(buttonHtml);
+                                    toastr.error("Failed to complete the process.");
+                                }
+                            });
+                        });
+                    //{{--############################# </edit_exam_marks> #############################--}}
                 
+                    //{{--############################# <change_exam_state> #############################--}}
+                        $(document).on("click", ".change_exam_state", function () {
+                            var link = $(this).data("change-exam-state-link");
+                            
+                        });
+
+                        // modal of books issuance
+                        $(document).on('show.bs.modal','#confirmationModal', function (event) {
+                            var button = $(event.relatedTarget); // Button that triggered the modal
+                            var modal = $(this);
+                            var form = $(this).find("form");
+                            var confirmation_type = button.data('confirmation-type'); // Extract info from data-* attributes
+                            switch (confirmation_type) {
+                                case 'exam_state':
+                                    var state_change_link = button.data('change-exam-state-link'); // Extract info from data-* attributes
+                                    form.attr("action", state_change_link);
+                                    modal.find(".modal-body").html("Are you sure you want to finish the exam for the student.");
+                                break;
+                                case 'reset_exam':
+                                    var reset_exam_link = button.data('reset-exam-link'); // Extract info from data-* attributes
+                                    form.attr("action", reset_exam_link);
+                                    modal.find(".modal-body").html("Are you sure you want to reset the exam for the student.");
+                                break;
+                            
+                                default:
+                                    form.attr("action", "");
+                                    modal.find(".modal-body").html("There is nothing here to confirm.");
+                                break;
+                            }
+                            
+                        });
+
+                        // form  of confirmation
+                        $("#confirmationForm").submit(function(event){
+                            event.preventDefault();
+                            var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                            submitButton.prop( 'disabled', true );
+                            var buttonText = submitButton.text();
+                            submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                            $.ajax({
+                                url: $(this).attr('action'),
+                                type: 'post',
+                                data: new FormData(this),
+                                contentType: false,
+                                processData: false,
+                                success:function(Messages){
+                                    for (var key in Messages) {
+                                        if (key == "success"){//{{--if there is no error--}}
+                                            toastr.success(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                            $("#exams_table").DataTable().ajax.reload(null, false);
+                                            $("#close_confirmation_modal").click();
+                                        }else if (key == "error") {//{{--if there is a handeled error--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }else if(key != "success" && key != "error" && key != "data"){//{{--if there is another validation error or an unhandeled one--}}
+                                            toastr.error(Messages[key]);
+                                            submitButton.prop( 'disabled', false );
+                                            submitButton.html(buttonText);
+                                        }
+                                    }
+                                },
+                                error: function(XMLHttpRequest, textStatus, errorThrown) {
+                                    toastr.error("Failed to complete the process.");
+                                    submitButton.prop( 'disabled', false );
+                                    submitButton.html(buttonText);
+                                } 
+                            })
+                        });
+                    //{{--############################# </change_exam_state> #############################--}}
+                @endif
             });
             
         </script>
