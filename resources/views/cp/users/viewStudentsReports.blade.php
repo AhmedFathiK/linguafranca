@@ -1288,7 +1288,7 @@
                                                     '<i  class="fas fa-hourglass fa-stack-1x"></i>'+
                                                 '</span>'+
                                             '</a> '
-                                            +'<a data-confirmation-type="reset_exam" data-reset-exam-link="' + row.edit_student_reset_exam_link +'" href="javascript:void(0)" data-toggle="modal" data-target="#confirmationModal" title="End Student\'s exam." class="change_exam_state">'+
+                                            +'<a data-confirmation-type="reset_exam" data-reset-exam-link="' + row.edit_student_reset_exam_link +'" href="javascript:void(0)" data-toggle="modal" data-target="#confirmationModal" title="Reset Student\'s exam." class="change_exam_state">'+
                                                 '<span class="fa-stack" style="vertical-align: top;">'+
                                                     '<i class="fas fa-circle fa-stack-2x"></i>'+
                                                     '<i  class="fas fa-redo fa-stack-1x"></i>'+
