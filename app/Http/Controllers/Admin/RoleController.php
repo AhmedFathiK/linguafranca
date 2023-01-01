@@ -279,7 +279,8 @@ class RoleController extends Controller
         ->where('roles.authority', '>', userDetails('logged','role')['authority'])
         ->get()
         ->pluck("id");
-        if(!in_array($request->user_id, $inferior_users)){
+
+        if($inferior_users->contains($request->user_id)){
             return ["error" => "You can't assign permissions to equal/superior users."];
         }
 
