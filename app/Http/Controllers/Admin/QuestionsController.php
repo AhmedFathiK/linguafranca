@@ -127,11 +127,25 @@ class QuestionsController extends Controller
                 $answers = $this->getMCQsAnswersArray($request, "tfq");
             break;
             case "fill_in_blanks_question":
-                $answers = [];
-                foreach($request->fib_answers_texts as $answer_text){
-                    //add an answer to the answers array
-                    $answers[]  = $answer_text;
+                if(!is_array($request->fib_answers_texts)){
+                    return ["error" => "There's something wrong with the answers."];
+                }else{
+                    if(count($request->fib_answers_texts) < 1){
+                        return ["error" => "There's something wrong with the answers."];
+                    }
                 }
+
+                $answers = $request->fib_answers_texts;
+            break;
+            case "scrambled_words_question":
+                if(!is_array($request->sw_answers_texts)){
+                    return ["error" => "There's something wrong with the answers."];
+                }else{
+                    if(count($request->sw_answers_texts) < 2){
+                        return ["error" => "There's something wrong with the answers."];
+                    }
+                }
+                $answers = $request->sw_answers_texts;
             break;
             default:
                 return ["error"=> "Unknown Question Type"];
@@ -204,6 +218,8 @@ class QuestionsController extends Controller
         
         //in case there is an audio and it is a streaming link from opendrive
         if($request->audio_type and $request->audio_type == "direct"){
+            //-if the user forgot to remove opendrive domain 
+            $request->audio_link = str_replace("https://od.lk/s/", "", $request->audio_link);
             if($request->audio_link){
                 $question->audio = 'https://od.lk/s/'. $request->audio_link;
             }
@@ -284,6 +300,9 @@ class QuestionsController extends Controller
                     case "fill_in_blanks_question":
                         $answers = $request->fib_answers_texts;
                     break;
+                    case "scrambled_words_question":
+                        $answers = $request->sw_answers_texts;
+                    break;
                     default: //in case someone messed with the DB
                         return ["error"=> "Unknown Question Type"];
                     break;
@@ -353,7 +372,7 @@ class QuestionsController extends Controller
                                 unlink($audio_file_path);
                             }
                         }
-
+                        $request->audio_link = str_replace("https://od.lk/s/", "", $request->audio_link);
                         $question->audio = 'https://od.lk/s/'. $request->audio_link;
                     }
                 }
@@ -493,7 +512,7 @@ class QuestionsController extends Controller
                     "fill_in_blanks_question",
                     "matching_question",
                     "order_sentences_question",
-                    "order_words_question",
+                    "scrambled_words_question",
                 ];
                 $rules = [
                     'title'                 => 'required|max:255',

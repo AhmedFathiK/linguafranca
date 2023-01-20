@@ -680,7 +680,12 @@ class StudentsQuizzesController extends Controller
                     }
                 }
                 ########## End Validation #############
-
+                $question_previous_answer = null;
+                if ($question->answered_right == 1){
+                    $question_previous_answer = 1;
+                }else{
+                    $question_previous_answer = 0;
+                }
                 //start checking question answers
                 $question_type = $question->question->type['slug'];
                 $response["question_type"] = $question_type;
@@ -725,32 +730,52 @@ class StudentsQuizzesController extends Controller
                                 $question->student_answers = $student_answers;
                                 $question->save();
 
-                                //collect statistics of how many times this question has been answered right
-                                $question_details = $question->question;
-                                $question_details->answered_right_times += 1;
-                                $question_details->total_answered_times += 1;
-                                $question_details->save();
-
-
+                                switch ($question_previous_answer) {
+                                    case null:
+                                        //collect statistics of how many times this question has been answered right
+                                        $question_details = $question->question;
+                                        $question_details->answered_right_times += 1;
+                                        $question_details->total_answered_times += 1;
+                                        $question_details->save();
+                                    break;
+                                    case 0:
+                                        //collect statistics of how many times this question has been answered right
+                                        $question_details = $question->question;
+                                        $question_details->answered_right_times += 1;
+                                        $question_details->save();
+                                    break;
+                                }
 
                                 //check if the question has vocabs to strengthen them to the student because of his/her right answer
                                 if ($question->question->vocab) {
                                     foreach ($question->question->vocab as $word) {
                                         $student_learned_word = StudentsVocab::where("student_id", "=", $user_id)
-                                            ->where("word_id", "=", $word->id)
+                                            ->where("word_id", $word->id)
                                             ->first();
-                                        if ($student_learned_word) { //in case the student had learned this word before answering this question>> the word strength will increase +1
-                                            $student_learned_word->strength += 1;
-                                            $student_learned_word->save();
-                                        } else { //in case the student hadn't learned this word before answering this question>> the word will be added to his vocab with the strength of 1
 
-                                            $student_new_word = new StudentsVocab;
-                                            $student_new_word->student_id = $user_id;
-                                            $student_new_word->word_id = $word->id;
-                                            $student_new_word->strength = 1;
-                                            $student_new_word->courses_learned_from = collect(["{$quiz->course_id}"]);
-                                            $student_new_word->save();
+                                        switch ($question_previous_answer) {
+                                            case null:
+                                                if ($student_learned_word) { //in case the student had learned this word before answering this question>> the word strength will increase +1
+                                                    $student_learned_word->strength += 1;
+                                                    $student_learned_word->save();
+                                                } else { //in case the student hadn't learned this word before answering this question>> the word will be added to his vocab with the strength of 1
+        
+                                                    $student_new_word = new StudentsVocab;
+                                                    $student_new_word->student_id = $user_id;
+                                                    $student_new_word->word_id = $word->id;
+                                                    $student_new_word->strength = 1;
+                                                    $student_new_word->courses_learned_from = collect(["{$quiz->course_id}"]);
+                                                    $student_new_word->save();
+                                                }
+                                            break;
+                                            case 0:
+                                                if ($student_learned_word) { //in case the student had learned this word before answering this question>> the word strength will increase +1
+                                                    $student_learned_word->strength += 2; //the +2 is because the question previous answer was wrong and the word took -1 before, so +1 for reseting it to 0 and +1 for the right answer now
+                                                    $student_learned_word->save();
+                                                }
+                                            break;
                                         }
+                                        
                                     }
                                 }
 
@@ -760,17 +785,28 @@ class StudentsQuizzesController extends Controller
                                         $student_learned_rule = StudentsGrammarRule::where("student_id", "=", $user_id)
                                             ->where("rule_id", "=", $grammar_rule->id)
                                             ->first();
-                                        if ($student_learned_rule) { //in case the student had learned this rule before answering this question>> the rule strength will increase +1
-                                            $student_learned_rule->strength += 1;
-                                            $student_learned_rule->save();
-                                        } else { //in case the student hadn't learned this rule before answering this question>> the rule will be added to his grammar rules with the strength of 1
-                                            $student_new_rule = new StudentsGrammarRule;
-                                            $student_new_rule->student_id = $user_id;
-                                            $student_new_rule->rule_id = $grammar_rule->id;
-                                            $student_new_rule->strength = 1;
-                                            $student_new_rule->courses_learned_from = collect(["{$quiz->course_id}"]);
-                                            $student_new_rule->save();
+                                        switch ($question_previous_answer) {//check if the student answered this question before in the same quiz reservation and what his answer was
+                                            case null:
+                                                if ($student_learned_rule) { //in case the student had learned this rule before answering this question>> the rule strength will increase +1
+                                                    $student_learned_rule->strength += 1;
+                                                    $student_learned_rule->save();
+                                                } else { //in case the student hadn't learned this rule before answering this question>> the rule will be added to his grammar rules with the strength of 1
+                                                    $student_new_rule = new StudentsGrammarRule;
+                                                    $student_new_rule->student_id = $user_id;
+                                                    $student_new_rule->rule_id = $grammar_rule->id;
+                                                    $student_new_rule->strength = 1;
+                                                    $student_new_rule->courses_learned_from = collect(["{$quiz->course_id}"]);
+                                                    $student_new_rule->save();
+                                                }
+                                            break;
+                                            case 0:
+                                                if ($student_learned_rule) { //in case the student had learned this rule before answering this question>> the rule strength will increase +1
+                                                    $student_learned_rule->strength += 2;//the +2 is because the question previous answer was wrong and the grammar rule took -1 before, so +1 for reseting it to 0 and +1 for the right answer now
+                                                    $student_learned_rule->save();
+                                                }
+                                            break;
                                         }
+                                        
                                     }
                                 }
                                 //return response
@@ -793,10 +829,15 @@ class StudentsQuizzesController extends Controller
                         $question->student_answers = $student_answers;
                         $question->save();
 
-                        //collect statistics of how many times this question has been answered
-                        $question_details = $question->question;
-                        $question_details->total_answered_times += 1;
-                        $question_details->save();
+                        switch ($question_previous_answer) {
+                            case null:
+                                //collect statistics of how many times this question has been answered
+                                $question_details = $question->question;
+                                $question_details->total_answered_times += 1;
+                                $question_details->save();
+                            break;
+                        }
+                        
 
                         //check if the question has vocab and if the student studied them before>>if not, add them to the student with 0 strength
                         if ($question->question->vocab) {
@@ -804,19 +845,31 @@ class StudentsQuizzesController extends Controller
                                 $student_learned_word = StudentsVocab::where("student_id", $user_id)
                                     ->where("word_id", $word->id)
                                     ->first();
-                                if ($student_learned_word) { //in case the student had learned this word before answering this question>> the word strength will decrease -1
-                                    $student_learned_word->strength -= 1;
-                                    $student_learned_word->save();
-                                } else {
-                                    //in case the student hasn't learned this word before answering
-                                    //this question>> the word will be added to his vocab with the strength of 0 because of his/her wrong answer
-                                    $student_new_word = new StudentsVocab;
-                                    $student_new_word->student_id = $user_id;
-                                    $student_new_word->word_id = $word->id;
-                                    $student_new_word->strength = 0;
-                                    $student_new_word->courses_learned_from = collect(["{$quiz->course_id}"]);
-                                    $student_new_word->save();
+
+                                switch ($question_previous_answer) {
+                                    case null:
+                                        if ($student_learned_word) { //in case the student had learned this word before answering this question>> the word strength will decrease -1
+                                            $student_learned_word->strength -= 1;
+                                            $student_learned_word->save();
+                                        } else {
+                                            //in case the student hasn't learned this word before answering
+                                            //this question>> the word will be added to his vocab with the strength of 0 because of his/her wrong answer
+                                            $student_new_word = new StudentsVocab;
+                                            $student_new_word->student_id = $user_id;
+                                            $student_new_word->word_id = $word->id;
+                                            $student_new_word->strength = 0;
+                                            $student_new_word->courses_learned_from = collect(["{$quiz->course_id}"]);
+                                            $student_new_word->save();
+                                        }
+                                    break;
+                                    case 1:
+                                        if ($student_learned_word) { //in case the student had learned this word before answering this question>> the word strength will decrease -1
+                                            $student_learned_word->strength -= 2;//the -2 is because the question previous answer was right and the word took -1 before, so -1 for reseting it to 0 and -1 for the wrong answer now
+                                            $student_learned_word->save();
+                                        }
+                                    break;
                                 }
+                                
                             }
                         }
 
@@ -826,20 +879,32 @@ class StudentsQuizzesController extends Controller
                                 $student_learned_rule = StudentsGrammarRule::where("student_id", $user_id)
                                     ->where("rule_id", $grammar_rule->id)
                                     ->first();
-                                if ($student_learned_rule) {
-                                    //in case the student has learned this rule before answering this question>> the rule strength will decrease -1 because of his/her wrong answer
-                                    $student_learned_rule->strength -= 1;
-                                    $student_learned_rule->save();
-                                } else {
-                                    //in case the student hasn't learned this rule before answering 
-                                    //this question>> the rule will be added to his grammar rules with the strength of 0 because of his/her wrong answer
-                                    $student_new_rule = new StudentsGrammarRule;
-                                    $student_new_rule->student_id = $user_id;
-                                    $student_new_rule->rule_id = $grammar_rule->id;
-                                    $student_new_rule->strength = 0;
-                                    $student_new_rule->courses_learned_from = collect(["{$quiz->course_id}"]);
-                                    $student_new_rule->save();
+                                switch ($question_previous_answer) {
+                                    case null:
+                                        if ($student_learned_rule) {
+                                            //in case the student has learned this rule before answering this question>> the rule strength will decrease -1 because of his/her wrong answer
+                                            $student_learned_rule->strength -= 1;
+                                            $student_learned_rule->save();
+                                        } else {
+                                            //in case the student hasn't learned this rule before answering 
+                                            //this question>> the rule will be added to his grammar rules with the strength of 0 because of his/her wrong answer
+                                            $student_new_rule = new StudentsGrammarRule;
+                                            $student_new_rule->student_id = $user_id;
+                                            $student_new_rule->rule_id = $grammar_rule->id;
+                                            $student_new_rule->strength = 0;
+                                            $student_new_rule->courses_learned_from = collect(["{$quiz->course_id}"]);
+                                            $student_new_rule->save();
+                                        }
+                                    break;
+                                    case 0:
+                                        if ($student_learned_rule) {
+                                            //in case the student has learned this rule before answering this question>> the rule strength will decrease -1 because of his/her wrong answer
+                                            $student_learned_rule->strength -= 2;//the -2 is because the question previous answer was right and the grammar rule took +1 before, so -1 for reseting it to 0 and -1 for the wrong answer now
+                                            $student_learned_rule->save();
+                                        }
+                                    break;
                                 }
+                                
                             }
                         }
 
@@ -1005,6 +1070,130 @@ class StudentsQuizzesController extends Controller
                         }
                         ################# End in case of wrong answer ######################
                     break;
+
+                    case "scrambled_words_question":
+                        //assign student's answers to a variable
+                        $student_answers = $request->student_answers;
+
+                        //Validation
+                        if(!$student_answers or !is_array($student_answers)){
+                            return ["error" => "There's somthing wrong with this answer."];
+                        }
+                        if(count($question->question->answers) != count($student_answers)){
+                            return ["error" => "There's somthing wrong with this answer."];
+                        }
+                        
+                        // get the questions right answers
+                        $right_answer = true;
+                        
+                        ################### right answer check ###############################
+                            //check: check if the student's answers are in right order
+                            
+                            for($i=0;$i < count($question->question->answers); $i++) {
+                                if ($question->question->answers[$i] != $student_answers[$i]) {
+                                    $right_answer = false;
+                                }
+                            }
+
+                        ################# End right answer check ##############################
+
+                        //in case of student's wrong answers>> the right above code will be ignored and the following will be returned 
+                        $response["success"] = 1; //this is to show that everything is OK and move to the next question
+
+                        
+                        
+                        if($right_answer){
+                            $question->answered_right = 1;
+                            //collect statistics of how many times this question has been answered right
+                            $question_details = $question->question;
+                            $question_details->answered_right_times += 1;
+                            $question_details->total_answered_times += 1;
+                            $question_details->save();
+
+                            //if quiz show_comments option is enabled>>send back the comments
+                            if ($quiz->show_comments == 1) {
+                                $response["right"] = "1";
+                                $response["comment"] = $question->question->comment_right;
+                            }
+                        }else{
+                            $question->answered_right = 0;
+                            //collect statistics of how many times this question has been answered right
+                            $question_details = $question->question;
+                            $question_details->total_answered_times += 1;
+                            $question_details->save();
+
+                            //if quiz show_comments option is enabled>>send back the comments
+                            if ($quiz->show_comments == 1) {
+                                $response["right"] = "0";
+                                $response["comment"] = $question->question->comment_wrong;
+                            }
+                        }
+                        
+                        //save student's answers
+                        $question->student_answers = $student_answers;
+                        $question->save();
+
+                        //check if the question has vocab and if the student studied them before>>if not, add them to the student with 0 strength
+                        if ($question->question->vocab) {
+                            foreach ($question->question->vocab as $word) {
+                                $student_learned_word = StudentsVocab::where("student_id", $user_id)
+                                    ->where("word_id", $word->id)
+                                    ->first();
+                                if ($student_learned_word) { //in case the student had learned this word before answering this question
+                                    
+                                    //increase or decrease word strength depending on the student's answer
+                                    if($right_answer){
+                                        $student_learned_word->strength += 1;
+                                    }else{
+                                        $student_learned_word->strength -= 1;
+                                    }
+                                    
+                                    $student_learned_word->save();
+                                } else {
+                                    //in case the student hasn't learned this word before answering
+                                    //this question>> the word will be added to his vocab
+                                    $student_new_word = new StudentsVocab;
+                                    $student_new_word->student_id = $user_id;
+                                    $student_new_word->word_id = $word->id;
+                                    //increase or decrease word strength depending on the student's answer
+                                    if($right_answer){
+                                        $student_new_word->strength = 1;
+                                    }else{
+                                        $student_new_word->strength = 0;
+                                    }
+                                    $student_new_word->courses_learned_from = collect(["{$quiz->course_id}"]);
+                                    $student_new_word->save();
+                                }
+                            }
+                        }
+
+                        //check if the question has grammar rules and if the student studied them before>>if not, add it to the student with 0 strength
+                        if ($question->question->grammar_rules) {
+                            foreach ($question->question->grammar_rules as $grammar_rule) {
+                                $student_learned_rule = StudentsGrammarRule::where("student_id", $user_id)
+                                    ->where("rule_id", $grammar_rule->id)
+                                    ->first();
+                                if ($student_learned_rule) {
+                                    //in case the student has learned this rule before answering this question>> the rule strength will decrease -1 because of his/her wrong answer
+                                    $student_learned_rule->strength -= 1;
+                                    $student_learned_rule->save();
+                                } else {
+                                    //in case the student hasn't learned this rule before answering 
+                                    //this question>> the rule will be added to his grammar rules with the strength of 0 because of his/her wrong answer
+                                    $student_new_rule = new StudentsGrammarRule;
+                                    $student_new_rule->student_id = $user_id;
+                                    $student_new_rule->rule_id = $grammar_rule->id;
+                                    $student_new_rule->strength = 0;
+                                    $student_new_rule->courses_learned_from = collect(["{$quiz->course_id}"]);
+                                    $student_new_rule->save();
+                                }
+                            }
+                        }
+
+                        //return response
+                        return $response;
+                        ################# End in case of wrong answer ######################
+                    break;
                 }
             } else {
                 return ["error" => "Oops! It seems that you haven't reserved this quiz yet."];
@@ -1031,10 +1220,12 @@ class StudentsQuizzesController extends Controller
             if ($quiz->course_id != $course->id) {
                 return ["error" => "Quiz Not Found"];
             }
+            
             //check if the student quiz reservation id is sent 
             if (!$request->student_quiz) {
                 return ["error" => "Something is missing!"];
             }
+
             //get the requested student quiz reservation
             $student_quiz = StudentsQuiz::where("student_id", $user_id)
                 ->where("quiz_id", $quiz->id)
@@ -1076,13 +1267,17 @@ class StudentsQuizzesController extends Controller
                                 $total_quiz_marks += $all_answers_count;
                             break;
                             
-                            default:
+                            case "multiple_choice_question":
+                            case "multiple_answer_question":
+                            case "true_false_question":
+                            case "scrambled_words_question":
                                 if($question->answered_right == 1){
                                     $collected_marks ++;
                                     $student_collected_points++;
                                 }
                                 $total_quiz_marks += 1;
                             break;
+
                         }
                         
 

@@ -1,4 +1,4 @@
-@extends('layouts.admin-master', ['video_player' => true])
+@extends('layouts.admin-master', ['video_player' => true, 'jquery_ui'=> true])
 
 @section('css')
     <style>
@@ -285,6 +285,41 @@
             text-align: center;
             border: 1px solid #eee;
         }
+        .sw-answers-container ol li:first-child {
+            border-top-left-radius: 25%;
+            border-bottom-left-radius: 25%;
+        }
+        .sortable li{
+            
+            padding:12px 6px; 
+            z-index:1; 
+            margin:20px 5px; 
+            transition:transform .2s;
+        }
+
+        .sortable:after {
+            clear:both;
+            content:'';
+            display:table;
+        }
+        .sw_answer {
+            padding: 3px 5px;
+            background-color: rgb(246, 219, 169);
+            margin: 5px;
+            border: 1px solid orange;
+        }
+        .sortable_placeholder{
+            padding: 10px;
+            background-color: rgb(207, 207, 198);
+            opacity:0.0;
+            transition:.2s height
+        }
+        .ui-sortable-helper {
+            transform:scale(.9)
+        }
+
+
+
 
         /****** End Results *****/
         @media (max-width: 767px) {
@@ -320,6 +355,12 @@
             }
         }
 
+        .results_question_row {
+            margin: 10px 0;
+            background-color: #edeef0;
+            border-radius: 2%;
+            padding: 10px 0;
+        }
     </style>
 @endsection
 
@@ -467,18 +508,82 @@
 
 @section('js')
     <script>
+        function sortable(selector) {
+            var startIndex, changeIndex, uiWidth;
+            $(selector).sortable({
+                'placeholder': 'sortable_placeholder',
+                forcePlaceholderSize: true,
+                start: function(e, ui) {
+
+                    startIndex = ui.placeholder.index();
+                    uiWidth = ui.item.outerWidth(true);//get offset incl margin
+
+                    ui.item.nextAll('li:not(.sortable_placeholder)').css({
+                        transform: 'translateX(' +uiWidth+ 'px)'
+                    });
+
+                    ui.placeholder.css({
+                        width: 0,
+                        padding: 0
+                    });
+                },
+                change: function(e, ui) {
+                    changeIndex = ui.placeholder.index();
+
+
+                    if (startIndex > changeIndex) {
+
+                        var slice = $(selector + ' li').slice(changeIndex, $(selector + ' li').length);
+
+                        slice.not('.ui-sortable-helper').each(function() {
+                            var item = $(this);
+                            item.css({
+                                background:'lightcoral',
+                                transform: 'translateX(' +uiWidth+ 'px)'
+                            });
+                        });
+
+                    } else if (startIndex < changeIndex) {
+
+                        var slice = $(selector + ' li').slice(startIndex, changeIndex);
+
+                        slice.not('.ui-sortable-helper').each(function() {
+                            var item = $(this);
+                            item.css({
+                                background: 'lightgreen',
+                                transform: 'translateX(0px)'
+                            });
+                        });
+                    }
+
+                    startIndex = changeIndex
+                },
+                stop: function(e, ui) {
+                    $('.ui-sortable-handle').css({
+                        background: 'lightblue',
+                        transform: 'translateX(0)'
+                    });
+                },
+                update: function (e, ui) {
+                    
+                }
+            });
+        }
+
         $(document).ready(function() {
             const player = new Plyr("#player", {
                 controls: ['play', 'progress'],
             });
+
             @if ($quiz->currentReservation)
                 function nextQuestion(next_question = null) {
-            
+                    
                     //{{-- define the data that will be sent --}}
                     var data = {
                         "_token" : '{{ csrf_token() }}',
                         "student_quiz": '{{ $quiz->currentReservation->id }}'
                     }
+
                     @if ($quiz->paginate_questions)
                         if(next_question){
                             var data = {
@@ -498,84 +603,98 @@
                         type: "post",
                         data: data,
                         success: function (response) {
-                    
-                        @if ($quiz->currentReservation->started_at && !$quiz->currentReservation->finished_at)
-                            $(".questions-nav-wrapper").show();
-                            $(".countdown-timer-wrapper").show();
-                            $(".progress").show();
-                        @endif
-                    
-                        if(!Array.isArray(response) && typeof response != 'object'){
-                            $(".question-wrapper").html(response);
-                            //{{-- Animate progress bar --}}
-                            var remaining_questions = $("#question").data("remainingq");
-                            var total_questions = $("#question").data("totalq");
-                            var answered_questions = total_questions - remaining_questions
-                            var progress = answered_questions / total_questions * 100;
-                            var audio = $("#question").data("audio");;
                             
-                            $("#progress_bar").attr("aria-valuenow", answered_questions)
-                            .attr("aria-valuemax", total_questions)
-                            .css('width', progress + "%");
-
-                            $(".progress span").html(answered_questions + " / " + total_questions);
-                            //{{-- Activate timer if needed --}}
-                            @if ($quiz->limited_time and $quiz->limited_time > 0)
-                                $('#countdown').countdownTimer($("#question").data("ftime"), function() {
-                                    nextQuestion();
-                                });
+                            @if ($quiz->currentReservation->started_at && !$quiz->currentReservation->finished_at)
+                                $(".questions-nav-wrapper").show();
+                                $(".countdown-timer-wrapper").show();
+                                $(".progress").show();
                             @endif
-
-                            //show or hide audio player
-                            if(audio != '' && audio != null){
-                                player.source = {
-                                    type: 'audio',
-                                    title: '',
-                                    sources: [
-                                        {
-                                            src: audio + "?token=" + moment().unix(),
-                                            type: "audio/mp3",
-                                        }
-                                    ],
-                                };
-                                $(".question-audio").show();
-                            }else{
-                                $(".question-audio").hide();
-                                player.pause();
-                                player.source = {
-                                    type: 'audio',
-                                    title: '',
-                                    sources: [],
-                                };
-                            }
                     
-                        }else{
-                            $(".question-wrapper").html(question_html);
-                            var Messages = response;
+                            if(!Array.isArray(response) && typeof response != 'object'){
+                                $(".question-wrapper").html(response);
+                                
+                                sortable('.sortable');
+                                //{{-- Animate progress bar --}}
+                                var remaining_questions = $("#question").data("remainingq");
+                                var total_questions = $("#question").data("totalq");
+                                var answered_questions = total_questions - remaining_questions
+                                var progress = answered_questions / total_questions * 100;
+                                var audio = $("#question").data("audio");;
+                                
+                                $("#progress_bar").attr("aria-valuenow", answered_questions)
+                                .attr("aria-valuemax", total_questions)
+                                .css('width', progress + "%");
+
+                                $(".progress span").html(answered_questions + " / " + total_questions);
+                                //{{-- Activate timer if needed --}}
+                                @if ($quiz->limited_time and $quiz->limited_time > 0)
+                                    $('#countdown').countdownTimer($("#question").data("ftime"), function() {
+                                        nextQuestion();
+                                    });
+                                @endif
+
+                                //show or hide audio player
+                                if(audio != '' && audio != null){
+                                    player.source = {
+                                        type: 'audio',
+                                        title: '',
+                                        sources: [
+                                            {
+                                                src: audio + "?token=" + moment().unix(),
+                                                type: "audio/mp3",
+                                            }
+                                        ],
+                                    };
+                                    $(".question-audio").show();
+                                }else{
+                                    $(".question-audio").hide();
+                                    player.pause();
+                                    player.source = {
+                                        type: 'audio',
+                                        title: '',
+                                        sources: [],
+                                    };
+                                }
                         
-                            for (var key in Messages) {
-                                if (key == "results"){//{{-- if there is no error --}}
-                                    getResults(Messages[key]);
-                                }else if (key == "error") {//{{-- if there is a handled error --}}
-                                    toastr.error(Messages[key]);
-                                }else {//{{-- if there is another validation error or an unhandeled one --}}
-                                    toastr.error(Messages[key]);
+                            }else{
+                                $(".question-wrapper").html(question_html);
+                                var Messages = response;
+                            
+                                for (var key in Messages) {
+                                    if (key == "results"){//{{-- if there is no error --}}
+                                        getResults(Messages[key]);
+                                    }else if (key == "error") {//{{-- if there is a handled error --}}
+                                        toastr.error(Messages[key]);
+                                    }else {//{{-- if there is another validation error or an unhandeled one --}}
+                                        toastr.error(Messages[key]);
+                                    }
                                 }
                             }
-                        }
+                        
                         },
                         error: function() {
-                        toastr.error("Failed to complete the process.");
+                            toastr.error("Failed to complete the process.");
                         }
                     });
                 }
             
                 //{{-- ######################## Check Question ######################## --}}
                 function checkQuestion(form){
+                    var data = form.serialize(); 
+
+                    //in case the question requires ordering items, we add the order of answers into sent data
+                    if($('.sw-answers-container').length == 1){
+                        data = {
+                            "_token": "{{csrf_token()}}",
+                            "_method": "POST",
+                            "student_answers": $(".sortable").sortable("toArray", {attribute: "data-value"}),
+                        }
+                    }
+                    
                     $.ajax({
                         url: form.attr("action"),
                         type: "post",
-                        data: form.serialize(),
+                        data: data,
                         success: function (Messages) {
                             for (var key in Messages) {
                                 if (key == "success"){//{{-- if there is no error --}}

@@ -85,6 +85,45 @@
                     </ol>
                 </div>
             @break
+
+            @case("scrambled_words_question")
+                <div class="sw-answers-container">
+                    <ol class="sortable d-flex flex-row justify-content-start p-2 ul-reset">
+                        @foreach ($answers as $answer)
+                            
+                            @if($next_question->with_answers)
+                                @if(is_array($next_question->student_answers) and count($next_question->student_answers) == count($answers) )
+                                    <li class="mb-2 sw_answer" data-value="{{$next_question->student_answers[$loop->iteration-1]}}" id="sw_answer_row_{{$loop->iteration}}">
+                                        {{-- <div class="row sw_answer_row_inputs" >
+                                            <div class="col-12 sw_answer_row_inputs_text">
+                                                <input type="text" id="sw_answer_{{$loop->iteration}}" value="{{$next_question->student_answers[$loop->iteration - 1]}}" name="sw_answers_texts[]" class="form-control sw-answer check-rtl-dir">
+                                            </div>
+                                        </div> --}}
+                                        {{$next_question->student_answers[$loop->iteration-1]}}
+                                    </li>
+                                @else
+                                    <li class="mb-2 sw_answer" id="sw_answer_row_{{$loop->iteration}}" data-value="{{$answer}}">
+                                        {{-- <div class="row sw_answer_row_inputs" >
+                                            <div class="col-12 sw_answer_row_inputs_text">
+                                                <input type="text" id="sw_answer_{{$loop->iteration}}" value="{{$answer}}" name="sw_answers_texts[]" class="form-control sw-answer check-rtl-dir">
+                                            </div>
+                                        </div> --}}
+                                        {{$answer}}
+                                    </li>
+                                @endif
+                                
+                            @else
+                                <li class="mb-2 sw_answer" id="sw_answer_row_{{$loop->iteration}}" data-value="{{$answer}}">
+                                    {{$answer}}
+                                </li>
+                                
+                            @endif
+                            
+                        @endforeach
+                    </ol>
+                </div>
+            @break
+
             @default
                 
         @endswitch

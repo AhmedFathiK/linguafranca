@@ -5,6 +5,7 @@
 @if ($jquery_ui)
 <!-- jQuery UI 1.12.1 -->
 <script src="{{ URL::asset('public/assets/plugins/jquery-ui/1.12.1/jquery-ui.min.js') }}"></script>
+<script src="{{ URL::asset('public/assets/plugins/jquery-ui/1.12.1/jquery.ui.touch-punch.min.js') }}"></script>
 @endif
 <!-- Bootstrap Bundle js -->
 <script src="{{ URL::asset('public/assets/plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>

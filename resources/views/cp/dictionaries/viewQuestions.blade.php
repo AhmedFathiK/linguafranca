@@ -173,7 +173,8 @@
                                                     placeholder="Enter the title of this question." required="required">
                                                 <span id="titleHelpBlock" class="form-text text-muted">This appears right
                                                     above the question text. You can write an explanation to what is
-                                                    requested to e done with the question.</span>
+                                                    requested to be done with the question.
+                                                </span>
                                             </div>
                                             <div class="form-group">
                                                 <label for="question_text" class="col-12 col-form-label">Question</label>
@@ -189,6 +190,7 @@
                                                     <option value="multiple_answer_question">Multiple Answer Question</option>
                                                     <option value="true_false_question">True False Question</option>
                                                     <option value="fill_in_blanks_question">Fill In The Blanks</option>
+                                                    <option value="scrambled_words_question">Scrambled Words</option>
                                                     {{-- <option value="matching_question">Matching Question</option>
                                                     <option value="order_sentences_question">Order Sentences Question</option>
                                                     <option value="order_words_question">Order Words Question</option> --}}
@@ -296,6 +298,27 @@
                                                 </div>
                                             {{--</fill_in_blanks_question>--}}
     
+                                            {{--<scrambled_words_question>--}}
+                                                <div id="scrambled_words_question" class="answers_type">
+                                                    <ol  class="row" style="width: 100%">
+                                                        <li class="col-12 mb-2 sw_answer_row" id="sw_answer_row_1" data-row="1">
+                                                            <div class="row sw_answer_row_inputs" >
+                                                                <div class="col-10 sw_answer_row_inputs_text">
+                                                                    <input type="text" id="sw_answer_1" value="" name="sw_answers_texts[]" class="form-control check-rtl-dir">
+                                                                </div>
+                                                            </div>
+                                                        </li>
+                                                        <li class="col-12 mb-2 sw_answer_row" id="sw_answer_row_2" data-row="2">
+                                                            <div class="row sw_answer_row_inputs" >
+                                                                <div class="col-10 sw_answer_row_inputs_text">
+                                                                    <input type="text" id="sw_answer_2" value="" name="sw_answers_texts[]" class="form-control check-rtl-dir">
+                                                                </div>
+                                                            </div>
+                                                        </li>
+                                                    </ol>
+                                                </div>
+                                            {{--</scrambled_words_question>--}}
+
                                             <button id="add_row" onclick="addAnswerRow()" type="button" class="btn-block btn btn-success">(+)</button>
                                         </div>
                                         
@@ -312,19 +335,6 @@
                                                     <label for="audio_type_upload" class="custom-control-label">Upload An Audio</label>
                                                 </div>
                                                 <div id="audio_preview">
-                                                    {{-- <audio id="track" style="display:none; " controls>
-                                                        <source src="" type="audio/mpeg" />
-                                                    </audio>
-
-                                                    <label for="audio">Current Audio</label>
-                                                    <div id="player-container">
-                                                        <div id="play-pause" class="play">Play</div>
-                                                    </div>
-                                                    
-                                                    <div class="custom-control custom-checkbox">
-                                                        <input type="checkbox" class="custom-control-input" id="delete_audio" value="1" name="delete_audio">
-                                                        <label class="custom-control-label" for="delete_audio">Delete Audio</label>
-                                                    </div> --}}
                                                     <audio id="player">
                                                         <source src="" type="audio/mp3" />
                                                     </audio>
@@ -675,7 +685,7 @@
                         break;
                     }
                     
-                    
+                    //show the fields of the selected type
                     $("#"+ $(this).val()).fadeIn();
                     
                     //{{--hide the add row buton in true/false question as it'll be useless--}}
@@ -1022,6 +1032,19 @@
                                                 }
                                                 count++;
                                             }
+                                        }else if(Messages['question']['type']['slug'] == "scrambled_words_question"){
+                                            
+                                            $('#scrambled_words_question').fadeIn();
+                                            $(".additional-row").remove(); //remove all of the other additional rows if existed and leave only the first 2 default rows
+                                            var count = 1;
+                                            for(answer_key in answers){
+                                                if(count<=2){ // check this to put the first two answers in the default existing inputs
+                                                    $("#sw_answer_"+count).val(answers[answer_key]);
+                                                }else{//add additional answers in new rows
+                                                    addAnswerRow(answers[answer_key]);
+                                                }
+                                                count++;
+                                            }
                                         }
                                     }else if (key == "error") {//{{--if there is a handeled error--}}
                                         toastr.error(Messages[key]);
@@ -1234,6 +1257,19 @@
                                                 }
                                                 count++;
                                             }
+                                        }else if(Messages['question']['type']['slug'] == "scrambled_words_question"){
+                                            
+                                            $('#scrambled_words_question').fadeIn();
+                                            $(".additional-row").remove(); //remove all of the other additional rows if existed and leave only the first 2 default rows
+                                            var count = 1;
+                                            for(answer_key in answers){
+                                                if(count<=1){ // check this to put the first two answers in the default existing inputs
+                                                    $("#sw_answer_"+count).val(answers[answer_key]);
+                                                }else{//add additional answers in new rows
+                                                    addAnswerRow(answers[answer_key]);
+                                                }
+                                                count++;
+                                            }
                                         }
                                     }else if (key == "error") {//{{--if there is a handeled error--}}
                                         toastr.error(Messages[key]);
@@ -1335,6 +1371,11 @@
                     var html = '<li id="fib_answer_row_'+nextRowIndex+'" class="col-12 mb-2 fib_answer_row additional-row" data-row="'+nextRowIndex+'"><div class="row fib_answer_row_inputs" > <div class="col-10 fib_answer_row_inputs_text"> <input type="text" id="fib_answer_'+nextRowIndex+'" value="' + answerTxt + '" name="fib_answers_texts[]" required class="form-control check-rtl-dir"> </div> <div class="col-2 text-center"> <a href="javascript:void(0)" class="delete-row"> <i style="color: red;" class="fas fa-trash-alt fa-2x"></i> </a> </div></div></li>'
                         $("#fill_in_blanks_question ol").append(html);
                     break;
+                    case "scrambled_words_question":
+                    var nextRowIndex = parseInt($("#scrambled_words_question ol .sw_answer_row").last().attr('data-row')) + 1;
+                    var html = '<li id="sw_answer_row_'+nextRowIndex+'" class="col-12 mb-2 sw_answer_row additional-row" data-row="'+nextRowIndex+'"><div class="row sw_answer_row_inputs" > <div class="col-10 sw_answer_row_inputs_text"> <input type="text" id="sw_answer_'+nextRowIndex+'" value="' + answerTxt + '" name="sw_answers_texts[]" required class="form-control check-rtl-dir"> </div> <div class="col-2 text-center"> <a href="javascript:void(0)" class="delete-row"> <i style="color: red;" class="fas fa-trash-alt fa-2x"></i> </a> </div></div></li>'
+                        $("#scrambled_words_question ol").append(html);
+                    break;
                 }
             }
 
@@ -1354,6 +1395,11 @@
                     case "fill_in_blanks_question":
                         if($("#fill_in_blanks_question .fib_answer_row").length>1){
                             $(event.target).closest('.fib_answer_row').remove();
+                        }
+                    break;
+                    case "scrambled_words_question":
+                        if($("#scrambled_words_question .sw_answer_row").length>2){
+                            $(event.target).closest('.sw_answer_row').remove();
                         }
                     break;
                 }
