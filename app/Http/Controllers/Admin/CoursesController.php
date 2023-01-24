@@ -287,6 +287,25 @@ class CoursesController extends Controller
             if($validator->fails()){
                 return $validator->errors();                    
             }
+            
+            //minimum number of in a row is not 0
+            if($request->max_absence_in_a_row > 0 and $request->max_absence_in_a_row < 2){
+                return ["error" => "The minimum number to enable max absence in a row is 2."];
+            }
+
+            //minimum number of in a row should be fewer than the maximum number
+            if($request->max_absence_in_a_row > 0 and $request->max_absence_in_a_row > $request->max_absence_times){
+                return ["error" => "Max absence times in a row must be fewer than the maximum number of absence times."];
+            }
+
+            //minimum number of in a row is not 0
+            if($request->max_apology_in_a_row > 0 and $request->max_apology_in_a_row < 2){
+                return ["error" => "The minimum number to enable max apology in a row is 2."];
+            }
+            //minimum number of in a row should be fewer than the maximum number
+            if($request->max_apology_in_a_row > 0 and $request->max_apology_in_a_row > $request->max_apology_times){
+                return ["error" => "Max apologies in a row must be fewer than the maximum number of apologies."];
+            }
             ##############################</validation of the form fields>############################
             
             ############################ <uploading & inserting the course's image>###################
@@ -455,6 +474,24 @@ class CoursesController extends Controller
                 $validator = Validator::make($request->all(), $rules,$messages);
                 if($validator->fails()){
                     return $validator->errors();
+                }
+                //minimum number of in a row is not 0
+                if($request->max_absence_in_a_row > 0 and $request->max_absence_in_a_row < 2){
+                    return ["error" => "The minimum number to enable max absence in a row is 2."];
+                }
+                
+                //minimum number of in a row should be fewer than the maximum number
+                if($request->max_absence_in_a_row > 0 and $request->max_absence_in_a_row > $request->max_absence_times){
+                    return ["error" => "Max absence times in a row must be fewer than the maximum number of absence times."];
+                }
+
+                //minimum number of in a row is not 0
+                if($request->max_apology_in_a_row > 0 and $request->max_apology_in_a_row < 2){
+                    return ["error" => "The minimum number to enable max apology in a row is 2."];
+                }
+                //minimum number of in a row should be fewer than the maximum number
+                if($request->max_apology_in_a_row > 0 and $request->max_apology_in_a_row > $request->max_apology_times){
+                    return ["error" => "Max apologies in a row must be fewer than the maximum number of apologies."];
                 }
             ##############################</validation of the form fields>############################
 

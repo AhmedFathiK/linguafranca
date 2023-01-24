@@ -309,6 +309,7 @@
                                         </tbody>
                                         <tfoot>
                                             <tr>
+                                                <th class="searchable">ID</th>
                                                 <th class="searchable">Course</th>
                                                 <th class="searchable">Group</th>
                                                 <th class="searchable">Level</th>

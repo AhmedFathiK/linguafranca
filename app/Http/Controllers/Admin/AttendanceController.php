@@ -300,21 +300,21 @@ class AttendanceController extends Controller
                         $max_apology_times      = $course->max_apology_times;
                         $max_apology_in_a_row   = $course->max_apology_in_a_row;
                     #2 get the last (max_apology_in_a_row number) attendace of the student
-                        $user_attendace_report  = Attendance::where('student_id' , '=' ,$attendance->student_id)
+                        $user_attendace_report  = Attendance::where('student_id', $attendance->student_id)
                                                             ->orderBy('day', 'desc')
                                                             ->limit($max_apology_in_a_row)
                                                             ->get();
                     #3 loop through atttendance to see if the student apologized in all of them so that the apology would be refused
                         $will_be_refused = true; 
                         foreach ($user_attendace_report as $attendance_day) {
-                            /* if any of the days states wasn't "Absent" the student will not be expelled  */
+                            /* if any of the days states wasn't "Apologized" the student apology will not be accepted  */
                             if($attendance_day->state != "Apologized"){
                                 $will_be_refused = false;
                             }
                         }
                     #4 refuse the student's apology if $will_be_refused = true and $max_absence_in_a_row is not 0
                         if(count($user_attendace_report) >= $max_apology_in_a_row){ // this is to avoid refusing the student's apology if he apologized in a row in all sessions but the number of sessions is fewer than $max_apology_in_a_row times
-                            if($will_be_refused == true and $max_apology_in_a_row > 0){
+                            if($will_be_refused == true and $max_apology_in_a_row > 0 and $course_user->apology_times > $max_apology_in_a_row){
                                 return ["error" => "The apology got refused beacuse of reaching the apologies in a row limit."];
                             }
                         }
@@ -380,7 +380,7 @@ class AttendanceController extends Controller
             }
 
             //start checking if the user will be expelled because of absense_times in a row or max absence times
-            #1 get the absence times in a row and max absence times from the course's info
+            #1 get the max absence times in a row and max absence times from the course's info
                 $max_absence_times      = $course->max_absence_times;
                 $max_absence_in_a_row   = $course->max_absence_in_a_row;
             #2 get the last (max_absence_in_a_row number) attendace of the student
@@ -399,7 +399,7 @@ class AttendanceController extends Controller
                         }
                     
                 #4 expell student if  $will_be_expelled = true and $max_absence_in_a_row is not 0
-                    if($will_be_expelled == true and $max_absence_in_a_row > 0){
+                    if($will_be_expelled == true and $max_absence_in_a_row > 0 and $course_user->absence_times >= $max_absence_in_a_row){
                         $course_user->state = "expelled";
                         $course_user->group_id = null;
                         $course_user->save();
@@ -418,7 +418,7 @@ class AttendanceController extends Controller
                 
             //check if the student reached his last session in his reserved course
             if ($group->level->level_order == $course_user->max_level->level_order) {
-                $last_session = GroupsTimeline::where('group_id', '=', $group->id)
+                $last_session = GroupsTimeline::where('group_id', $group->id)
                                                 ->orderBy('day', 'desc')
                                                 ->first();
                 if($last_session){
