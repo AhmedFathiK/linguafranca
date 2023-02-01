@@ -455,7 +455,7 @@ class LeadsController extends Controller
     public function followUp(Lead $lead)
     {
         ########################### <check_permissions> ############################
-        $hasAbility = hasAbility(["follow_up_leads", "edit_leads", "add_leads", "view_leads_history"], "get_all");
+        $hasAbility = hasAbility(["follow_up_leads", "edit_leads", "view_leads_history"], "get_all");
         //check permissions
         if(!$hasAbility['follow_up_leads'] and !$hasAbility['view_leads_history']){
             abort(403);
@@ -463,10 +463,16 @@ class LeadsController extends Controller
 
         //it will throw 404 in case the lead is not assigned to the current user (unless a supervisor)
         if(!$hasAbility['edit_leads']){
-            if (!$hasAbility['add_leads']) {//this permission is checked here for people with less superiority
-                if($lead->sales_employee_id != session()->get("user")){
-                    abort(404);
+            if (!$hasAbility['view_leads_history']) {//this permission is checked here for people with less superiority
+                if (!$hasAbility['follow_up_leads']) {//this permission is checked here for people with less superiority
+                    abort(403);
+                }else{
+                    if($lead->sales_employee_id != session()->get("user")){
+                        abort(404);
+                    }
                 }
+                
+                
             }
         }
         ############################### </check_permissions> ############################
