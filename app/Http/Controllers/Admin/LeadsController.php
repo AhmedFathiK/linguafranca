@@ -547,19 +547,20 @@ class LeadsController extends Controller
     public function showReportAjax(Lead $lead)
     {
         ############################### <check_permissions> ############################
-        $hasAbility = hasAbility(["view_leads_history", "edit_leads", "add_leads"], "get_all");
+        $hasAbility = hasAbility(["follow_up_leads", "view_leads_history", "edit_leads"], "get_all");
         
-        //check permissions
-        if(!$hasAbility['view_leads_history']){
-            return ["error" => "You don't have sufficient permissions to perform this action."];
-        }
 
         //it will throw 404 in case the lead is not assigned to the current user (unless a supervisor)
         if(!$hasAbility['edit_leads']){
-            if (!$hasAbility['add_leads']) {//this permission is checked here for people with less superiority
-                if($lead->sales_employee_id != session()->get("user")){
+            if (!$hasAbility['view_leads_history']) {//this permission is checked here for people with less superiority
+                if (!$hasAbility['follow_up_leads']) {//this permission is checked here for people with less superiority
                     return ["error" => "You don't have sufficient permissions to perform this action."];
+                }else{
+                    if($lead->sales_employee_id != session()->get("user")){
+                        return ["error" => "You don't have sufficient permissions to perform this action."];
+                    }
                 }
+                
             }
         }
         ############################### </check_permissions> ############################
