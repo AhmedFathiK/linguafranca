@@ -484,7 +484,7 @@
                             render: function ( data, type, row ) {
                                 var buttons = ''
                                     @if ($hasAbility["edit_leads"])
-                                        +'<a data-leadid="'+data+'" data-process="edit" data-toggle="modal" data-target="#addAndEditModal" href="javascript:void(0)" title="Edit The Course">'+
+                                        +'<a data-leadid="'+data+'" data-process="edit" data-toggle="modal" data-target="#addAndEditModal" href="javascript:void(0)" title="Edit The Lead">'+
                                             '<span class="fa-stack" style="vertical-align: top;">'+
                                                 '<i class="fas fa-circle fa-stack-2x"></i>'+
                                                 '<i  class="fas fa-edit fa-stack-1x"></i>'+
