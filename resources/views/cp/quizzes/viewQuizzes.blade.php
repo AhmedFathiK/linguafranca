@@ -50,6 +50,7 @@
                                     <th>#</th>
                                     <th class="searchable">Name</th>
                                     <th class="searchable">description</th>
+                                    <th class="searchable">Questions</th>
                                     <th class="searchable">Price</th>
                                     <th class="searchable">Course</th>
                                     <th class="searchable">Created by</th>
@@ -61,8 +62,13 @@
                                 @foreach ($quizzes as $quiz)
                                     <tr id="quiz_{{$quiz->id}}">
                                         <td>{{ $index++ }}</td>
-                                        <td>{{ $quiz['name'] }}</td>
+                                        <td>
+                                            <a href="{{route('show.quiz', ['quiz'=> $quiz->id])}}">
+                                                {{ $quiz['name'] }}
+                                            </a>
+                                        </td>
                                         <td>{{ $quiz->description }}</td>
+                                        <td>{{ count($quiz->questions) }}</td>
                                         <td>{{ $quiz->price }}</td>
                                         <td>{{ $quiz->course->name }}</td>
                                         <td>
@@ -72,19 +78,16 @@
                                         </td>
                                         
                                         <td class="actionsIcons">
-                                            <a href="{{route('show.quiz', ['quiz'=> $quiz->id])}}">
-                                                <i style="color: dodgerblue;" class="fas fa-eye fa-2x"></i>
-                                            </a>
                                             @if ($hasAbility['edit_quizzes'] or $hasAbility['extend_quizzes'] and $quiz->creator_id == session()->get('user') and $quiz->native != 1)
                                                 <a href="{{route('edit.quiz', ['quiz'=> $quiz->id])}}">
-                                                    <i style="color: rgb(73, 192, 89); " class="fas fa-edit fa-2x"></i>
+                                                    <i style="color: rgb(255, 128, 0); " class="fas fa-edit fa-2x"></i>
                                                 </a>
                                             @endif
 
                                             @if ($hasAbility['delete_quizzes'] or $hasAbility['extend_quizzes'] and $quiz->creator_id == session()->get('user') and $quiz->native != 1)
-                                            <a href="javascript:void(0)" data-toggle="modal" data-target="#deleteModal" data-quizid="{{$quiz['id']}}">
-                                                <i style="color: red;" class="fas fa-trash-alt fa-2x"></i>
-                                            </a>
+                                                <a href="javascript:void(0)" data-toggle="modal" data-target="#deleteModal" data-quizid="{{$quiz['id']}}">
+                                                    <i style="color: red;" class="fas fa-trash-alt fa-2x"></i>
+                                                </a>
                                             @endif
                                         </td>
 
@@ -98,6 +101,7 @@
                                     <th>#</th>
                                     <th class="searchable">Name</th>
                                     <th class="searchable">description</th>
+                                    <th class="searchable">Questions</th>
                                     <th class="searchable">Price</th>
                                     <th class="searchable">Course</th>
                                     <th class="searchable">Created by</th>
@@ -112,31 +116,33 @@
             </div>
         </div>
         @if ($hasAbility['delete_quizzes'])
-        <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="exampleModalLabel">Delete</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-                    <div class="modal-body">
-                        Are you sure you want to delete the quiz?
-                    </div>
-                    <div class="modal-footer">
-                        <button id="close_modal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                        <form method="POST" >
-                            @method('DELETE')
-                            @csrf
-                            <input type="hidden" id="quiz_id" name="quiz_id">
-                            <button id="confirm_deletion" type="button" class="btn btn-danger" onclick="delete_quiz()">Delete</button>
-                        </form>
+            <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="exampleModalLabel">Delete</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            Are you sure you want to delete the quiz?
+                        </div>
+                        <div class="modal-footer">
+                            <button id="close_modal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                            <form method="POST" >
+                                @method('DELETE')
+                                @csrf
+                                <input type="hidden" id="quiz_id" name="quiz_id">
+                                <button id="confirm_deletion" type="button" class="btn btn-danger" onclick="delete_quiz()">Delete</button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
         @endif
+        
+        
     </div><!-- /.content-container -->
     <!-- /.content -->
 @endsection
@@ -167,36 +173,38 @@
         table.buttons().container().appendTo('.table-buttons');
         
         @if ($hasAbility['delete_quizzes'])
-        $('#deleteModal').on('show.bs.modal', function (event) {
-            var button = $(event.relatedTarget); // Button that triggered the modal
-            var quiz_id = button.data('quizid'); // Extract info from data-* attributes
-            var modal = $(this);
-            modal.find('.modal-footer #quiz_id').val(quiz_id);
-            modal.find('form').attr('action', '/admincp/quizzes/' + quiz_id);
-        })
-        function delete_quiz(){
-            $( 'button[type=submit], input[type=submit]' ).prop( 'disabled', true );
-			$( 'button[type=submit], input[type=submit]' ).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
-            $.ajax({
-                url:"/admincp/quizzes/" + $("#quiz_id").val(),
-                type: 'post',
-                data: {
-                    '_token':'{{csrf_token()}}',
-                    '_method': 'DELETE'
-                    },
-                success: function(response){
-                    var rowID = $("#quiz_id").val()
-                    $("#close_modal").click();
-                    $('#quiz_'+rowID).fadeOut('slow', function(){
-                        var table = $('#quizzes').DataTable();
-                        table.row('#quiz_'+rowID).remove().draw();
-                    });
-                    
-                    
-                }
-            });
-        }
+            $('#deleteModal').on('show.bs.modal', function (event) {
+                var button = $(event.relatedTarget); // Button that triggered the modal
+                var quiz_id = button.data('quizid'); // Extract info from data-* attributes
+                var modal = $(this);
+                modal.find('.modal-footer #quiz_id').val(quiz_id);
+                modal.find('form').attr('action', '/admincp/quizzes/' + quiz_id);
+            })
+            function delete_quiz(){
+                $( 'button[type=submit], input[type=submit]' ).prop( 'disabled', true );
+                $( 'button[type=submit], input[type=submit]' ).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                $.ajax({
+                    url:"/admincp/quizzes/" + $("#quiz_id").val(),
+                    type: 'post',
+                    data: {
+                        '_token':'{{csrf_token()}}',
+                        '_method': 'DELETE'
+                        },
+                    success: function(response){
+                        var rowID = $("#quiz_id").val()
+                        $("#close_modal").click();
+                        $('#quiz_'+rowID).fadeOut('slow', function(){
+                            var table = $('#quizzes').DataTable();
+                            table.row('#quiz_'+rowID).remove().draw();
+                        });
+                        
+                        
+                    }
+                });
+            }
         @endif
+
+        
     </script>
 @endsection
 {{-- @section('body-classes',

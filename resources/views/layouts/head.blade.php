@@ -43,7 +43,10 @@
     <!---Jquery text css-->
     <link href="{{URL::asset('public/assets/plugins/jquery-comments/css/jquery-comments.css')}}" rel="stylesheet" />
 @endif
-
+{{-- 
+    bootstrap 5
+    <link href="{{ URL::asset('public/assets/css/bootstrap.min.css') }}" rel="stylesheet">
+ --}}
 @if (App::isLocale('ar'))
     <!-- Sidemenu css -->
     <link rel="stylesheet" href="{{ URL::asset('public/assets/css-rtl/sidemenu.css') }}">

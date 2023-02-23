@@ -25,6 +25,11 @@ class Quiz extends Model
         $this->attributes['unlocked_by'] = json_encode($value);
     }
 
+    public function sections()
+    {
+        return $this->hasMany(QuizzesSection::class)->orderBy("id", "ASC");
+    }
+    
     public function questions()
     {
         return $this->hasMany(QuizzesQuestions::class)->orderBy("id", "ASC");

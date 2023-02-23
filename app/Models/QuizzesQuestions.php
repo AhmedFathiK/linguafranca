@@ -13,4 +13,9 @@ class QuizzesQuestions extends Model
     {
         return $this->belongsTo(Question::class);
     }
+    
+    public function section()
+    {
+        return $this->belongsTo(QuizzesSection::class);
+    }
 }

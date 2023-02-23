@@ -327,7 +327,7 @@ function themeRTL($letter){
         switch ($letter) {
             case 'r':
                 return "l";
-                break;
+            break;
             
             case 'l':
                 return "r";

@@ -789,7 +789,6 @@
                 $(document).on('show.bs.modal','#questionModal', function (event) {
                     var button = $(event.relatedTarget); // Button that triggered the modal
                     var modal = $(this);
-                    var row = $("#question_" + question_id);
                     $("#audio_preview").hide(); //{{--hide audio player until data loads (if there's an audio it will show again after loading)--}}
                     if(button.data('process') == "new"){
                         $("#question").trigger("reset");

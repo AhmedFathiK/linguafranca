@@ -64,10 +64,16 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::get('/{quiz}', [QuizzesController::class, 'show'])->name('show.quiz');
         Route::get('/{quiz}/edit', [QuizzesController::class, 'edit'])->name('edit.quiz');
         Route::patch('/{quiz}', [QuizzesController::class, 'update'])->name('update.quiz');
+        Route::post('/{quiz}/sections/{search?}', [QuizzesController::class, 'getQuizSectionsAjax'])->name('get.quiz.sections');
+        Route::post('/{quiz}/add-section', [QuizzesController::class, 'storeQuizSection'])->name('store.quiz.section');
+        Route::delete('/{quiz}/delete-section', [QuizzesController::class, 'deleteQuizSection'])->name('delete.quiz.section');
+        Route::post('/{quiz}/questions', [QuizzesController::class, 'getQuizQuestionsAjax'])->name('get.quiz.questions.ajax');
+        Route::patch('/{quiz}/questions/change-section', [QuizzesController::class, 'bulkQuestionsSectionChange'])->name('bulk.quiz.questions.section.change');
+        Route::post('/{quiz}/questions-with-all-other-questions/{section?}', [QuizzesController::class, 'showQuestionsSortedByQuestionsAddedToQuiz'])->name('get.quiz.questions.with.all.other.questions');
         Route::delete('/{quiz}', [QuizzesController::class, 'destroy'])->name('delete.quiz');
         Route::patch('/{student_quiz?}/addon-marks', [QuizzesController::class, 'updateStudentQuizAddonMarks'])->name('update.student.quiz.addon.marks');
         Route::patch('/{student_quiz?}/update-state/{state}', [QuizzesController::class, 'updateStudentQuizState'])->name('update.student.quiz.state');
-        Route::post('/{quiz}/question/{question}', [QuizzesController::class, 'questions'])->name('add.quiz.question');
+        Route::post('/{quiz}/question/{question}/{section?}', [QuizzesController::class, 'addOrRemoveQestionsToQuiz'])->name('add.quiz.question');
     });
     ###################################### End Quizzes #######################################
 
@@ -79,7 +85,6 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::get('/create', [QuestionsController::class, 'create'])->name('create.question');
         Route::post('/', [QuestionsController::class, 'store'])->name('store.question');
         Route::get('/{question}', [QuestionsController::class, 'show'])->name('show.question');
-        Route::get('/{question}/edit', [QuestionsController::class, 'edit'])->name('edit.question');
         Route::patch('/{question?}', [QuestionsController::class, 'update'])->name('update.question');
         Route::delete('/{question}', [QuestionsController::class, 'destroy'])->name('delete.question');
     });

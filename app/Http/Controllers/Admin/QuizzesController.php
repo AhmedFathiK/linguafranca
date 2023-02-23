@@ -12,6 +12,7 @@ use App\Models\Notification;
 use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\QuizzesQuestions;
+use App\Models\QuizzesSection;
 use App\Models\Receipt;
 use App\Models\StudentsQuiz;
 use App\Models\StudentsQuizzesQuestion;
@@ -19,6 +20,8 @@ use App\Models\StudentsReport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use stdClass;
 
 class QuizzesController extends Controller
 {
@@ -240,13 +243,23 @@ class QuizzesController extends Controller
      */
     public function show(Quiz $quiz)
     {
-        //check permissions
-        $hasAbility = hasAbility(['edit_quizzes', 'extend_quizzes'], 'get_all');
-
-        if(!$hasAbility['edit_quizzes'] and !$hasAbility['extend_quizzes']){
-            abort(403);
+        //////////////////////// <check_permissions>///////////////////
+        $hasAbility = hasAbility(["edit_quizzes", "extend_quizzes"], "get_all");
+        $allowed = true;
+        if(!$hasAbility['edit_quizzes']){
+            if(!$hasAbility['extend_quizzes']){
+                $allowed = false;
+            }else{
+                if($quiz->creator_id != session()->get('user') or $quiz->native == "1"){
+                    $allowed = false;
+                }
+            }
         }
 
+        if(!$allowed){
+            abort(403);
+        }
+        ///////////////////////// </check_permissions> ////////////////
         $questions= Question::select('questions.*', 'quizzes_questions.question_id')
         ->leftJoin('quizzes_questions' ,function($join) use ($quiz){
             $join->on('questions.id', '=', 'quizzes_questions.question_id')
@@ -254,9 +267,133 @@ class QuizzesController extends Controller
         })
         ->orderBy('quizzes_questions.id', 'DESC')
         ->get();
-        $hasAbility['edit_quizzes'] = hasAbility('edit_quizzes');
-        $index = 1;
-        return view('cp.quizzes.showQuiz', compact('questions', 'hasAbility', 'index', 'quiz'));
+        return view('cp.quizzes.showQuiz', compact('questions', 'hasAbility', 'quiz'));
+    }
+
+    /**
+     * Show questions sorted byquestions added to a certain quiz.
+     *
+     * @param  \App\Models\Quiz  $quiz
+     * @return \Illuminate\Http\Response
+     */
+    public function showQuestionsSortedByQuestionsAddedToQuiz(Request $request, Quiz $quiz, $section = null)
+    {
+        
+        #################### <check_permissions> ##################
+            $hasAbility = hasAbility(["edit_quizzes", "extend_quizzes"], "get_all");
+            $allowed = true;
+            if(!$hasAbility['edit_quizzes']){
+                if(!$hasAbility['extend_quizzes']){
+                    $allowed = false;
+                }else{
+                    if($quiz->creator_id != session()->get('user') or $quiz->native == "1"){
+                        $allowed = false;
+                    }
+                }
+            }
+
+            if(!$allowed){
+                abort(403);
+            }
+        #################### </check_permissions> #################
+
+        ####################### Validation ############################
+        //check if the user manipulated datatable page length input to get results more than 100 per page
+        $length = $request->length;
+        if ($length > 100) {
+            $length = 100;
+        }elseif ($length == -1) {
+            $length = PHP_INT_MAX;
+        }
+        ###################### End Validation #########################
+
+        #################  <questions_with_filter> #####################
+        $global_search_value = $request->search["value"];
+        
+        $query = Question::query();
+        $query->select('questions.*', 'quizzes_questions.question_id', 'quizzes_questions.section_id', 'quizzes_questions.id as quiz_question_id')
+        ->leftJoin('quizzes_questions' ,function($join) use ($quiz){
+            $join->on('questions.id', 'quizzes_questions.question_id')
+            ->where('quizzes_questions.quiz_id', $quiz->id);
+        });
+
+        //filter per section to show a specific sections's questions along with the questions not added to the quiz
+        if($section and $section != "no-section"){
+            $section = QuizzesSection::findOrFail($section);
+            $query->where(function ($q) use ($section){
+                $q->where("quizzes_questions.section_id", $section->id)->orWhere("quizzes_questions.section_id", null);
+            });
+        }elseif($section == "no-section"){
+            $query->where(function ($q){
+                $q->where("quizzes_questions.section_id", null);
+            });
+        }
+
+        $filtered_questions = $query->where(function ($query) use ($global_search_value) {
+            $query->Where(DB::raw('COALESCE(questions.title, "")'), "like", "%$global_search_value%")
+                ->orWhere(DB::raw('COALESCE(regexp_replace(questions.question, "<[^>]*>", ""), "")'), "like", "%$global_search_value%")
+                ->orWhere(DB::raw('COALESCE(questions.type, "")'), "like", "%$global_search_value%");
+        })
+        ->skip($request->start)
+        ->take($length)
+        ->with("creator:id,first_name,surname")
+        ->with("updated_user:id,first_name,surname")
+        ->orderByRaw("ISNULL(quiz_question_id), quiz_question_id ASC") //get nulls last so that the quiz's questions appear first
+        ->get();
+
+        #################  </questions_with_filter> #################
+        
+        ################# <pagination_info> ##########################
+        $total_questions_count = Question::select('questions.id', 'quizzes_questions.question_id', 'quizzes_questions.section_id', 'quizzes_questions.id as quiz_question_id')
+        ->leftJoin('quizzes_questions' ,function($join) use ($quiz){
+            $join->on('questions.id', 'quizzes_questions.question_id')
+            ->where('quizzes_questions.quiz_id', $quiz->id);
+        });
+
+        $filtered_questions_count = Question::query()->select('questions.*', 'quizzes_questions.question_id', 'quizzes_questions.section_id', 'quizzes_questions.id as quiz_question_id')
+        ->leftJoin('quizzes_questions' ,function($join) use ($quiz){
+            $join->on('questions.id', 'quizzes_questions.question_id')
+            ->where('quizzes_questions.quiz_id', $quiz->id);
+        });
+
+        //filter per section to show a specific sections's questions along with the questions not added to the quiz
+        if($section and $section != "no-section"){
+            $filtered_questions_count->where(function ($q) use ($section){
+                $q->where("quizzes_questions.section_id", $section->id)->orWhere("quizzes_questions.section_id", null);
+            });
+            $total_questions_count->where(function ($q) use ($section){
+                $q->where("quizzes_questions.section_id", $section->id)->orWhere("quizzes_questions.section_id", null);
+            });
+        }elseif($section == "no-section"){
+            $filtered_questions_count->where(function ($q){
+                $q->where("quizzes_questions.section_id", null);
+            });
+            $total_questions_count->where(function ($q) use ($section){
+                $q->where("quizzes_questions.section_id", null);
+            });
+        }
+
+        $total_questions_count = $total_questions_count->count();
+        $filtered_questions_count = $filtered_questions_count->where(function ($query) use ($global_search_value) {
+            $query->Where(DB::raw('COALESCE(questions.title, "")'), "like", "%$global_search_value%")
+                ->orWhere(DB::raw('COALESCE(regexp_replace(questions.question, "<[^>]*>", ""), "")'), "like", "%$global_search_value%")
+                ->orWhere(DB::raw('COALESCE(questions.type, "")'), "like", "%$global_search_value%");
+        })
+        ->count();
+        ################# </pagination_info> ########################
+
+        $response_for_datatables = new stdClass;
+        $response_for_datatables->draw = $request->draw;
+        $response_for_datatables->recordsTotal = $total_questions_count;
+        if($filtered_questions_count == $total_questions_count){
+            $response_for_datatables->recordsFiltered = $total_questions_count;
+        }elseif ($filtered_questions_count < $total_questions_count) {
+            $response_for_datatables->recordsFiltered = $filtered_questions_count;
+        }else{
+            $response_for_datatables->recordsFiltered = $total_questions_count;
+        }
+        $response_for_datatables->data = $filtered_questions;
+        return $response_for_datatables;
     }
 
     /**
@@ -417,7 +554,7 @@ class QuizzesController extends Controller
      * @param  \App\Models\Quiz  $quiz
      * @return \Illuminate\Http\Response
      */
-    public function questions(Quiz $quiz, Question $question)
+    public function addOrRemoveQestionsToQuiz(Quiz $quiz, Question $question, QuizzesSection $section = null)
     {
         //check if the user isn't allowed to edit quizzes
         //check permissions
@@ -441,20 +578,27 @@ class QuizzesController extends Controller
         if($quiz->native == 1 and $question->native != 1){
             return ["error" => 'You can\'t add a non-native question to a native quiz'];
         }
+
+        if($section and $section->quiz_id != $quiz->id){
+            return ["error" => 'Section not found.'];
+        }
         ######################## <insert_question_into_quiz> ########################
         try {
-            $sameQuestionCount  =   QuizzesQuestions::where('question_id', '=', $question->id)
-                                                    ->where('quiz_id','=',$quiz->id)
+            $sameQuestionCount  =   QuizzesQuestions::where('question_id', $question->id)
+                                                    ->where('quiz_id', $quiz->id)
                                                     ->count();
             if($sameQuestionCount > 0){
-                QuizzesQuestions::where('question_id', '=', $question->id)
-                                ->where('quiz_id','=',$quiz->id)
+                QuizzesQuestions::where('question_id', $question->id)
+                                ->where('quiz_id', $quiz->id)
                                 ->delete();
                 return ['removed'=>'Removed successfully'];
             }else{
                 $quiz_question = new QuizzesQuestions;
                 $quiz_question->quiz_id = $quiz->id;
                 $quiz_question->question_id = $question->id;
+                if($section){
+                    $quiz_question->section_id = $section->id;
+                }
                 $quiz_question->save();
                 return ['added'=> 'Added successfully'];
             }
@@ -701,7 +845,7 @@ class QuizzesController extends Controller
             case 'finish':
                 //calculate results
                 $student_quiz_controller = new StudentsQuizzesController;
-                $request->student_quiz = $student_quiz->id;
+                $request->merge(["student_quiz"=> $student_quiz->id]);
                 try {
                     $student_quiz_controller->showResults($request, $student_quiz->course, $student_quiz->quiz);
                     if(!$student_quiz->started_at){
@@ -722,7 +866,161 @@ class QuizzesController extends Controller
         }
     }
 
+    public function getQuizSectionsAjax(Request $request, Quiz $quiz, $search = "")
+    {
+        $hasAbility = hasAbility("view_quizzes");
+        $allowed = true;
+        if(!$hasAbility) {
+            $allowed = false;
+        }
 
+        if(!$allowed){
+            return ["error" => "You don't have sufficient permissions to perform this action."];
+        }
+
+        $sections = QuizzesSection::where("quiz_id", $quiz->id)->where("name", "like", "%$search%")->get();
+        foreach ($sections as  $section) {
+            $section->text = $section->name;
+        }
+        return $sections;
+    }
+
+    public function storeQuizSection(Request $request, Quiz $quiz)
+    {
+        $hasAbility = hasAbility(["edit_quizzes", "extend_quizzes"], "get_all");
+        $allowed = true;
+        if(!$hasAbility['edit_quizzes']){
+            if(!$hasAbility['extend_quizzes']){
+                $allowed = false;
+            }else{
+                if($quiz->creator_id != session()->get('user') or $quiz->native == "1"){
+                    $allowed = false;
+                }
+            }
+        }
+
+        if(!$allowed){
+            return ["error" => "You don't have sufficient permissions to perform this action."];
+        }
+
+        ############################### <validation_of_the_form_fields> ############################
+        $rules = $this->getRules('storeAndUpdateSection');
+        $messages = $this->getMessages('storeAndUpdateSection');
+        $validator = Validator::make($request->all(), $rules,$messages);
+        if($validator->fails()){
+            return $validator->errors();
+        }
+        ##############################</validation_of_the_form_fields>############################
+        
+        $section = new QuizzesSection;
+        $section->name = $request->section_name;
+        $section->description = $request->section_description;
+        $section->quiz_id = $quiz->id;
+        
+        try {
+            $section->save();
+            return ["success" => "Section Created Successfully."];
+        } catch (\Exception $ex) {
+            //throw $ex;
+            return ["error" => "Something went wrong."];
+        }
+    }
+
+    public function getQuizQuestionsAjax(Request $request, Quiz $quiz)
+    {
+        $hasAbility = hasAbility(["edit_quizzes", "extend_quizzes"], "get_all");
+        $allowed = true;
+        if(!$hasAbility['edit_quizzes']){
+            if(!$hasAbility['extend_quizzes']){
+                $allowed = false;
+            }else{
+                if($quiz->creator_id != session()->get('user') or $quiz->native == "1"){
+                    $allowed = false;
+                }
+            }
+        }
+
+        if(!$allowed){
+            return ["error" => "You don't have sufficient permissions to perform this action."];
+        }
+
+        return QuizzesQuestions::where("quiz_id", $quiz->id)->with("question")->with("section")->get();
+    }
+
+   
+
+    public function bulkQuestionsSectionChange(Request $request, Quiz $quiz)
+    {
+        $hasAbility = hasAbility(["edit_quizzes", "extend_quizzes"], "get_all");
+        $allowed = true;
+        if(!$hasAbility['edit_quizzes']){
+            if(!$hasAbility['extend_quizzes']){
+                $allowed = false;
+            }else{
+                if($quiz->creator_id != session()->get('user') or $quiz->native == "1"){
+                    $allowed = false;
+                }
+            }
+        }
+
+        if(!$allowed){
+            return ["error" => "You don't have sufficient permissions to perform this action."];
+        }
+
+        ############################### <validation_of_the_form_fields> ############################
+            $rules = $this->getRules('bulkQuestionsSectionChange', ["quiz_id" => $quiz->id]);
+            $messages = $this->getMessages('bulkQuestionsSectionChange');
+            $validator = Validator::make($request->all(), $rules,$messages);
+            if($validator->fails()){
+                return $validator->errors();
+            }
+        ##############################</validation_of_the_form_fields>############################
+            try {
+                QuizzesQuestions::whereIn("id", $request->questions_ids)->update(["section_id" => $request->section_id]);
+                return ["success"=> "Moved Successfully."];
+            } catch (\Throwable $th) {
+                return ["error" => "Something went wrong."];
+            }
+    }
+
+    public function deleteQuizSection(Request $request, Quiz $quiz)
+    {
+        $hasAbility = hasAbility(["edit_quizzes", "extend_quizzes"], "get_all");
+        $allowed = true;
+        if(!$hasAbility['edit_quizzes']){
+            if(!$hasAbility['extend_quizzes']){
+                $allowed = false;
+            }else{
+                if($quiz->creator_id != session()->get('user') or $quiz->native == "1"){
+                    $allowed = false;
+                }
+            }
+        }
+
+        if(!$allowed){
+            return ["error" => "You don't have sufficient permissions to perform this action."];
+        }
+
+        ############################### <validation_of_the_form_fields> ############################
+            $rules = $this->getRules('deleteQuizSection', ["quiz_id" => $quiz->id]);
+            $messages = $this->getMessages('deleteQuizSection');
+            $validator = Validator::make($request->all(), $rules,$messages);
+            if($validator->fails()){
+                return $validator->errors();
+            }
+        ##############################</validation_of_the_form_fields>############################
+            try {
+                DB::transaction( function () use($request)
+                {
+                    QuizzesQuestions::where("section_id", $request->section_id)->update(["section_id" => null]);
+                    QuizzesSection::find($request->section_id)->delete();
+                });
+                
+                return ["success"=> "Deleted Successfully."];
+            } catch (\Throwable $th) {
+                return ["error" => "Something went wrong."];
+            }
+    }
     /**
      * 
      * Get the forms validation rules by method name.
@@ -763,7 +1061,37 @@ class QuizzesController extends Controller
                     'addon_marks'    =>  "required|numeric|min:0|max:$quiz_max_addon_marks",
                 ];
                 return $rules;
-                break;
+            break;
+            case "storeAndUpdateSection":
+                $rules = [
+                    'section_name'    =>  "required|max:255",
+                ];
+                return $rules;
+            break;
+            case "bulkQuestionsSectionChange":
+                $rules = [
+                    'questions_ids' => [ 
+                        'array',
+                        Rule::exists('quizzes_questions', 'id')->where("quiz_id", $info["quiz_id"])
+                    ],
+                    'section_id' => [ 
+                        'nullable',
+                        'numeric',
+                        Rule::exists('quizzes_sections', 'id')->where("quiz_id", $info["quiz_id"])
+                    ]
+                ];
+                return $rules;
+            break;
+            case "deleteQuizSection":
+                $rules = [
+                    'section_id' => [ 
+                        'required',
+                        'numeric',
+                        Rule::exists('quizzes_sections', 'id')->where("quiz_id", $info["quiz_id"])
+                    ]
+                ];
+                return $rules;
+            break;
         }    
     }
 
@@ -793,7 +1121,23 @@ class QuizzesController extends Controller
             break;
             case "updateStudentQuizAddonMarks":
                 return $messages = [];
-                break;
+            break;
+            case "storeAndUpdateSection":
+                return $messages = [
+                    
+                ];
+            break;
+            case "bulkQuestionsSectionChange":
+                return $messages = [
+                    'questions_ids.exists'      => "The selected questions are invalid.",
+                    'section_id.exists'         => "The selected section is invalid."
+                ];
+            break;
+            case "deleteQuizSection":
+                return $messages = [
+                    'section_id.exists'         => "The selected section is invalid."
+                ];
+            break;
         }
     }
 }

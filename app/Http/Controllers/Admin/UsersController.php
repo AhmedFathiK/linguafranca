@@ -515,7 +515,7 @@ class UsersController extends Controller
         if ($request->password) {
             $info['password_required'] = true;
         } else {
-            $request->password = "12345678";
+            $request->merge(["password"=> "12345678"]);
         }
 
         if ($hasAbility['assign_roles']) {

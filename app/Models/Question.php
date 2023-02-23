@@ -32,7 +32,7 @@ class Question extends Model
         foreach ($results as $result) {
             $result->text =  $result->word; // for the compatiblity with select2
         }
-       
+        
         return $results;
     }
     public function setVocabAttribute($value)

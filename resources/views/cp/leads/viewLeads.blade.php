@@ -787,7 +787,7 @@
                             $("#AddAndEditModalSubmitBtn").html("Update");
                         @endif
                     }
-                })
+                });
 
                 $('#bulkEditBtn').on('click', function(event) {
                     var selected_leads = table.rows( { selected: true } ).data().pluck("id").toArray();
@@ -797,7 +797,7 @@
                         $('#bulkEditModal').modal('show'); 
                         $("#leads_ids").val(selected_leads);
                     }
-                })
+                });
                 
                 
             //{{--############################# </submit_lead_data> #############################--}}
