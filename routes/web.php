@@ -161,4 +161,5 @@ Route::get('/test', function (Request $request) {
         $question->tags = $ids;
         $question->save();
     }
+    return "All is Done";
 })->name("test");
