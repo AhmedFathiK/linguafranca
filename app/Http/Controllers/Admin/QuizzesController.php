@@ -8,6 +8,7 @@ use App\Models\Course;
 use App\Models\CoursesUser;
 use App\Models\File;
 use App\Models\FinancialTransaction;
+use App\Models\GrammarRule;
 use App\Models\Notification;
 use App\Models\Question;
 use App\Models\Quiz;
@@ -17,6 +18,8 @@ use App\Models\Receipt;
 use App\Models\StudentsQuiz;
 use App\Models\StudentsQuizzesQuestion;
 use App\Models\StudentsReport;
+use App\Models\Tag;
+use App\Models\Vocab;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -329,10 +332,30 @@ class QuizzesController extends Controller
             });
         }
 
-        $filtered_questions = $query->where(function ($query) use ($global_search_value) {
+        //Search
+        $searched_tags = Tag::where("name", "like", "%$global_search_value%")->get()->pluck("id");
+        $searched_words = Vocab::where("word", "like", "%$global_search_value%")->get()->pluck("id");
+        $searched_grammar_rules = GrammarRule::where("name", "like", "%$global_search_value%")->get()->pluck("id");
+        $filtered_questions = $query->where(function ($query) use ($global_search_value, $searched_tags, $searched_words, $searched_grammar_rules) {
+            
             $query->Where(DB::raw('COALESCE(questions.title, "")'), "like", "%$global_search_value%")
                 ->orWhere(DB::raw('COALESCE(regexp_replace(questions.question, "<[^>]*>", ""), "")'), "like", "%$global_search_value%")
                 ->orWhere(DB::raw('COALESCE(questions.type, "")'), "like", "%$global_search_value%");
+                
+                //search tags
+                foreach ($searched_tags as $tag_id) {
+                    $query->orWhere("tags", "like", '%"' . $tag_id . '"%');
+                }
+
+                //search vocab
+                foreach ($searched_words as $word_id) {
+                    $query->orWhere("vocab", "like", '%"' . $word_id . '"%');
+                }
+                
+                //search grammar
+                foreach ($searched_grammar_rules as $rule_id) {
+                    $query->orWhere("grammar_rules", "like", '%"' . $rule_id . '"%');
+                }
         })
         ->skip($request->start)
         ->take($length)
@@ -374,10 +397,25 @@ class QuizzesController extends Controller
         }
 
         $total_questions_count = $total_questions_count->count();
-        $filtered_questions_count = $filtered_questions_count->where(function ($query) use ($global_search_value) {
+        $filtered_questions_count = $filtered_questions_count->where(function ($query) use ($global_search_value, $searched_tags, $searched_words, $searched_grammar_rules) {
             $query->Where(DB::raw('COALESCE(questions.title, "")'), "like", "%$global_search_value%")
                 ->orWhere(DB::raw('COALESCE(regexp_replace(questions.question, "<[^>]*>", ""), "")'), "like", "%$global_search_value%")
                 ->orWhere(DB::raw('COALESCE(questions.type, "")'), "like", "%$global_search_value%");
+                
+                //search tags
+                foreach ($searched_tags as $tag_id) {
+                    $query->orWhere("tags", "like", '%"' . $tag_id . '"%');
+                }
+
+                //search vocab
+                foreach ($searched_words as $word_id) {
+                    $query->orWhere("vocab", "like", '%"' . $word_id . '"%');
+                }
+                
+                //search grammar
+                foreach ($searched_grammar_rules as $rule_id) {
+                    $query->orWhere("grammar_rules", "like", '%"' . $rule_id . '"%');
+                }
         })
         ->count();
         ################# </pagination_info> ########################

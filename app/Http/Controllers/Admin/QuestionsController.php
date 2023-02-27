@@ -160,7 +160,7 @@ class QuestionsController extends Controller
             $existed_tags_ids = []; // an array to put already existed tags ids in
             if(count($existed_tags)>0){
                 foreach ($existed_tags as $existed_tag) { // collect existed tags ids to use them down instead of making many quaries
-                    $existed_tags_ids[] = $existed_tag->id;
+                    $existed_tags_ids[] = (string)$existed_tag->id;
                 }
             }
 
@@ -173,7 +173,7 @@ class QuestionsController extends Controller
                     $new_tag->name = $tag;
                     $new_tag->creator_id = session()->get('user');
                     $new_tag->save();
-                    $new_added_tags_ids[] = $new_tag->id; // replace the name of the newly added tag with its id
+                    $new_added_tags_ids[] = (string)$new_tag->id; // replace the name of the newly added tag with its id
                 }
             }
             $question_tags = array_merge($new_added_tags_ids, $existed_tags_ids);
@@ -219,7 +219,7 @@ class QuestionsController extends Controller
         //in case there is an audio and it is a streaming link from opendrive
         if($request->audio_type and $request->audio_type == "direct"){
             //-if the user forgot to remove opendrive domain 
-            $request->audio_link = str_replace("https://od.lk/s/", "", $request->audio_link);
+            $request->merge(["audio_link"=> str_replace("https://od.lk/s/", "", $request->audio_link)]);
             if($request->audio_link){
                 $question->audio = 'https://od.lk/s/'. $request->audio_link;
             }
@@ -275,7 +275,7 @@ class QuestionsController extends Controller
             $messages = $this->getMessages('storeAndUpdate');
 
             //validate question type for only the original type to avoid users from changing the type of the question
-            $request->question_type = $question->type['slug'];
+            $request->merge(["question_type"=> $question->type['slug']]);
             
             $validator = Validator::make($request->all(), $rules,$messages);
             if($validator->fails()){
@@ -316,7 +316,7 @@ class QuestionsController extends Controller
                     $existed_tags_ids = []; // an array to put already existed tags ids in
                     if(count($existed_tags)>0){
                         foreach ($existed_tags as $existed_tag) { // collect existed tags ids to use them down instead of making many quaries
-                            $existed_tags_ids[] = $existed_tag->id;
+                            $existed_tags_ids[] = (string)$existed_tag->id;
                         }
                     }
         
@@ -329,7 +329,7 @@ class QuestionsController extends Controller
                             $new_tag->name = $tag;
                             $new_tag->creator_id = session()->get('user');
                             $new_tag->save();
-                            $new_added_tags_ids[] = $new_tag->id; // replace the name of the newly added tag with its id
+                            $new_added_tags_ids[] = (string)$new_tag->id; // replace the name of the newly added tag with its id
                         }
                     }
                     $question_tags = array_merge($new_added_tags_ids, $existed_tags_ids);
@@ -372,7 +372,7 @@ class QuestionsController extends Controller
                                 unlink($audio_file_path);
                             }
                         }
-                        $request->audio_link = str_replace("https://od.lk/s/", "", $request->audio_link);
+                        $request->merge(["audio_link"=> str_replace("https://od.lk/s/", "", $request->audio_link)]);
                         $question->audio = 'https://od.lk/s/'. $request->audio_link;
                     }
                 }
