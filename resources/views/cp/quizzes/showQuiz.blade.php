@@ -67,9 +67,14 @@
             </button>
         </div>
 
-        <div class="mb-3 mb-xl-0">
-            <button title="Add Section" type="button" id="refresh_table" data-process="new" class="btn btn-info  btn-icon" data-toggle="modal" data-target="#quizSectionModal">
+        <div class="{{'p' . themeRTL("r") . '-1'}} mb-3 mb-xl-0">
+            <button title="Add Section" type="button" data-process="new" class="btn btn-info  btn-icon" data-toggle="modal" data-target="#quizSectionModal">
                 <i class="fas fa-folder-plus fa-2x"></i>
+            </button>
+        </div>
+        <div class="mb-3 mb-xl-0">
+            <button title="Add Question" type="button" data-sectionid="no-section" class="btn btn-info  btn-icon" data-toggle="modal" data-target="#questionsModal">
+                <i class="fas fa-plus fa-2x"></i>
             </button>
         </div>
     </div>
@@ -268,8 +273,7 @@
                         </div>
                         <div class="modal-footer">
                             <input type="hidden" id="selected_section" name="section" value="">
-                            <button id="closeQuizQuestionsModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-success" onclick="">Create</button>
+                            <button id="closeQuizQuestionsModal" type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
                         </div>
                     </div>
                 </div>
@@ -692,7 +696,7 @@
                     
                         var questionId = submitButton.data('qid');
                         var url = "/admincp/quizzes/{{$quiz->id}}/question/" + questionId;
-                        if($("#selected_section").val()){
+                        if($("#selected_section").val() && $("#selected_section").val() != "no-section"){
                             url += "/" + $("#selected_section").val();
                         }
                         $.ajax({
