@@ -1233,7 +1233,8 @@ class CoursesController extends Controller
             $transaction->branch_id     = session()->get('used_branch');
 
             //add a transaction for the converted points money
-            if($converted_money["success"] > 0){
+            $converted_money_transaction = null;
+            if($converted_money["success"] and $converted_money["success"] > 0){
                 $converted_money_transaction = new FinancialTransaction;
                 $converted_money_transaction->amount        = -$converted_money["success"];
                 $converted_money_transaction->description   = "Converted Money";
@@ -1254,9 +1255,10 @@ class CoursesController extends Controller
                     $receipt->save();
                     $transaction->receipt_id    = $receipt->id;
                     $transaction->save();
-                    
+
                     //converted money
-                    if($converted_money["success"]){
+                    if($converted_money["success"] > 0){
+                        
                         $converted_money_transaction->receipt_id    = $receipt->id;
                         $converted_money_transaction->save();
                         $student_course->student->points -= $request->converted_money * $site_settings->currency_to_coins;
@@ -1265,8 +1267,8 @@ class CoursesController extends Controller
 
                 });
             } catch (\Exception $ex) {
-                //return ["error"=> $ex->getMessage()];
-                return ["error"=> "Something went wrong."];
+                return ["error"=> $ex->getMessage()];
+                return ["error"=> "Something went wrong.1"];
             }
             
 
