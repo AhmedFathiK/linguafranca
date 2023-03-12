@@ -28,7 +28,28 @@ use Ramsey\Uuid\Type\Integer;
  */
 function hasAbility($askedPermissions, $mode = "has_all"){
     if(!Auth::check()){
-        return false;
+        switch ($mode) {
+            case 'has_all':
+                return false;
+            break;
+            case 'has_any':
+                return false;
+            break;
+            case 'get_all':
+                if(!is_array($askedPermissions)){
+                    return false;
+                }
+
+                $permissions = [];
+                foreach ($askedPermissions as $permission) {
+                    $permissions[$permission] = false;
+                }
+                return $permissions;
+            break;
+            default:
+                return false;
+            break;
+        }
     }
 
     //get the current user's role permisions 
@@ -51,18 +72,30 @@ function hasAbility($askedPermissions, $mode = "has_all"){
     if(is_array($askedPermissions)){
         switch ($mode) {
             case 'has_all':
+                if(!is_array($askedPermissions)){
+                    return false;
+                }
+
                 if(count(array_diff($askedPermissions, $all_user_permissions)) === 0){
                     return true;
                 }
                 return false;
             break;
             case 'has_any':
+                if(!is_array($askedPermissions)){
+                    return false;
+                }
+
                 if(count(array_diff($askedPermissions, $all_user_permissions)) < count($askedPermissions)){
                     return true;
                 }
                 return false;
             break;
             case 'get_all':
+                if(!is_array($askedPermissions)){
+                    return false;
+                }
+
                 $permissions = [];
                 foreach ($askedPermissions as $permission) {
                     $permissions[$permission] = in_array($permission, $all_user_permissions);
