@@ -59,6 +59,7 @@ class Sidebar extends Component
             "view_groups",
             "view_groups_attendance",
             "view_groups_timetable",
+            "view_certificates",
             "view_dictionaries",
             "view_questions",
             "view_quizzes",
