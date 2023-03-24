@@ -26,7 +26,7 @@ use Ramsey\Uuid\Type\Integer;
  * @return Boolean if only one permission is needed or many permissions with $mode = "check_all"
  * @return Array If many permissions are needed with $mode = "get_all"
  */
-function hasAbility($askedPermissions, $mode = "has_all"){
+function hasAbility($askedPermissions, $mode = "has_all", $ignore_super_admin = false){
     if(!Auth::check()){
         switch ($mode) {
             case 'has_all':
@@ -65,9 +65,11 @@ function hasAbility($askedPermissions, $mode = "has_all"){
     }
 
     //activate this to ignore checking permissions if the user is the SuperAdmin
-    /* if($user->authority==1){
-        return true;
-    } */
+    if($ignore_super_admin){
+        if($user->authority==1){
+            return true;
+        }
+    }
     //if the asked permissions are in array(more than one)
     if(is_array($askedPermissions)){
         switch ($mode) {
@@ -332,7 +334,7 @@ function convert_money(User $user, int $money){
     if($user->role_id != $site_settings->students_role_id){
         return ["error" => "This user is not a student."];
     }
-    $max_amount_of_money = floor($user->points / $site_settings->currency_to_coins);
+    $max_amount_of_money = floor($user->points / $currence_value_of_points);
     if($money > $max_amount_of_money){
         return ["error" => "The Student doesn't have enough points. MAX: $max_amount_of_money"];
     }

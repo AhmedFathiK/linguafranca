@@ -6,6 +6,7 @@ use App\Http\Controllers\Site\CoursesController;
 use App\Http\Controllers\Site\GroupsController;
 use App\Http\Controllers\Site\GroupsPostsController;
 use App\Http\Controllers\Site\HomePageController;
+use App\Http\Controllers\Site\MainSitePages;
 use App\Http\Controllers\Site\StudentsQuizzesController;
 use App\Http\Controllers\Site\StudentsController;
 use Illuminate\Support\Facades\Route;
@@ -62,6 +63,11 @@ Route::get('/logout', function () {
 
 //main page (landing pages for logged in users and for visitors)
 Route::get('/', [HomePageController::class, 'index'])->name('main');
+Route::get('/home', [HomePageController::class, 'home'])->name('home');
+Route::get('/contact', [MainSitePages::class, 'contactPage'])->name('contact');
+Route::get('/certificates', [MainSitePages::class, 'certificateCheckPage'])->name('certificates.check.page');
+Route::get('/certificates/show/{certificate}', [MainSitePages::class, 'showCertificate'])->name('show.certificate');
+Route::get('/certificates/verify/{certificate}', [MainSitePages::class, 'verifyCertificate'])->name('verify.certificate');
 
 Route::group(['middleware' => ['auth']], function ()
 {
@@ -91,9 +97,9 @@ Route::group(['middleware' => ['auth']], function ()
         
         //Students pages 
         //-> Student's Quizzes
-        Route::get('/{course?}/quiz/{quiz}/{retake?}', [StudentsQuizzesController::class, 'showQuiz'])->name('site.show.quiz');
         Route::post('/{course?}/quiz/{quiz}/take', [StudentsQuizzesController::class, 'takeQuiz'])->name('site.take.quiz');
-        Route::post('/{course?}/quiz/{quiz}/results', [StudentsQuizzesController::class, 'showResults'])->name('site.show.quiz.results');
+        Route::get('/{course?}/quiz/{quiz}/results', [StudentsQuizzesController::class, 'showResults'])->name('site.show.quiz.results');
+        Route::get('/{course?}/quiz/{quiz}/{retake?}', [StudentsQuizzesController::class, 'showQuiz'])->name('site.show.quiz');
         Route::post('/{course?}/quiz/{quiz}/question/{question}/check/', [StudentsQuizzesController::class, 'checkQuestion'])->name('site.check.quiz.question');
         //-> Navigate though student's courses
         Route::get('/{course}/browse', [CoursesController::class, 'show'])->name('site.browse.course');

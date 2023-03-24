@@ -172,7 +172,7 @@
         $("input:required, select:required, textarea:required").closest('.form-group').find('label:first-child').addClass('required_field');
         $('.modal').on('show.bs.modal', function(event) {
             $(".form-group label").removeClass('required_field');
-            $("input:required, select:required").closest('.form-group').find('label:first-child')
+            $("input:required, select:required, textarea:required").closest('.form-group').find('label:first-child')
                 .addClass('required_field');
         });
         /* {{-- </add-at-risk-sign-to-required-fields> --}}  */

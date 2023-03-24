@@ -1,4 +1,4 @@
-@extends('layouts.admin-master',['datatable' => true, 'datepicker'=> true, 'bs_switch'=> true])
+@extends('layouts.admin-master',['datatable' => true, 'datepicker'=> true, 'bs_switch'=> true, "uploader" => true])
 @section('css')
     <style>
         .main-options-cat {
@@ -156,9 +156,11 @@
                                         @if($hasAbility['issue_books'])
                                             <button type="button" class="btn option-button" data-toggle="modal" data-target="#books_modal">Books <i class="fas fa-book"></i></button>
                                         @endif
-                                        <button type="button" class="btn option-button disabled">Certificates <i class="fas fa-graduation-cap"></i></button>
+                                        @if($hasAbility["issue_certificates"])
+                                            <button type="button" class="btn option-button" data-toggle="modal" data-target="#certificate_modal">Certificates <i class="fas fa-graduation-cap"></i></button>
+                                        @endif
                                         @if($hasAbility["apply_offers"])
-                                        <button type="button" class="btn option-button" data-toggle="modal" data-target="#offers_modal">Offers <i class="fas fa-tags"></i></button>
+                                            <button type="button" class="btn option-button" data-toggle="modal" data-target="#offers_modal">Offers <i class="fas fa-tags"></i></button>
                                         @endif
                                         @if($hasAbility['reserve_student_exam'])
                                             <button type="button" class="btn option-button" data-toggle="modal" data-target="#reserve_exam_modal">Exams <i class="fas fa-file-alt"></i></button>
@@ -874,43 +876,129 @@
                                 </button>
                             </div>
                             <div class="modal-body">
-                                <form method="POST" enctype="multipart/form-data">
-                                    @csrf
-                                    <div class="form-group row">
-                                        <label for="" class="col-md-3">Communication Type</label>
-                                        <div class="col-md-9">
-                                            <select name="communication_type" class="form-control" required>
-                                                <option value="phone_call">Phone Call</option>
-                                                <option value="email">Email</option>
-                                                <option value="facebook">Facebook</option>
-                                                <option value="whastapp">WhatsApp</option>
-                                                <option value="other">Other</option>
-                                            </select>
-                                        </div>
+                                <div class="form-group row">
+                                    <label for="" class="col-md-3">Communication Type</label>
+                                    <div class="col-md-9">
+                                        <select name="communication_type" class="form-control" required>
+                                            <option value="phone_call">Phone Call</option>
+                                            <option value="email">Email</option>
+                                            <option value="facebook">Facebook</option>
+                                            <option value="whastapp">WhatsApp</option>
+                                            <option value="other">Other</option>
+                                        </select>
                                     </div>
-                
-                                    <div class="form-group row">
-                                        <label for="" class="col-md-3">Activity</label>
-                                        <div class="col-md-9">
-                                            <select name="activity_type" class="form-control" required>
-                                                <option value="follow_up">Follow Up</option>
-                                                <option value="report">Report</option>
-                                                <option value="other">Other</option>
-                                            </select>
-                                        </div>
+                                </div>
+            
+                                <div class="form-group row">
+                                    <label for="" class="col-md-3">Activity</label>
+                                    <div class="col-md-9">
+                                        <select name="activity_type" class="form-control" required>
+                                            <option value="follow_up">Follow Up</option>
+                                            <option value="report">Report</option>
+                                            <option value="other">Other</option>
+                                        </select>
                                     </div>
-                
-                                    <div class="form-group row">
-                                        <label for="" class="col-md-3">Notes</label>
-                                        <div class="col-md-9">
-                                            <textarea name="notes" cols="30" rows="10" class="form-control" placeholder="Enter in your notes" required></textarea>
-                                        </div>
+                                </div>
+            
+                                <div class="form-group row">
+                                    <label for="" class="col-md-3">Notes</label>
+                                    <div class="col-md-9">
+                                        <textarea name="notes" cols="30" rows="10" class="form-control" placeholder="Enter in your notes" required></textarea>
                                     </div>
-                                </form>
+                                </div>
                             </div>
                             <div class="modal-footer">
                                 <button id="closeFollowUpModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
                                 <button id="FollowUpSubmitBtn" type="submit" class="btn btn-primary" onclick="">Add</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        @endif
+        @if($hasAbility["issue_certificates"])
+            <div class="modal fade" id="certificate_modal" tabindex="-1" role="dialog" aria-hidden="true">
+                <form  id="certificate_form" action="#" method="post">
+                    @csrf
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="CertificateModalLabel">Certificates</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="container-fluid">
+                                    <div class="row">
+
+                                        <div class="col-12 form-group">
+                                            <label for="">Certificate</label>
+                                            <select id="certificates" name="certificate" class="form-control" required>
+                                                
+                                            </select>
+                                        </div>
+                                        <div class="col-6 form-group certificate-details">
+                                            <Label for="cost_certificate_modal">Process Cost:</Label>
+                                            <input id="cost_certificate_modal" value="{{$site_settings->change_level_price}}" type="text" class="form-control" readonly>
+                                        </div>
+                                        <div class="col-6 form-group certificate-details">
+                                            <Label for="paid_money_certificate_modal">Paid:</Label>
+                                            <input name="paid_money" id="paid_money_certificate_modal" value="0" min="0" type="number" class="form-control" required>
+                                        </div>
+                                        <div class="col-4 form-group certificate-details">
+                                            <Label for="requested_money_certificate_modal">Wanted Money:</Label>
+                                            <input id="requested_money_certificate_modal" class="form-control" type="number" min="0" value="0">
+                                        </div>
+                                        <div class="col-3 form-group certificate-details">
+                                            <Label for="requested_money_converter_certificate_modal">Pay:</Label>
+                                            <button id="requested_money_converter_certificate_modal" class="btn btn-secondary" type="button">Convert</button>
+                                        </div>
+                                        <div class="col-5 form-group certificate-details">
+                                            <Label for="converted_money_certificate_modal">Converted Money:</Label>
+                                            <input id="converted_money_certificate_modal" name="converted_money" value="0" class="form-control" type="text" readonly>
+                                        </div>
+                                        <div class="col-12 form-group certificate-details">
+                                            <Label for="remaining_money_certificate_modal">Remaining:</Label>
+                                            <input name="remaining_money" id="remaining_money_certificate_modal" value="0" type="text" class="form-control" readonly>
+                                        </div>
+                                        <hr class="col-11 certificate-details">
+                                        <h5 class="col-12 certificate-details">Certificate Details</h5>
+                                        <div class="col-6 form-group certificate-details">
+                                            <Label for="student_name_certificate_modal">Student Name:</Label>
+                                            <input name="student_name" id="student_name_certificate_modal" type="text" class="form-control" required>
+                                        </div>
+                                        <div class="col-6 form-group certificate-details">
+                                            <Label for="student_phone_certificate_modal">Student Phone:</Label>
+                                            <input name="student_phone" id="student_phone_certificate_modal" type="text" class="form-control" required>
+                                        </div>
+                                        <div class="col-6 form-group certificate-details">
+                                            <Label for="certificate_serial_number_certificate_modal">Certificate Serial No.:</Label>
+                                            <input name="certificate_serial_number" id="certificate_serial_number_certificate_modal" type="text" class="form-control">
+                                        </div>
+                                        <div class="col-6 form-group certificate-details">
+                                            <label for="input_issuance_date">Issuance Date: </label>
+                                            <div class="input-group date" id="issuance_date" data-target-input="nearest">
+                                                <input id="input_issuance_date" name="issuance_date" type="text" class="form-control datetimepicker-input" data-target="#issuance_date"  data-toggle="datetimepicker" required/>
+                                                <div class="input-group-append" data-target="#issuance_date" data-toggle="datetimepicker">
+                                                    <div class="input-group-text"><i class="fa fa-clock"></i></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 form-group certificate-details">
+                                            <Label for="certificate_description_certificate_modal">Certificate Description:</Label>
+                                            <textarea name="certificate_description" id="certificate_description_certificate_modal" class="form-control" required></textarea>
+                                        </div>
+                                        <div class="col-12 form-group certificate-details">
+                                            <Label for="certificate_image_certificate_modal">Certificate Image:</Label>
+                                            <input name="image" id="certificate_image_certificate_modal" type="file" accept=".jpg,.jpeg,.png,.bmp" class="dropify" data-default-file="" data-height="200"  />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="closeCertificateModal" type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button id="CertificateSubmitBtn" type="submit" class="btn btn-primary" onclick="">Submit</button>
                             </div>
                         </div>
                     </div>
@@ -1114,15 +1202,15 @@
                     allowClear: true,
                     minimumInputLength: 4,
                     ajax: {
-                            url: function (params) {
-                                return '/admincp/users/student-search/' + params.term;
-                            },
-                            type:"post",
-                            data:{"_token":"{{csrf_token()}}"},
-                            processResults:function(response){
-                                return {results: JSON.parse(response)}
-                            },
-                            delay:250
+                        url: function (params) {
+                            return '/admincp/users/student-search/' + params.term;
+                        },
+                        type:"post",
+                        data:{"_token":"{{csrf_token()}}"},
+                        processResults:function(response){
+                            return {results: JSON.parse(response)}
+                        },
+                        delay:250
                     }
                 });
                 $('#students_search').on('select2:select', function (e) {
@@ -1744,6 +1832,7 @@
                                         toastr.success(Messages[key]);
                                         submitButton.prop( 'disabled', false );
                                         submitButton.html(buttonText);
+                                        $("#student_points").val(Messages["student_points"]);
                                         $("#closeChangeCourseBranchModal").click();
                                     }else if (key == "error") {//{{--if there is a handeled error--}}
                                         toastr.error(Messages[key]);
@@ -2880,6 +2969,177 @@
                         $("#remaining_money_offers_modal").val(remaining);
                     }
                 }
+            @endif
+
+            @if($hasAbility['issue_certificates'])
+                //{{--############################# <certificates> ##################################--}}
+                    //{{--initialize change_level select2 in the levels modal--}}
+                    $("#certificates").select2({
+                        theme: 'bootstrap4',
+                        placeholder: "Select A Certificate",
+                        allowClear: true,
+                        dropdownParent: "#certificate_modal",
+                        ajax: {
+                            url: function (params) {
+                                if(params.term == null){
+                                    return '{{route("view.certificates.ajax")}}/undefined';
+                                }else{
+                                    var term = params.term.trim();
+                                    if(term == ""){
+                                        return '{{route("view.certificates.ajax")}}/undefined';
+                                    }else{
+                                        return '{{route("view.certificates.ajax")}}/' + term;
+                                    }
+                                }
+                            },
+                            type:"post",
+                            data:{"_token":"{{csrf_token()}}"},
+                            processResults:function(response){
+                                return {results: response}
+                            },
+                            delay:250
+                        }
+                    });
+                    $('#issuance_date').datetimepicker({
+                        format: 'YYYY-MM-DD',
+                        date: moment().startOf('day')
+                    });
+                    //{{--fill out the form data on selecting--}}
+                    $('#certificates').on('select2:select', function (e) {
+                        var data = e.params.data;
+                        $("#cost_certificate_modal").val(data["price"]);
+                        $(".certificate-details").show();
+                        $("#paid_money_certificate_modal").val("0");
+                        $("#requested_money_certificate_modal").val("0");
+                        $("#converted_money_certificate_modal").val("0");
+                        calcRemainingCertificateModal();
+                        $("#student_name_certificate_modal").val($("#student_name").val());
+                        $("#student_phone_certificate_modal").val($("#student_phone").val());
+
+                    });
+                    //{{--clear the form data on selection clear--}}
+                    $('#certificates').on('select2:clear', function (e) {
+                        $(".certificate-details").hide();
+                    });
+                    //{{--clear the form data on modal show--}}
+                    $('#certificate_modal').on('show.bs.modal', function(event) {
+                        var button = $(event.relatedTarget); // Button that triggered the modal
+                        var modal = $(this);
+                        modal.find('form').trigger('reset');
+                        $("#issuance_date").datetimepicker('date', moment().startOf('day'));
+                        $(".certificate-details").hide();
+                        $('#certificates').val(null).trigger('change');
+                        $(".dropify-clear").trigger("click")
+                    })
+                    //{{--calc the remaining money on input in the paid field--}}
+                    $(document).on("input", "#paid_money_certificate_modal", function() {
+                        calcRemainingCertificateModal();
+                    });
+                    //{{--Submit Certificate form--}}
+                    $("#certificate_form").submit(function (e) {
+                        e.preventDefault();
+                        var submitButton = $(this).find( 'button[type=submit], input[type=submit]');
+                        var formData = new FormData(this);
+                        /* {{--change the text of the submit button--}} */
+                        submitButton.prop( 'disabled', true );
+                        var buttonText = submitButton.text();
+                        submitButton.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                        var certificate_id = $("#certificates").val();
+                        var student_id = $("#students_search").val();
+                        var url = "/admincp/certificates/reserve/" + certificate_id +"/to/" + student_id
+                        $(this).attr("action", url);
+                        //{{--submit day data--}}
+                        $.ajax({
+                            url: url,
+                            type: "post",
+                            data: formData,
+                            contentType:false,
+                            processData:false,
+                            success: function (Messages) {
+                                for (var key in Messages) {
+                                    if (key == "success"){//{{--if there is no error--}}
+                                        toastr.success(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                        $("#student_points").val(Messages["student_points"]);
+                                        $("#closeCertificateModal").click();
+                                    }else if (key == "error") {//{{--if there is a handeled error--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }else if (key == "receipt_link") {//{{--print receipt if existed--}}
+                                        $("#print_receipt").attr("src", Messages['receipt_link']);
+                                        $("#closeCertificateModal").click();
+                                    }else if(key != "success" && key != "error" && key != "receipt_link" && key != "student_points"){//{{--if there is another validation error or an unhandeled one--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }
+                                }
+                            },
+                            error:function (Messages) {
+                                toastr.error("Process Failed!");
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html(buttonText);
+                            }
+
+                        });
+                    });
+                    //{{--function o calculate the remaining money--}}
+                    function calcRemainingCertificateModal() {
+                        var paid = $("#paid_money_certificate_modal").val();
+                        var price = $("#cost_certificate_modal").val();
+                        var converted_money = $("#converted_money_certificate_modal").val();
+                        var remaining = price-paid - converted_money;
+                        
+                        if(remaining <= 0){
+                            $("#remaining_money_certificate_modal").val("0");
+                            $("#paid_money_certificate_modal").val(price - converted_money);
+                        }else{
+                            $("#remaining_money_certificate_modal").val(remaining);
+                        }
+                    }
+
+                    $(document).on("click", "#requested_money_converter_certificate_modal", function () {
+                        var submitButton = $("#requested_money_converter_certificate_modal");
+                        submitButton.prop( 'disabled', true );
+                        var buttonText = submitButton.text();
+                        submitButton.html( '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span class="sr-only">Loading...</span>' );
+                        $.ajax({
+                            url: "{{route('points.converter')}}/" + $("#students_search").val() + "/" + $("#requested_money_certificate_modal").val(),
+                            type: "post",
+                            data: {
+                                "process": "certificate_reservation",
+                                "id": $('#certificates').val(),
+                                "_token": "{{csrf_token()}}"
+                            },
+                            success: function (Messages) {
+                                for (var key in Messages) {
+                                    if (key == "success"){//{{--if there is no error--}}
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                        $("#converted_money_certificate_modal").val(Messages[key]);
+                                        calcRemainingCertificateModal();
+                                    }else if (key == "error") {//{{--if there is a handeled error--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }else if(key != "success" && key != "error" && key != "receipt_link"){//{{--if there is another validation error or an unhandeled one--}}
+                                        toastr.error(Messages[key]);
+                                        submitButton.prop( 'disabled', false );
+                                        submitButton.html(buttonText);
+                                    }
+                                }
+                            },
+                            error:function (Messages) {
+                                toastr.error("Process Failed!");
+                                submitButton.prop( 'disabled', false );
+                                submitButton.html(buttonText);
+                            }
+
+                        });
+                    })
+                //{{--############################# </certificates> ##################################--}}
             @endif
         });
     </script>

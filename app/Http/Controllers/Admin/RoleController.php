@@ -232,7 +232,7 @@ class RoleController extends Controller
                 return $validator->errors();
             }
 
-            if(!hasAbility($request->permissions, "has_all")){
+            if(!hasAbility($request->permissions, "has_all", true)){
                 return ["error" => "There are some permissions that you don't have authority to assign to others."];
             }
 
@@ -269,7 +269,7 @@ class RoleController extends Controller
             return $validator->errors();
         }
 
-        if(!hasAbility($request->permissions, "has_all")){
+        if(!hasAbility($request->permissions, "has_all", true)){
             return ["error" => "There are some permissions that you don't have authority to assign to others."];
         }
 
@@ -315,7 +315,7 @@ class RoleController extends Controller
             return $validator->errors();
         }
         
-        if(!hasAbility($request->permissions, "has_all")){
+        if(!hasAbility($request->permissions, "has_all", true)){
             return ["error" => "There are some permissions that you don't have authority to assign to others."];
         }
 
@@ -473,7 +473,7 @@ class RoleController extends Controller
         $loggedUserPermissions = $loggedUserRole['permissions'];
         $loggedUserAuthority = $loggedUserRole['authority'];
 
-        if(!hasAbility($request->permissions, "has_all")){
+        if(!hasAbility($request->permissions, "has_all", true)){
             return ["error" => "There are some permissions that you don't have authority to assign to others."];
         }
 

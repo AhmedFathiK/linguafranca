@@ -1273,6 +1273,7 @@ class CoursesController extends Controller
             
 
             //the link of the receipt to be printed
+            $response["student_points"] = $student_course->student->points; 
             $response["receipt_link"] = route("print.receipt", ["receipt"=> $receipt->id]);
         }else{
             try {

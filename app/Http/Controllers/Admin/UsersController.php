@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Branch;
+use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\CoursesUser;
 use App\Models\Group;
@@ -450,7 +451,8 @@ class UsersController extends Controller
                 'issue_books',
                 'reserve_student_exam',
                 'follow_up',
-                'apply_offers'
+                'apply_offers',
+                'issue_certificates'
             ],
             "get_all"
         );
@@ -783,24 +785,37 @@ class UsersController extends Controller
             return $converted_money;
         }
 
+        //check if the requested money is more than needed
         switch ($request->process) {
             case 'level_change':
                 if ($converted_money["success"] > $site_settings->change_level_price) {
                     return ["error" => "The requested points are greater than needed."];
                 }
-                break;
+            break;
 
             case 'branch_change':
                 if ($converted_money["success"] > $site_settings->change_course_branch_price) {
                     return ["error" => "The requested points are greater than needed."];
                 }
-                break;
+            break;
+
+            case 'certificate_reservation':
+                $certificate = Certificate::find($request->id);
+                if($certificate){
+                    if ($converted_money["success"] > $certificate->price) {
+                        return ["error" => "The requested points are greater than needed."];
+                    }
+                }else{
+                    return ["error" => "Certificate Not Found"];
+                }
+                
+            break;
 
             default:
                 return ["error" => "Unkown Process"];
-                break;
+            break;
         }
-        return convert_money($user, $money);
+        return $converted_money;
     }
 
     /**

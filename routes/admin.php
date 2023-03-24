@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\VocabController;
 use App\Http\Controllers\Admin\VouchersController;
 use App\Http\Controllers\Admin\BooksController;
 use App\Http\Controllers\Admin\BranchesController;
+use App\Http\Controllers\Admin\CertificatesController;
 use App\Http\Controllers\Admin\CoursesPackagesController;
 use App\Http\Controllers\Admin\GrammarRulesController;
 use App\Http\Controllers\Admin\LeadsController;
@@ -360,6 +361,18 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
     });
     ################################### End Books ###########################################    
     
+    ################################### Certificates ###############################################
+    Route::prefix('admincp/certificates')->group(function () {
+        Route::get('/', [CertificatesController::class, 'index'])->name('view.certificates');
+        Route::post('/ajax/{search?}', [CertificatesController::class, 'getCertificatesByAjax'])->name('view.certificates.ajax');
+        Route::post('/', [CertificatesController::class, 'store'])->name('store.certificate');
+        Route::post('/reserve/{certificate}/to/{user}', [CertificatesController::class, 'certifcateReservation'])->name('reserve.certificate');
+        Route::patch('/issue/{certificate}/to/{student}', [CertificatesController::class, 'issue'])->name('issue.certificate');
+        Route::patch('/{certificate?}', [CertificatesController::class, 'update'])->name('update.certificate');
+        Route::delete('/{certificate?}', [CertificatesController::class, 'destroy'])->name('delete.certificate');
+    });
+    ################################### End Certificates ###########################################    
+
     ################################### Settings ###############################################
     Route::prefix('admincp/settings')->group(function () {
         Route::get('/', [SiteSettingsController::class, 'index'])->name('view.settings');

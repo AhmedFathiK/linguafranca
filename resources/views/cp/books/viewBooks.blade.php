@@ -25,15 +25,7 @@
         td{
             text-align: center; 
         }
-        .book_image{
-            height:75px;
-            width: 75px;
-        }
-        #image-preview{
-            display: block;
-            width: 100px;
-            height: 100px;
-        }
+
     </style>
 @endsection
 @section('page-header')

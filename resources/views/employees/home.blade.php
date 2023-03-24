@@ -129,13 +129,13 @@
                 <div class="widgets">
                     <div class="row">
                         
-                        @if($user->role_id == $site_settings->instructors_role_id or $hasAbility->view_groups )
+                        @if($user->role_id == $site_settings->instructors_role_id or $hasAbility["view_groups"] )
                             <div class="col-12">
                                 <div class="card widget groups-widget">
                                     <div class="card-header">
                                         <div class="header-items">
                                             <ul class="nav nav-tabs card-header-tabs">
-                                                @if ($role == 'instructor' or $hasAbility->view_groups)
+                                                @if ($role == 'instructor' or $hasAbility["view_groups"])
                                                     <li class="nav-item">
                                                         <a class="nav-link active" href="#today_groups" data-toggle="tab">
                                                             Today's Groups <span
@@ -157,7 +157,7 @@
                                     </div>
                                     <div class="card-body">
                                         <div class="tab-content">
-                                            @if ($role == 'instructor' or $hasAbility->view_groups)
+                                            @if ($role == 'instructor' or $hasAbility["view_groups"])
                                                 <div class="row tab-pane active m-0" id="today_groups">
                                                         @if ($todays_groups->count() > 0)
                                                             @foreach ($todays_groups as $group)
@@ -205,7 +205,7 @@
                                                         @endif
                                                 </div>
                                             @endif
-                                            <div class="row tab-pane m-0 {{!$role == 'instructor' and !$hasAbility->view_groups ? 'active' : ''}}" id="active_groups">
+                                            <div class="row tab-pane m-0 {{!$role == 'instructor' and !$hasAbility["view_groups"] ? 'active' : ''}}" id="active_groups">
                                                 @if ($all_active_groups->count() > 0)
                                                     @foreach ($all_active_groups as $group)
                                                         <div class="col-12 col-sm-6 col-xl-4">

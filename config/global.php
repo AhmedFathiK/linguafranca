@@ -89,6 +89,13 @@ return [
             'issue_books'                   => 'Issue Books',
             'delete_books'                  => 'Delete Books',
         ],
+        'certificates' => [
+            'view_certificates'                    => 'View Certificates',
+            'add_certificates'                     => 'Add Certificates',
+            'edit_certificates'                    => 'Edit Certificates',
+            'issue_certificates'                   => 'Issue Certificates',
+            'delete_certificates'                  => 'Delete Certificates',
+        ],
         'dictionaries' => [
             'view_dictionaries'             => 'View Dictionaries',
             'add_dictionaries'              => 'Add Dictionaries',

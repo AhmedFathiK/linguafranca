@@ -151,6 +151,7 @@ Route::get('/addnotification', function () {
 
 //test
 Route::get('/test', function (Request $request) {
+    
     //return view("layouts.email");
     /* $questions = Question::select("id","tags")->get();
     foreach ($questions as $question) {
@@ -162,4 +163,6 @@ Route::get('/test', function (Request $request) {
         $question->save();
     }
     return "All is Done"; */
+    /* return time(); */
+
 })->name("test");

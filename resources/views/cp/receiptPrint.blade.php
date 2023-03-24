@@ -72,7 +72,9 @@
 										<div class="col-6">
 											<label class="tx-gray-600">Invoice Information</label>
 											<p class="invoice-info-row"><span>Invoice No</span> <span>{{ sprintf('%07s', $receipt->id) }}</span></p>
-											<p class="invoice-info-row"><span>Course</span> <span>{{ $receipt->course->name }}</span></p>
+                                            @if($receipt->course)
+											    <p class="invoice-info-row"><span>Course</span> <span>{{ $receipt->course->name }}</span></p>
+                                            @endif
 											<p class="invoice-info-row"><span>Issue Date:</span> <span>{{ date('d/M/Y', strtotime($receipt->created_at)) }}</span></p>
 											<p class="invoice-info-row"><span>Employee:</span> <span>{{ $receipt->creator->fullName }}</span></p>
 										</div>

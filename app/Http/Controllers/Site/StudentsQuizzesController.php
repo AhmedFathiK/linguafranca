@@ -1231,7 +1231,7 @@ class StudentsQuizzesController extends Controller
                 ->where("quiz_id", $quiz->id)
                 ->where("id", $request->student_quiz)
                 ->first();
-
+                
             if ($student_quiz) {
                 if ($student_quiz->passed == -1) { //if it's the first time to get results>>
                     $total_quiz_marks = 0;
@@ -1323,25 +1323,25 @@ class StudentsQuizzesController extends Controller
                         if ($collected_marks == $total_quiz_marks and $collected_marks > 0) {
                             $student_collected_points += $extra_points;
                         }
-
-                        //collect student's points
-                        $student_course = CoursesUser::where("user_id", $user_id)
-                            ->where("course_id", $course->id)
-                            ->first();
-                        if ($student_course) {
-                            $student_course->points += $student_collected_points;
-                            $student_course->save();
-                        }
-                        $user = User::find($user_id);
-                        if ($user) {
-                            $user->points += $student_collected_points;
-                            $user->save();
-                        }
                     } else {
                         $student_quiz->passed = 0;
                         $student_quiz->save();
                     }
 
+                    //collect student's points
+                    $student_course = CoursesUser::where("user_id", $user_id)
+                    ->where("course_id", $course->id)
+                    ->first();
+                    if ($student_course) {
+                        $student_course->points += $student_collected_points;
+                        $student_course->save();
+                    }
+                    
+                    $user = User::find($user_id);
+                    if ($user) {
+                        $user->points += $student_collected_points;
+                        $user->save();
+                    }
                     //update quiz's average score
                     $quiz_reservations = StudentsQuiz::where("quiz_id", $quiz->id)
                         ->where("passed", "!=", -1) //to get only reservations that students finished
@@ -1355,6 +1355,14 @@ class StudentsQuizzesController extends Controller
                         $quiz->average_score = round($total_reservations_marks / $total_reservation_count,2);
                         $quiz->save();
                     }
+                }
+
+                if(count($quiz->sections) > 0){
+
+                    return StudentsQuizzesQuestion::leftJoin('quizzes_questions', 'students_quizzes_questions.question_id', '=', 'quizzes_questions.question_id')
+                    ->where("students_quizzes_questions.id", $student_quiz->student_quiz_reservation_id)
+                    ->get();
+                    ////////////////////////////////////////////لسه هكمل هنا طريقة اظهار النتيجة 
                 }
             } else {
                 return ["error" => "Oops! It seems that you haven't reserved this quiz yet."];
