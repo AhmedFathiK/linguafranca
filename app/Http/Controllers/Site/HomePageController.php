@@ -54,33 +54,32 @@ class HomePageController extends Controller
                         $student_studied_lessons_ids =  $student_course->studied_lessons->filter()->pluck("id");
                         $student_max_level = $student_course->max_level;
                         //lessons studying progress counter variable
-                        $student_course->merge([
-                            "total_lessons_count" => 0,
-                            "studied_lessons_count" => 0,
-                            "reserved_levels" => 0,
-                        ]);
+                        $student_course["total_lessons_count"] = 0;
+                        $student_course["studied_lessons_count"] = 0;
+                        $student_course["total_lessons_count"] = 0;
+                        /* x */
 
                         foreach ($levels as $level) {
                             if ($student_max_level) {
                                 if($level->level_order <= $student_max_level->level_order){//make sure to stop counting on the last level the student has reserved from this course
                                     $level_lessons = $level->lessons;
-                                    $student_course->total_lessons_count += count($level_lessons);
-                                    $student_course->studied_lessons_count += count($level_lessons->whereIn("id",  $student_studied_lessons_ids));
-                                    $student_course->reserved_levels += 1;
+                                    $student_course["total_lessons_count"] += count($level_lessons);
+                                    $student_course["studied_lessons_count"] += count($level_lessons->whereIn("id",  $student_studied_lessons_ids));
+                                    $student_course["reserved_levels"] += 1;
                                 }else{
                                     break;
                                 }
                             }else{
                                 $level_lessons = $level->lessons;
-                                $student_course->total_lessons_count += count($level_lessons);
-                                $student_course->studied_lessons_count += count($level_lessons->whereIn("id",  $student_studied_lessons_ids));
-                                $student_course->reserved_levels += 1;
+                                $student_course["total_lessons_count"] += count($level_lessons);
+                                $student_course["studied_lessons_count"] += count($level_lessons->whereIn("id",  $student_studied_lessons_ids));
+                                $student_course["reserved_levels"] += 1;
                             }
                         }
                         //get progress bar percentage
-                        $student_course->merge(["progress_bar_percentage" => 0]);
+                        $student_course["progress_bar_percentage"] = 0;
                         if($student_course->total_lessons_count > 0){//avoid division by 0
-                            $student_course->progress_bar_percentage = round($student_course->studied_lessons_count * 100 / $student_course->total_lessons_count, 1);
+                            $student_course["progress_bar_percentage"] = round($student_course->studied_lessons_count * 100 / $student_course->total_lessons_count, 1);
                         }
                     }
                 ######################### End Study Progress ############################

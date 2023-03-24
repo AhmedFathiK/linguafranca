@@ -245,6 +245,10 @@
                 @if($hasAbility["use_cp"])
                     <a href="{{route('home')}}" class="nav-item nav-link">لوحة الإدارة</a>
                 @endif
+                @if(isStudent(auth()->user()))
+                    <a href="{{route('home')}}" class="nav-item nav-link">دوراتك</a>
+                @endif
+
                 {{-- <div class="nav-item dropdown">
                     <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Pages</a>
                     <div class="dropdown-menu fade-down m-0">
