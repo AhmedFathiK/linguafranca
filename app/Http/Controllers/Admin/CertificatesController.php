@@ -30,7 +30,7 @@ class CertificatesController extends Controller
             abort(403);
         }
         
-        return view("cp.certificates.viewcertificates", compact("hasAbility"));
+        return view("cp.certificates.viewCertificates", compact("hasAbility"));
     }
 
     /**
