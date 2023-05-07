@@ -36,8 +36,7 @@ use Illuminate\Support\Facades\Session;
 */
 //login
 Route::post('/session', [UserAuth::class, 'userLogin'])->name("check.login");
-Route::get('/registration_form', [StudentsController::class, 'registrationForm'])->name("registration.form");
-Route::post('/registration_form', [LeadsController::class, 'storeRegistrationFormLeads'])->name("register.new.lead");
+
 Route::get('/facebook_page', function () {
     return redirect("https://facebook.com/topnotch.academy.official");
 })->name("facebook.page");
@@ -69,8 +68,9 @@ Route::get('/certificates', [MainSitePages::class, 'certificateCheckPage'])->nam
 Route::get('/certificates/show/{certificate}', [MainSitePages::class, 'showCertificate'])->name('show.certificate');
 Route::get('/certificates/verify/{certificate}', [MainSitePages::class, 'verifyCertificate'])->name('verify.certificate');
 
-Route::group(['middleware' => ['auth']], function ()
-{
+Route::group(['middleware' => ['auth']], function () {
+    Route::get('/registration_form', [StudentsController::class, 'registrationForm'])->name("registration.form");
+    Route::post('/registration_form', [LeadsController::class, 'storeRegistrationFormLeads'])->name("register.new.lead");
     ################################### Notifications ###########################################
     Route::prefix('notifications')->group(function () {
         Route::post('/ajax/{action?}', [NotificationsController::class, 'loadNotificationsAjax'])->name('get.notifications.ajax');
@@ -94,8 +94,8 @@ Route::group(['middleware' => ['auth']], function ()
         Route::get('/{course}/instructor-additions', [CoursesController::class, 'instructorLessonsAdditions'])->name('site.course.instructor.additions');
         Route::patch('/{course}/instructor-additions/', [CoursesController::class, 'updateInstructorLessonsAdditions'])->name('site.update.course.instructor.additions');
         Route::post('/{course}/lessons/{lesson?}', [CoursesController::class, 'getInstructorLessonsAdditionsAjax'])->name('site.get.instructor.lesson.additions.ajax');
-        
-        //Students pages 
+
+        //Students pages
         //-> Student's Quizzes
         Route::post('/{course?}/quiz/{quiz}/take', [StudentsQuizzesController::class, 'takeQuiz'])->name('site.take.quiz');
         Route::get('/{course?}/quiz/{quiz}/results', [StudentsQuizzesController::class, 'showResults'])->name('site.show.quiz.results');
@@ -129,7 +129,6 @@ Route::group(['middleware' => ['auth']], function ()
         Route::post('/{group}/posts/{post}/comment/{comment}/likes', [GroupsPostsController::class, 'commentLikes'])->name('site.group.post.comment.likes');
         Route::patch('/{group}/posts/{post}/comment/{comment}', [GroupsPostsController::class, 'updateComment'])->name('site.update.group.post.comment');
         Route::delete('/{group}/posts/{post}/comment/{comment}', [GroupsPostsController::class, 'destroyComment'])->name('site.delete.group.post.comment');
-
     });
     ##################################### End Gropups #####################################
 
