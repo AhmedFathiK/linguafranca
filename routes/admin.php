@@ -43,14 +43,14 @@ use Illuminate\Support\Facades\Artisan;
 */
 //AdminCP Routes
 Route::group(['middleware' => ['controlPanel', 'auth']], function () {
-    
-        Route::get('/migrate', function () {
-            if(userDetails('logged','role')['authority'] == 1){
-                Artisan::call('migrate',['--force' => true]);
-                return "All is done";
-            }
-        });
-    
+
+    Route::get('/migrate', function () {
+        if (userDetails('logged', 'role')['authority'] == 1) {
+            Artisan::call('migrate', ['--force' => true]);
+            return "All is done";
+        }
+    });
+
 
     //dashboard
     Route::get('/admincp', [DashboardController::class, 'getStatistics'])->name('dashboard');
@@ -154,7 +154,7 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::post('/{course?}/package', [CoursesPackagesController::class, 'store'])->name('store.course.package');
         Route::patch('/{course?}/package/{package?}', [CoursesPackagesController::class, 'update'])->name('update.course.package');
         Route::delete('/{course?}/package/{package?}', [CoursesPackagesController::class, 'destroy'])->name('delete.course.package');
-        
+
         //offers
         Route::post('/{course?}/offers/ajax/{search?}', [OffersController::class, 'getCourseOffersAjax'])->name('get.course.offers.ajax');
         Route::post('/offers/apply-for/{student_course?}', [OffersController::class, 'applyOffer'])->name('apply.course.offer');
@@ -164,9 +164,8 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::delete('/{course?}/offer/{offer?}', [OffersController::class, 'destroy'])->name('delete.course.offer');
 
         //student reports
-        Route::post('/{course?}/student/ajax/{search?}', [OffersController::class, 'getCourseOffersAjax'])->name('get.course.offers.ajax');
+        //Route::post('/{course?}/student/ajax/{search?}', [OffersController::class, 'getCourseOffersAjax'])->name('get.course.offers.ajax');
         Route::patch('/student/update/{student_course?}', [CoursesController::class, 'updateStudentCourse'])->name('update.student.course');
-
     });
     ###################################### End Courses #######################################
 
@@ -177,7 +176,7 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::patch('/{level}', [LevelsController::class, 'update'])->name('update.level');
         Route::delete('/{level}', [LevelsController::class, 'destroy'])->name('delete.level');
     });
-    ###################################### End Levels ####################################### 
+    ###################################### End Levels #######################################
 
     ###################################### Lessons ###########################################
     Route::group(['prefix' => 'admincp/courses/{course}/levels/{level}/lessons'], function () {
@@ -188,11 +187,11 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::patch('/{lesson}', [LessonsController::class, 'update'])->name('update.lesson');
         Route::delete('/{lesson}', [LessonsController::class, 'destroy'])->name('delete.lesson');
     });
-    ###################################### End Lessons #######################################     
-    
+    ###################################### End Lessons #######################################
+
     ###################################### Groups ###########################################
     Route::group(['prefix' => 'admincp/groups'], function () {
-        
+
         //groups listing page
         Route::get('/', [GroupsController::class, 'index'])->name('view.groups');
         Route::get('/timetable', [GroupsController::class, 'viewGroupsTimeline'])->name('view.groups.timetable');
@@ -223,7 +222,7 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         //student options page
         Route::patch('/change-student-group/{user?}/{change_type?}', [GroupsController::class, 'ChangeStudentCourseGroup'])->name('change.student.course.group');
     });
-    ###################################### End Groups ####################################### 
+    ###################################### End Groups #######################################
 
     ###################################### Roles #############################################
     Route::prefix('admincp/roles')->group(function () {
@@ -274,27 +273,25 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::post('/', [UsersController::class, 'store'])->name('store.user');
 
         //Sales Employees
-        Route::post('/sales-employee-search/{search}', [UsersController::class, 'getSalesManByPhoneOrName'])->name('get.student.by.phone');
-
+        Route::post('/sales-employee-search/{search}', [UsersController::class, 'getSalesManByPhoneOrName'])->name('get.sales.employee.by.phone');
     });
     ################################# End Users #############################################
-    
+
     ################################### Branches ###############################################
     Route::prefix('admincp/branches')->group(function () {
         Route::post('/ajax/{search?}', [BranchesController::class, 'getBranchesAjax'])->name('view.branches.ajax');
         Route::get('/change-branch/{branch}', [BranchesController::class, 'changeBranch'])->name('change.branch');
-
     });
     ################################### End Branches ###########################################
 
     ################################### Leads ###############################################
     Route::prefix('admincp/leads')->group(function () {
         Route::post('/lead-search/{search}', [LeadsController::class, 'getLeadByPhoneOrName'])->name('get.lead.by.phone');
-        Route::get('/', [LeadsController::class, 'index'])->name('view.leads');
+        Route::get('/{category?}', [LeadsController::class, 'index'])->name('view.leads');
         Route::get('/follow-up/{lead}', [LeadsController::class, 'followUp'])->name('follow.up.lead');
         Route::post('/follow-up/{lead}', [LeadsController::class, 'addLeadActivity'])->name('add.lead.follow.up.activity');
         Route::post('/follow-up-report/{lead}', [LeadsController::class, 'showReportAjax'])->name('lead.follow.up.report.ajax');
-        Route::post('/ajax/{type?}', [LeadsController::class, 'showLeadsAjax'])->name('view.leads.ajax');
+        Route::post('{category}/ajax/{type?}', [LeadsController::class, 'showLeadsAjax'])->name('view.leads.ajax');
         Route::post('/change-to-dead/{lead}', [LeadsController::class, 'changeStateToDead'])->name('change.lead.to.dead');
         Route::patch('/change-to-dead', [LeadsController::class, 'bulkChangeLeadsToDead'])->name('bulk.change.leads.to.dead');
         Route::post('/switch-to-archive/{lead}', [LeadsController::class, 'switchArchive'])->name('switch.lead.archive');
@@ -326,8 +323,8 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::patch('/{receipt}', [ReceiptsController::class, 'update'])->name('update.receipt');
         Route::get('/{from?}/{to?}', [ReceiptsController::class, 'index'])->name('view.receipts');
         Route::post('ajax/{from?}/{to?}', [ReceiptsController::class, 'getReceiptsByAjax'])->name('view.receipts.ajax');
-        
-        Route::delete('/{receipt}', [ReceiptsController::class, 'destroy'])->name('update.receipt');
+
+        Route::delete('/{receipt}', [ReceiptsController::class, 'destroy'])->name('delete.receipt');
         Route::post('/installments/ajax/{user}', [ReceiptsController::class, 'installmentsAjax'])->name('get.installments');
         Route::patch('/installments/pay/{receipt?}', [ReceiptsController::class, 'payInstallments'])->name('pay.installment');
     });
@@ -345,7 +342,6 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::post('/add/expense-category', [AccountingController::class, 'addExpenseCategory'])->name('store.expense.category');
         Route::patch('/edit/expense/{expense}', [AccountingController::class, 'updateExpense'])->name('update.expense');
         Route::post('/expenses/categories/ajax/{search?}', [AccountingController::class, 'getExpensesCatogoriesByAjax'])->name('get.expenses.categories.ajax');
-
     });
     ################################### End Accounting ###########################################
 
@@ -359,8 +355,8 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::patch('/{book?}', [BooksController::class, 'update'])->name('update.book');
         Route::delete('/{book?}', [BooksController::class, 'destroy'])->name('delete.book');
     });
-    ################################### End Books ###########################################    
-    
+    ################################### End Books ###########################################
+
     ################################### Certificates ###############################################
     Route::prefix('admincp/certificates')->group(function () {
         Route::get('/', [CertificatesController::class, 'index'])->name('view.certificates');
@@ -371,7 +367,7 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
         Route::patch('/{certificate?}', [CertificatesController::class, 'update'])->name('update.certificate');
         Route::delete('/{certificate?}', [CertificatesController::class, 'destroy'])->name('delete.certificate');
     });
-    ################################### End Certificates ###########################################    
+    ################################### End Certificates ###########################################
 
     ################################### Settings ###############################################
     Route::prefix('admincp/settings')->group(function () {
@@ -391,6 +387,6 @@ Route::group(['middleware' => ['controlPanel', 'auth']], function () {
     })->name('post.empty.array');
     ################################### End return empty array for ajax ###########################################
 
-    
+
 
 });

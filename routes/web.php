@@ -143,7 +143,7 @@ Route::get('/addnotification', function () {
                 $lesson->save();
             }
         }
-        
+
     }
 });
  */
@@ -151,7 +151,7 @@ Route::get('/addnotification', function () {
 
 //test
 Route::get('/test', function (Request $request) {
-    
+    Lead::where("id", ">", "0")->update(["category_id" => 1]);
     //return view("layouts.email");
     /* $questions = Question::select("id","tags")->get();
     foreach ($questions as $question) {
@@ -164,5 +164,4 @@ Route::get('/test', function (Request $request) {
     }
     return "All is Done"; */
     /* return time(); */
-
 })->name("test");
