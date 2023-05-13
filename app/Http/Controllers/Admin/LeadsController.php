@@ -798,7 +798,7 @@ class LeadsController extends Controller
                     'surname'           => 'required|min:1|max:50',
                     'category'          => [
                         'required',
-                        Rule::in([2, 2])
+                        Rule::in([1, 2])
                     ],
                     'phone1'            => 'required|numeric',
                     'phone2'            => 'nullable|numeric',
