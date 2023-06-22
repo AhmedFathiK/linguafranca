@@ -246,6 +246,13 @@
                                                 <option value="dead">Dead</option>
                                             </select>
                                         </div>
+                                        <div class="col-6 form-group" id="state_col">
+                                            <label for="category">Category:</label>
+                                            <select name="category" id="category" class="selectpicker">
+                                                <option value="1">Ads</option>
+                                                <option value="2">Non Ads</option>
+                                            </select>
+                                        </div>
                                         <div class="col-6 form-group">
                                             <label for="phone1">Phone Number:</label>
                                             <input name="phone1" id="phone1" type="text" class="form-control"

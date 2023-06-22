@@ -309,6 +309,7 @@ class LeadsController extends Controller
             $lead->surname              = $request->surname;
             $lead->phone1               = str_replace(" ", "", $request->phone1);
             $lead->phone2               = str_replace(" ", "", $request->phone2);
+            $lead->category_id          = $request->category;
             $lead->address              = $request->address;
             $lead->university           = $request->university;
             $lead->faculty              = $request->faculty;
@@ -613,6 +614,7 @@ class LeadsController extends Controller
             $lead->surname              = $request->surname;
             $lead->phone1               = str_replace(" ", "", $request->phone1);
             $lead->phone2               = str_replace(" ", "", $request->phone2);
+            $lead->category_id          = $request->category;
             $lead->address              = $request->address;
             $lead->university           = $request->university;
             $lead->faculty              = $request->faculty;
