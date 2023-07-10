@@ -58,7 +58,7 @@ Route::get('/logout', function () {
     header("Pragma: no-cache"); // HTTP 1.0.
     header("Expires: 0"); // Proxies.
     return redirect(route('login'))->header('Cache-Control', 'no-store, no-cache, must-revalidate, post-check=0, pre-check=0, max-age=0');
-})->name("logout");
+});
 
 //main page (landing pages for logged in users and for visitors)
 Route::get('/', [HomePageController::class, 'index'])->name('main');
@@ -98,7 +98,7 @@ Route::group(['middleware' => ['auth']], function () {
         //Students pages
         //-> Student's Quizzes
         Route::post('/{course?}/quiz/{quiz}/take', [StudentsQuizzesController::class, 'takeQuiz'])->name('site.take.quiz');
-        Route::get('/{course?}/quiz/{quiz}/results', [StudentsQuizzesController::class, 'showResults'])->name('site.show.quiz.results');
+        Route::post('/{course?}/quiz/{quiz}/results', [StudentsQuizzesController::class, 'showResults'])->name('site.show.quiz.results');
         Route::get('/{course?}/quiz/{quiz}/{retake?}', [StudentsQuizzesController::class, 'showQuiz'])->name('site.show.quiz');
         Route::post('/{course?}/quiz/{quiz}/question/{question}/check/', [StudentsQuizzesController::class, 'checkQuestion'])->name('site.check.quiz.question');
         //-> Navigate though student's courses
