@@ -151,8 +151,7 @@ Route::get('/addnotification', function () {
 
 //test
 Route::get('/test', function (Request $request) {
-    Artisan::call('storage:link');
-    return "All is Done";
+
     //return view("layouts.email");
     /* $questions = Question::select("id","tags")->get();
     foreach ($questions as $question) {
