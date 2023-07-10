@@ -24,7 +24,7 @@ class StudentsQuizzesController extends Controller
 {
 
     /**
-     * Display 
+     * Display
      *
      * @return \Illuminate\Http\Response
      */
@@ -102,7 +102,7 @@ class StudentsQuizzesController extends Controller
                     $student_vocabs->favorite_words = $favorite_words;
                     $student_vocabs->total_words = $total_words;
 
-                    //disable categories from filter (select2) if they don't have any words  
+                    //disable categories from filter (select2) if they don't have any words
                     if ($student_vocabs->favorite_words['count'] < 1) {
                         $student_vocabs->favorite_words["disabled"] = "disabled";
                     }
@@ -177,7 +177,7 @@ class StudentsQuizzesController extends Controller
                     $student_grammar_rules->favorite_rules = $favorite_rules;
                     $student_grammar_rules->total_rules = $total_rules;
 
-                    //disable categories from filter (select2) if they don't have any rules  
+                    //disable categories from filter (select2) if they don't have any rules
                     if ($student_grammar_rules->favorite_rules['count'] < 1) {
                         $student_grammar_rules->favorite_rules["disabled"] = "disabled";
                     }
@@ -321,15 +321,15 @@ class StudentsQuizzesController extends Controller
 
         // check if this quiz has been reserved to this student before
         $reserved_quizzes  = StudentsQuiz::where("student_id", $user_id)
-        ->where("quiz_id", $quiz->id)
-        ->orderBy("id", "Asc")
-        ->get();
+            ->where("quiz_id", $quiz->id)
+            ->orderBy("id", "Asc")
+            ->get();
         if (count($reserved_quizzes) < 1) {
             // if the quiz hasn't been reserved to the student before>> check if it's free to reserve it automatically
             if ($quiz->price == 0) {
                 $student_quiz = new StudentsQuiz;
                 $student_quiz->student_id = $user_id;
-                //get course user id 
+                //get course user id
                 $course_user = CoursesUser::where("course_id", $course->id)->where("user_id", $user_id)->first();
                 if ($course_user) {
                     $student_quiz->course_user_id = $course_user->id;
@@ -349,10 +349,9 @@ class StudentsQuizzesController extends Controller
                     //return ["error" => $ex->getMessage()];
                     return abort(405);
                 }
-                
+
                 $quiz->reserved = true;
                 $quiz->currentReservation = $student_quiz;
-                
             } else { //if it's not free return reserved false state
                 $quiz->reserved = false;
             }
@@ -369,12 +368,12 @@ class StudentsQuizzesController extends Controller
             }
 
             //if there is no unfinished quiz check if the student pressed the retake button
-            if($retake == "retake"){
+            if ($retake == "retake") {
                 //allow the student to retake the quiz by themself only if it's free and retakable
                 if ($quiz->price == 0 and $quiz->allow_retake) {
                     $student_quiz = new StudentsQuiz;
                     $student_quiz->student_id = $user_id;
-                    //get course user id 
+                    //get course user id
                     $course_user = CoursesUser::where("course_id", $course->id)->where("user_id", $user_id)->first();
                     if ($course_user) {
                         $student_quiz->course_user_id = $course_user->id;
@@ -394,12 +393,11 @@ class StudentsQuizzesController extends Controller
                         //return ["error" => $ex->getMessage()];
                         return abort(405);
                     }
-                    
+
                     $quiz->reserved = true;
                     $quiz->currentReservation = $student_quiz;
                 }
             }
-            
         }
 
         if (!$quiz->currentReservation) {
@@ -445,11 +443,11 @@ class StudentsQuizzesController extends Controller
                 }
             }
         }
-        //check if the student quiz reservation id is sent 
+        //check if the student quiz reservation id is sent
         if (!$request->student_quiz) {
             return ["error" => "Something is missing!"];
         }
-        
+
         try {
 
             //get the requested student quiz reservation
@@ -460,7 +458,7 @@ class StudentsQuizzesController extends Controller
                 ->first();
 
             if ($student_quiz) { //if the quiz reservation exists
-                if ($student_quiz->finished_at) { //check if the exam has finished for the student 
+                if ($student_quiz->finished_at) { //check if the exam has finished for the student
                     $last_reserved_quiz  = StudentsQuiz::where("student_id", $user_id)
                         ->where("quiz_id", $quiz->id)
                         ->orderBy("id", "DESC")
@@ -468,7 +466,7 @@ class StudentsQuizzesController extends Controller
                     return ["results" => $last_reserved_quiz->id];
                 }
 
-                if (!$student_quiz->started_at) { //in case the student hasn't started the quiz reservation before>> the quiz questions will be added to student's quiz reservation questions   
+                if (!$student_quiz->started_at) { //in case the student hasn't started the quiz reservation before>> the quiz questions will be added to student's quiz reservation questions
                     //load quizzes questions
                     $quiz->load("questions");
 
@@ -501,7 +499,7 @@ class StudentsQuizzesController extends Controller
                 return ["error" => "Oops! It seems that you haven't reserved this quiz yet."];
             }
 
-            //get all the remaining questions and then send them to the student one by one and count them every time to show remaining progress bar 
+            //get all the remaining questions and then send them to the student one by one and count them every time to show remaining progress bar
             $remaining_questions = StudentsQuizzesQuestion::where("student_quiz_reservation_id", $student_quiz->id)
                 ->where("answered_right", null)
                 ->orderBy("id", "ASC")
@@ -563,7 +561,7 @@ class StudentsQuizzesController extends Controller
                 }
                 ######################## End get specific question (pagination) ###################
 
-                //get the next question normally if no specific was in the above step 
+                //get the next question normally if no specific was in the above step
                 $next_question = $remaining_questions[0];
                 if ($next_question) { //if there's a question>> it will show up
                     //assign the question's answers into a variable to ease the usage
@@ -681,9 +679,9 @@ class StudentsQuizzesController extends Controller
                 }
                 ########## End Validation #############
                 $question_previous_answer = null;
-                if ($question->answered_right == 1){
+                if ($question->answered_right == 1) {
                     $question_previous_answer = 1;
-                }else{
+                } else {
                     $question_previous_answer = 0;
                 }
                 //start checking question answers
@@ -706,7 +704,7 @@ class StudentsQuizzesController extends Controller
                                 $right_answers[] = $answer->answer;
                             }
                         }
-                        
+
                         ################### right answer check ###############################
                         //1st check: check if the student's answers ar equa to the right answers
                         if (count($student_answers) == count($right_answers)) {
@@ -737,13 +735,13 @@ class StudentsQuizzesController extends Controller
                                         $question_details->answered_right_times += 1;
                                         $question_details->total_answered_times += 1;
                                         $question_details->save();
-                                    break;
+                                        break;
                                     case 0:
                                         //collect statistics of how many times this question has been answered right
                                         $question_details = $question->question;
                                         $question_details->answered_right_times += 1;
                                         $question_details->save();
-                                    break;
+                                        break;
                                 }
 
                                 //check if the question has vocabs to strengthen them to the student because of his/her right answer
@@ -759,7 +757,7 @@ class StudentsQuizzesController extends Controller
                                                     $student_learned_word->strength += 1;
                                                     $student_learned_word->save();
                                                 } else { //in case the student hadn't learned this word before answering this question>> the word will be added to his vocab with the strength of 1
-        
+
                                                     $student_new_word = new StudentsVocab;
                                                     $student_new_word->student_id = $user_id;
                                                     $student_new_word->word_id = $word->id;
@@ -767,15 +765,14 @@ class StudentsQuizzesController extends Controller
                                                     $student_new_word->courses_learned_from = collect(["{$quiz->course_id}"]);
                                                     $student_new_word->save();
                                                 }
-                                            break;
+                                                break;
                                             case 0:
                                                 if ($student_learned_word) { //in case the student had learned this word before answering this question>> the word strength will increase +1
                                                     $student_learned_word->strength += 2; //the +2 is because the question previous answer was wrong and the word took -1 before, so +1 for reseting it to 0 and +1 for the right answer now
                                                     $student_learned_word->save();
                                                 }
-                                            break;
+                                                break;
                                         }
-                                        
                                     }
                                 }
 
@@ -785,7 +782,7 @@ class StudentsQuizzesController extends Controller
                                         $student_learned_rule = StudentsGrammarRule::where("student_id", "=", $user_id)
                                             ->where("rule_id", "=", $grammar_rule->id)
                                             ->first();
-                                        switch ($question_previous_answer) {//check if the student answered this question before in the same quiz reservation and what his answer was
+                                        switch ($question_previous_answer) { //check if the student answered this question before in the same quiz reservation and what his answer was
                                             case null:
                                                 if ($student_learned_rule) { //in case the student had learned this rule before answering this question>> the rule strength will increase +1
                                                     $student_learned_rule->strength += 1;
@@ -798,15 +795,14 @@ class StudentsQuizzesController extends Controller
                                                     $student_new_rule->courses_learned_from = collect(["{$quiz->course_id}"]);
                                                     $student_new_rule->save();
                                                 }
-                                            break;
+                                                break;
                                             case 0:
                                                 if ($student_learned_rule) { //in case the student had learned this rule before answering this question>> the rule strength will increase +1
-                                                    $student_learned_rule->strength += 2;//the +2 is because the question previous answer was wrong and the grammar rule took -1 before, so +1 for reseting it to 0 and +1 for the right answer now
+                                                    $student_learned_rule->strength += 2; //the +2 is because the question previous answer was wrong and the grammar rule took -1 before, so +1 for reseting it to 0 and +1 for the right answer now
                                                     $student_learned_rule->save();
                                                 }
-                                            break;
+                                                break;
                                         }
-                                        
                                     }
                                 }
                                 //return response
@@ -816,7 +812,7 @@ class StudentsQuizzesController extends Controller
                         ################# End right answer check ##############################
 
                         ############### in case of wrong answer ##############################
-                        //in case of student's wrong answers>> the right above code will be ignored and the following will be returned 
+                        //in case of student's wrong answers>> the right above code will be ignored and the following will be returned
                         $response["success"] = 1; //this is to show that everything is OK and move to the next question
 
                         //if quiz show_comments option is enabled>>send back the comments
@@ -835,9 +831,9 @@ class StudentsQuizzesController extends Controller
                                 $question_details = $question->question;
                                 $question_details->total_answered_times += 1;
                                 $question_details->save();
-                            break;
+                                break;
                         }
-                        
+
 
                         //check if the question has vocab and if the student studied them before>>if not, add them to the student with 0 strength
                         if ($question->question->vocab) {
@@ -861,15 +857,14 @@ class StudentsQuizzesController extends Controller
                                             $student_new_word->courses_learned_from = collect(["{$quiz->course_id}"]);
                                             $student_new_word->save();
                                         }
-                                    break;
+                                        break;
                                     case 1:
                                         if ($student_learned_word) { //in case the student had learned this word before answering this question>> the word strength will decrease -1
-                                            $student_learned_word->strength -= 2;//the -2 is because the question previous answer was right and the word took -1 before, so -1 for reseting it to 0 and -1 for the wrong answer now
+                                            $student_learned_word->strength -= 2; //the -2 is because the question previous answer was right and the word took -1 before, so -1 for reseting it to 0 and -1 for the wrong answer now
                                             $student_learned_word->save();
                                         }
-                                    break;
+                                        break;
                                 }
-                                
                             }
                         }
 
@@ -886,7 +881,7 @@ class StudentsQuizzesController extends Controller
                                             $student_learned_rule->strength -= 1;
                                             $student_learned_rule->save();
                                         } else {
-                                            //in case the student hasn't learned this rule before answering 
+                                            //in case the student hasn't learned this rule before answering
                                             //this question>> the rule will be added to his grammar rules with the strength of 0 because of his/her wrong answer
                                             $student_new_rule = new StudentsGrammarRule;
                                             $student_new_rule->student_id = $user_id;
@@ -895,23 +890,22 @@ class StudentsQuizzesController extends Controller
                                             $student_new_rule->courses_learned_from = collect(["{$quiz->course_id}"]);
                                             $student_new_rule->save();
                                         }
-                                    break;
+                                        break;
                                     case 0:
                                         if ($student_learned_rule) {
                                             //in case the student has learned this rule before answering this question>> the rule strength will decrease -1 because of his/her wrong answer
-                                            $student_learned_rule->strength -= 2;//the -2 is because the question previous answer was right and the grammar rule took +1 before, so -1 for reseting it to 0 and -1 for the wrong answer now
+                                            $student_learned_rule->strength -= 2; //the -2 is because the question previous answer was right and the grammar rule took +1 before, so -1 for reseting it to 0 and -1 for the wrong answer now
                                             $student_learned_rule->save();
                                         }
-                                    break;
+                                        break;
                                 }
-                                
                             }
                         }
 
                         //return response
                         return $response;
                         ################# End in case of wrong answer ######################
-                    break;
+                        break;
 
                     case "fill_in_blanks_question":
                         //assign student's answers to a variable
@@ -922,20 +916,19 @@ class StudentsQuizzesController extends Controller
 
                         $all_answers_right = true;
                         $student_right_answers_indexes = []; //this is to mark the student's right answers with a green background
-                        for ($i=0; $i < count($question->question->answers); $i++) { 
+                        for ($i = 0; $i < count($question->question->answers); $i++) {
                             $answer_possibilities = explode("|", $question->question->answers[$i]);
-                            if(!in_array($student_answers[$i], $answer_possibilities)){
+                            if (!in_array($student_answers[$i], $answer_possibilities)) {
                                 $all_answers_right = false;
-                            }else{
+                            } else {
                                 $student_right_answers_indexes[] = $i + 1;
                             }
-
                         }
                         $response["right_answers_indexes"] = $student_right_answers_indexes;
                         ################### <right_answer_check> ###############################
                         //if the student's answer is among the possible answers, it is a right answer. Otherwise, it will be wrong.
-                        
-                        if($all_answers_right){
+
+                        if ($all_answers_right) {
                             $response["success"] = 1; //this is to show that everything is OK and move to the next question
                             //if quiz show_comments option is enabled>>send back the comments
                             if ($quiz->show_comments == 1) {
@@ -1001,8 +994,8 @@ class StudentsQuizzesController extends Controller
                         ################### </right_answer_check> ###############################
 
                         ############### in case of wrong answer ##############################
-                        //in case of student's wrong answers>> the right above code will be ignored and the following will be returned 
-                        if(!$all_answers_right){
+                        //in case of student's wrong answers>> the right above code will be ignored and the following will be returned
+                        if (!$all_answers_right) {
                             $response["success"] = 1; //this is to show that everything is OK and move to the next question
 
                             //if quiz show_comments option is enabled>>send back the comments
@@ -1053,7 +1046,7 @@ class StudentsQuizzesController extends Controller
                                         $student_learned_rule->strength -= 1;
                                         $student_learned_rule->save();
                                     } else {
-                                        //in case the student hasn't learned this rule before answering 
+                                        //in case the student hasn't learned this rule before answering
                                         //this question>> the rule will be added to his grammar rules with the strength of 0 because of his/her wrong answer
                                         $student_new_rule = new StudentsGrammarRule;
                                         $student_new_rule->student_id = $user_id;
@@ -1069,40 +1062,40 @@ class StudentsQuizzesController extends Controller
                             return $response;
                         }
                         ################# End in case of wrong answer ######################
-                    break;
+                        break;
 
                     case "scrambled_words_question":
                         //assign student's answers to a variable
                         $student_answers = $request->student_answers;
 
                         //Validation
-                        if(!$student_answers or !is_array($student_answers)){
+                        if (!$student_answers or !is_array($student_answers)) {
                             return ["error" => "There's somthing wrong with this answer."];
                         }
-                        if(count($question->question->answers) != count($student_answers)){
+                        if (count($question->question->answers) != count($student_answers)) {
                             return ["error" => "There's somthing wrong with this answer."];
                         }
-                        
+
                         // get the questions right answers
                         $right_answer = true;
-                        
+
                         ################### right answer check ###############################
-                            //check: check if the student's answers are in right order
-                            
-                            for($i=0;$i < count($question->question->answers); $i++) {
-                                if ($question->question->answers[$i] != $student_answers[$i]) {
-                                    $right_answer = false;
-                                }
+                        //check: check if the student's answers are in right order
+
+                        for ($i = 0; $i < count($question->question->answers); $i++) {
+                            if ($question->question->answers[$i] != $student_answers[$i]) {
+                                $right_answer = false;
                             }
+                        }
 
                         ################# End right answer check ##############################
 
-                        //in case of student's wrong answers>> the right above code will be ignored and the following will be returned 
+                        //in case of student's wrong answers>> the right above code will be ignored and the following will be returned
                         $response["success"] = 1; //this is to show that everything is OK and move to the next question
 
-                        
-                        
-                        if($right_answer){
+
+
+                        if ($right_answer) {
                             $question->answered_right = 1;
                             //collect statistics of how many times this question has been answered right
                             $question_details = $question->question;
@@ -1115,7 +1108,7 @@ class StudentsQuizzesController extends Controller
                                 $response["right"] = "1";
                                 $response["comment"] = $question->question->comment_right;
                             }
-                        }else{
+                        } else {
                             $question->answered_right = 0;
                             //collect statistics of how many times this question has been answered right
                             $question_details = $question->question;
@@ -1128,7 +1121,7 @@ class StudentsQuizzesController extends Controller
                                 $response["comment"] = $question->question->comment_wrong;
                             }
                         }
-                        
+
                         //save student's answers
                         $question->student_answers = $student_answers;
                         $question->save();
@@ -1140,14 +1133,14 @@ class StudentsQuizzesController extends Controller
                                     ->where("word_id", $word->id)
                                     ->first();
                                 if ($student_learned_word) { //in case the student had learned this word before answering this question
-                                    
+
                                     //increase or decrease word strength depending on the student's answer
-                                    if($right_answer){
+                                    if ($right_answer) {
                                         $student_learned_word->strength += 1;
-                                    }else{
+                                    } else {
                                         $student_learned_word->strength -= 1;
                                     }
-                                    
+
                                     $student_learned_word->save();
                                 } else {
                                     //in case the student hasn't learned this word before answering
@@ -1156,9 +1149,9 @@ class StudentsQuizzesController extends Controller
                                     $student_new_word->student_id = $user_id;
                                     $student_new_word->word_id = $word->id;
                                     //increase or decrease word strength depending on the student's answer
-                                    if($right_answer){
+                                    if ($right_answer) {
                                         $student_new_word->strength = 1;
-                                    }else{
+                                    } else {
                                         $student_new_word->strength = 0;
                                     }
                                     $student_new_word->courses_learned_from = collect(["{$quiz->course_id}"]);
@@ -1178,7 +1171,7 @@ class StudentsQuizzesController extends Controller
                                     $student_learned_rule->strength -= 1;
                                     $student_learned_rule->save();
                                 } else {
-                                    //in case the student hasn't learned this rule before answering 
+                                    //in case the student hasn't learned this rule before answering
                                     //this question>> the rule will be added to his grammar rules with the strength of 0 because of his/her wrong answer
                                     $student_new_rule = new StudentsGrammarRule;
                                     $student_new_rule->student_id = $user_id;
@@ -1193,7 +1186,7 @@ class StudentsQuizzesController extends Controller
                         //return response
                         return $response;
                         ################# End in case of wrong answer ######################
-                    break;
+                        break;
                 }
             } else {
                 return ["error" => "Oops! It seems that you haven't reserved this quiz yet."];
@@ -1220,8 +1213,8 @@ class StudentsQuizzesController extends Controller
             if ($quiz->course_id != $course->id) {
                 return ["error" => "Quiz Not Found"];
             }
-            
-            //check if the student quiz reservation id is sent 
+
+            //check if the student quiz reservation id is sent
             if (!$request->student_quiz) {
                 return ["error" => "Something is missing!"];
             }
@@ -1231,33 +1224,33 @@ class StudentsQuizzesController extends Controller
                 ->where("quiz_id", $quiz->id)
                 ->where("id", $request->student_quiz)
                 ->first();
-                
+
             if ($student_quiz) {
                 if ($student_quiz->passed == -1) { //if it's the first time to get results>>
                     $total_quiz_marks = 0;
                     $collected_marks = 0;
                     $student_collected_points = 0;
-                
+
                     //collect right marks
                     foreach ($student_quiz->questions as $question) {
                         $student_answers = $question->student_answers;
                         $question_info = $question->question;
-                        
+
                         switch ($question_info->type['slug']) {
                             case 'fill_in_blanks_question':
                                 $all_answers_count = count($question_info->answers);
                                 $right_answers_count = 0;
-                                if($student_quiz->max_addon_marks == 0 or !$student_quiz->max_addon_marks){
+                                if ($student_quiz->max_addon_marks == 0 or !$student_quiz->max_addon_marks) {
                                     $total_quiz_marks += count($question_info->answers);
-                                }                                
+                                }
                                 $student_right_answers_indexes = [];
-                                if(is_array($student_answers) and count($student_answers) > 0){
-                                    for ($i=0; $i < count($question_info->answers); $i++) {
+                                if (is_array($student_answers) and count($student_answers) > 0) {
+                                    for ($i = 0; $i < count($question_info->answers); $i++) {
                                         $answer_possibilities = explode("|", $question_info->answers[$i]);
 
-                                        if(!in_array($student_answers[$i], $answer_possibilities)){
+                                        if (!in_array($student_answers[$i], $answer_possibilities)) {
                                             $all_answers_right = false;
-                                        }else{
+                                        } else {
                                             $right_answers_count++;
                                         }
                                     }
@@ -1265,31 +1258,28 @@ class StudentsQuizzesController extends Controller
                                 $collected_marks += $right_answers_count;
                                 $student_collected_points += $right_answers_count;
                                 $total_quiz_marks += $all_answers_count;
-                            break;
-                            
+                                break;
+
                             case "multiple_choice_question":
                             case "multiple_answer_question":
                             case "true_false_question":
                             case "scrambled_words_question":
-                                if($question->answered_right == 1){
-                                    $collected_marks ++;
+                                if ($question->answered_right == 1) {
+                                    $collected_marks++;
                                     $student_collected_points++;
                                 }
                                 $total_quiz_marks += 1;
-                            break;
-
+                                break;
                         }
-                        
-
                     }
-                    
-                    //check if (the quiz should have addon marks [addon_marks > 0])  to determine whether 
-                    //to update the total marks and make it equal to the score or wait for the instructor to put the addon marks 
+
+                    //check if (the quiz should have addon marks [addon_marks > 0])  to determine whether
+                    //to update the total marks and make it equal to the score or wait for the instructor to put the addon marks
                     if ($student_quiz->max_addon_marks == 0 or !$student_quiz->max_addon_marks) {
-                        if($total_quiz_marks > 0){
-                        $student_quiz->score = round($collected_marks * 100 / $total_quiz_marks, 2);
-                        $student_quiz->final_score = $student_quiz->score;
-                        }else{
+                        if ($total_quiz_marks > 0) {
+                            $student_quiz->score = round($collected_marks * 100 / $total_quiz_marks, 2);
+                            $student_quiz->final_score = $student_quiz->score;
+                        } else {
                             $student_quiz->score   =   0;
                             $student_quiz->final_score   =   0;
                         }
@@ -1301,16 +1291,15 @@ class StudentsQuizzesController extends Controller
                         if ($quiz_percentage < 0) {
                             $quiz_percentage = 0;
                         }
-                        
+
                         //adjust student score in the quiz to the new $quiz_percentage
-                        if($total_quiz_marks > 0){
+                        if ($total_quiz_marks > 0) {
                             $student_quiz->score   =   round($collected_marks * $quiz_percentage / $total_quiz_marks, 2);
                             $student_quiz->final_score   =   $student_quiz->score + $student_quiz->addon_marks;
-                        }else{
+                        } else {
                             $student_quiz->score   =   0;
                             $student_quiz->final_score   =   0;
                         }
-                        
                     }
 
                     //determine whether the student has passed the half or not
@@ -1330,13 +1319,13 @@ class StudentsQuizzesController extends Controller
 
                     //collect student's points
                     $student_course = CoursesUser::where("user_id", $user_id)
-                    ->where("course_id", $course->id)
-                    ->first();
+                        ->where("course_id", $course->id)
+                        ->first();
                     if ($student_course) {
                         $student_course->points += $student_collected_points;
                         $student_course->save();
                     }
-                    
+
                     $user = User::find($user_id);
                     if ($user) {
                         $user->points += $student_collected_points;
@@ -1352,21 +1341,24 @@ class StudentsQuizzesController extends Controller
                         foreach ($quiz_reservations as $quiz_reservation) {
                             $total_reservations_marks += $quiz_reservation->final_score;
                         }
-                        $quiz->average_score = round($total_reservations_marks / $total_reservation_count,2);
+                        $quiz->average_score = round($total_reservations_marks / $total_reservation_count, 2);
                         $quiz->save();
                     }
                 }
 
-                if(count($quiz->sections) > 0){
+                /*
+                TODO: edit how quizzes sections are being viewed
+                if (count($quiz->sections) > 0) {
 
                     return StudentsQuizzesQuestion::leftJoin('quizzes_questions', 'students_quizzes_questions.question_id', '=', 'quizzes_questions.question_id')
-                    ->where("students_quizzes_questions.id", $student_quiz->student_quiz_reservation_id)
-                    ->get();
-                    ////////////////////////////////////////////لسه هكمل هنا طريقة اظهار النتيجة 
-                }
+                        ->where("students_quizzes_questions.id", $student_quiz->student_quiz_reservation_id)
+                        ->get();
+                    ////////////////////////////////////////////لسه هكمل هنا طريقة اظهار النتيجة
+                } */
             } else {
                 return ["error" => "Oops! It seems that you haven't reserved this quiz yet."];
             }
+
             return view("courses.showQuizResults", compact("student_quiz", "quiz"));
         } catch (\Exception $ex) {
             //throw $ex;
@@ -1415,7 +1407,7 @@ class StudentsQuizzesController extends Controller
                 foreach ($student_vocabs as $student_word) {
                     $word_questions = collect([]);
 
-                    //get question for the student's vocab 
+                    //get question for the student's vocab
                     $questions = Question::select(
                         'questions.*',
                         'students_quizzes_questions.question_id',
@@ -1423,12 +1415,12 @@ class StudentsQuizzesController extends Controller
                         'students_quizzes_questions.student_quiz_reservation_id',
                         'students_quizzes_questions.updated_at'
                     )
-                    ->leftJoin('students_quizzes_questions', function ($join) use ($user_id) { //to get the questions ordered by students previous answer (to priorate questions with wrong answers)
-                        $join->on('questions.id', '=', 'students_quizzes_questions.question_id')
-                            ->where("students_quizzes_questions.student_id", "=", "$user_id");
-                    })
-                    ->where("questions.vocab", "like", '%"' . $student_word->vocab->id . '"%')
-                    ->get();
+                        ->leftJoin('students_quizzes_questions', function ($join) use ($user_id) { //to get the questions ordered by students previous answer (to priorate questions with wrong answers)
+                            $join->on('questions.id', '=', 'students_quizzes_questions.question_id')
+                                ->where("students_quizzes_questions.student_id", "=", "$user_id");
+                        })
+                        ->where("questions.vocab", "like", '%"' . $student_word->vocab->id . '"%')
+                        ->get();
 
 
                     // loop over questions to priorate them
@@ -1549,7 +1541,7 @@ class StudentsQuizzesController extends Controller
                 foreach ($student_grammar_rules as $student_rule) {
                     $grammar_questions = collect([]);
 
-                    //get question for the student's grammar rules 
+                    //get question for the student's grammar rules
                     $questions = Question::select(
                         'questions.*',
                         'students_quizzes_questions.question_id',
@@ -1660,7 +1652,7 @@ class StudentsQuizzesController extends Controller
             }
             ############## End Validation ########################
 
-            //get all the remaining questions and then send them to the student one by one and count them every time to show remaining progress bar 
+            //get all the remaining questions and then send them to the student one by one and count them every time to show remaining progress bar
             $remaining_questions = StudentsQuizzesQuestion::where("student_quiz_reservation_id", "=", $revision_quiz->id)
                 ->where("answered_right", "=", null)
                 ->orderBy("id", "ASC")
@@ -1672,13 +1664,13 @@ class StudentsQuizzesController extends Controller
             ########## get the next question and it's answers #############
             if (count($remaining_questions) > 0) {
 
-                //get the next question 
+                //get the next question
                 $next_question = $remaining_questions[0];
                 if ($next_question) { //if there's a question>> it will show up
                     //assign the question's answers into a variable to ease the usage
                     $answers = $next_question->question->answers;
 
-                    //the answers should be shuffled But only shuffle in case the question was 
+                    //the answers should be shuffled But only shuffle in case the question was
                     //mcq as it would be impossible if it's another type
                     if (in_array($next_question->question->type['slug'], ["multiple_choice_question", "multiple_answer_question"])) {
                         shuffle($answers);
@@ -1694,7 +1686,7 @@ class StudentsQuizzesController extends Controller
                     ############# Get The Results ################
                     $total_marks = count($revision_quiz->questions);
 
-                    //to avoid Division by zero when the revision quiz's question get 
+                    //to avoid Division by zero when the revision quiz's question get
                     //deleted by the scheduler because they all were left empty for long time
                     if ($total_marks > 0) {
                         $collected_marks = 0;
@@ -1704,7 +1696,7 @@ class StudentsQuizzesController extends Controller
                                 $collected_marks++;
                             }
                         }
-                        //determine whether the student has passed the half or not 
+                        //determine whether the student has passed the half or not
                         if ($collected_marks >= $total_marks / 2) {
                             $revision_quiz->score = $collected_marks * 100 / $total_marks;
                             $revision_quiz->passed = 1;
@@ -1844,7 +1836,7 @@ class StudentsQuizzesController extends Controller
                                     $student_learned_word = StudentsVocab::where("student_id", "=", $user_id)
                                         ->where("word_id", "=", $word->id)
                                         ->first();
-                                    //in case the student had learned this word before answering this question>> the word strength will increase +1                            
+                                    //in case the student had learned this word before answering this question>> the word strength will increase +1
                                     if ($student_learned_word) {
                                         $student_learned_word->strength += 1;
                                         $student_learned_word->save();
@@ -1858,7 +1850,7 @@ class StudentsQuizzesController extends Controller
                                     $student_learned_rule = StudentsGrammarRule::where("student_id", "=", $user_id)
                                         ->where("rule_id", "=", $grammar_rule->id)
                                         ->first();
-                                    //in case the student had learned this rule before answering this question>> the rule strength will increase +1                        
+                                    //in case the student had learned this rule before answering this question>> the rule strength will increase +1
                                     if ($student_learned_rule) {
                                         $student_learned_rule->strength += 1;
                                         $student_learned_rule->save();
@@ -1872,7 +1864,7 @@ class StudentsQuizzesController extends Controller
                     ################# End right answer check ##############################
 
                     ############### in case of wrong answer ##############################
-                    //in case of student's wrong answers>> the right above code will be ignored and the following will be returned 
+                    //in case of student's wrong answers>> the right above code will be ignored and the following will be returned
                     $response["success"] = 1; //this is to show that everything is OK and move to the next question
 
                     //send back the question's feedback comment
@@ -1920,7 +1912,7 @@ class StudentsQuizzesController extends Controller
                     //return response
                     return $response;
                     ################# End in case of wrong answer ######################
-                break;
+                    break;
                 case "fill_in_blanks_question":
                     //assign student's answers to a variable
                     $student_answers = $request->fib_answers_texts;
@@ -1930,26 +1922,25 @@ class StudentsQuizzesController extends Controller
 
                     $all_answers_right = true;
                     $student_right_answers_indexes = []; //this is to mark the student's right answers with a green background
-                    for ($i=0; $i < count($question->question->answers); $i++) { 
+                    for ($i = 0; $i < count($question->question->answers); $i++) {
                         $answer_possibilities = explode("|", $question->question->answers[$i]);
-                        if(!in_array($student_answers[$i], $answer_possibilities)){
+                        if (!in_array($student_answers[$i], $answer_possibilities)) {
                             $all_answers_right = false;
-                        }else{
+                        } else {
                             $student_right_answers_indexes[] = $i + 1;
                         }
-
                     }
                     $response["right_answers_indexes"] = $student_right_answers_indexes;
                     ################### <right_answer_check> ###############################
                     //if the student's answer is among the possible answers, it is a right answer. Otherwise, it will be wrong.
-                    
-                    if($all_answers_right){
+
+                    if ($all_answers_right) {
                         $response["success"] = 1; //this is to show that everything is OK and move to the next question
                         //if quiz show_comments option is enabled>>send back the comments
-                        
+
                         $response["right"] = "1";
                         $response["comment"] = $question->question->comment_right;
-                        
+
                         //save student's answers
                         $question->answered_right = 1;
                         $question->student_answers = $student_answers;
@@ -1994,15 +1985,15 @@ class StudentsQuizzesController extends Controller
                     ################### </right_answer_check> ###############################
 
                     ############### in case of wrong answer ##############################
-                    //in case of student's wrong answers>> the right above code will be ignored and the following will be returned 
-                    if(!$all_answers_right){
+                    //in case of student's wrong answers>> the right above code will be ignored and the following will be returned
+                    if (!$all_answers_right) {
                         $response["success"] = 1; //this is to show that everything is OK and move to the next question
 
                         //if quiz show_comments option is enabled>>send back the comments
-                        
+
                         $response["right"] = "0";
                         $response["comment"] = $question->question->comment_wrong;
-                        
+
                         //save student's answers
                         $question->answered_right = 0;
                         $question->student_answers = $student_answers;
@@ -2044,7 +2035,7 @@ class StudentsQuizzesController extends Controller
                         return $response;
                     }
                     ################# End in case of wrong answer ######################
-                break;
+                    break;
             }
         } catch (\Exception $ex) {
             return ["error" => $ex->getMessage()];
@@ -2062,7 +2053,7 @@ class StudentsQuizzesController extends Controller
     public function updateStudentQuizAddonMarks(Request $request, Group $group, StudentsQuiz $student_quiz)
     {
         ############################### <Check_permissions> ############################
-        //check if the current user is either the group's instructor or any other user with a permission to edit marks 
+        //check if the current user is either the group's instructor or any other user with a permission to edit marks
         if (!hasAbility("edit_students_marks")) {
             //check if the student has a group, if not, so there is no instuctor, hence the current user is not allowed to edit marks
             if (!$student_quiz->course_user->group_id) {
@@ -2102,10 +2093,9 @@ class StudentsQuizzesController extends Controller
         if (($student_quiz->max_addon_marks - $request->addon_marks) < 0) {
             return ["error" => "Addon marks are greater than the max value."];
         }
-        
+
         try {
-            DB::transaction(function () use($student_quiz, $group, $first_time_mark_added, $request)
-            {
+            DB::transaction(function () use ($student_quiz, $group, $first_time_mark_added, $request) {
                 //update the student's quiz data
                 $student_quiz->final_score = $request->addon_marks + $student_quiz->score;
                 $student_quiz->addon_marks = $request->addon_marks;
@@ -2120,8 +2110,8 @@ class StudentsQuizzesController extends Controller
                 //update quiz's average score
                 $quiz = Quiz::find($student_quiz->quiz_id);
                 $quiz_reservations = StudentsQuiz::where("quiz_id", $student_quiz->quiz_id)
-                ->where("passed", "!=", -1) //to get only reservations that students finished
-                ->get();
+                    ->where("passed", "!=", -1) //to get only reservations that students finished
+                    ->get();
                 if (count($quiz_reservations) > 0) {
                     $total_reservation_count = count($quiz_reservations);
                     $total_reservations_marks = 0;
@@ -2129,11 +2119,10 @@ class StudentsQuizzesController extends Controller
                         $total_reservations_marks += $quiz_reservation->final_score;
                     }
                     $quiz->average_score = $total_reservations_marks / $total_reservation_count;
-                    
                 }
                 $quiz->save();
 
-                
+
                 //send a notification to the student with the change
                 $notification = new Notification;
                 $notification->sender_id        =   $group->instructor_id;
@@ -2152,7 +2141,6 @@ class StudentsQuizzesController extends Controller
         } catch (\Exception $ex) {
             return ["error" => "Something went wrong."];
         }
-        
     }
 
     /**
