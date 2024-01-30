@@ -71,6 +71,8 @@ class VouchersController extends Controller
         $voucher->code = $request->code;
         $voucher->course_id = $request->course;
         $voucher->discount = $request->discount;
+        $voucher->discount_type = $request->discount_type;
+        $voucher->rounding_type = $request->rounding_type;
         $voucher->type = $request->type;
 
         // check the type of the voucher to store only the needed fields
@@ -144,6 +146,8 @@ class VouchersController extends Controller
 
         $voucher->course_id = $request->course;
         $voucher->discount = $request->discount;
+        $voucher->discount_type = $request->discount_type;
+        $voucher->rounding_type = $request->rounding_type;
         $voucher->type = $request->type;
 
         // check the type of the voucher to store only the needed fields
@@ -278,8 +282,8 @@ class VouchersController extends Controller
                     'max_usage'
                 ];
                 $rules = [
-                    'discount'              =>  'required|numeric|min:1',
-                    
+                    "discount_type" => ["required", Rule::in(["percentage", "amount"])],
+                    "rounding_type" => ["required", Rule::in(["up", "down", "auto"])],
                     'course'                =>  'exists:courses,id',
                     'type'                  =>  ['required',Rule::in($voucher_types)],
                     'student'               =>  'required_if:type,==,student',
@@ -292,6 +296,11 @@ class VouchersController extends Controller
                 }else{
                     $rules['code'] =  ['required',Rule::unique("vouchers", "code")];
 
+                }
+                if(request()->discount_type == "percentage"){
+                    $rules['discount'] = 'required|numeric|min:1|max:100';
+                }else{
+                    $rules['discount'] = 'required|numeric|min:1';
                 }
                 return $rules;
             break;

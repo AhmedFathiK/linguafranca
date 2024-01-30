@@ -191,6 +191,21 @@
                                                 <option value="max_usage">Max Usage</option>
                                             </select>
                                         </div>
+                                        <div class="col-6 form-group">
+                                            <label for="voucher_type">Discount Type:</label>
+                                            <select class="form-control selectpicker" id="discount_type" name="discount_type" required>
+                                                <option value="amount" selected>Amount</option>
+                                                <option value="percentage">Percentage</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-6 form-group">
+                                            <label for="voucher_type">Rounding Type:</label>
+                                            <select class="form-control selectpicker" id="rounding_type" name="rounding_type" required>
+                                                <option value="auto" selected>Auto</option>
+                                                <option value="up">Up</option>
+                                                <option value="down">Down</option>
+                                            </select>
+                                        </div>
                                         <div class="col-6 form-group voucher-type-col" id="student_col">
                                             <label for="student">Student:</label>
                                             <select id="student" name="student" class="form-control">

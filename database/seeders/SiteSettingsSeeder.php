@@ -20,7 +20,7 @@ class SiteSettingsSeeder extends Seeder
             $SiteSetting->name                              =   "Lingua Franca";
             $SiteSetting->description                       =   "Make fun Learning Languages Online";
             $SiteSetting->allow_register                    =   "0";
-            $SiteSetting->students_role_id                  =   "4";
+            $SiteSetting->students_role_id                  =   "5";
             $SiteSetting->instructors_role_id               =   "2";
             $SiteSetting->sales_managers_role_id            =   "3";
             $SiteSetting->sales_employees_role_id           =   "4";

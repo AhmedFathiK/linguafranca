@@ -33,6 +33,6 @@ class CreateStudentsReportsTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('student_report');
+        Schema::dropIfExists('students_reports');
     }
 }

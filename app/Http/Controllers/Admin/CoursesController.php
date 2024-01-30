@@ -601,23 +601,25 @@ class CoursesController extends Controller
             }else{
                 $remaining = $package->price - $request->paid_money;
             }
-            
+            $voucherDiscount = 0;
             //check if the user has a voucher
             if($request->voucher){
                 //check if the employee has changed the voucher after applying it
                 $voucher_info = new stdClass;
                 $voucher_info->course = $course->id;
                 $voucher_info->user_id = $user->id;
+                $voucher_info->price = $package->price;
                 $check_voucher =  getVoucher($request->voucher, $voucher_info);
                 if(!array_key_exists("discount",$check_voucher)){
                     return $check_voucher;
                 }else{//get data of the voucher
                     $voucher = Voucher::where("code", $request->voucher)->first();
+                    $voucherDiscount = $check_voucher["discount"];
                     //prevent minus remaining
-                    if($request->paid_money + $voucher->discount > $package->price){
+                    if($request->paid_money + $voucherDiscount > $package->price){
                         return ["error" => "Remaining money can't be below 0."];
                     }else{
-                        $remaining = $package->price - ($request->paid_money + $voucher->discount);
+                        $remaining = $package->price - ($request->paid_money + $voucherDiscount);
                     }
                 }
             }else{
@@ -677,7 +679,7 @@ class CoursesController extends Controller
             $student_package->level_change_price_system = $request->level_change_price_system;
             if($request->voucher){
                 $student_package->voucher_id = $voucher->id;
-                $student_package->price_after_voucher = $package->price - $voucher->discount;
+                $student_package->price_after_voucher = $package->price - $voucherDiscount;
             }else{
                 $student_package->price_after_voucher = $package->price;
             }
@@ -696,7 +698,7 @@ class CoursesController extends Controller
                 $receipt->paid = $request->paid_money;
                 if($request->voucher){
                     $receipt->voucher_code = $request->voucher;
-                    $receipt->voucher = $voucher->discount;
+                    $receipt->voucher = $voucherDiscount;
                 }else{
                     $receipt->voucher_code = "";
                     $receipt->voucher = 0;

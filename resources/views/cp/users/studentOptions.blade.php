@@ -1397,6 +1397,7 @@
                                     "user_id":$("#student_id").val(),
                                     "course": $("#new_courses").val(),
                                     "course_package": $("#course_package").val(),
+                                    "price": $("#course_price_course_modal").val(),
                                     },
                                 success: function (Messages) {
                                     for (var key in Messages) {
