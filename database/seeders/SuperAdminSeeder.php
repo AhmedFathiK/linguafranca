@@ -31,7 +31,7 @@ class SuperAdminSeeder extends Seeder
             $SuperAdmin->national_id                    = "01023734461";
             $SuperAdmin->avatar                         = "/public/assets/img/faces/" . rand(1, 434) . ".png";
             $SuperAdmin->locale                         = "en";
-            $SuperAdmin->switchable_branches            = '["1"]';
+            $SuperAdmin->switchable_branches            = ["1"];
             $SuperAdmin->used_branch                    = '1';
             $SuperAdmin->points                         = '0';
             $SuperAdmin->suspended                      = "0";

@@ -593,7 +593,7 @@
                         }
                     },
                     error:function (Messages) {
-                        toastr.error("Failed to create the user.");
+                        toastr.error("Failed to complete the process.");
                         submitButton.prop( 'disabled', false );
                         submitButton.html(buttonText);
                     }

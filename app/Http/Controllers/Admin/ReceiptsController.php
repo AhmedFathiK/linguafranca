@@ -447,9 +447,19 @@ class ReceiptsController extends Controller
         
         if($request->voucher > 0){
             if($voucher){
-                if($request->voucher != $voucher->discount){
-                    return ["error" => "The voucher amount is not the same as of the selected code."];
+                $info = new stdClass;
+                $info->price = $request->cost;
+                $info->course = $request->course;
+                $info->user_id = $receipt->student_id;
+                $getVoucherDiscount = getVoucher($request->voucher_code, $info); //get voucher discount value
+                if (is_array($getVoucherDiscount) && array_key_exists("discount", $getVoucherDiscount)){
+                    if($request->voucher != $getVoucherDiscount["discount"]){
+                        return ["error" => "The voucher amount is not the same as of the selected code."];
+                    }
+                }else{
+                    return $getVoucherDiscount;
                 }
+                
             }else{
                 return ["error" => "Please enter a valid voucher code."];
             }
