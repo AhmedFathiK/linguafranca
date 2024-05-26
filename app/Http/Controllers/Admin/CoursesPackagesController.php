@@ -105,7 +105,7 @@ class CoursesPackagesController extends Controller
         $package->books = $request->books;
         $package->exams = $request->exams;
         $package->level_price = $request->level_price;
-        $package->price = $request->level_price * $package_levels_count;
+        $package->price = $request->price;
         $package->starting_level_id = $request->starting_level;
         $package->ending_level_id = $request->ending_level;
         $package->preceeding_package_id = $request->pre_package;
@@ -235,6 +235,7 @@ class CoursesPackagesController extends Controller
                 $rules = [
                     'package_name'                  =>  'required|min:5|max:60',
                     'level_price'           =>  'required|numeric|min:0',
+                    'price'           =>  'required|numeric|min:0',
                     'starting_level'        =>  [
                                                     'required',
                                                     Rule::exists("levels", "id")->where("course_id", $info["course_id"])

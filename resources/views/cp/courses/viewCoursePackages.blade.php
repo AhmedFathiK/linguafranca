@@ -180,6 +180,11 @@
                                     </div>
 
                                     <div class="col-6 form-group">
+                                        <Label for="price">Package Price:</Label>
+                                        <input name="price" id="price" value="0" min="0" type="number" class="form-control" required>
+                                    </div>
+
+                                    <div class="col-6 form-group">
                                         <Label for="starting_level">Starting Level:</Label>
                                         <select name="starting_level" id="starting_level"  class="form-control" required>
                                             
