@@ -544,7 +544,7 @@
                         $("#package").attr('action', "{{route('store.course.package', ['course'=> $course->id])}}");
                         $("#package_under_editing").val("0");
                         $("#package_name").val("");
-                        $("#level_price").val("0");
+                        $("#price").val("0");
                         $("#starting_level").val(null).trigger("change");
                         $("#ending_level").val(null).trigger("change");
                         $("#exams").val(null).trigger("change");
@@ -560,13 +560,13 @@
                         var exams               = row_data["exams"];
                         var starting_level      = row_data["starting_level"];
                         var ending_level        = row_data["ending_level"];
-                        var level_price         = row_data["level_price"];
+                        var price         = row_data["price"];
                         var pre_package         = row_data["preceeding_package"];
                         $("#package").find('input[name="_method"]').val("Patch");
                         $("#package").attr('action', "{{route('update.course.package', ['course'=> $course->id])}}/"+ package_id);
                         $("#package_under_editing").val(package_id);
                         $("#package_name").val(package_name);
-                        $("#level_price").val(level_price);
+                        $("#price").val(price);
 
                         //starting level
                         $('#starting_level').val("").empty();
