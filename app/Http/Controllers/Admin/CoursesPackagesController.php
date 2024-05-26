@@ -104,7 +104,7 @@ class CoursesPackagesController extends Controller
         $package->course_id = $course->id;
         $package->books = $request->books;
         $package->exams = $request->exams;
-        $package->level_price = $request->level_price;
+        $package->level_price = $request->price / $package_levels_count;
         $package->price = $request->price;
         $package->starting_level_id = $request->starting_level;
         $package->ending_level_id = $request->ending_level;
@@ -164,8 +164,8 @@ class CoursesPackagesController extends Controller
         $package->name = $request->package_name;        
         $package->books = $request->books;
         $package->exams = $request->exams;
-        $package->level_price = $request->level_price;
-        $package->price = $request->level_price * $package_levels_count;
+        $package->level_price = $request->price / $package_levels_count;
+        $package->price = $request->price;
         $package->starting_level_id = $request->starting_level;
         $package->ending_level_id = $request->ending_level;
         $package->preceeding_package_id = $request->pre_package;
@@ -234,7 +234,6 @@ class CoursesPackagesController extends Controller
             case "storeAndUpdate":
                 $rules = [
                     'package_name'                  =>  'required|min:5|max:60',
-                    'level_price'           =>  'required|numeric|min:0',
                     'price'           =>  'required|numeric|min:0',
                     'starting_level'        =>  [
                                                     'required',
