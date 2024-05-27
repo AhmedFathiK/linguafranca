@@ -203,17 +203,10 @@
                                             <label for="voucher_code">Voucher Code:</label>
                                             <input name="voucher_code" id="voucher_code" type="text" class="form-control" placeholder="Enter the voucher code.">
                                         </div>
-                                        <div class="col-6 form-group">
-                                            <label for="voucher">Voucher:</label>
-                                            <input name="voucher" id="voucher" type="number" class="form-control" placeholder="Enter the voucher.">
-                                        </div>
+                                        
                                         <div class="col-6 form-group">
                                             <label for="paid">Paid:</label>
                                             <input name="paid" id="paid" type="number" class="form-control" placeholder="Enter the paid money." required>
-                                        </div>
-                                        <div class="col-6 form-group">
-                                            <label for="remaining">Remaining:</label>
-                                            <input name="remaining" id="remaining" type="number" class="form-control" placeholder="Enter the remaining money." required>
                                         </div>
                                     </div>
                                 </div>
@@ -615,7 +608,6 @@
                     $("#branch").val("");
                     $("#cost").val(0);
                     $("#paid").val(0);
-                    $("#voucher").val(0);
                     $("#voucher_code").val("");
                     $("#remaining").val(0);
                     $("#student").val(null).trigger("change");
@@ -635,7 +627,6 @@
                         var branch_id = row_data['branch_id'];
                         var cost = row_data['cost'];
                         var paid = row_data['paid'];
-                        var voucher = row_data['voucher'];
                         var voucher_code = row_data['voucher_code'];
                         var remaining = row_data['remaining'];
                         modal.find('form').attr('action', '/admincp/receipts/' + receipt_id);
@@ -646,7 +637,6 @@
                         $("#branch").val(branch_id);
                         $("#cost").val(cost);
                         $("#paid").val(paid);
-                        $("#voucher").val(voucher);
                         $("#voucher_code").val(voucher_code);
                         $("#remaining").val(remaining);
 
