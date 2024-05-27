@@ -331,8 +331,8 @@
                             },
                         },
                         {
-                            data: 'level_price',
-                            title: 'Level Price',
+                            data: 'price',
+                            title: 'Price',
                             render: function ( data, type, row ) {
                                 return data + "LE";
                             },
