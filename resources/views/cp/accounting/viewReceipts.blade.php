@@ -208,6 +208,10 @@
                                             <label for="paid">Paid:</label>
                                             <input name="paid" id="paid" type="number" class="form-control" placeholder="Enter the paid money." required>
                                         </div>
+                                        <div class="col-6 form-group">
+                                            <label for="remaining">Remaining:</label>
+                                            <input name="remaining" id="remaining" type="number" class="form-control" placeholder="Enter the paid money.">
+                                        </div>
                                     </div>
                                 </div>
                             </div>
