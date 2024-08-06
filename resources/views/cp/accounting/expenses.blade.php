@@ -297,7 +297,7 @@
                             var row =   table.row( button.closest("tr") );
                             var row_data =   row.data();
                             var expense_description     = row_data["transaction"]["description"];
-                            var expense_amount          = row_data["transaction"]["amount"];
+                            var expense_amount          = row_data["transaction"]["amount"] * -1;
                             var expense_category_name        = row_data["category"]["name"];
                             var expense_category_id   = row_data["category"]["id"];
                             var date = new Date(row_data["created_at"]);

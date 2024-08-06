@@ -234,6 +234,15 @@
                                         <Label for="amount">Amount:</Label>
                                         <input type="number" name="amount" id="amount" value="0" required="required" class="form-control">
                                     </div>
+                                    <div class="col-12 form-group" id="date_col">
+                                        <label for="input__date">Date: </label>
+                                        <div class="input-group date" id="date" data-target-input="nearest">
+                                            <input id="input__date" name="date" type="text" class="form-control datetimepicker-input" data-target="#date"  data-toggle="datetimepicker" required />
+                                            <div class="input-group-append" data-target="#date" data-toggle="datetimepicker">
+                                                <div class="input-group-text"><i class="fa fa-clock"></i></div>
+                                            </div>
+                                        </div>
+                                    </div>
                                     @if($hasAbility["edit_transactions"])
                                         <div class="col-12 form-group">
                                             <Label for="confirmation">Confirmed:</Label>
@@ -292,6 +301,23 @@
                         format: 'YYYY-MM-DD',
                         date: moment()
                     });
+
+                    $('#date').datetimepicker({
+                        icons: {
+                            time: 'far fa-clock',
+                            date: 'far fa-calendar',
+                            up: 'fas fa-arrow-up',
+                            down: 'fas fa-arrow-down',
+                            previous: 'fas fa-chevron-left',
+                            next: 'fas fa-chevron-right',
+                            today: 'far fa-calendar-check-o',
+                            clear: 'far fa-trash',
+                            close: 'far fa-times'
+                        },
+                        format: 'YYYY-MM-DD HH:mm',
+                        date: moment().startOf('day'),
+                    });
+                    
                 //{{--############################# </initialize_tempusdominus-datetime-picker> #############################--}}
 
                 //{{--############################# <tables_options> #############################--}}
@@ -434,6 +460,7 @@
                             $("#description").val("");
                             $("#transactionModalLabel").html("Add A Transaction");
                             $("#transactionSubmit").html("Add");
+                            $("#date").datetimepicker('date', moment().format("YYYY-MM-DD HH:mm"))
                         }else if (process == "edit"){
                             @if($hasAbility['edit_transactions'])
                             var transaction_id = button.data('transactionid'); // Extract info from data-* attributes
@@ -447,6 +474,9 @@
                             $("#transaction_branch").val(row_data["branch_id"]);
                             $("#transactionModalLabel").html("Update Transaction");
                             $("#transactionSubmit").html("Update");
+                            const transactionDate = moment(row_data["created_at"]).format('YYYY-MM-DD HH:mm');
+                            console.log(transactionDate);
+                            $('#date').datetimepicker('date', transactionDate);
                             @endif
                         }
                     });

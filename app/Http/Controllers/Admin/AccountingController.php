@@ -278,11 +278,14 @@ class AccountingController extends Controller
             ##############################<transaction_details>############################
             $transaction = new FinancialTransaction;
             $transaction->amount        = -$request->amount;
-            
-            $transaction->description   = $request->description;
             $transaction->in_out        = "Opt-out";
-            
-            $transaction->confirmed     = 0;
+
+            //auto confirm if the user has the confiming ability ("edit_transactions")
+            if(hasAbility("edit_transactions")){
+                $transaction->confirmed = 1;
+            }else{
+                $transaction->confirmed = 0;
+            }
             $transaction->type          = "expense";
             $transaction->creator_id    = session()->get("user");
             $transaction->updated_by    = session()->get("user");
@@ -293,9 +296,7 @@ class AccountingController extends Controller
             DB::transaction( function () use($expense, $transaction, $request)
             {
                 $expense->save();
-                if(!$request->description){
-                    $request->description   = "Money for " . $expense->category->name . ".";
-                }
+                $transaction->description   = $request->description ? $request->description : "Money for " . $expense->category->name . "." ;
                 $transaction->expense_id    = $expense->id;
                 $transaction->save();
             });
@@ -339,6 +340,7 @@ class AccountingController extends Controller
             ##############################<updating_expense_details>############################
             $current_expense_details    = $expense; //for rollback in case of errors
             $expense->category_id       = $request->expense_category;
+            $expense->created_at       = $request->date;
             $expense->updated_by        = session()->get('user');
             $expense->save();
             ##############################</updating_expense_details>############################
@@ -347,12 +349,16 @@ class AccountingController extends Controller
             $current_transaction_details    = $expense->transaction; //for rollback in case of errors
             $transaction                    = $expense->transaction;
             $transaction->amount            = -$request->amount;
-            if(!$request->description){
-                $request->description       = "Money for " . $expense->category->name . ".";
-            }
-            $transaction->description       = $request->description;
+            $transaction->description       = $request->description ? $request->description : "Money for " . $expense->category->name . ".";
             $transaction->in_out            = "Opt-out";
             $transaction->type              = "expense";
+            //auto confirm if the user has the confiming ability ("edit_transactions")
+            if(hasAbility("edit_transactions")){
+                $transaction->confirmed = 1;
+            }else{
+                $transaction->confirmed = 0;
+            }
+            $transaction->created_at        = $request->date;
             $transaction->updated_by        = session()->get("user");
             $transaction->save();
             ##############################</updating_transaction_details>############################ 
@@ -480,6 +486,7 @@ class AccountingController extends Controller
         }else{
             $transaction->branch_id = session()->get("used_branch");
         }
+        $transaction->created_at = $request->date;
         $transaction->creator_id = session()->get("user");
         $transaction->updated_by = session()->get("user");
 
@@ -539,7 +546,8 @@ class AccountingController extends Controller
         }else{
             $transaction->branch_id = session()->get("used_branch");
         }
-        
+        $transaction->created_at = $request->date;
+
         $transaction->updated_by = session()->get("user");
 
         try {
@@ -600,6 +608,7 @@ class AccountingController extends Controller
                 $rules = [
                     'amount'                =>  'required|numeric',
                     'branch'                =>  'exists:branches,id',
+                    'date'                  =>  'required|date_format:Y-m-d H:i',
                     'confirmed'             =>  Rule::in([0,1,-1]),
                     'description'           =>  'required|max:200'
                 ];

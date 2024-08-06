@@ -15,7 +15,7 @@ class FinancialTransaction extends Model
     }
     public function getCreatedAtAttribute($value)
     {
-        return date("d-m-Y H:i:s", strtotime($value));
+        return date("Y-m-d H:i:s", strtotime($value));
     }
     public function getTypeAttribute($value)
     {
