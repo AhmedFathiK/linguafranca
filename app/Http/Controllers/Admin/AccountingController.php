@@ -320,7 +320,8 @@ class AccountingController extends Controller
     public function updateExpense(Request $request, Expense $expense)
     {
         //check user's permissions
-        if (!hasAbility(['edit_expenses'])) {
+        $hasAbility = hasAbility(["edit_expenses", "edit_transactions"], "get_all");
+        if (!$hasAbility['edit_expenses']) {
             abort(403);
         }
         try {
@@ -332,8 +333,8 @@ class AccountingController extends Controller
                 return $validator->errors();
             }
             //disallow editing an expense amount after it's been confirmed
-            if ($expense->transaction->confirmed != "0"){
-                return ["error", "Only waiting expenses can be edited."];
+            if ($expense->transaction->confirmed != "0" and $hasAbility['edit_transactions']){
+                return ["error" => "You are not allowed to edit the previously confirmed expenses."];
             }
             ##############################</validation of the form fields>############################
 
