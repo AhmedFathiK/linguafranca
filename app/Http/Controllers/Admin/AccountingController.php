@@ -333,7 +333,7 @@ class AccountingController extends Controller
                 return $validator->errors();
             }
             //disallow editing an expense amount after it's been confirmed
-            if ($expense->transaction->confirmed != "0" and $hasAbility['edit_transactions']){
+            if ($expense->transaction->confirmed != "0" and !$hasAbility['edit_transactions']){
                 return ["error" => "You are not allowed to edit the previously confirmed expenses."];
             }
             ##############################</validation of the form fields>############################
