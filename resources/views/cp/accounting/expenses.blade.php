@@ -415,15 +415,15 @@
                             render: function (data, type, row){
                                 var button = 'Unknown';
                                 switch (data) {
-                                    case "0":
+                                    case 0:
                                         button = '<label class="badge badge-warning" style="font-size:20px">Waiting</label>';
                                     break; 
 
-                                    case "1":
+                                    case 1:
                                         button = '<label class="badge badge-success" style="font-size:20px">Approved</label>';
                                     break; 
                                     
-                                    case "-1":
+                                    case -1:
                                         button = '<label class="badge badge-danger" style="font-size:20px">Disapproved</label>';
                                     break;
                                 }
