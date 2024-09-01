@@ -559,12 +559,12 @@ class AccountingController extends Controller
                 //change the branch of the related receipt
                 if($transaction->receipt_id){
                     $transaction_receipt = Receipt::where("id", $transaction->receipt_id)
-                    ->update(["branch_id" => $transaction->branch_id, "updated_by" => session()->get("user")]);
+                    ->update(["branch_id" => $transaction->branch_id, "updated_by" => session()->get("user"), "updated_at"=> $transaction->created_at]);
                 }
                 //change the branch of the related expense
                 if($transaction->expense_id){
                     $transaction_expense = Expense::where("id", $transaction->expense_id)
-                    ->update(["branch_id" => $transaction->branch_id, "updated_by" => session()->get("user")]);
+                    ->update(["branch_id" => $transaction->branch_id, "updated_by" => session()->get("user"), "updated_at"=> $transaction->created_at]);
                 }
             });
         } catch (\Exception $ex) {
