@@ -599,7 +599,7 @@
                             const message = "السلام عليكم"
                             // URL-encode the message text
                             let encodedMessage = encodeURIComponent(message);
-                            var whatsappLink = '<a href="';
+                            var whatsappLink = '<a target="_blank" href="';
                             // Check if the number starts with 010, 011, 012, or 015
                             if (phoneNumber.startsWith("010") || phoneNumber.startsWith("011") ||
                                 phoneNumber.startsWith("012") || phoneNumber.startsWith("015")) {
