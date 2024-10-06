@@ -592,7 +592,26 @@
                     },
                     {
                         data: 'phone1',
-                        title: 'Phone number'
+                        title: 'Phone number',
+                        render: function(data, type, row) {
+                            // Ensure phone number is treated as a string to preserve leading zeros
+                            var phoneNumber = row.phone1.toString();
+                            const message = "السلام عليكم"
+                            // URL-encode the message text
+                            let encodedMessage = encodeURIComponent(message);
+                            var whatsappLink = '<a href="';
+                            // Check if the number starts with 010, 011, 012, or 015
+                            if (phoneNumber.startsWith("010") || phoneNumber.startsWith("011") ||
+                                phoneNumber.startsWith("012") || phoneNumber.startsWith("015")) {
+                                whatsappLink += "https://wa.me/+2" + phoneNumber +
+                                    '?text=السلام+عليكم">';
+                            } else {
+                                whatsappLink += "https://wa.me/" + phoneNumber +
+                                    '?text=السلام+عليكم">';
+                            }
+                            whatsappLink += phoneNumber + '</a>';
+                            return whatsappLink;
+                        },
                     },
                     {
                         data: 'courses',
