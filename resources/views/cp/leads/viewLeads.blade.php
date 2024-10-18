@@ -82,6 +82,7 @@
                                 <thead>
                                     <tr>
                                         <th></th>
+                                        <th>#</th>
                                         <th style="width: 70px;">Actions</th>
                                         <th class="searchable">Name</th>
                                         <th class="searchable" style="width: 15%">State</th>
@@ -93,6 +94,7 @@
                                         <th class="searchable">Last Contacted</th>
                                     </tr>
                                     <tr>
+                                        <th></th>
                                         <th></th>
                                         <form autocomplete="off">
                                             <th class="padding-10"><button id="reset_table_search" type="button"
@@ -130,6 +132,7 @@
                                 <tfoot>
                                     <tr>
                                         <th></th>
+                                        <th>#</th>
                                         <th style="width: 70px;">Actions</th>
                                         <th class="searchable" style="width: 20%">Name</th>
                                         <th class="searchable" style="width: 15%">State</th>
@@ -534,11 +537,19 @@
                         $(row).addClass("sales-employee-not-set");
                     }
                 },
-                "columns": [{
+                "columns": [
+                    {
 
                         data: 'id',
                         render: function(data, type, row) {
                             return "";
+                        }
+                    },
+                    {
+
+                        data: 'id',
+                        render: function(data, type, row, meta) {
+                            return meta.row;
                         }
                     },
                     {
