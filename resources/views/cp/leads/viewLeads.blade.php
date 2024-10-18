@@ -549,7 +549,7 @@
 
                         data: 'id',
                         render: function(data, type, row, meta) {
-                            return meta.row;
+                            return meta.row + 1;
                         }
                     },
                     {

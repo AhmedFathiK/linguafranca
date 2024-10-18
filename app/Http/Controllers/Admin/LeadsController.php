@@ -56,7 +56,6 @@ class LeadsController extends Controller
         $hasAbility = hasAbility(['view_leads', 'edit_leads'], 'get_all');
 
         //check permissions
-        //check permissions
         if (!$hasAbility['view_leads']) {
             return ["error" => "You don't have sufficient permissions to perform this action."];
         }
@@ -80,28 +79,28 @@ class LeadsController extends Controller
         //default order direction
         $order_dir = "asc";
         switch ($request->order[0]["column"]) {
-            case '2':
+            case '3':
                 $order_by_field = 'CONCAT_WS(" ", leads.first_name, leads.surname)';
                 break;
-            case '3':
+            case '4':
                 $order_by_field = "leads.state";
                 break;
-            case '4':
+            case '5':
                 $order_by_field = "leads.phone1";
                 break;
-            case '5':
+            case '6':
                 $order_by_field = 'leads.courses_ids';
                 break;
-            case '6':
+            case '7':
                 $order_by_field = 'CONCAT_WS(" ", users.first_name, users.surname)';
                 break;
-            case '7':
+            case '8':
                 $order_by_field = "leads.last_contacted_at";
                 break;
-            case '8':
+            case '9':
                 $order_by_field = "leads.created_at";
                 break;
-            case '9':
+            case '10':
                 $order_by_field = "leads.done_date";
                 break;
             default:
@@ -132,19 +131,19 @@ class LeadsController extends Controller
 
         #################  <leads_Page_with_filter> #####################
         $global_search_value = $request->search["value"];
-        $fullname_search = $request->columns[2]["search"]["value"] . '%';
-        $state_search = $request->columns[3]["search"]["value"] . '%';
-        $phone1_search = $request->columns[4]["search"]["value"] . '%';
-        if ($request->columns[5]["search"]["value"]) {
-            $courses_ids_search = '%"' . $request->columns[5]["search"]["value"] . '"%';
+        $fullname_search = $request->columns[3]["search"]["value"] . '%';
+        $state_search = $request->columns[4]["search"]["value"] . '%';
+        $phone1_search = $request->columns[5]["search"]["value"] . '%';
+        if ($request->columns[6]["search"]["value"]) {
+            $courses_ids_search = '%"' . $request->columns[6]["search"]["value"] . '"%';
         } else {
             $courses_ids_search = '%%';
         }
 
-        $sales_employee_search = $request->columns[6]["search"]["value"] . '%';
-        $last_contacted_at_search = $request->columns[7]["search"]["value"] . '%';
-        $created_at_search = $request->columns[8]["search"]["value"] . '%';
-        $done_date_search = $request->columns[9]["search"]["value"] . '%';
+        $sales_employee_search = $request->columns[7]["search"]["value"] . '%';
+        $last_contacted_at_search = $request->columns[8]["search"]["value"] . '%';
+        $created_at_search = $request->columns[9]["search"]["value"] . '%';
+        $done_date_search = $request->columns[10]["search"]["value"] . '%';
         $filtered_leads = Lead::select("users.first_name as sales_first_name", "users.surname as sales_surname", "leads.first_name", "leads.surname", "leads.id", "leads.phone1", "leads.state", "leads.courses_ids", "leads.national_id", "leads.university", "leads.faculty", "leads.address", "leads.sales_employee_id", "leads.done_date", "leads.created_at", "leads.last_contacted_at", "leads.category_id")
             ->leftJoin("users", "users.id", "=", "leads.sales_employee_id")
             ->where(function ($query) use ($global_search_value) {
