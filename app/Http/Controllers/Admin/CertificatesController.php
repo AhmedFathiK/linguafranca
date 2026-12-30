@@ -229,7 +229,7 @@ class CertificatesController extends Controller
         $student_certificate->description           = $request->certificate_description;
         if($request->file()) {
             $filePath                   = $request->file('image')->storeAs('certificates/'.$request->issuance_date, $student_certificate->serial_number . ".png",'public_uploads');
-            $student_certificate->image              = '/public/uploads/certificates/'.$request->issuance_date."/". $student_certificate->serial_number . ".png";
+            $student_certificate->image              = '/uploads/certificates/'.$request->issuance_date."/". $student_certificate->serial_number . ".png";
         }
         $student_certificate->printed               = 0;
         $student_certificate->issued                = 0;

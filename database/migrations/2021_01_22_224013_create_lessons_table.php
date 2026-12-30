@@ -19,7 +19,7 @@ class CreateLessonsTable extends Migration
             $table->string('description')->default('No description');
             $table->longText('text');
             $table->string('state');
-            $table->string('image',1000)->default('/public/dist/img/no-image-circle.png');
+            $table->string('image',1000)->default('/dist/img/no-image-circle.png');
             $table->string('unlocked_by', 1000)->default('[]');
             $table->tinyInteger('pass_all_quizzes')->default('0');
             $table->integer("course_id");

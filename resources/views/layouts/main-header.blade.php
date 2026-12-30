@@ -3,10 +3,10 @@
 		<div class="container-fluid">
 			<div class="main-header-left ">
 				<div class="responsive-logo">
-					<a href="{{ url('/' . $page='index') }}"><img src="{{URL::asset('public/assets/img/brand/logo.png')}}" class="logo-1" alt="logo"></a>
-					<a href="{{ url('/' . $page='index') }}"><img src="{{URL::asset('public/assets/img/brand/logo-white.png')}}" class="dark-logo-1" alt="logo"></a>
-					<a href="{{ url('/' . $page='index') }}"><img src="{{URL::asset('public/assets/img/brand/favicon.png')}}" class="logo-2" alt="logo"></a>
-					<a href="{{ url('/' . $page='index') }}"><img src="{{URL::asset('public/assets/img/brand/favicon.png')}}" class="dark-logo-2" alt="logo"></a>
+					<a href="{{ url('/' . $page='index') }}"><img src="{{URL::asset('/assets/img/brand/logo.png')}}" class="logo-1" alt="logo"></a>
+					<a href="{{ url('/' . $page='index') }}"><img src="{{URL::asset('/assets/img/brand/logo-white.png')}}" class="dark-logo-1" alt="logo"></a>
+					<a href="{{ url('/' . $page='index') }}"><img src="{{URL::asset('/assets/img/brand/favicon.png')}}" class="logo-2" alt="logo"></a>
+					<a href="{{ url('/' . $page='index') }}"><img src="{{URL::asset('/assets/img/brand/favicon.png')}}" class="dark-logo-2" alt="logo"></a>
 				</div>
 				<div class="app-sidebar__toggle" data-toggle="sidebar">
 					<a class="open-toggle" href="#"><i class="header-icon fe fe-align-left" ></i></a>
@@ -36,7 +36,7 @@
 					<div class="dropdown nav-item main-header-langs">
 						<a class="new nav-link d-none d-md-flex country-flag1" href="#">
 							<span class="avatar country-Flag mr-0 align-self-center bg-transparent">
-								<img src="http://linguafranca2.local/public/assets/img/flags/us_flag.jpg" alt="img">
+								<img src="/assets/img/flags/us_flag.jpg" alt="img">
 							</span>
 							<div class="my-auto">
 								<strong class="mr-2 ml-2 my-auto">English</strong>
@@ -44,31 +44,31 @@
 						</a>
 						<div class="dropdown-menu">
 							<a href="{{route('site.user.change.locale', ['locale' => 'ar'])}}" class="dropdown-item d-flex  py-1">
-								<span class="avatar  mr-3 align-self-center bg-transparent"><img src="http://linguafranca2.local/public/assets/img/flags/egypt_flag.jpg" alt="img"></span>
+								<span class="avatar  mr-3 align-self-center bg-transparent"><img src="/assets/img/flags/egypt_flag.jpg" alt="img"></span>
 								<div class="d-flex">
 									<span class="mt-2">Arabic</span>
 								</div>
 							</a>
 							<a href="#" class="dropdown-item d-flex  py-1">
-								<span class="avatar  mr-3 align-self-center bg-transparent"><img src="http://linguafranca2.local/public/assets/img/flags/germany_flag.jpg" alt="img"></span>
+								<span class="avatar  mr-3 align-self-center bg-transparent"><img src="/assets/img/flags/germany_flag.jpg" alt="img"></span>
 								<div class="d-flex">
 									<span class="mt-2">Germany</span>
 								</div>
 							</a>
 							<a href="#" class="dropdown-item d-flex  py-1">
-								<span class="avatar mr-3 align-self-center bg-transparent"><img src="http://linguafranca2.local/public/assets/img/flags/italy_flag.jpg" alt="img"></span>
+								<span class="avatar mr-3 align-self-center bg-transparent"><img src="/assets/img/flags/italy_flag.jpg" alt="img"></span>
 								<div class="d-flex">
 									<span class="mt-2">Italy</span>
 								</div>
 							</a>
 							<a href="#" class="dropdown-item d-flex  py-1">
-								<span class="avatar mr-3 align-self-center bg-transparent"><img src="http://linguafranca2.local/public/assets/img/flags/russia_flag.jpg" alt="img"></span>
+								<span class="avatar mr-3 align-self-center bg-transparent"><img src="/assets/img/flags/russia_flag.jpg" alt="img"></span>
 								<div class="d-flex">
 									<span class="mt-2">Russia</span>
 								</div>
 							</a>
 							<a href="#" class="dropdown-item d-flex  py-2">
-								<span class="avatar  mr-3 align-self-center bg-transparent"><img src="http://linguafranca2.local/public/assets/img/flags/spain_flag.jpg" alt="img"></span>
+								<span class="avatar  mr-3 align-self-center bg-transparent"><img src="/assets/img/flags/spain_flag.jpg" alt="img"></span>
 								<div class="d-flex">
 									<span class="mt-2">spain</span>
 								</div>
@@ -87,7 +87,7 @@
 							</div>
 							<div class="main-message-list chat-scroll">
 								<a href="#" class="p-3 d-flex border-bottom">
-									<div class="  drop-img  cover-image  " data-image-src="{{URL::asset('public/assets/img/faces/3.png')}}">
+									<div class="  drop-img  cover-image  " data-image-src="{{URL::asset('/assets/img/faces/3.png')}}">
 										<span class="avatar-status bg-teal"></span>
 									</div>
 									<div class="wd-90p">
@@ -99,7 +99,7 @@
 									</div>
 								</a>
 								<a href="#" class="p-3 d-flex border-bottom">
-									<div class="drop-img cover-image" data-image-src="{{URL::asset('public/assets/img/faces/2.png')}}">
+									<div class="drop-img cover-image" data-image-src="{{URL::asset('/assets/img/faces/2.png')}}">
 										<span class="avatar-status bg-teal"></span>
 									</div>
 									<div class="wd-90p">
@@ -111,7 +111,7 @@
 									</div>
 								</a>
 								<a href="#" class="p-3 d-flex border-bottom">
-									<div class="drop-img cover-image" data-image-src="{{URL::asset('public/assets/img/faces/9.png')}}">
+									<div class="drop-img cover-image" data-image-src="{{URL::asset('/assets/img/faces/9.png')}}">
 										<span class="avatar-status bg-teal"></span>
 									</div>
 									<div class="wd-90p">
@@ -123,7 +123,7 @@
 									</div>
 								</a>
 								<a href="#" class="p-3 d-flex border-bottom">
-									<div class="drop-img cover-image" data-image-src="{{URL::asset('public/assets/img/faces/2.png')}}">
+									<div class="drop-img cover-image" data-image-src="{{URL::asset('/assets/img/faces/2.png')}}">
 										<span class="avatar-status bg-teal"></span>
 									</div>
 									<div class="wd-90p">
@@ -135,7 +135,7 @@
 									</div>
 								</a>
 								<a href="#" class="p-3 d-flex border-bottom">
-									<div class="drop-img cover-image" data-image-src="{{URL::asset('public/assets/img/faces/5.png')}}">
+									<div class="drop-img cover-image" data-image-src="{{URL::asset('/assets/img/faces/5.png')}}">
 										<span class="avatar-status bg-teal"></span>
 									</div>
 									<div class="wd-90p">
@@ -246,11 +246,11 @@
 						<a class="new nav-link full-screen-link" href="#"><svg xmlns="http://www.w3.org/2000/svg" class="header-icon-svgs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-maximize"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg></a>
 					</div>
 					<div class="dropdown main-profile-menu nav nav-item nav-link">
-						<a class="profile-user d-flex" href=""><img alt="" src="{{URL::asset('public/assets/img/faces/6.png')}}"></a>
+						<a class="profile-user d-flex" href=""><img alt="" src="{{URL::asset('/assets/img/faces/6.png')}}"></a>
 						<div class="dropdown-menu">
 							<div class="main-header-profile bg-primary p-3">
 								<div class="d-flex wd-100p">
-									<div class="main-img-user"><img alt="" src="{{URL::asset('public/assets/img/faces/6.png')}}" class=""></div>
+									<div class="main-img-user"><img alt="" src="{{URL::asset('/assets/img/faces/6.png')}}" class=""></div>
 									<div class="ml-3 my-auto">
 										<h6>Petey Cruiser</h6><span>Premium Member</span>
 									</div>

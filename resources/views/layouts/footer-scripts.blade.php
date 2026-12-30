@@ -1,121 +1,121 @@
 <!-- Back-to-top -->
 <a href="#top" id="back-to-top"><i class="las la-angle-double-up"></i></a>
 <!-- JQuery min js -->
-<script src="{{ URL::asset('public/assets/plugins/jquery/jquery.min.js') }}"></script>
+<script src="{{ URL::asset('/assets/plugins/jquery/jquery.min.js') }}"></script>
 @if ($jquery_ui)
 <!-- jQuery UI 1.12.1 -->
-<script src="{{ URL::asset('public/assets/plugins/jquery-ui/1.12.1/jquery-ui.min.js') }}"></script>
-<script src="{{ URL::asset('public/assets/plugins/jquery-ui/1.12.1/jquery.ui.touch-punch.min.js') }}"></script>
+<script src="{{ URL::asset('/assets/plugins/jquery-ui/1.12.1/jquery-ui.min.js') }}"></script>
+<script src="{{ URL::asset('/assets/plugins/jquery-ui/1.12.1/jquery.ui.touch-punch.min.js') }}"></script>
 @endif
 <!-- Bootstrap Bundle js -->
-<script src="{{ URL::asset('public/assets/plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ URL::asset('/assets/plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
 <!-- Ionicons js -->
-<script src="{{ URL::asset('public/assets/plugins/ionicons/ionicons.js') }}"></script>
+<script src="{{ URL::asset('/assets/plugins/ionicons/ionicons.js') }}"></script>
 <!-- Moment js -->
-<script src="{{ URL::asset('public/assets/plugins/moment/moment.js') }}"></script>
+<script src="{{ URL::asset('/assets/plugins/moment/moment.js') }}"></script>
 <!-- Rating js-->
-<script src="{{ URL::asset('public/assets/plugins/rating/jquery.rating-stars.js') }}"></script>
-<script src="{{ URL::asset('public/assets/plugins/rating/jquery.barrating.js') }}"></script>
+<script src="{{ URL::asset('/assets/plugins/rating/jquery.rating-stars.js') }}"></script>
+<script src="{{ URL::asset('/assets/plugins/rating/jquery.barrating.js') }}"></script>
 
 <!--Internal  Perfect-scrollbar js -->
-<script src="{{ URL::asset('public/assets/plugins/perfect-scrollbar/perfect-scrollbar.min.js') }}"></script>
-<script src="{{ URL::asset('public/assets/plugins/perfect-scrollbar/p-scroll.js') }}"></script>
+<script src="{{ URL::asset('/assets/plugins/perfect-scrollbar/perfect-scrollbar.min.js') }}"></script>
+<script src="{{ URL::asset('/assets/plugins/perfect-scrollbar/p-scroll.js') }}"></script>
 <!--Internal Sparkline js -->
-<script src="{{ URL::asset('public/assets/plugins/jquery-sparkline/jquery.sparkline.min.js') }}"></script>
+<script src="{{ URL::asset('/assets/plugins/jquery-sparkline/jquery.sparkline.min.js') }}"></script>
 <!-- Custom Scroll bar Js-->
-<script src="{{ URL::asset('public/assets/plugins/mscrollbar/jquery.mCustomScrollbar.concat.min.js') }}"></script>
+<script src="{{ URL::asset('/assets/plugins/mscrollbar/jquery.mCustomScrollbar.concat.min.js') }}"></script>
 <!-- right-sidebar js -->
 @if (App::isLocale('ar'))
-    <script src="{{ URL::asset('public/assets/plugins/sidebar/sidebar-rtl.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/sidebar/sidebar-rtl.js') }}"></script>
 @else
-    <script src="{{ URL::asset('public/assets/plugins/sidebar/sidebar.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/sidebar/sidebar.js') }}"></script>
 @endif
-<script src="{{ URL::asset('public/assets/plugins/sidebar/sidebar-custom.js') }}"></script>
+<script src="{{ URL::asset('/assets/plugins/sidebar/sidebar-custom.js') }}"></script>
 <!-- Eva-icons js -->
-<script src="{{ URL::asset('public/assets/js/eva-icons.min.js') }}"></script>
+<script src="{{ URL::asset('/assets/js/eva-icons.min.js') }}"></script>
 <!-- Sticky js -->
-<script src="{{ URL::asset('public/assets/js/sticky.js') }}"></script>
+<script src="{{ URL::asset('/assets/js/sticky.js') }}"></script>
 <!-- custom js -->
-<script src="{{ URL::asset('public/assets/js/custom.js') }}"></script>
+<script src="{{ URL::asset('/assets/js/custom.js') }}"></script>
 <!-- Left-menu js-->
-<script src="{{ URL::asset('public/assets/plugins/side-menu/sidemenu.js') }}"></script>
+<script src="{{ URL::asset('/assets/plugins/side-menu/sidemenu.js') }}"></script>
 <!-- Select2 -->
-<script src="{{ URL::asset('public/assets/plugins/select2/js/select2.full.min.js') }}"></script>
+<script src="{{ URL::asset('/assets/plugins/select2/js/select2.full.min.js') }}"></script>
 @if ($summernote)
      <!-- Summernote -->
-    <script src="{{ URL::asset('public/assets/plugins/summernote/summernote-bs4.min.js') }}"></script>
-    <script src="{{ URL::asset('public/assets/plugins/summernote/plugin/rtl/summernote-ext-rtl.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/summernote/summernote-bs4.min.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/summernote/plugin/rtl/summernote-ext-rtl.js') }}"></script>
 @endif
 @if ($bs_switch)
      <!-- Bootstrap Switch -->
-    <script src="{{ URL::asset('public/assets/plugins/bootstrap-switch/js/bootstrap-switch.min.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/bootstrap-switch/js/bootstrap-switch.min.js') }}"></script>
 @endif
 @if ($uploader)
     <!--Internal Fileuploads js-->
-    <script src="{{URL::asset('public/assets/plugins/fileuploads/js/fileupload.js')}}"></script>
-    <script src="{{URL::asset('public/assets/plugins/fileuploads/js/file-upload.js')}}"></script>
+    <script src="{{URL::asset('/assets/plugins/fileuploads/js/fileupload.js')}}"></script>
+    <script src="{{URL::asset('/assets/plugins/fileuploads/js/file-upload.js')}}"></script>
     <!--Internal Fancy uploader js-->
-    <script src="{{URL::asset('public/assets/plugins/fancyuploder/jquery.ui.widget.js')}}"></script>
-    <script src="{{URL::asset('public/assets/plugins/fancyuploder/jquery.fileupload.js')}}"></script>
-    <script src="{{URL::asset('public/assets/plugins/fancyuploder/jquery.iframe-transport.js')}}"></script>
-    <script src="{{URL::asset('public/assets/plugins/fancyuploder/jquery.fancy-fileupload.js')}}"></script>
+    <script src="{{URL::asset('/assets/plugins/fancyuploder/jquery.ui.widget.js')}}"></script>
+    <script src="{{URL::asset('/assets/plugins/fancyuploder/jquery.fileupload.js')}}"></script>
+    <script src="{{URL::asset('/assets/plugins/fancyuploder/jquery.iframe-transport.js')}}"></script>
+    <script src="{{URL::asset('/assets/plugins/fancyuploder/jquery.fancy-fileupload.js')}}"></script>
 @endif
 @if ($comments)
     <!---Jquery textcomplete -->
-    <script type="text/javascript" src="{{URL::asset('public/assets/plugins/jquery-textcomplete/js/jquery.textcomplete.js')}}"></script>
+    <script type="text/javascript" src="{{URL::asset('/assets/plugins/jquery-textcomplete/js/jquery.textcomplete.js')}}"></script>
     <!---Jquery comments -->
-    <script type="text/javascript" src="{{URL::asset('public/assets/plugins/jquery-comments/js/jquery-comments.min.js')}}"></script>
+    <script type="text/javascript" src="{{URL::asset('/assets/plugins/jquery-comments/js/jquery-comments.min.js')}}"></script>
 @endif
 @if ($chart_js)
     <!-- ChartJS -->
-    <script src="{{ URL::asset('/public/assets/plugins/chart.js/Chart.min.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/chart.js/Chart.min.js') }}"></script>
 @endif
 @if ($knob_chart)
     <!-- jQuery Knob Chart -->
-    <script src="{{ URL::asset('/public/assets/plugins/jquery-knob/jquery.knob.min.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/jquery-knob/jquery.knob.min.js') }}"></script>
 
 @endif
 
 <!--Toastr -->
-<script src="{{ URL::asset('public/assets/plugins/toastr/js/toastr.min.js') }}"></script>
-<script src="{{ URL::asset('public/assets/plugins/toastr/js/toastr.defaults.js') }}"></script>
+<script src="{{ URL::asset('/assets/plugins/toastr/js/toastr.min.js') }}"></script>
+<script src="{{ URL::asset('/assets/plugins/toastr/js/toastr.defaults.js') }}"></script>
 @if($audio_player)
-    <script src="{{ URL::asset('public/assets/plugins/custom-audio-player/js/player.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/custom-audio-player/js/player.js') }}"></script>
 @endif
 
 @if($video_player)
     <!-- Custom Video Player -->
-    <script src="{{ URL::asset('public/assets/plugins/plyr/js/plyr.polyfilled.js') }}" ></script>
+    <script src="{{ URL::asset('/assets/plugins/plyr/js/plyr.polyfilled.js') }}" ></script>
 @endif
 
 @if ($datatable)
     <!-- DataTables  & Plugins -->
-    <script src="{{ URL::asset('public/assets/plugins/datatable/js/jquery.dataTables.min.js') }}"></script>
-    <script src="{{ URL::asset('public/assets/plugins/datatable/js/datatables-bs4/js/dataTables.bootstrap4.min.js') }}"></script>
-    <script src="{{ URL::asset('public/assets/plugins/datatable/js/datatables-responsive/js/dataTables.responsive.min.js') }}"></script>
-    <script src="{{ URL::asset('public/assets/plugins/datatable/js/datatables-responsive/js/responsive.bootstrap4.min.js') }}"></script>
-    <script src="{{ URL::asset('public/assets/plugins/datatable/js/datatables-buttons/js/dataTables.buttons.min.js') }}"></script>
-    <script src="{{ URL::asset('public/assets/plugins/datatable/js/datatables-buttons/js/buttons.bootstrap4.min.js') }}"></script>
-    <script src="{{ URL::asset('public/assets/plugins/jszip/jszip.min.js') }}"></script>
-    <script src="{{ URL::asset('public/assets/plugins/pdfmake/pdfmake.min.js') }}"></script>
-    <script src="{{ URL::asset('public/assets/plugins/pdfmake/vfs_fonts.js') }}"></script>
-    <script src="{{ URL::asset('public/assets/plugins/datatable/js/datatables-buttons/js/buttons.html5.min.js') }}"></script>
-    <script src="{{ URL::asset('public/assets/plugins/datatable/js/datatables-buttons/js/buttons.print.min.js') }}"></script>
-    <script src="{{ URL::asset('public/assets/plugins/datatable/js/datatables-buttons/js/buttons.colVis.min.js') }}"></script>
-    <script src="{{ URL::asset('public/assets/plugins/datatable/js/datatables-sum/js/sum().js') }}"></script>
-    <script src="{{ URL::asset('public/assets/plugins/datatable/js/datatables-select/js/dataTables.select.min.js') }}"></script>
-    <script src="{{ URL::asset('public/assets/plugins/datatable/js/datatables-select/js/select.bootstrap4.min.js') }}"></script>
-    <script src="{{ URL::asset('public/assets/plugins/datatable/js/datatables-rowgroup/js/dataTables.rowGroup.min.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/datatable/js/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/datatable/js/datatables-bs4/js/dataTables.bootstrap4.min.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/datatable/js/datatables-responsive/js/dataTables.responsive.min.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/datatable/js/datatables-responsive/js/responsive.bootstrap4.min.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/datatable/js/datatables-buttons/js/dataTables.buttons.min.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/datatable/js/datatables-buttons/js/buttons.bootstrap4.min.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/jszip/jszip.min.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/pdfmake/pdfmake.min.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/pdfmake/vfs_fonts.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/datatable/js/datatables-buttons/js/buttons.html5.min.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/datatable/js/datatables-buttons/js/buttons.print.min.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/datatable/js/datatables-buttons/js/buttons.colVis.min.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/datatable/js/datatables-sum/js/sum().js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/datatable/js/datatables-select/js/dataTables.select.min.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/datatable/js/datatables-select/js/select.bootstrap4.min.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/datatable/js/datatables-rowgroup/js/dataTables.rowGroup.min.js') }}"></script>
 @endif
 @if ($datepicker)
     <!-- Tempusdominus Bootstrap 4 -->
-    <script src="{{ URL::asset('public/assets/plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js') }}"></script> 
+    <script src="{{ URL::asset('/assets/plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js') }}"></script> 
 @endif
 
 @if ($tinymce)
     <!-- tinymce -->
-    <script src="{{ URL::asset('public/assets/plugins/tinymce/tinymce.min.js') }}"></script>
-    <script src="{{ URL::asset('public/assets/plugins/tinymce/jquery.tinymce.min.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/tinymce/tinymce.min.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/tinymce/jquery.tinymce.min.js') }}"></script>
 @endif
 
 <script>

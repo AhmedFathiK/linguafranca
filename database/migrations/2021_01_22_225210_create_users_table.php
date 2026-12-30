@@ -29,7 +29,7 @@ class CreateUsersTable extends Migration
             $table->string("university")->nullable();
             $table->string("faculty")->nullable();
             $table->string("national_id")->nullable();
-            $table->string('avatar')->default("/public/assets/img/faces/" . rand(1, 434) . ".png");
+            $table->string('avatar')->default("/assets/img/faces/" . rand(1, 434) . ".png");
             $table->string('locale')->default('en');
             $table->string("switchable_branches");
             $table->string("used_branch");

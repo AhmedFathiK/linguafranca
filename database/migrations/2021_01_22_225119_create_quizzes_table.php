@@ -17,7 +17,7 @@ class CreateQuizzesTable extends Migration
             $table->id();
             $table->string('name');
             $table->string('description')->default('No description');
-            $table->string('image',1000)->default('/public/dist/img/no-image-circle.png');
+            $table->string('image',1000)->default('/dist/img/no-image-circle.png');
             $table->integer("price")->default("0");
             $table->integer("course_id");
             $table->string('unlocked_by', 1000)->default('[]');

@@ -1,8 +1,8 @@
 @extends('layouts.admin-master')
 @section('css')
     <!-- Owl Carousel -->
-    <link rel="stylesheet" href="{{ url('/') }}/public/plugins/owlcarousel/assets/owl.carousel.min.css">
-    <link rel="stylesheet" href="{{ url('/') }}/public/plugins/owlcarousel/assets/owl.theme.default.min.css">
+    <link rel="stylesheet" href="{{ url('/') }}/plugins/owlcarousel/assets/owl.carousel.min.css">
+    <link rel="stylesheet" href="{{ url('/') }}/plugins/owlcarousel/assets/owl.theme.default.min.css">
     <style>
         .content-container {
             max-width: 1600px;

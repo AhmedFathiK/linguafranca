@@ -40,7 +40,7 @@
 
 @section('content')
 				<!-- row -->
-                <img class="watermark" src="/public/assets/img/brand/favicon-white.png">
+                <img class="watermark" src="/assets/img/brand/favicon-white.png">
 
 				<div class="row row-sm receipt">
 					<div class="col-md-12 col-xl-12">
@@ -52,7 +52,7 @@
                                         
 										<div class="">
                                             <h2 class="page-header">
-                                            <img src="{{ url('/') }}/public/assets/img/brand/favicon-white.png"
+                                            <img src="{{ url('/') }}/assets/img/brand/favicon-white.png"
                                                 style="width:50px; height:50px;">
                                             {{ $site_settings->name }}
                                             </h2>

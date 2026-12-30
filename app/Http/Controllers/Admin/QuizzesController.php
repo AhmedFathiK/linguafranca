@@ -187,11 +187,11 @@ class QuizzesController extends Controller
                 $fileName = time() . "_" . $request->file('image')->getClientOriginalName();
                 $filePath = $request->file('image')->storeAs('quizzes/'.date("Y-M-d"),$fileName,'public_uploads');
                 $file->name             = $fileName;
-                $file->file_path        = '/public/uploads/quizzes/'.date("Y-M-d")."/$fileName";
+                $file->file_path        = '/uploads/quizzes/'.date("Y-M-d")."/$fileName";
                 $file->type             = 'image';
                 $file->user_id          = $request->session()->get('user');
                 $file->save(); 
-                $quiz->image          = '/public/uploads/quizzes/'.date("Y-M-d")."/$fileName";
+                $quiz->image          = '/uploads/quizzes/'.date("Y-M-d")."/$fileName";
             } 
             ######################### </uploading&inserting_the_quiz_data> #####################
 
@@ -514,11 +514,11 @@ class QuizzesController extends Controller
                 $fileName = time() . "_" . $request->file('image')->getClientOriginalName();
                 $filePath = $request->file('image')->storeAs('quizzes/'.date("Y-M-d"),$fileName,'public_uploads');
                 $file->name             = $fileName;
-                $file->file_path        = '/public/uploads/quizzes/'.date("Y-M-d")."/$fileName";
+                $file->file_path        = '/uploads/quizzes/'.date("Y-M-d")."/$fileName";
                 $file->type             = 'image';
                 $file->user_id          = $request->session()->get('user');
                 $file->save(); 
-                $quiz->image          = '/public/uploads/quizzes/'.date("Y-M-d")."/$fileName";
+                $quiz->image          = '/uploads/quizzes/'.date("Y-M-d")."/$fileName";
             } 
             ######################### </uploading&inserting_the_quiz_data> #####################
 

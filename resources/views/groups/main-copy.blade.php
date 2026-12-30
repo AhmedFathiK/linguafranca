@@ -295,7 +295,7 @@
                                             <li class="comment">
                                                 <div class="comment-wrapper">
                                                     <img class="avatar"
-                                                        src="http://linguafranca.local:443/public/dist/img/avatar.png">
+                                                        src="/dist/img/avatar.png">
                                                     <div class="comment-details">
                                                         <span class="comment-area">
                                                             <span class="comment-user text-bold"><a
@@ -334,7 +334,7 @@
                                                 <ul class="ul-reset replies">
                                                     <li class="reply">
                                                         <img class="avatar"
-                                                            src="http://linguafranca.local:443/public/dist/img/avatar.png">
+                                                            src="/dist/img/avatar.png">
                                                         <div class="reply-details">
                                                             <span class="reply-area">
                                                                 <span class="comment-user text-bold"><a

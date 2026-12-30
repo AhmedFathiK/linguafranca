@@ -69,7 +69,7 @@ class GroupsPostsController extends Controller
             $post->save();
             if($request->file() and $request->file('image')) {
                 $filePath                   = $request->file('image')->storeAs('groups/posts/imgs/'.date("Y-M-d"),$post->id . ".png",'public_uploads');
-                $post->image              = '/public/uploads/groups/posts/imgs/'.date("Y-M-d")."/". $post->id . ".png";
+                $post->image              = '/uploads/groups/posts/imgs/'.date("Y-M-d")."/". $post->id . ".png";
                 $post->save();
             }
         } catch (\Exception $ex) {

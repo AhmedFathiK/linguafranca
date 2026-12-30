@@ -4,8 +4,8 @@
         header {
             background: rgb(91, 121, 162);
             min-height: 672px;
-            mask-image: url('/public/assets/img/media/home-bg-mask.svg');
-            -webkit-mask-image: url('/public/assets/img/media/home-bg-mask.svg');
+            mask-image: url('/assets/img/media/home-bg-mask.svg');
+            -webkit-mask-image: url('/assets/img/media/home-bg-mask.svg');
             background-image: radial-gradient(circle at 51% 111%,rgba(91, 121, 162, 1),rgba(46, 68, 105, 1) 86%);
             mask-size: cover;
             -webkit-mask-size: cover;
@@ -170,7 +170,7 @@
                 
                 <div class="row">
                     <div class="col-12 offset-md-6 col-md-6 content-container">
-                        <img class="home-banner" alt="Header banner" src="/public/assets/img/brand/logo.svg"/>
+                        <img class="home-banner" alt="Header banner" src="/assets/img/brand/logo.svg"/>
                         <div class="header-content">
                             <h1>{{$site_settings->name}}</h1>
                             <span id="header-title-accent" class="header-title-accent has-cursor"></span> 

@@ -327,7 +327,7 @@ class CoursesController extends Controller
             $course->save();
             if ($request->file()) {
                 $filePath                   = $request->file('image')->storeAs('courses/' . date("Y-M-d"), $course->id . ".png", 'public_uploads');
-                $course->image              = '/public/uploads/courses/' . date("Y-M-d") . "/" . $course->id . ".png";
+                $course->image              = '/uploads/courses/' . date("Y-M-d") . "/" . $course->id . ".png";
                 $course->save();
             }
             ############################# </inserting the course data> #################################
@@ -513,7 +513,7 @@ class CoursesController extends Controller
                     unlink($course->image);
                 }
                 $filePath = $request->file('image')->storeAs('courses/' . date("Y-M-d"), $course->id . ".png", 'public_uploads');
-                $course->image          = '/public/uploads/courses/' . date("Y-M-d") . "/" . $course->id . ".png";
+                $course->image          = '/uploads/courses/' . date("Y-M-d") . "/" . $course->id . ".png";
             }
             $course->save();
             ############################# </inserting the course data> #################################

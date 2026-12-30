@@ -144,7 +144,7 @@
                                 @endif
                             @else
                                 <div class="col-12 p-0">
-                                    <img src="/public/assets/img/media/no-video.webp" width="100%" height="100%">
+                                    <img src="/assets/img/media/no-video.webp" width="100%" height="100%">
                                 </div>
                             @endif
                         @endif
@@ -167,7 +167,7 @@
                             @endif
                         @else
                             <div class="col-12 p-0">
-                                <img src="/public/assets/img/media/no-video.webp" width="100%" height="100%">
+                                <img src="/assets/img/media/no-video.webp" width="100%" height="100%">
                             </div>
                         @endif
                     @endif

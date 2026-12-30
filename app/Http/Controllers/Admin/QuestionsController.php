@@ -82,7 +82,7 @@ class QuestionsController extends Controller
 
         if(str_starts_with($question->audio, 'https://od.lk/s/')){
             $question->audio_type = "direct";
-        }elseif(str_starts_with($question->audio, '/public/uploads/')) {
+        }elseif(str_starts_with($question->audio, '/uploads/')) {
             $question->audio_type = "upload";
         }else{
             $question->audio_type = null;
@@ -232,7 +232,7 @@ class QuestionsController extends Controller
                 if($request->audio_type and $request->audio_type == "upload"){
                     if($request->file()) {
                         $filePath                   = $request->file('audio')->storeAs('questions/audios',$question->id . ".afmp3",'public_uploads');
-                        $question->audio            = '/public/uploads/questions/audios/'. $question->id . ".afmp3";
+                        $question->audio            = '/uploads/questions/audios/'. $question->id . ".afmp3";
                         $question->save();
                     }
                 }
@@ -365,8 +365,8 @@ class QuestionsController extends Controller
                 //in case there is an audio and it is a streaming link from opendrive
                 if($request->audio_type and $request->audio_type == "direct"){
                     if($request->audio_link){
-                        if($question->audio and str_starts_with($question->audio, '/public/uploads/')){//in case the question has an audio uploaded, the audio will be deleted
-                            $baseDir = realpath($_SERVER["DOCUMENT_ROOT"]);
+                        if($question->audio and str_starts_with($question->audio, '/uploads/')){//in case the question has an audio uploaded, the audio will be deleted
+                            $baseDir = public_path();
                             $audio_file_path = "$baseDir". $question->audio;
                             if (file_exists($audio_file_path)){
                                 unlink($audio_file_path);
@@ -379,8 +379,8 @@ class QuestionsController extends Controller
 
                 if($request->audio_type and $request->audio_type == "upload"){
                     if($request->file()) {
-                        if($question->audio and str_starts_with($question->audio, '/public/uploads/')){//in case the question has an audio uploaded, the audio will be deleted
-                            $baseDir = realpath($_SERVER["DOCUMENT_ROOT"]);
+                        if($question->audio and str_starts_with($question->audio, '/uploads/')){//in case the question has an audio uploaded, the audio will be deleted
+                            $baseDir = public_path();
                             $audio_file_path = "$baseDir". $question->audio;
                             if (file_exists($audio_file_path)){
                                 unlink($audio_file_path);
@@ -388,14 +388,14 @@ class QuestionsController extends Controller
                         }
 
                         $filePath                   = $request->file('audio')->storeAs('questions/audios',$question->id . ".afmp3",'public_uploads');
-                        $question->audio            = '/public/uploads/questions/audios/' . $question->id . ".afmp3";
+                        $question->audio            = '/uploads/questions/audios/' . $question->id . ".afmp3";
                     }
                 }
 
                 //in case the user wants to delete the audio
                 if($request->delete_audio == 1){
-                    if($question->audio and str_starts_with($question->audio, '/public/uploads/')){//in case the question has an audio uploaded, the audio will be deleted
-                        $baseDir = realpath($_SERVER["DOCUMENT_ROOT"]);
+                    if($question->audio and str_starts_with($question->audio, '/uploads/')){//in case the question has an audio uploaded, the audio will be deleted
+                        $baseDir = public_path();
                         $audio_file_path = "$baseDir". $question->audio;
                         if (file_exists($audio_file_path)){
                             unlink($audio_file_path);
@@ -439,7 +439,7 @@ class QuestionsController extends Controller
                                 ->where('id', '!=', $question->id)
                                 ->count();
         if($same_audio < 1){
-            $baseDir = realpath($_SERVER["DOCUMENT_ROOT"]);
+            $baseDir = public_path();
             $audio_file_path = "$baseDir". $question->audio;
             if (file_exists($audio_file_path)){
                 unlink($audio_file_path);

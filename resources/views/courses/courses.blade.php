@@ -1,7 +1,7 @@
 @extends('layouts.master')
 
 @section('head')
-<link rel="stylesheet" href="/public/dist/css/main/courses.css">
+<link rel="stylesheet" href="/dist/css/main/courses.css">
 @endsection
 @section('courses-active', 'nav-active')
 @section('content')
@@ -16,8 +16,8 @@
                         </p>
                     </div>
                 </div>
-                <x-course-wide-card state="In progress" image="public/dist/img/english.png" title="This is a test course" link="#" description="bla bla bla bla bla bla" difficulty="Easy" levels="18" time="16" stateBtnColor="rgba(255, 187, 0)" difficultyNumber="20" />
-                <x-course-wide-card state="In progress" image="public/dist/img/french.png" title="This is a test course" link="#" description="bla bla bla" difficulty="inter" levels="18" time="90" stateBtnColor="rgba(255, 187, 0)" difficultyNumber="50" />
+                <x-course-wide-card state="In progress" image="/dist/img/english.png" title="This is a test course" link="#" description="bla bla bla bla bla bla" difficulty="Easy" levels="18" time="16" stateBtnColor="rgba(255, 187, 0)" difficultyNumber="20" />
+                <x-course-wide-card state="In progress" image="/dist/img/french.png" title="This is a test course" link="#" description="bla bla bla" difficulty="inter" levels="18" time="90" stateBtnColor="rgba(255, 187, 0)" difficultyNumber="50" />
                 
             </div><!-- /.container-fluid -->
         </section>

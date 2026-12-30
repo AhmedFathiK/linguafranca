@@ -418,8 +418,8 @@
             
         })
     </script>
-    {{-- <script src="{{ url('/') }}/public/plugins/countdown-timer/jquery-backward-timer.min.js"></script> --}}
-    <script src="{{ url('/') }}/public/plugins/countdown-timer-template/jquery.countdown-timer.min.js"></script>
+    {{-- <script src="{{ url('/') }}/plugins/countdown-timer/jquery-backward-timer.min.js"></script> --}}
+    <script src="{{ url('/') }}/plugins/countdown-timer-template/jquery.countdown-timer.min.js"></script>
 @endsection
 
 

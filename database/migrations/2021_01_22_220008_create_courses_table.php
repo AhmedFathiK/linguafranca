@@ -17,7 +17,7 @@ class CreateCoursesTable extends Migration
             $table->id();
             $table->string('name');
             $table->string('description',1000)->nullable();
-            $table->string('image',1000)->default('/public/dist/img/no-image-circle.png');
+            $table->string('image',1000)->default('/dist/img/no-image-circle.png');
             $table->string('state',255)->default('In Progress');
             $table->integer('level_time')->default('0');
             $table->integer("level_price");

@@ -31,7 +31,7 @@
 <body class="main-body app sidebar-mini leftmenu-dark boxed">
     <!-- Loader -->
     <div id="global-loader">
-        <img src="{{ URL::asset('public/assets/img/loader.svg') }}" class="loader-img" alt="Loader">
+        <img src="{{ URL::asset('/assets/img/loader.svg') }}" class="loader-img" alt="Loader">
     </div>
     <!-- /Loader -->
     <div class="page">

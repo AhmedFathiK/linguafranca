@@ -29,7 +29,7 @@ class SuperAdminSeeder extends Seeder
             $SuperAdmin->university                     = "Al mansoura";
             $SuperAdmin->faculty                        = "Arts";
             $SuperAdmin->national_id                    = "01023734461";
-            $SuperAdmin->avatar                         = "/public/assets/img/faces/" . rand(1, 434) . ".png";
+            $SuperAdmin->avatar                         = "/assets/img/faces/" . rand(1, 434) . ".png";
             $SuperAdmin->locale                         = "en";
             $SuperAdmin->switchable_branches            = ["1"];
             $SuperAdmin->used_branch                    = '1';

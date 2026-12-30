@@ -409,11 +409,11 @@ function noImage($type = null)
 {
     switch ($type) {
         case "circle":
-            return "/public/assets/img/media/no_image.png";
+            return "/assets/img/media/no_image.png";
             break;
 
         default:
-            return "/public/assets/img/media/no_image.png";
+            return "/assets/img/media/no_image.png";
             break;
     }
 }
@@ -443,7 +443,7 @@ function generateDictionaryAudio($dict, $text)
     $name = "dictionaries/" . $dict->id .  "/vocab/audios/" . time() . "-" . rand(10000, 99999) .  ".mp3";
     $file = Storage::disk('public_uploads')->put($name, $contents);
     if ($file) {
-        return "/public/uploads/$name";
+        return "/uploads/$name";
     }
 
     return null;

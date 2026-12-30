@@ -159,7 +159,7 @@
 							<div class="list-group list-group-flush ">
 								<div class="list-group-item d-flex  align-items-center">
 									<div class="ml-3">
-										<span class="avatar avatar-lg brround cover-image" data-image-src="{{URL::asset('public/assets/img/faces/12.png')}}"><span class="avatar-status bg-success"></span></span>
+										<span class="avatar avatar-lg brround cover-image" data-image-src="{{URL::asset('/assets/img/faces/12.png')}}"><span class="avatar-status bg-success"></span></span>
 									</div>
 									<div>
 										<strong>Madeleine</strong> Hey! there I' am available....
@@ -170,7 +170,7 @@
 								</div>
 								<div class="list-group-item d-flex  align-items-center">
 									<div class="ml-3">
-										<span class="avatar avatar-lg brround cover-image" data-image-src="{{URL::asset('public/assets/img/faces/1.png')}}"></span>
+										<span class="avatar avatar-lg brround cover-image" data-image-src="{{URL::asset('/assets/img/faces/1.png')}}"></span>
 									</div>
 									<div>
 										<strong>Anthony</strong> New product Launching...
@@ -181,7 +181,7 @@
 								</div>
 								<div class="list-group-item d-flex  align-items-center">
 									<div class="ml-3">
-										<span class="avatar avatar-lg brround cover-image" data-image-src="{{URL::asset('public/assets/img/faces/2.png')}}"><span class="avatar-status bg-success"></span></span>
+										<span class="avatar avatar-lg brround cover-image" data-image-src="{{URL::asset('/assets/img/faces/2.png')}}"><span class="avatar-status bg-success"></span></span>
 									</div>
 									<div>
 										<strong>Olivia</strong> New Schedule Realease......
@@ -192,7 +192,7 @@
 								</div>
 								<div class="list-group-item d-flex  align-items-center">
 									<div class="ml-3">
-										<span class="avatar avatar-lg brround cover-image" data-image-src="{{URL::asset('public/assets/img/faces/8.png')}}"><span class="avatar-status bg-success"></span></span>
+										<span class="avatar avatar-lg brround cover-image" data-image-src="{{URL::asset('/assets/img/faces/8.png')}}"><span class="avatar-status bg-success"></span></span>
 									</div>
 									<div>
 										<strong>Madeleine</strong> Hey! there I' am available....
@@ -203,7 +203,7 @@
 								</div>
 								<div class="list-group-item d-flex  align-items-center">
 									<div class="ml-3">
-										<span class="avatar avatar-lg brround cover-image" data-image-src="{{URL::asset('public/assets/img/faces/11.png')}}"></span>
+										<span class="avatar avatar-lg brround cover-image" data-image-src="{{URL::asset('/assets/img/faces/11.png')}}"></span>
 									</div>
 									<div>
 										<strong>Anthony</strong> New product Launching...
@@ -214,7 +214,7 @@
 								</div>
 								<div class="list-group-item d-flex  align-items-center">
 									<div class="ml-3">
-										<span class="avatar avatar-lg brround cover-image" data-image-src="{{URL::asset('public/assets/img/faces/6.png')}}"><span class="avatar-status bg-success"></span></span>
+										<span class="avatar avatar-lg brround cover-image" data-image-src="{{URL::asset('/assets/img/faces/6.png')}}"><span class="avatar-status bg-success"></span></span>
 									</div>
 									<div>
 										<strong>Olivia</strong> New Schedule Realease......
@@ -225,7 +225,7 @@
 								</div>
 								<div class="list-group-item d-flex  align-items-center">
 									<div class="ml-3">
-										<span class="avatar avatar-lg brround cover-image" data-image-src="{{URL::asset('public/assets/img/faces/9.png')}}"><span class="avatar-status bg-success"></span></span>
+										<span class="avatar avatar-lg brround cover-image" data-image-src="{{URL::asset('/assets/img/faces/9.png')}}"><span class="avatar-status bg-success"></span></span>
 									</div>
 									<div>
 										<strong>Olivia</strong> Hey! there I' am available....
@@ -240,7 +240,7 @@
 							<div class="list-group list-group-flush ">
 								<div class="list-group-item d-flex  align-items-center">
 									<div class="ml-2">
-										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('public/assets/img/faces/9.png')}}"><span class="avatar-status bg-success"></span></span>
+										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('/assets/img/faces/9.png')}}"><span class="avatar-status bg-success"></span></span>
 									</div>
 									<div class="">
 										<div class="font-weight-semibold" data-toggle="modal" data-target="#chatmodel">Mozelle Belt</div>
@@ -251,7 +251,7 @@
 								</div>
 								<div class="list-group-item d-flex  align-items-center">
 									<div class="ml-2">
-										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('public/assets/img/faces/11.png')}}"></span>
+										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('/assets/img/faces/11.png')}}"></span>
 									</div>
 									<div class="">
 										<div class="font-weight-semibold" data-toggle="modal" data-target="#chatmodel">Florinda Carasco</div>
@@ -262,7 +262,7 @@
 								</div>
 								<div class="list-group-item d-flex  align-items-center">
 									<div class="ml-2">
-										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('public/assets/img/faces/10.png')}}"><span class="avatar-status bg-success"></span></span>
+										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('/assets/img/faces/10.png')}}"><span class="avatar-status bg-success"></span></span>
 									</div>
 									<div class="">
 										<div class="font-weight-semibold" data-toggle="modal" data-target="#chatmodel">Alina Bernier</div>
@@ -273,7 +273,7 @@
 								</div>
 								<div class="list-group-item d-flex  align-items-center">
 									<div class="ml-2">
-										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('public/assets/img/faces/2.png')}}"><span class="avatar-status bg-success"></span></span>
+										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('/assets/img/faces/2.png')}}"><span class="avatar-status bg-success"></span></span>
 									</div>
 									<div class="">
 										<div class="font-weight-semibold" data-toggle="modal" data-target="#chatmodel">Zula Mclaughin</div>
@@ -284,7 +284,7 @@
 								</div>
 								<div class="list-group-item d-flex  align-items-center">
 									<div class="ml-2">
-										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('public/assets/img/faces/13.png')}}"></span>
+										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('/assets/img/faces/13.png')}}"></span>
 									</div>
 									<div class="">
 										<div class="font-weight-semibold" data-toggle="modal" data-target="#chatmodel">Isidro Heide</div>
@@ -295,7 +295,7 @@
 								</div>
 								<div class="list-group-item d-flex  align-items-center">
 									<div class="ml-2">
-										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('public/assets/img/faces/12.png')}}"><span class="avatar-status bg-success"></span></span>
+										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('/assets/img/faces/12.png')}}"><span class="avatar-status bg-success"></span></span>
 									</div>
 									<div class="">
 										<div class="font-weight-semibold" data-toggle="modal" data-target="#chatmodel">Mozelle Belt</div>
@@ -306,7 +306,7 @@
 								</div>
 								<div class="list-group-item d-flex  align-items-center">
 									<div class="ml-2">
-										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('public/assets/img/faces/4.png')}}"></span>
+										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('/assets/img/faces/4.png')}}"></span>
 									</div>
 									<div class="">
 										<div class="font-weight-semibold" data-toggle="modal" data-target="#chatmodel">Florinda Carasco</div>
@@ -317,7 +317,7 @@
 								</div>
 								<div class="list-group-item d-flex  align-items-center">
 									<div class="ml-2">
-										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('public/assets/img/faces/7.png')}}"></span>
+										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('/assets/img/faces/7.png')}}"></span>
 									</div>
 									<div class="">
 										<div class="font-weight-semibold" data-toggle="modal" data-target="#chatmodel">Alina Bernier</div>
@@ -328,7 +328,7 @@
 								</div>
 								<div class="list-group-item d-flex  align-items-center">
 									<div class="ml-2">
-										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('public/assets/img/faces/2.png')}}"></span>
+										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('/assets/img/faces/2.png')}}"></span>
 									</div>
 									<div class="">
 										<div class="font-weight-semibold" data-toggle="modal" data-target="#chatmodel">Zula Mclaughin</div>
@@ -339,7 +339,7 @@
 								</div>
 								<div class="list-group-item d-flex  align-items-center">
 									<div class="ml-2">
-										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('public/assets/img/faces/14.png')}}"><span class="avatar-status bg-success"></span></span>
+										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('/assets/img/faces/14.png')}}"><span class="avatar-status bg-success"></span></span>
 									</div>
 									<div class="">
 										<div class="font-weight-semibold" data-toggle="modal" data-target="#chatmodel">Isidro Heide</div>
@@ -350,7 +350,7 @@
 								</div>
 								<div class="list-group-item d-flex  align-items-center">
 									<div class="ml-2">
-										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('public/assets/img/faces/11.png')}}"></span>
+										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('/assets/img/faces/11.png')}}"></span>
 									</div>
 									<div class="">
 										<div class="font-weight-semibold" data-toggle="modal" data-target="#chatmodel">Florinda Carasco</div>
@@ -361,7 +361,7 @@
 								</div>
 								<div class="list-group-item d-flex  align-items-center">
 									<div class="ml-2">
-										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('public/assets/img/faces/9.png')}}"></span>
+										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('/assets/img/faces/9.png')}}"></span>
 									</div>
 									<div class="">
 										<div class="font-weight-semibold" data-toggle="modal" data-target="#chatmodel">Alina Bernier</div>
@@ -372,7 +372,7 @@
 								</div>
 								<div class="list-group-item d-flex  align-items-center">
 									<div class="ml-2">
-										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('public/assets/img/faces/15.png')}}"><span class="avatar-status bg-success"></span></span>
+										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('/assets/img/faces/15.png')}}"><span class="avatar-status bg-success"></span></span>
 									</div>
 									<div class="">
 										<div class="font-weight-semibold" data-toggle="modal" data-target="#chatmodel">Zula Mclaughin</div>
@@ -383,7 +383,7 @@
 								</div>
 								<div class="list-group-item d-flex  align-items-center">
 									<div class="ml-2">
-										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('public/assets/img/faces/4.png')}}"></span>
+										<span class="avatar avatar-md brround cover-image" data-image-src="{{URL::asset('/assets/img/faces/4.png')}}"></span>
 									</div>
 									<div class="">
 										<div class="font-weight-semibold" data-toggle="modal" data-target="#chatmodel">Isidro Heide</div>

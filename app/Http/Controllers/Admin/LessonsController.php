@@ -91,11 +91,11 @@ class LessonsController extends Controller
             $fileName = time() . "_" . $request->file('image')->getClientOriginalName();
             $filePath = $request->file('image')->storeAs('lessons/'.date("Y-M-d"),$fileName,'public_uploads');
             $file->name             = $fileName;
-            $file->file_path        = '/public/uploads/lessons/'.date("Y-M-d")."/$fileName";
+            $file->file_path        = '/uploads/lessons/'.date("Y-M-d")."/$fileName";
             $file->type             = 'image';
             $file->user_id          = $request->session()->get('user');
             $file->save(); 
-            $lesson->image          = '/public/uploads/lessons/'.date("Y-M-d")."/$fileName";
+            $lesson->image          = '/uploads/lessons/'.date("Y-M-d")."/$fileName";
         } 
         ######################### </uploading_&_inserting_the_lesson_image> #####################
         
@@ -232,11 +232,11 @@ class LessonsController extends Controller
             $fileName = time() . "_" . $request->file('image')->getClientOriginalName();
             $filePath = $request->file('image')->storeAs('lessons/'.date("Y-M-d"),$fileName,'public_uploads');
             $file->name             = $fileName;
-            $file->file_path        = '/public/uploads/lessons/'.date("Y-M-d")."/$fileName";
+            $file->file_path        = '/uploads/lessons/'.date("Y-M-d")."/$fileName";
             $file->type             = 'image';
             $file->user_id          = $request->session()->get('user');
             $file->save(); 
-            $lesson->image          = '/public/uploads/lessons/'.date("Y-M-d")."/$fileName";
+            $lesson->image          = '/uploads/lessons/'.date("Y-M-d")."/$fileName";
         } 
         ######################### </uploading & inserting the lesson's image> #####################
         

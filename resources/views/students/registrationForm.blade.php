@@ -144,11 +144,11 @@
 
     @include('layouts.footer-scripts')
 
-    <script src="{{ URL::asset('public/assets/plugins/jquery-steps/jquery.steps.min.js') }}"></script>
-    <script src="{{ URL::asset('public/assets/plugins/parsleyjs/parsley.min.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/jquery-steps/jquery.steps.min.js') }}"></script>
+    <script src="{{ URL::asset('/assets/plugins/parsleyjs/parsley.min.js') }}"></script>
 
     <!--Internal  Form-wizard js -->
-    <script src="{{ URL::asset('public/assets/js/registration-form-wizard.js') }}"></script>
+    <script src="{{ URL::asset('/assets/js/registration-form-wizard.js') }}"></script>
 
     <script>
         $(document).ready(function() {

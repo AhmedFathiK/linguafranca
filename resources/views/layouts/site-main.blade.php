@@ -28,7 +28,7 @@
     <meta content="" name="description">
     {{-- @include('layouts.head') --}}
     <!-- Favicon -->
-    <link href="public/home/img/favicon.ico" rel="icon">
+    <link href="/home/img/favicon.ico" rel="icon">
 
     <!-- Google Web Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,16 +40,16 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
 
     <!-- Libraries Stylesheet -->
-    <link href="{{ URL::asset('public/home/lib/animate/animate.min.css') }}" rel="stylesheet">
-    <link href="{{ URL::asset('public/home/lib/owlcarousel/assets/owl.carousel.min.css') }}" rel="stylesheet">
+    <link href="{{ URL::asset('/home/lib/animate/animate.min.css') }}" rel="stylesheet">
+    <link href="{{ URL::asset('/home/lib/owlcarousel/assets/owl.carousel.min.css') }}" rel="stylesheet">
 
     <!-- Customized Bootstrap Stylesheet -->
-    <link href="{{ URL::asset('public/home/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ URL::asset('/home/css/bootstrap.min.css') }}" rel="stylesheet">
 
     <!-- Template Stylesheet -->
-    <link href="{{ URL::asset('public/home/css/style.css') }}" rel="stylesheet">
+    <link href="{{ URL::asset('/home/css/style.css') }}" rel="stylesheet">
     <!-- Toastr -->
-    <link href="{{ URL::asset('public/assets/plugins/toastr/css/toastr.min.css') }}" rel="stylesheet"/>
+    <link href="{{ URL::asset('/assets/plugins/toastr/css/toastr.min.css') }}" rel="stylesheet"/>
     <style>
       /*   .owl-carousel .owl-item,
 .owl-wrapper {
@@ -229,7 +229,7 @@
     <nav class="navbar navbar-expand-lg bg-white navbar-light shadow sticky-top p-0">
         <a href="{{route('main')}}" class="navbar-brand d-flex align-items-center px-2 px-lg-3">
             <h2 class="m-0 text-primary">
-                <img src="{{ URL::asset('public/assets/img/brand/logo-light-mobile.png') }}" width="80"/>
+                <img src="{{ URL::asset('/assets/img/brand/logo-light-mobile.png') }}" width="80"/>
                 <span class="d-none d-md-inline">{{$site_settings->name}}</span>
             </h2>
         </a>
@@ -295,7 +295,7 @@
     <div class="container-fluid p-0 mb-5">
         <div class="owl-carousel header-carousel position-relative">
             <div  dir="rtl" class="owl-carousel-item position-relative">
-                <img class="img-fluid" src="public/home/img/carousel-1.jpg" alt="">
+                <img class="img-fluid" src="/home/img/carousel-1.jpg" alt="">
                 <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center" style="background: rgba(24, 29, 56, .7);">
                     <div class="container">
                         <div class="row justify-content-start">
@@ -314,7 +314,7 @@
                 </div>
             </div>
             <div  dir="rtl" class="owl-carousel-item position-relative">
-                <img class="img-fluid" src="public/home/img/carousel-2.jpg" alt="">
+                <img class="img-fluid" src="/home/img/carousel-2.jpg" alt="">
                 <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center" style="background: rgba(24, 29, 56, .7);">
                     <div class="container">
                         <div class="row justify-content-start">
@@ -395,7 +395,7 @@
                     <div class="row g-3">
                         <div class="col-lg-12 col-md-12 wow zoomIn" data-wow-delay="0.1s">
                             <a class="position-relative d-block overflow-hidden" href="">
-                                <img class="img-fluid" src="public/home/img/cat-1.jpg" alt="">
+                                <img class="img-fluid" src="/home/img/cat-1.jpg" alt="">
                                 <div class="bg-white text-center position-absolute bottom-0 end-0 py-2 px-3" style="margin: 1px;">
                                     <h5 class="m-0">Web Design</h5>
                                     <small class="text-primary">49 Courses</small>
@@ -404,7 +404,7 @@
                         </div>
                         <div class="col-lg-6 col-md-12 wow zoomIn" data-wow-delay="0.3s">
                             <a class="position-relative d-block overflow-hidden" href="">
-                                <img class="img-fluid" src="public/home/img/cat-2.jpg" alt="">
+                                <img class="img-fluid" src="/home/img/cat-2.jpg" alt="">
                                 <div class="bg-white text-center position-absolute bottom-0 end-0 py-2 px-3" style="margin: 1px;">
                                     <h5 class="m-0">Graphic Design</h5>
                                     <small class="text-primary">49 Courses</small>
@@ -413,7 +413,7 @@
                         </div>
                         <div class="col-lg-6 col-md-12 wow zoomIn" data-wow-delay="0.5s">
                             <a class="position-relative d-block overflow-hidden" href="">
-                                <img class="img-fluid" src="public/home/img/cat-3.jpg" alt="">
+                                <img class="img-fluid" src="/home/img/cat-3.jpg" alt="">
                                 <div class="bg-white text-center position-absolute bottom-0 end-0 py-2 px-3" style="margin: 1px;">
                                     <h5 class="m-0">Video Editing</h5>
                                     <small class="text-primary">49 Courses</small>
@@ -424,7 +424,7 @@
                 </div>
                 <div class="col-lg-5 col-md-6 wow zoomIn" data-wow-delay="0.7s" style="min-height: 350px;">
                     <a class="position-relative d-block h-100 overflow-hidden" href="">
-                        <img class="img-fluid position-absolute w-100 h-100" src="public/home/img/cat-4.jpg" alt="" style="object-fit: cover;">
+                        <img class="img-fluid position-absolute w-100 h-100" src="/home/img/cat-4.jpg" alt="" style="object-fit: cover;">
                         <div class="bg-white text-center position-absolute bottom-0 end-0 py-2 px-3" style="margin:  1px;">
                             <h5 class="m-0">Online Marketing</h5>
                             <small class="text-primary">49 Courses</small>
@@ -448,7 +448,7 @@
                 <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="0.1s">
                     <div class="course-item bg-light">
                         <div class="position-relative overflow-hidden">
-                            <img class="img-fluid" src="public/home/img/course-1.jpg" alt="">
+                            <img class="img-fluid" src="/home/img/course-1.jpg" alt="">
                             <div class="w-100 d-flex justify-content-center position-absolute bottom-0 start-0 mb-4">
                                 <a href="#" class="flex-shrink-0 btn btn-sm btn-primary px-3 border-end" style="border-radius: 30px 0 0 30px;">Read More</a>
                                 <a href="#" class="flex-shrink-0 btn btn-sm btn-primary px-3" style="border-radius: 0 30px 30px 0;">Join Now</a>
@@ -476,7 +476,7 @@
                 <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="0.3s">
                     <div class="course-item bg-light">
                         <div class="position-relative overflow-hidden">
-                            <img class="img-fluid" src="public/home/img/course-2.jpg" alt="">
+                            <img class="img-fluid" src="/home/img/course-2.jpg" alt="">
                             <div class="w-100 d-flex justify-content-center position-absolute bottom-0 start-0 mb-4">
                                 <a href="#" class="flex-shrink-0 btn btn-sm btn-primary px-3 border-end" style="border-radius: 30px 0 0 30px;">Read More</a>
                                 <a href="#" class="flex-shrink-0 btn btn-sm btn-primary px-3" style="border-radius: 0 30px 30px 0;">Join Now</a>
@@ -504,7 +504,7 @@
                 <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="0.5s">
                     <div class="course-item bg-light">
                         <div class="position-relative overflow-hidden">
-                            <img class="img-fluid" src="public/home/img/course-3.jpg" alt="">
+                            <img class="img-fluid" src="/home/img/course-3.jpg" alt="">
                             <div class="w-100 d-flex justify-content-center position-absolute bottom-0 start-0 mb-4">
                                 <a href="#" class="flex-shrink-0 btn btn-sm btn-primary px-3 border-end" style="border-radius: 30px 0 0 30px;">Read More</a>
                                 <a href="#" class="flex-shrink-0 btn btn-sm btn-primary px-3" style="border-radius: 0 30px 30px 0;">Join Now</a>
@@ -546,7 +546,7 @@
                 <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="0.1s">
                     <div class="team-item bg-light">
                         <div class="overflow-hidden">
-                            <img class="img-fluid" src="public/home/img/team-1.jpg" alt="">
+                            <img class="img-fluid" src="/home/img/team-1.jpg" alt="">
                         </div>
                         <div class="position-relative d-flex justify-content-center" style="margin-top: -23px;">
                             <div class="bg-light d-flex justify-content-center pt-2 px-1">
@@ -564,7 +564,7 @@
                 <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="0.3s">
                     <div class="team-item bg-light">
                         <div class="overflow-hidden">
-                            <img class="img-fluid" src="public/home/img/team-2.jpg" alt="">
+                            <img class="img-fluid" src="/home/img/team-2.jpg" alt="">
                         </div>
                         <div class="position-relative d-flex justify-content-center" style="margin-top: -23px;">
                             <div class="bg-light d-flex justify-content-center pt-2 px-1">
@@ -582,7 +582,7 @@
                 <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="0.5s">
                     <div class="team-item bg-light">
                         <div class="overflow-hidden">
-                            <img class="img-fluid" src="public/home/img/team-3.jpg" alt="">
+                            <img class="img-fluid" src="/home/img/team-3.jpg" alt="">
                         </div>
                         <div class="position-relative d-flex justify-content-center" style="margin-top: -23px;">
                             <div class="bg-light d-flex justify-content-center pt-2 px-1">
@@ -600,7 +600,7 @@
                 <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="0.7s">
                     <div class="team-item bg-light">
                         <div class="overflow-hidden">
-                            <img class="img-fluid" src="public/home/img/team-4.jpg" alt="">
+                            <img class="img-fluid" src="/home/img/team-4.jpg" alt="">
                         </div>
                         <div class="position-relative d-flex justify-content-center" style="margin-top: -23px;">
                             <div class="bg-light d-flex justify-content-center pt-2 px-1">
@@ -630,7 +630,7 @@
             </div>
             <div class="owl-carousel testimonial-carousel position-relative">
                 <div dir="rtl" class="testimonial-item text-center">
-                    <img class="border rounded-circle p-2 mx-auto mb-3" src="public/home/img/testimonial-1.jpg" style="width: 80px; height: 80px;">
+                    <img class="border rounded-circle p-2 mx-auto mb-3" src="/home/img/testimonial-1.jpg" style="width: 80px; height: 80px;">
                     <h5 class="mb-0">رفعت عادل</h5>
                     <p>طالب لغة إنجليزية</p>
                     <div class="testimonial-text bg-light text-center p-4">
@@ -638,7 +638,7 @@
                     </div>
                 </div>
                 <div class="testimonial-item text-center">
-                    <img class="border rounded-circle p-2 mx-auto mb-3" src="public/home/img/testimonial-2.jpg" style="width: 80px; height: 80px;">
+                    <img class="border rounded-circle p-2 mx-auto mb-3" src="/home/img/testimonial-2.jpg" style="width: 80px; height: 80px;">
                     <h5 class="mb-0">عمر فتحي</h5>
                     <p>طالب لغة ألمانية</p>
                     <div class="testimonial-text bg-light text-center p-4">
@@ -648,7 +648,7 @@
                     </div>
                 </div>
                 <div class="testimonial-item text-center">
-                    <img class="border rounded-circle p-2 mx-auto mb-3" src="public/home/img/testimonial-3.jpg" style="width: 80px; height: 80px;">
+                    <img class="border rounded-circle p-2 mx-auto mb-3" src="/home/img/testimonial-3.jpg" style="width: 80px; height: 80px;">
                     <h5 class="mb-0">أمنية السيد</h5>
                     <p>طالبة لغة إنجليزية</p>
                     <div class="testimonial-text bg-light text-center p-4">
@@ -656,7 +656,7 @@
                     </div>
                 </div>
                 <div class="testimonial-item text-center">
-                    <img class="border rounded-circle p-2 mx-auto mb-3" src="public/home/img/testimonial-4.jpg" style="width: 80px; height: 80px;">
+                    <img class="border rounded-circle p-2 mx-auto mb-3" src="/home/img/testimonial-4.jpg" style="width: 80px; height: 80px;">
                     <h5 class="mb-0">أية علي</h5>
                     <p>طالبة لغة إنجليزية</p>
                     <div class="testimonial-text bg-light text-center p-4">
@@ -664,7 +664,7 @@
                     </div>
                 </div>
                 <div class="testimonial-item text-center">
-                    <img class="border rounded-circle p-2 mx-auto mb-3" src="public/home/img/testimonial-2.jpg" style="width: 80px; height: 80px;">
+                    <img class="border rounded-circle p-2 mx-auto mb-3" src="/home/img/testimonial-2.jpg" style="width: 80px; height: 80px;">
                     <h5 class="mb-0">نورهان عبد اللطيف</h5>
                     <p>طالبة لغة ألمانية</p>
                     <div class="testimonial-text bg-light text-center p-4">
@@ -705,22 +705,22 @@
                     <h4 class="text-white mb-3">Gallery</h4>
                     <div class="row g-2 pt-2">
                         <div class="col-4">
-                            <img class="img-fluid bg-light p-1" src="/public/home/img/course-1.jpg" alt="">
+                            <img class="img-fluid bg-light p-1" src="/home/img/course-1.jpg" alt="">
                         </div>
                         <div class="col-4">
-                            <img class="img-fluid bg-light p-1" src="/public/home/img/course-2.jpg" alt="">
+                            <img class="img-fluid bg-light p-1" src="/home/img/course-2.jpg" alt="">
                         </div>
                         <div class="col-4">
-                            <img class="img-fluid bg-light p-1" src="/public/home/img/course-3.jpg" alt="">
+                            <img class="img-fluid bg-light p-1" src="/home/img/course-3.jpg" alt="">
                         </div>
                         <div class="col-4">
-                            <img class="img-fluid bg-light p-1" src="/public/home/img/course-2.jpg" alt="">
+                            <img class="img-fluid bg-light p-1" src="/home/img/course-2.jpg" alt="">
                         </div>
                         <div class="col-4">
-                            <img class="img-fluid bg-light p-1" src="/public/home/img/course-3.jpg" alt="">
+                            <img class="img-fluid bg-light p-1" src="/home/img/course-3.jpg" alt="">
                         </div>
                         <div class="col-4">
-                            <img class="img-fluid bg-light p-1" src="/public/home/img/course-1.jpg" alt="">
+                            <img class="img-fluid bg-light p-1" src="/home/img/course-1.jpg" alt="">
                         </div>
                     </div>
                 </div>
@@ -762,13 +762,13 @@
     <!-- JavaScript Libraries -->
     <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{{ URL::asset('public/home/lib/wow/wow.min.js') }}"></script>
-    <script src="{{ URL::asset('public/home/lib/easing/easing.min.js') }}"></script>
-    <script src="{{ URL::asset('public/home/lib/waypoints/waypoints.min.js') }}"></script>
-    <script src="{{ URL::asset('public/home/lib/owlcarousel/owl.carousel.min.js') }}"></script>
+    <script src="{{ URL::asset('/home/lib/wow/wow.min.js') }}"></script>
+    <script src="{{ URL::asset('/home/lib/easing/easing.min.js') }}"></script>
+    <script src="{{ URL::asset('/home/lib/waypoints/waypoints.min.js') }}"></script>
+    <script src="{{ URL::asset('/home/lib/owlcarousel/owl.carousel.min.js') }}"></script>
 
     <!-- Template Javascript -->
-    <script src="{{ URL::asset('public/home/js/main.js') }}"></script>
+    <script src="{{ URL::asset('/home/js/main.js') }}"></script>
 
     @include('layouts.footer-scripts')
     @yield('js')

@@ -4,8 +4,8 @@
         header {
             background: rgb(91, 121, 162);
             min-height: 672px;
-            mask-image: url('/public/dist/img/home-bg-mask.svg');
-            -webkit-mask-image: url('/public/dist/img/home-bg-mask.svg');
+            mask-image: url('/dist/img/home-bg-mask.svg');
+            -webkit-mask-image: url('/dist/img/home-bg-mask.svg');
             background-image: radial-gradient(circle at 51% 111%,rgba(91, 121, 162, 1),rgba(46, 68, 105, 1) 86%);
             mask-size: cover;
             -webkit-mask-size: cover;
@@ -168,12 +168,12 @@
             <div class="container-fluid">
                 <div class="row">
                     <div class="col-6">
-                        <img class="header-logo" alt="Header logo" src="/public/dist/img/linguafranca.png"/>
+                        <img class="header-logo" alt="Header logo" src="/dist/img/linguafranca.png"/>
                     </div>
                 </div>
                 <div class="row">
                     <div class="col-12 offset-md-6 col-md-6 content-container">
-                        <img class="home-banner" alt="Header banner" src="/public/dist/img/logo.svg"/>
+                        <img class="home-banner" alt="Header banner" src="/dist/img/logo.svg"/>
                         <div class="header-content">
                             <h1>{{$site_settings->name}} 2</h1>
                             <span id="header-title-accent" class="header-title-accent has-cursor"></span> 
@@ -283,12 +283,12 @@
                             <div class="card card-widget widget-user shadow-lg">
                                 <!-- Add the bg color to the header using any of the bg-* classes -->
                                 <div class="widget-user-header text-white"
-                                    style="background: url('/public/dist/img/Ahmed-Fathi-cover.jpg') center center;">
+                                    style="background: url('/dist/img/Ahmed-Fathi-cover.jpg') center center;">
                                     <h3 class="widget-user-username text-right">Ahmed Fathi</h3>
                                     <h5 class="widget-user-desc text-right">Owner of Lingua franca</h5>
                                 </div>
                                 <div class="widget-user-image">
-                                    <img class="img-circle" style="width: 100px;height:100px;" src="./public/dist/img/Ahmed-Fathi-Home.jpg" alt="User Avatar">
+                                    <img class="img-circle" style="width: 100px;height:100px;" src="/dist/img/Ahmed-Fathi-Home.jpg" alt="User Avatar">
                                 </div>
                                 <div class="card-footer">
                                     <div class="row">
@@ -307,12 +307,12 @@
                             <div class="card card-widget widget-user shadow-lg">
                                 <!-- Add the bg color to the header using any of the bg-* classes -->
                                 <div class="widget-user-header text-white"
-                                    style="background: url('/public/dist/img/photo1.png') center center;">
+                                    style="background: url('/dist/img/photo1.png') center center;">
                                     <h3 class="widget-user-username text-right">Ahmed Fathi</h3>
                                     <h5 class="widget-user-desc text-right">Owner of Lingua franca</h5>
                                 </div>
                                 <div class="widget-user-image">
-                                    <img class="img-circle" style="width: 100px;height:100px;" src="./public/dist/img/Ahmed-Fathi-Home.jpg" alt="User Avatar">
+                                    <img class="img-circle" style="width: 100px;height:100px;" src="/dist/img/Ahmed-Fathi-Home.jpg" alt="User Avatar">
                                 </div>
                                 <div class="card-footer">
                                     <div class="row">
@@ -331,12 +331,12 @@
                             <div class="card card-widget widget-user shadow-lg">
                                 <!-- Add the bg color to the header using any of the bg-* classes -->
                                 <div class="widget-user-header text-white"
-                                    style="background: url('/public/dist/img/photo1.png') center center;">
+                                    style="background: url('/dist/img/photo1.png') center center;">
                                     <h3 class="widget-user-username text-right">Ahmed Fathi</h3>
                                     <h5 class="widget-user-desc text-right">Owner of Lingua franca</h5>
                                 </div>
                                 <div class="widget-user-image">
-                                    <img class="img-circle" style="width: 100px;height:100px;" src="./public/dist/img/Ahmed-Fathi-Home.jpg" alt="User Avatar">
+                                    <img class="img-circle" style="width: 100px;height:100px;" src="/dist/img/Ahmed-Fathi-Home.jpg" alt="User Avatar">
                                 </div>
                                 <div class="card-footer">
                                     <div class="row">

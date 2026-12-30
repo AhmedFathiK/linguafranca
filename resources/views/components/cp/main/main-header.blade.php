@@ -3,10 +3,10 @@
     <div class="container-fluid">
         <div class="main-header-left ">
             <div class="responsive-logo">
-                <a href="{{ url('/') }}"><img src="{{URL::asset('public/assets/img/brand/logo.png')}}" class="logo-1" alt="logo"></a>
-                <a href="{{ url('/') }}"><img src="{{URL::asset('public/assets/img/brand/logo-white.png')}}" class="dark-logo-1" alt="logo"></a>
-                <a href="{{ url('/') }}"><img src="{{URL::asset('public/assets/img/brand/favicon.png')}}" class="logo-2" alt="logo"></a>
-                <a href="{{ url('/') }}"><img src="{{URL::asset('public/assets/img/brand/favicon.png')}}" class="dark-logo-2" alt="logo"></a>
+                <a href="{{ url('/') }}"><img src="{{URL::asset('/assets/img/brand/logo.png')}}" class="logo-1" alt="logo"></a>
+                <a href="{{ url('/') }}"><img src="{{URL::asset('/assets/img/brand/logo-white.png')}}" class="dark-logo-1" alt="logo"></a>
+                <a href="{{ url('/') }}"><img src="{{URL::asset('/assets/img/brand/favicon.png')}}" class="logo-2" alt="logo"></a>
+                <a href="{{ url('/') }}"><img src="{{URL::asset('/assets/img/brand/favicon.png')}}" class="dark-logo-2" alt="logo"></a>
             </div>
             <div class="app-sidebar__toggle" data-toggle="sidebar">
                 <a class="open-toggle" href="#"><i class="header-icon fe fe-align-left" ></i></a>
@@ -36,7 +36,7 @@
                 <div class="dropdown nav-item main-header-langs">
                     <a class="new nav-link d-none d-md-flex country-flag1" href="#">
                         <span class="avatar country-Flag mr-0 align-self-center bg-transparent">
-                            <img src="{{ URL::asset("public/assets/img/flags/{$current_user_locale['slug']}.jpg") }}" alt="img">
+                            <img src="{{ URL::asset("/assets/img/flags/{$current_user_locale['slug']}.jpg") }}" alt="img">
                         </span>
                         <div class="my-auto">
                             <strong class="mx-2 my-auto">{{$current_user_locale['name']}}</strong>
@@ -46,7 +46,7 @@
                         @foreach ($locales as $locale_slug => $locale_name)
                             @if($locale_slug != $current_user_locale['slug'])
                                 <a href="{{route('site.user.change.locale', ['locale' => "$locale_slug"])}}" class="dropdown-item d-flex  py-1">
-                                    <span class="avatar mr-3 align-self-center bg-transparent"><img src="{{ URL::asset("public/assets/img/flags/$locale_slug.jpg") }}" alt="img"></span>
+                                    <span class="avatar mr-3 align-self-center bg-transparent"><img src="{{ URL::asset("/assets/img/flags/$locale_slug.jpg") }}" alt="img"></span>
                                     <div class="d-flex">
                                         <span class="mt-2">{{$locale_name}}</span>
                                     </div>
@@ -68,7 +68,7 @@
                         </div>
                         <div class="main-message-list chat-scroll">
                             <a href="#" class="p-3 d-flex border-bottom">
-                                <div class="  drop-img  cover-image  " data-image-src="{{URL::asset('public/assets/img/faces/3.png')}}">
+                                <div class="  drop-img  cover-image  " data-image-src="{{URL::asset('/assets/img/faces/3.png')}}">
                                     <span class="avatar-status bg-teal"></span>
                                 </div>
                                 <div class="wd-90p">
@@ -80,7 +80,7 @@
                                 </div>
                             </a>
                             <a href="#" class="p-3 d-flex border-bottom">
-                                <div class="drop-img cover-image" data-image-src="{{URL::asset('public/assets/img/faces/2.png')}}">
+                                <div class="drop-img cover-image" data-image-src="{{URL::asset('/assets/img/faces/2.png')}}">
                                     <span class="avatar-status bg-teal"></span>
                                 </div>
                                 <div class="wd-90p">
@@ -92,7 +92,7 @@
                                 </div>
                             </a>
                             <a href="#" class="p-3 d-flex border-bottom">
-                                <div class="drop-img cover-image" data-image-src="{{URL::asset('public/assets/img/faces/9.png')}}">
+                                <div class="drop-img cover-image" data-image-src="{{URL::asset('/assets/img/faces/9.png')}}">
                                     <span class="avatar-status bg-teal"></span>
                                 </div>
                                 <div class="wd-90p">
@@ -104,7 +104,7 @@
                                 </div>
                             </a>
                             <a href="#" class="p-3 d-flex border-bottom">
-                                <div class="drop-img cover-image" data-image-src="{{URL::asset('public/assets/img/faces/2.png')}}">
+                                <div class="drop-img cover-image" data-image-src="{{URL::asset('/assets/img/faces/2.png')}}">
                                     <span class="avatar-status bg-teal"></span>
                                 </div>
                                 <div class="wd-90p">
@@ -116,7 +116,7 @@
                                 </div>
                             </a>
                             <a href="#" class="p-3 d-flex border-bottom">
-                                <div class="drop-img cover-image" data-image-src="{{URL::asset('public/assets/img/faces/5.png')}}">
+                                <div class="drop-img cover-image" data-image-src="{{URL::asset('/assets/img/faces/5.png')}}">
                                     <span class="avatar-status bg-teal"></span>
                                 </div>
                                 <div class="wd-90p">
@@ -231,7 +231,7 @@
                 </div>
                 <div class="nav-item main-header-coin">
                     <a class="new nav-link" href="#">
-                        <img src="{{ URL::asset("public/assets/img/media/coin.png") }}" >
+                        <img src="{{ URL::asset("/assets/img/media/coin.png") }}" >
                         <span class="badge badge-warning navbar-badge">{{auth()->user()->points}}</span>
                     </a>
                 </div>

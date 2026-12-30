@@ -95,7 +95,7 @@ Route::get('/addnotification', function () {
         $course->name = "Course $c";
         $course->description = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris iaculis non nunc in ullamcorper. Cras finibus aliquet ullamcorper. Fusce lorem libero.";
         $course->state      = "In progress";
-        $course->image      = "/public/uploads/courses/2021-Jan-05/1609864699_english.png";
+        $course->image      = "/uploads/courses/2021-Jan-05/1609864699_english.png";
         $course->difficulty = "easy";
         $course->creator_id = 3;
         $course->save();
@@ -130,7 +130,7 @@ Route::get('/addnotification', function () {
                                                 Fusce aliquam erat nulla, ut scelerisque massa pulvinar a. Morbi porta ullamcorper feugiat. Nam eu tortor ac eros egestas vulputate. Nullam massa ante, euismod nec porta ut, dapibus vitae lectus. Fusce tristique sed eros vel eleifend. Nullam eleifend congue nunc sit amet feugiat. In hac habitasse platea dictumst. Maecenas sed lobortis magna, sit amet luctus nulla.
                                                 </p>";
                 $lesson->state              = "public";
-                $lesson->image              = "/public/uploads/lessons/2021-Jan-14/1610664141_download.jpg";
+                $lesson->image              = "/uploads/lessons/2021-Jan-14/1610664141_download.jpg";
                 $lesson->unlocked_by        = '["1","2"]';
                 $lesson->pass_all_quizzes   = 0;
                 $lesson->level_id           = $level->id;

@@ -76,7 +76,7 @@ class VocabController extends Controller
             if($request->file()){
                 //upload the new image
                 $filePath = $request->file('image')->storeAs('dictionaries/'.$dictionary->id. "/vocab/images", time() . ".png",'public_uploads');
-                $word->image          = '/public/uploads/dictionaries/'.$dictionary->id . "/vocab/images/". time() . ".png";
+                $word->image          = '/uploads/dictionaries/'.$dictionary->id . "/vocab/images/". time() . ".png";
             }
 
             //generate an audio for the word
@@ -149,7 +149,7 @@ class VocabController extends Controller
             }
 
             //get site root folder on the server
-            $baseDir = realpath($_SERVER["DOCUMENT_ROOT"]);
+            $baseDir = public_path();
 
             //delete word image if the user requested so
             if ($request->delete_word_image == 1) {
@@ -168,7 +168,7 @@ class VocabController extends Controller
                 }
                 //upload the new image
                 $filePath = $request->file('image')->storeAs('dictionaries/'.$dictionary->id. "/vocab/images", time() . ".png",'public_uploads');
-                $word->image          = '/public/uploads/dictionaries/'.$dictionary->id . "/vocab/images/". time() . ".png";
+                $word->image          = '/uploads/dictionaries/'.$dictionary->id . "/vocab/images/". time() . ".png";
             }
 
             //check if an audio is needed for the word or regenerate it if the word has changed or 

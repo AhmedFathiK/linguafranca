@@ -75,21 +75,21 @@ class UsersController extends Controller
         ############################## End Validation ###############################
         
         //get site root folder on the server
-        $baseDir = realpath($_SERVER["DOCUMENT_ROOT"]);
+        $baseDir = public_path();
         
         try {
             if($request->file()) {
                 /* return $request;
                  */
                 //delete the current image if existed
-                if ($user->avatar and file_exists($baseDir . '/public/uploads/users/avatars/'.$user->id . ".png")){
-                    unlink($baseDir . '/public/uploads/users/avatars/'.$user->id . ".png");
+                if ($user->avatar and file_exists($baseDir . '/uploads/users/avatars/'.$user->id . ".png")){
+                    unlink($baseDir . '/uploads/users/avatars/'.$user->id . ".png");
                 }
                 $filePath                   = $request->file('avatar')->storeAs('users/avatars/', $user->id . ".png", 'public_uploads');
-                $user->avatar              = '/public/uploads/users/avatars/'.$user->id . ".png";
+                $user->avatar              = '/uploads/users/avatars/'.$user->id . ".png";
                 $user->save();
             }else{
-                $user->avatar = "/public/assets/img/faces/" . rand(1, 434) . ".png";
+                $user->avatar = "/assets/img/faces/" . rand(1, 434) . ".png";
                 $user->save();
             }
             return ["success"=> "Updated Successfully"];
